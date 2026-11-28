@@ -81,7 +81,7 @@
     "price": 1500,
     "remaining": 0,
     "totalQuantity": 28035,
-    "lowestResale": 3496
+    "lowestResale": 3495
   },
   "22970114": {
     "id": 22970114,
@@ -165,7 +165,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 2716,
-    "lowestResale": 2652
+    "lowestResale": 2650
   },
   "102606919": {
     "id": 102606919,
@@ -311,6 +311,18 @@
     "totalQuantity": 3907,
     "lowestResale": 8500
   },
+  "152980450": {
+    "id": 152980450,
+    "name": "Egg of Time",
+    "type": "Hat",
+    "created": "2014-04-11T04:53:05.303Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 0,
+    "remaining": 0,
+    "totalQuantity": 80724,
+    "lowestResale": 289
+  },
   "152980504": {
     "id": 152980504,
     "name": "Aqua Fabergé Egg of Never-ending Winter",
@@ -429,7 +441,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 82309,
-    "lowestResale": 255
+    "lowestResale": 254
   },
   "152980777": {
     "id": 152980777,
@@ -2241,7 +2253,7 @@
     "price": 75,
     "remaining": 0,
     "totalQuantity": 10004,
-    "lowestResale": 3497
+    "lowestResale": 3496
   },
   "192562352": {
     "id": 192562352,
@@ -3153,7 +3165,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 888,
-    "lowestResale": 40990
+    "lowestResale": 40899
   },
   "250405532": {
     "id": 250405532,
@@ -3477,7 +3489,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 301,
-    "lowestResale": 221729
+    "lowestResale": 221727
   },
   "280896465": {
     "id": 280896465,
@@ -4737,7 +4749,7 @@
     "price": 25000,
     "remaining": 0,
     "totalQuantity": 1194,
-    "lowestResale": 29700
+    "lowestResale": 29699
   },
   "383507092": {
     "id": 383507092,
@@ -5903,18 +5915,6 @@
     "totalQuantity": 100,
     "lowestResale": 3249999
   },
-  "557058485": {
-    "id": 557058485,
-    "name": "Gold Mechaknight Wings",
-    "type": "Back",
-    "created": "2016-11-26T02:49:52.22Z",
-    "kind": "LimitedUnique",
-    "onSale": false,
-    "price": 500,
-    "remaining": 0,
-    "totalQuantity": 2996,
-    "lowestResale": 4798
-  },
   "557059780": {
     "id": 557059780,
     "name": "Gold Mechaknight Mantle",
@@ -5937,7 +5937,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 2000,
-    "lowestResale": 3168
+    "lowestResale": 3167
   },
   "562478132": {
     "id": 562478132,
@@ -5997,7 +5997,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 6280,
-    "lowestResale": 3440
+    "lowestResale": 3470
   },
   "568891763": {
     "id": 568891763,
@@ -6537,7 +6537,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 167766,
-    "lowestResale": 980
+    "lowestResale": 985
   },
   "1016143686": {
     "id": 1016143686,
@@ -6585,7 +6585,7 @@
     "price": 10000,
     "remaining": 0,
     "totalQuantity": 1284,
-    "lowestResale": 99989
+    "lowestResale": 99986
   },
   "1090029941": {
     "id": 1090029941,
@@ -6681,7 +6681,7 @@
     "price": 200000,
     "remaining": 0,
     "totalQuantity": 66,
-    "lowestResale": 10999999
+    "lowestResale": 10000000
   },
   "1180419690": {
     "id": 1180419690,
@@ -7257,7 +7257,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1938161,
-    "lowestResale": 255
+    "lowestResale": 256
   },
   "1560601706": {
     "id": 1560601706,
@@ -8361,7 +8361,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3142552,
-    "lowestResale": 387
+    "lowestResale": 395
   },
   "3798248888": {
     "id": 3798248888,
@@ -8373,7 +8373,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4395927,
-    "lowestResale": 299
+    "lowestResale": 300
   },
   "3798251754": {
     "id": 3798251754,
@@ -8385,7 +8385,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2891760,
-    "lowestResale": 230
+    "lowestResale": 249
   },
   "4255053867": {
     "id": 4255053867,
@@ -9105,7 +9105,7 @@
     "price": 2500,
     "remaining": 0,
     "totalQuantity": 12298,
-    "lowestResale": 6149
+    "lowestResale": 5900
   },
   "11530449367": {
     "id": 11530449367,
@@ -9427,7 +9427,7 @@
     "kind": "Collectible",
     "onSale": true,
     "price": 105,
-    "remaining": 9470022,
+    "remaining": 9470016,
     "totalQuantity": 10000000,
     "lowestResale": 105
   },
@@ -9513,7 +9513,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 6016,
-    "lowestResale": 993
+    "lowestResale": 992
   },
   "136024737007504": {
     "id": 136024737007504,
@@ -9729,7 +9729,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1591273,
-    "lowestResale": 673
+    "lowestResale": 675
   },
   "157682378774406": {
     "id": 157682378774406,
@@ -9777,7 +9777,7 @@
     "price": 64,
     "remaining": 0,
     "totalQuantity": 11753,
-    "lowestResale": 3096
+    "lowestResale": 3095
   },
   "160162750034810": {
     "id": 160162750034810,
@@ -10401,7 +10401,7 @@
     "price": 12500,
     "remaining": 0,
     "totalQuantity": 10626,
-    "lowestResale": 9000
+    "lowestResale": 9497
   },
   "260003104040405": {
     "id": 260003104040405,
@@ -10425,7 +10425,7 @@
     "price": 10,
     "remaining": 0,
     "totalQuantity": 3501,
-    "lowestResale": 7100
+    "lowestResale": 6999
   },
   "273132539401053": {
     "id": 273132539401053,
@@ -10509,7 +10509,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 2002,
-    "lowestResale": 29458
+    "lowestResale": 30999
   },
   "37722358446451": {
     "id": 37722358446451,
@@ -10689,7 +10689,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3520336,
-    "lowestResale": 247
+    "lowestResale": 248
   },
   "4773569689": {
     "id": 4773569689,
@@ -10773,7 +10773,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2523434,
-    "lowestResale": 258
+    "lowestResale": 259
   },
   "49142176654239": {
     "id": 49142176654239,
@@ -11409,7 +11409,7 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 12188,
-    "lowestResale": 529
+    "lowestResale": 528
   },
   "8198290657": {
     "id": 8198290657,
@@ -11565,7 +11565,7 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 9937,
-    "lowestResale": 2156
+    "lowestResale": 2155
   },
   "8769478056": {
     "id": 8769478056,
@@ -11697,7 +11697,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 195,
-    "lowestResale": 267000
+    "lowestResale": 266999
   },
   "8835824672": {
     "id": 8835824672,
