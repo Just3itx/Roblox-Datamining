@@ -33,7 +33,7 @@
     "price": 350,
     "remaining": 0,
     "totalQuantity": 142654,
-    "lowestResale": 753
+    "lowestResale": 755
   },
   "1114768": {
     "id": 1114768,
@@ -310,18 +310,6 @@
     "remaining": 0,
     "totalQuantity": 3907,
     "lowestResale": 8900
-  },
-  "152980504": {
-    "id": 152980504,
-    "name": "Aqua Fabergé Egg of Never-ending Winter",
-    "type": "Hat",
-    "created": "2014-04-11T04:54:20.26Z",
-    "kind": "Limited",
-    "onSale": false,
-    "price": 0,
-    "remaining": 0,
-    "totalQuantity": 20638,
-    "lowestResale": 535
   },
   "152980562": {
     "id": 152980562,
@@ -1797,7 +1785,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3182,
-    "lowestResale": 27500
+    "lowestResale": 27499
   },
   "182774739": {
     "id": 182774739,
@@ -2613,7 +2601,7 @@
     "price": 101,
     "remaining": 0,
     "totalQuantity": 3483,
-    "lowestResale": 17687
+    "lowestResale": 19300
   },
   "225921650": {
     "id": 225921650,
@@ -6633,7 +6621,7 @@
     "price": 750,
     "remaining": 0,
     "totalQuantity": 2000,
-    "lowestResale": 8483
+    "lowestResale": 8481
   },
   "1117744489": {
     "id": 1117744489,
@@ -7893,7 +7881,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 781668,
-    "lowestResale": 262
+    "lowestResale": 261
   },
   "2528066922": {
     "id": 2528066922,
@@ -8205,7 +8193,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4131110,
-    "lowestResale": 257
+    "lowestResale": 258
   },
   "3016590511": {
     "id": 3016590511,
@@ -8229,7 +8217,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2046106,
-    "lowestResale": 256
+    "lowestResale": 255
   },
   "3064215952": {
     "id": 3064215952,
@@ -8337,7 +8325,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 6467908,
-    "lowestResale": 262
+    "lowestResale": 260
   },
   "3798231832": {
     "id": 3798231832,
@@ -8349,7 +8337,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4203154,
-    "lowestResale": 255
+    "lowestResale": 252
   },
   "3798239844": {
     "id": 3798239844,
@@ -8361,7 +8349,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4120993,
-    "lowestResale": 253
+    "lowestResale": 242
   },
   "3798243238": {
     "id": 3798243238,
@@ -8397,7 +8385,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2891760,
-    "lowestResale": 257
+    "lowestResale": 256
   },
   "4255053867": {
     "id": 4255053867,
@@ -8433,7 +8421,19 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 251516,
-    "lowestResale": 39997
+    "lowestResale": 39990
+  },
+  "10159606132": {
+    "id": 10159606132,
+    "name": "8-Bit Extra Life",
+    "type": "Hat",
+    "created": "2022-07-08T19:49:43.61Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 400,
+    "remaining": 0,
+    "totalQuantity": 50736,
+    "lowestResale": 7990
   },
   "10159610478": {
     "id": 10159610478,
@@ -8877,7 +8877,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 38852,
-    "lowestResale": 2200
+    "lowestResale": 2000
   },
   "10927612825": {
     "id": 10927612825,
@@ -9249,7 +9249,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 9419,
-    "lowestResale": 24300
+    "lowestResale": 24000
   },
   "11821664799": {
     "id": 11821664799,
@@ -9427,7 +9427,7 @@
     "kind": "Collectible",
     "onSale": true,
     "price": 105,
-    "remaining": 9469603,
+    "remaining": 9469600,
     "totalQuantity": 10000000,
     "lowestResale": 105
   },
@@ -9669,7 +9669,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 18909,
-    "lowestResale": 3993
+    "lowestResale": 3500
   },
   "149363664010741": {
     "id": 149363664010741,
@@ -10029,7 +10029,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1526149,
-    "lowestResale": 1697
+    "lowestResale": 1500
   },
   "17756304457": {
     "id": 17756304457,
@@ -10701,7 +10701,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4525697,
-    "lowestResale": 291
+    "lowestResale": 292
   },
   "4773579034": {
     "id": 4773579034,
@@ -10713,7 +10713,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3729662,
-    "lowestResale": 312
+    "lowestResale": 0
   },
   "4773588762": {
     "id": 4773588762,
@@ -10761,7 +10761,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2254939,
-    "lowestResale": 256
+    "lowestResale": 250
   },
   "4786883113": {
     "id": 4786883113,
@@ -11757,7 +11757,7 @@
     "price": 900,
     "remaining": 0,
     "totalQuantity": 2917,
-    "lowestResale": 941
+    "lowestResale": 939
   },
   "8853111709": {
     "id": 8853111709,
