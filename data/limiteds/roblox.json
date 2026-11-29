@@ -33,7 +33,7 @@
     "price": 350,
     "remaining": 0,
     "totalQuantity": 142654,
-    "lowestResale": 751
+    "lowestResale": 750
   },
   "1114768": {
     "id": 1114768,
@@ -405,7 +405,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 20909,
-    "lowestResale": 585
+    "lowestResale": 586
   },
   "152980763": {
     "id": 152980763,
@@ -1138,6 +1138,18 @@
     "remaining": 0,
     "totalQuantity": 2501,
     "lowestResale": 1650
+  },
+  "161211371": {
+    "id": 161211371,
+    "name": "Chrononoctis: The Ominous Helm",
+    "type": "Hat",
+    "created": "2014-06-13T17:34:29.24Z",
+    "kind": "LimitedUnique",
+    "onSale": false,
+    "price": 35000,
+    "remaining": 0,
+    "totalQuantity": 50,
+    "lowestResale": 17500000
   },
   "161211433": {
     "id": 161211433,
@@ -4293,7 +4305,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 20018,
-    "lowestResale": 2850
+    "lowestResale": 2800
   },
   "334663683": {
     "id": 334663683,
@@ -4461,7 +4473,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 1667,
-    "lowestResale": 2900
+    "lowestResale": 1900
   },
   "356210746": {
     "id": 356210746,
@@ -5157,7 +5169,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 649,
-    "lowestResale": 99999
+    "lowestResale": 110000
   },
   "439942445": {
     "id": 439942445,
@@ -5769,7 +5781,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 2143,
-    "lowestResale": 2996
+    "lowestResale": 2997
   },
   "553726283": {
     "id": 553726283,
@@ -5937,7 +5949,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 2000,
-    "lowestResale": 3110
+    "lowestResale": 3109
   },
   "562478132": {
     "id": 562478132,
@@ -6117,7 +6129,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 1230,
-    "lowestResale": 7366
+    "lowestResale": 7365
   },
   "583635712": {
     "id": 583635712,
@@ -6489,7 +6501,7 @@
     "price": 2000,
     "remaining": 0,
     "totalQuantity": 570,
-    "lowestResale": 11139
+    "lowestResale": 11138
   },
   "928819079": {
     "id": 928819079,
@@ -7065,7 +7077,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 4219,
-    "lowestResale": 5700
+    "lowestResale": 5699
   },
   "1340199684": {
     "id": 1340199684,
@@ -7137,7 +7149,7 @@
     "price": 875,
     "remaining": 0,
     "totalQuantity": 4943,
-    "lowestResale": 3480
+    "lowestResale": 3479
   },
   "1402442557": {
     "id": 1402442557,
@@ -7245,7 +7257,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3702689,
-    "lowestResale": 258
+    "lowestResale": 257
   },
   "1556235379": {
     "id": 1556235379,
@@ -7257,7 +7269,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1938161,
-    "lowestResale": 251
+    "lowestResale": 252
   },
   "1560601706": {
     "id": 1560601706,
@@ -7330,18 +7342,6 @@
     "remaining": 0,
     "totalQuantity": 10005,
     "lowestResale": 1063
-  },
-  "1609390589": {
-    "id": 1609390589,
-    "name": "Blue Traffic Cone",
-    "type": "Hat",
-    "created": "2018-04-13T00:17:29.327Z",
-    "kind": "LimitedUnique",
-    "onSale": false,
-    "price": 1000,
-    "remaining": 0,
-    "totalQuantity": 19117,
-    "lowestResale": 0
   },
   "1609394530": {
     "id": 1609394530,
@@ -7425,7 +7425,7 @@
     "price": 150,
     "remaining": 0,
     "totalQuantity": 351664,
-    "lowestResale": 600
+    "lowestResale": 634
   },
   "1743903423": {
     "id": 1743903423,
@@ -8205,7 +8205,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2036162,
-    "lowestResale": 396
+    "lowestResale": 400
   },
   "3016722037": {
     "id": 3016722037,
@@ -8337,7 +8337,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4203154,
-    "lowestResale": 260
+    "lowestResale": 259
   },
   "3798239844": {
     "id": 3798239844,
@@ -8361,7 +8361,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3142552,
-    "lowestResale": 380
+    "lowestResale": 400
   },
   "3798248888": {
     "id": 3798248888,
@@ -8373,7 +8373,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4395927,
-    "lowestResale": 280
+    "lowestResale": 298
   },
   "3798251754": {
     "id": 3798251754,
@@ -8445,7 +8445,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 167117,
-    "lowestResale": 11450
+    "lowestResale": 11300
   },
   "10159617728": {
     "id": 10159617728,
@@ -9427,7 +9427,7 @@
     "kind": "Collectible",
     "onSale": true,
     "price": 105,
-    "remaining": 9469675,
+    "remaining": 9469673,
     "totalQuantity": 10000000,
     "lowestResale": 105
   },
@@ -9837,7 +9837,7 @@
     "price": 0,
     "remaining": 2,
     "totalQuantity": 262687,
-    "lowestResale": 5975
+    "lowestResale": 5900
   },
   "16491604946": {
     "id": 16491604946,
@@ -9861,7 +9861,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 235098,
-    "lowestResale": 2000
+    "lowestResale": 1950
   },
   "16733631749": {
     "id": 16733631749,
@@ -10233,7 +10233,7 @@
     "price": 75,
     "remaining": 0,
     "totalQuantity": 20035,
-    "lowestResale": 13400
+    "lowestResale": 13399
   },
   "213959782500994": {
     "id": 213959782500994,
@@ -10665,7 +10665,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2015512,
-    "lowestResale": 246
+    "lowestResale": 247
   },
   "4771632715": {
     "id": 4771632715,
@@ -10689,7 +10689,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3520336,
-    "lowestResale": 246
+    "lowestResale": 248
   },
   "4773569689": {
     "id": 4773569689,
@@ -10761,7 +10761,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2254939,
-    "lowestResale": 249
+    "lowestResale": 250
   },
   "4786883113": {
     "id": 4786883113,
@@ -10773,7 +10773,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2523434,
-    "lowestResale": 250
+    "lowestResale": 270
   },
   "49142176654239": {
     "id": 49142176654239,
@@ -11205,7 +11205,7 @@
     "price": 70,
     "remaining": 0,
     "totalQuantity": 33878,
-    "lowestResale": 1185
+    "lowestResale": 1198
   },
   "72389557944696": {
     "id": 72389557944696,
@@ -11565,7 +11565,7 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 9937,
-    "lowestResale": 2082
+    "lowestResale": 2081
   },
   "8769478056": {
     "id": 8769478056,
@@ -11637,7 +11637,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 107691,
-    "lowestResale": 4600
+    "lowestResale": 4700
   },
   "8835792701": {
     "id": 8835792701,
