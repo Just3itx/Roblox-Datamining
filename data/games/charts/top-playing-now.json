@@ -232,15 +232,15 @@
     },
     {
       "rank": 39,
-      "universeId": 4658598196,
-      "placeId": 13379208636,
-      "name": "Attack on Titan Revolution"
-    },
-    {
-      "rank": 40,
       "universeId": 10772066587,
       "placeId": 91246277860636,
       "name": "NIGHT WITH OPAH"
+    },
+    {
+      "rank": 40,
+      "universeId": 4658598196,
+      "placeId": 13379208636,
+      "name": "Attack on Titan Revolution"
     },
     {
       "rank": 41,
@@ -268,21 +268,21 @@
     },
     {
       "rank": 45,
+      "universeId": 10774784939,
+      "placeId": 128749725449995,
+      "name": "[🏹] Shoot Arrows For Animals!"
+    },
+    {
+      "rank": 46,
       "universeId": 10777337522,
       "placeId": 81268852194868,
       "name": "Crash Engine"
     },
     {
-      "rank": 46,
+      "rank": 47,
       "universeId": 10155360168,
       "placeId": 126987974021910,
       "name": "[WINTER!] Illegal Soccer"
-    },
-    {
-      "rank": 47,
-      "universeId": 10774784939,
-      "placeId": 128749725449995,
-      "name": "[🏹] Shoot Arrows For Animals!"
     },
     {
       "rank": 48,
@@ -304,15 +304,15 @@
     },
     {
       "rank": 51,
-      "universeId": 1202096104,
-      "placeId": 3351674303,
-      "name": "Driving Empire [✨PORSCHE LIMITED ✨]"
-    },
-    {
-      "rank": 52,
       "universeId": 10769851460,
       "placeId": 83048653078891,
       "name": "[🏦HEISTS] Criminal Simulator 💰"
+    },
+    {
+      "rank": 52,
+      "universeId": 1202096104,
+      "placeId": 3351674303,
+      "name": "Driving Empire [✨PORSCHE LIMITED ✨]"
     },
     {
       "rank": 53,
@@ -322,15 +322,15 @@
     },
     {
       "rank": 54,
-      "universeId": 7018190066,
-      "placeId": 116495829188952,
-      "name": "Dead Rails"
-    },
-    {
-      "rank": 55,
       "universeId": 10773149360,
       "placeId": 73547227876007,
       "name": "Half Punch"
+    },
+    {
+      "rank": 55,
+      "universeId": 7018190066,
+      "placeId": 116495829188952,
+      "name": "Dead Rails"
     },
     {
       "rank": 56,
@@ -346,15 +346,15 @@
     },
     {
       "rank": 58,
-      "universeId": 8172250815,
-      "placeId": 128828638194450,
-      "name": "[UPD 1 🦃] STAND OUT"
-    },
-    {
-      "rank": 59,
       "universeId": 7671049560,
       "placeId": 76558904092080,
       "name": "The Forge [SKILLS]"
+    },
+    {
+      "rank": 59,
+      "universeId": 8172250815,
+      "placeId": 128828638194450,
+      "name": "[UPD 1 🦃] STAND OUT"
     },
     {
       "rank": 60,
@@ -412,21 +412,21 @@
     },
     {
       "rank": 69,
-      "universeId": 10774725421,
-      "placeId": 98272441761103,
-      "name": "🌎 In This World"
-    },
-    {
-      "rank": 70,
       "universeId": 1176784616,
       "placeId": 3260590327,
       "name": "Tower Defense Simulator"
     },
     {
-      "rank": 71,
+      "rank": 70,
       "universeId": 2440500124,
       "placeId": 6516141723,
       "name": "DOORS 👁️"
+    },
+    {
+      "rank": 71,
+      "universeId": 10774725421,
+      "placeId": 98272441761103,
+      "name": "🌎 In This World"
     },
     {
       "rank": 72,
@@ -436,27 +436,27 @@
     },
     {
       "rank": 73,
-      "universeId": 7436755782,
-      "placeId": 126884695634066,
-      "name": "[📜] Grow a Garden 🌶️"
+      "universeId": 184199275,
+      "placeId": 2338325648,
+      "name": "[🍗EVENT] NFL Universe Football"
     },
     {
       "rank": 74,
-      "universeId": 7554119808,
-      "placeId": 75387700043737,
-      "name": "🛍️ My Avatar!"
-    },
-    {
-      "rank": 75,
       "universeId": 10769634720,
       "placeId": 75815532269840,
       "name": "PINKIE PROMISE [CH 2]"
     },
     {
+      "rank": 75,
+      "universeId": 7554119808,
+      "placeId": 75387700043737,
+      "name": "🛍️ My Avatar!"
+    },
+    {
       "rank": 76,
-      "universeId": 184199275,
-      "placeId": 2338325648,
-      "name": "[🍗EVENT] NFL Universe Football"
+      "universeId": 7436755782,
+      "placeId": 126884695634066,
+      "name": "[📜] Grow a Garden 🌶️"
     },
     {
       "rank": 77,
@@ -472,21 +472,21 @@
     },
     {
       "rank": 79,
-      "universeId": 10770703729,
-      "placeId": 129382295065915,
-      "name": "🎃 KRN: Crosshair"
-    },
-    {
-      "rank": 80,
       "universeId": 10774254581,
       "placeId": 104950695908342,
       "name": "[🚇] Find The Anomaly"
     },
     {
-      "rank": 81,
+      "rank": 80,
       "universeId": 10769671316,
       "placeId": 77900175935766,
       "name": "🦃 Survive Your Ideas"
+    },
+    {
+      "rank": 81,
+      "universeId": 10770703729,
+      "placeId": 129382295065915,
+      "name": "🎃 KRN: Crosshair"
     },
     {
       "rank": 82,
@@ -508,27 +508,27 @@
     },
     {
       "rank": 85,
-      "universeId": 10638886777,
-      "placeId": 80959592833753,
-      "name": "[🦃] 🧈 Stack A Butter Squishy [ASMR]"
-    },
-    {
-      "rank": 86,
       "universeId": 9796898051,
       "placeId": 101906032112547,
       "name": "[🦃] Drill to Earth’s Core 🌎"
     },
     {
-      "rank": 87,
+      "rank": 86,
       "universeId": 2936053166,
       "placeId": 7554888362,
       "name": "[🦑] Squid Game X"
     },
     {
+      "rank": 87,
+      "universeId": 10774769300,
+      "placeId": 92700843475315,
+      "name": "[EVENT] River Hunter"
+    },
+    {
       "rank": 88,
-      "universeId": 10772854892,
-      "placeId": 79122499196822,
-      "name": "[2x WEEKEND] Omega Evolution"
+      "universeId": 10638886777,
+      "placeId": 80959592833753,
+      "name": "[🦃] 🧈 Stack A Butter Squishy [ASMR]"
     },
     {
       "rank": 89,
@@ -538,33 +538,33 @@
     },
     {
       "rank": 90,
+      "universeId": 10772854892,
+      "placeId": 79122499196822,
+      "name": "[2x WEEKEND] Omega Evolution"
+    },
+    {
+      "rank": 91,
       "universeId": 10771533429,
       "placeId": 93349291960708,
       "name": "Stay the Night"
     },
     {
-      "rank": 91,
+      "rank": 92,
       "universeId": 10775759810,
       "placeId": 131424283721618,
       "name": "Cast For Fish!"
     },
     {
-      "rank": 92,
-      "universeId": 10769420234,
-      "placeId": 81688312343760,
-      "name": "MOUSE 🎄"
-    },
-    {
       "rank": 93,
-      "universeId": 10774769300,
-      "placeId": 92700843475315,
-      "name": "[EVENT] River Hunter"
-    },
-    {
-      "rank": 94,
       "universeId": 6325068386,
       "placeId": 18668065416,
       "name": "[OG BLR] Blue Lock: Rivals"
+    },
+    {
+      "rank": 94,
+      "universeId": 10769420234,
+      "placeId": 81688312343760,
+      "name": "MOUSE 🎄"
     },
     {
       "rank": 95,
@@ -574,15 +574,15 @@
     },
     {
       "rank": 96,
-      "universeId": 10775599302,
-      "placeId": 96040168895349,
-      "name": "Draw Your Cart!"
-    },
-    {
-      "rank": 97,
       "universeId": 10148749921,
       "placeId": 78515283254292,
       "name": "Animal Hospital (Anomaly) 🧪"
+    },
+    {
+      "rank": 97,
+      "universeId": 10775599302,
+      "placeId": 96040168895349,
+      "name": "Draw Your Cart!"
     },
     {
       "rank": 98,
