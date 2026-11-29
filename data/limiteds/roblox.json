@@ -311,6 +311,18 @@
     "totalQuantity": 3907,
     "lowestResale": 8900
   },
+  "152980504": {
+    "id": 152980504,
+    "name": "Aqua Fabergé Egg of Never-ending Winter",
+    "type": "Hat",
+    "created": "2014-04-11T04:54:20.26Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 0,
+    "remaining": 0,
+    "totalQuantity": 20638,
+    "lowestResale": 535
+  },
   "152980562": {
     "id": 152980562,
     "name": "Elegant Fabergé Egg of Fancy Times",
@@ -1053,7 +1065,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 2003,
-    "lowestResale": 9272
+    "lowestResale": 9270
   },
   "158069180": {
     "id": 158069180,
@@ -1665,7 +1677,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 190711,
-    "lowestResale": 399
+    "lowestResale": 400
   },
   "175134718": {
     "id": 175134718,
@@ -2601,7 +2613,7 @@
     "price": 101,
     "remaining": 0,
     "totalQuantity": 3483,
-    "lowestResale": 19300
+    "lowestResale": 19500
   },
   "225921650": {
     "id": 225921650,
@@ -3165,7 +3177,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 3641,
-    "lowestResale": 14675
+    "lowestResale": 14000
   },
   "253153907": {
     "id": 253153907,
@@ -6117,7 +6129,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 1230,
-    "lowestResale": 7335
+    "lowestResale": 7334
   },
   "583635712": {
     "id": 583635712,
@@ -6213,7 +6225,7 @@
     "price": 50,
     "remaining": 0,
     "totalQuantity": 10006,
-    "lowestResale": 1900
+    "lowestResale": 1988
   },
   "689381514": {
     "id": 689381514,
@@ -6993,7 +7005,7 @@
     "price": 50,
     "remaining": 0,
     "totalQuantity": 27845,
-    "lowestResale": 680
+    "lowestResale": 681
   },
   "1241223847": {
     "id": 1241223847,
@@ -7257,7 +7269,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1938161,
-    "lowestResale": 256
+    "lowestResale": 255
   },
   "1560601706": {
     "id": 1560601706,
@@ -7377,7 +7389,7 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 518280,
-    "lowestResale": 1399
+    "lowestResale": 1489
   },
   "1645055518": {
     "id": 1645055518,
@@ -7893,7 +7905,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 5239277,
-    "lowestResale": 250
+    "lowestResale": 260
   },
   "2528067691": {
     "id": 2528067691,
@@ -8361,7 +8373,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3142552,
-    "lowestResale": 400
+    "lowestResale": 408
   },
   "3798248888": {
     "id": 3798248888,
@@ -8385,7 +8397,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2891760,
-    "lowestResale": 250
+    "lowestResale": 258
   },
   "4255053867": {
     "id": 4255053867,
@@ -8925,7 +8937,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 73124,
-    "lowestResale": 10000
+    "lowestResale": 9999
   },
   "11123556756": {
     "id": 11123556756,
@@ -9297,7 +9309,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 23799,
-    "lowestResale": 733
+    "lowestResale": 732
   },
   "12279887415": {
     "id": 12279887415,
@@ -9427,7 +9439,7 @@
     "kind": "Collectible",
     "onSale": true,
     "price": 105,
-    "remaining": 9469563,
+    "remaining": 9469560,
     "totalQuantity": 10000000,
     "lowestResale": 105
   },
@@ -9466,18 +9478,6 @@
     "remaining": 0,
     "totalQuantity": 186015,
     "lowestResale": 3200
-  },
-  "13241836994": {
-    "id": 13241836994,
-    "name": "Verdant Crown",
-    "type": "Hat",
-    "created": "2023-04-24T17:32:01.257Z",
-    "kind": "LimitedUnique",
-    "onSale": false,
-    "price": 0,
-    "remaining": 0,
-    "totalQuantity": 1203707,
-    "lowestResale": 3499
   },
   "133968423526059": {
     "id": 133968423526059,
@@ -9645,7 +9645,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1246054,
-    "lowestResale": 1900
+    "lowestResale": 1880
   },
   "148231230019774": {
     "id": 148231230019774,
@@ -9693,7 +9693,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 25567,
-    "lowestResale": 14998
+    "lowestResale": 10000
   },
   "151293515880748": {
     "id": 151293515880748,
@@ -11073,7 +11073,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 31161,
-    "lowestResale": 400
+    "lowestResale": 380
   },
   "6807134749": {
     "id": 6807134749,
@@ -11757,7 +11757,7 @@
     "price": 900,
     "remaining": 0,
     "totalQuantity": 2917,
-    "lowestResale": 911
+    "lowestResale": 909
   },
   "8853111709": {
     "id": 8853111709,
