@@ -311,6 +311,18 @@
     "totalQuantity": 3907,
     "lowestResale": 8900
   },
+  "152980504": {
+    "id": 152980504,
+    "name": "Aqua Fabergé Egg of Never-ending Winter",
+    "type": "Hat",
+    "created": "2014-04-11T04:54:20.26Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 0,
+    "remaining": 0,
+    "totalQuantity": 20638,
+    "lowestResale": 535
+  },
   "152980562": {
     "id": 152980562,
     "name": "Elegant Fabergé Egg of Fancy Times",
@@ -597,7 +609,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 29277,
-    "lowestResale": 366
+    "lowestResale": 367
   },
   "153563617": {
     "id": 153563617,
@@ -621,7 +633,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 26559,
-    "lowestResale": 400
+    "lowestResale": 530
   },
   "153563710": {
     "id": 153563710,
@@ -1053,7 +1065,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 2003,
-    "lowestResale": 9296
+    "lowestResale": 9295
   },
   "158069180": {
     "id": 158069180,
@@ -1509,7 +1521,7 @@
     "price": 2000,
     "remaining": 0,
     "totalQuantity": 2590,
-    "lowestResale": 60000
+    "lowestResale": 59999
   },
   "169602010": {
     "id": 169602010,
@@ -4257,7 +4269,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 164669,
-    "lowestResale": 548
+    "lowestResale": 549
   },
   "332747438": {
     "id": 332747438,
@@ -5985,7 +5997,7 @@
     "price": 95,
     "remaining": 0,
     "totalQuantity": 44280,
-    "lowestResale": 5900
+    "lowestResale": 5286
   },
   "567531362": {
     "id": 567531362,
@@ -6117,7 +6129,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 1230,
-    "lowestResale": 7357
+    "lowestResale": 7356
   },
   "583635712": {
     "id": 583635712,
@@ -7065,7 +7077,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 4219,
-    "lowestResale": 5691
+    "lowestResale": 5690
   },
   "1340199684": {
     "id": 1340199684,
@@ -7113,7 +7125,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 2687,
-    "lowestResale": 2110
+    "lowestResale": 2648
   },
   "1402433072": {
     "id": 1402433072,
@@ -7257,7 +7269,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1938161,
-    "lowestResale": 252
+    "lowestResale": 254
   },
   "1560601706": {
     "id": 1560601706,
@@ -7869,7 +7881,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1263781,
-    "lowestResale": 258
+    "lowestResale": 257
   },
   "2470988571": {
     "id": 2470988571,
@@ -7893,7 +7905,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 5239277,
-    "lowestResale": 210
+    "lowestResale": 268
   },
   "2528067691": {
     "id": 2528067691,
@@ -8325,7 +8337,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 6467908,
-    "lowestResale": 264
+    "lowestResale": 250
   },
   "3798231832": {
     "id": 3798231832,
@@ -8349,7 +8361,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4120993,
-    "lowestResale": 251
+    "lowestResale": 250
   },
   "3798243238": {
     "id": 3798243238,
@@ -8445,7 +8457,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 167117,
-    "lowestResale": 11000
+    "lowestResale": 11450
   },
   "10159617728": {
     "id": 10159617728,
@@ -8757,7 +8769,7 @@
     "price": 75,
     "remaining": 0,
     "totalQuantity": 20052,
-    "lowestResale": 45000
+    "lowestResale": 47398
   },
   "10714092124": {
     "id": 10714092124,
@@ -8925,7 +8937,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 73124,
-    "lowestResale": 10499
+    "lowestResale": 10400
   },
   "11123556756": {
     "id": 11123556756,
@@ -9427,7 +9439,7 @@
     "kind": "Collectible",
     "onSale": true,
     "price": 105,
-    "remaining": 9469641,
+    "remaining": 9469638,
     "totalQuantity": 10000000,
     "lowestResale": 105
   },
@@ -9645,7 +9657,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1246054,
-    "lowestResale": 2000
+    "lowestResale": 2200
   },
   "148231230019774": {
     "id": 148231230019774,
@@ -9669,7 +9681,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 18909,
-    "lowestResale": 3998
+    "lowestResale": 3980
   },
   "149363664010741": {
     "id": 149363664010741,
@@ -9729,7 +9741,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1591273,
-    "lowestResale": 749
+    "lowestResale": 699
   },
   "157682378774406": {
     "id": 157682378774406,
@@ -9801,7 +9813,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 140083,
-    "lowestResale": 1998
+    "lowestResale": 2100
   },
   "161273774968765": {
     "id": 161273774968765,
@@ -9813,7 +9825,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 25006,
-    "lowestResale": 4099
+    "lowestResale": 3000
   },
   "163046677043335": {
     "id": 163046677043335,
@@ -10029,7 +10041,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1526149,
-    "lowestResale": 1700
+    "lowestResale": 1699
   },
   "17756304457": {
     "id": 17756304457,
@@ -10233,7 +10245,7 @@
     "price": 75,
     "remaining": 0,
     "totalQuantity": 20035,
-    "lowestResale": 13400
+    "lowestResale": 0
   },
   "213959782500994": {
     "id": 213959782500994,
@@ -10665,7 +10677,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2015512,
-    "lowestResale": 210
+    "lowestResale": 259
   },
   "4771632715": {
     "id": 4771632715,
@@ -10677,7 +10689,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2137963,
-    "lowestResale": 262
+    "lowestResale": 261
   },
   "4771699155": {
     "id": 4771699155,
@@ -10725,19 +10737,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2426313,
-    "lowestResale": 257
-  },
-  "4773591735": {
-    "id": 4773591735,
-    "name": "Saber Boss Egg",
-    "type": "Hat",
-    "created": "2020-03-12T23:05:23.167Z",
-    "kind": "Limited",
-    "onSale": false,
-    "price": 0,
-    "remaining": 0,
-    "totalQuantity": 2589521,
-    "lowestResale": 252
+    "lowestResale": 256
   },
   "4786869155": {
     "id": 4786869155,
@@ -10761,7 +10761,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2254939,
-    "lowestResale": 205
+    "lowestResale": 248
   },
   "4786883113": {
     "id": 4786883113,
@@ -11493,7 +11493,7 @@
     "price": 200,
     "remaining": 1,
     "totalQuantity": 27288,
-    "lowestResale": 545
+    "lowestResale": 499
   },
   "85157065680913": {
     "id": 85157065680913,
@@ -11565,7 +11565,7 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 9937,
-    "lowestResale": 2073
+    "lowestResale": 2072
   },
   "8769478056": {
     "id": 8769478056,
@@ -11793,7 +11793,7 @@
     "price": 700,
     "remaining": 0,
     "totalQuantity": 3587,
-    "lowestResale": 1035
+    "lowestResale": 1049
   },
   "9063024415": {
     "id": 9063024415,
