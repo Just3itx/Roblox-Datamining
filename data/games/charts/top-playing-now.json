@@ -52,21 +52,21 @@
     },
     {
       "rank": 9,
+      "universeId": 3317771874,
+      "placeId": 8737899170,
+      "name": "🧸 [SQUISHY] Pet Simulator 99! 🍡"
+    },
+    {
+      "rank": 10,
       "universeId": 3508322461,
       "placeId": 9391468976,
       "name": "[🎃] Jujutsu Shenanigans"
     },
     {
-      "rank": 10,
+      "rank": 11,
       "universeId": 10773618503,
       "placeId": 101277003916102,
       "name": "Hyper Realistic Ragdoll"
-    },
-    {
-      "rank": 11,
-      "universeId": 3317771874,
-      "placeId": 8737899170,
-      "name": "🧸 [SQUISHY] Pet Simulator 99! 🍡"
     },
     {
       "rank": 12,
@@ -76,15 +76,15 @@
     },
     {
       "rank": 13,
-      "universeId": 7660436108,
-      "placeId": 107573139811370,
-      "name": "[🦃] Anime Crusaders X"
-    },
-    {
-      "rank": 14,
       "universeId": 6701277882,
       "placeId": 121864768012064,
       "name": "[NOW] Fish It! 🐟"
+    },
+    {
+      "rank": 14,
+      "universeId": 7660436108,
+      "placeId": 107573139811370,
+      "name": "[🦃] Anime Crusaders X"
     },
     {
       "rank": 15,
@@ -148,21 +148,21 @@
     },
     {
       "rank": 25,
+      "universeId": 10777355901,
+      "placeId": 101616003958148,
+      "name": "One Block Horrors But Gun"
+    },
+    {
+      "rank": 26,
       "universeId": 10777305926,
       "placeId": 78203199643918,
       "name": "untitled monkey game"
     },
     {
-      "rank": 26,
+      "rank": 27,
       "universeId": 10770730129,
       "placeId": 106931373443671,
       "name": "Ragdoll Soccer"
-    },
-    {
-      "rank": 27,
-      "universeId": 10777355901,
-      "placeId": 101616003958148,
-      "name": "One Block Horrors But Gun"
     },
     {
       "rank": 28,
@@ -184,21 +184,21 @@
     },
     {
       "rank": 31,
+      "universeId": 601130232,
+      "placeId": 1537690962,
+      "name": "Bee Swarm Simulator"
+    },
+    {
+      "rank": 32,
       "universeId": 10775182046,
       "placeId": 129081220403721,
       "name": "Throw a Seed"
     },
     {
-      "rank": 32,
+      "rank": 33,
       "universeId": 7709344486,
       "placeId": 109983668079237,
       "name": "Steal a Brainrot"
-    },
-    {
-      "rank": 33,
-      "universeId": 601130232,
-      "placeId": 1537690962,
-      "name": "Bee Swarm Simulator"
     },
     {
       "rank": 34,
@@ -208,15 +208,15 @@
     },
     {
       "rank": 35,
-      "universeId": 10765288803,
-      "placeId": 114326934417838,
-      "name": "Break and Steal an Egg"
-    },
-    {
-      "rank": 36,
       "universeId": 3647333358,
       "placeId": 9872472334,
       "name": "[💰] Evade"
+    },
+    {
+      "rank": 36,
+      "universeId": 10765288803,
+      "placeId": 114326934417838,
+      "name": "Break and Steal an Egg"
     },
     {
       "rank": 37,
@@ -262,15 +262,15 @@
     },
     {
       "rank": 44,
-      "universeId": 1202096104,
-      "placeId": 3351674303,
-      "name": "Driving Empire [✨PORSCHE LIMITED ✨]"
-    },
-    {
-      "rank": 45,
       "universeId": 10774303559,
       "placeId": 107192230357786,
       "name": "Fish for Secret Animals!"
+    },
+    {
+      "rank": 45,
+      "universeId": 1202096104,
+      "placeId": 3351674303,
+      "name": "Driving Empire [✨PORSCHE LIMITED ✨]"
     },
     {
       "rank": 46,
@@ -280,69 +280,69 @@
     },
     {
       "rank": 47,
-      "universeId": 8178086002,
-      "placeId": 117713779364528,
-      "name": "[UPD] Lethal Ape Experience"
-    },
-    {
-      "rank": 48,
-      "universeId": 10774071683,
-      "placeId": 90296841634441,
-      "name": "[🐟] Fish For Sea Animals"
-    },
-    {
-      "rank": 49,
       "universeId": 2619619496,
       "placeId": 6872265039,
       "name": "[🦃Cornucopia] BedWars"
     },
     {
-      "rank": 50,
+      "rank": 48,
+      "universeId": 8178086002,
+      "placeId": 117713779364528,
+      "name": "[UPD] Lethal Ape Experience"
+    },
+    {
+      "rank": 49,
       "universeId": 10772066587,
       "placeId": 91246277860636,
       "name": "NIGHT WITH OPAH"
     },
     {
-      "rank": 51,
+      "rank": 50,
       "universeId": 2668101271,
       "placeId": 6961824067,
       "name": "Fling Things and People"
     },
     {
-      "rank": 52,
-      "universeId": 10773149360,
-      "placeId": 73547227876007,
-      "name": "Half Punch"
+      "rank": 51,
+      "universeId": 10774071683,
+      "placeId": 90296841634441,
+      "name": "[🐟] Fish For Sea Animals"
     },
     {
-      "rank": 53,
+      "rank": 52,
       "universeId": 7018190066,
       "placeId": 116495829188952,
       "name": "Dead Rails"
     },
     {
+      "rank": 53,
+      "universeId": 10773149360,
+      "placeId": 73547227876007,
+      "name": "Half Punch"
+    },
+    {
       "rank": 54,
-      "universeId": 8172250815,
-      "placeId": 128828638194450,
-      "name": "[UPD 1 🦃] STAND OUT"
+      "universeId": 10764627709,
+      "placeId": 107535308163741,
+      "name": "Huss Valley [TEAMS]"
     },
     {
       "rank": 55,
-      "universeId": 10629695169,
-      "placeId": 72858262610964,
-      "name": "🤠 Tap Simulator REBORN"
-    },
-    {
-      "rank": 56,
       "universeId": 88070565,
       "placeId": 185655149,
       "name": "[❄️] Welcome to Bloxburg"
     },
     {
+      "rank": 56,
+      "universeId": 10629695169,
+      "placeId": 72858262610964,
+      "name": "🤠 Tap Simulator REBORN"
+    },
+    {
       "rank": 57,
-      "universeId": 10764627709,
-      "placeId": 107535308163741,
-      "name": "Huss Valley [TEAMS]"
+      "universeId": 8172250815,
+      "placeId": 128828638194450,
+      "name": "[UPD 1 🦃] STAND OUT"
     },
     {
       "rank": 58,
@@ -370,45 +370,45 @@
     },
     {
       "rank": 62,
-      "universeId": 1831550657,
-      "placeId": 5233782396,
-      "name": "🦖 Creatures of Sonaria ✨ Survive Kaiju Animals"
-    },
-    {
-      "rank": 63,
       "universeId": 10774725421,
       "placeId": 98272441761103,
       "name": "🌎 In This World"
     },
     {
+      "rank": 63,
+      "universeId": 1831550657,
+      "placeId": 5233782396,
+      "name": "🦖 Creatures of Sonaria ✨ Survive Kaiju Animals"
+    },
+    {
       "rank": 64,
-      "universeId": 10770703729,
-      "placeId": 129382295065915,
-      "name": "🎃 KRN: Crosshair"
-    },
-    {
-      "rank": 65,
-      "universeId": 10701622575,
-      "placeId": 133151378618377,
-      "name": "Steal an Anime Pack"
-    },
-    {
-      "rank": 66,
-      "universeId": 2440500124,
-      "placeId": 6516141723,
-      "name": "DOORS 👁️"
-    },
-    {
-      "rank": 67,
       "universeId": 9167377564,
       "placeId": 70411440483149,
       "name": "100 Days at Sea"
     },
     {
+      "rank": 65,
+      "universeId": 10770703729,
+      "placeId": 129382295065915,
+      "name": "🎃 KRN: Crosshair"
+    },
+    {
+      "rank": 66,
+      "universeId": 10701622575,
+      "placeId": 133151378618377,
+      "name": "Steal an Anime Pack"
+    },
+    {
+      "rank": 67,
+      "universeId": 2440500124,
+      "placeId": 6516141723,
+      "name": "DOORS 👁️"
+    },
+    {
       "rank": 68,
-      "universeId": 10776408857,
-      "placeId": 120413462077800,
-      "name": "Steal with Spider Arms🕷️"
+      "universeId": 10774497765,
+      "placeId": 135753683017288,
+      "name": "[👹W2] Throw a Friend for Monsters"
     },
     {
       "rank": 69,
@@ -418,45 +418,45 @@
     },
     {
       "rank": 70,
-      "universeId": 10774497765,
-      "placeId": 135753683017288,
-      "name": "[👹W2] Throw a Friend for Monsters"
-    },
-    {
-      "rank": 71,
       "universeId": 7554119808,
       "placeId": 75387700043737,
       "name": "🛍️ My Avatar!"
     },
     {
-      "rank": 72,
-      "universeId": 1176784616,
-      "placeId": 3260590327,
-      "name": "Tower Defense Simulator"
+      "rank": 71,
+      "universeId": 10776408857,
+      "placeId": 120413462077800,
+      "name": "Steal with Spider Arms🕷️"
     },
     {
-      "rank": 73,
+      "rank": 72,
       "universeId": 9469309118,
       "placeId": 113450637321433,
       "name": "Build a Bakery 🥐"
     },
     {
-      "rank": 74,
-      "universeId": 10769671316,
-      "placeId": 77900175935766,
-      "name": "🦃 Survive Your Ideas"
+      "rank": 73,
+      "universeId": 1176784616,
+      "placeId": 3260590327,
+      "name": "Tower Defense Simulator"
     },
     {
-      "rank": 75,
+      "rank": 74,
       "universeId": 10769634720,
       "placeId": 75815532269840,
       "name": "PINKIE PROMISE [CH 2]"
     },
     {
-      "rank": 76,
+      "rank": 75,
       "universeId": 10769941703,
       "placeId": 134117451433332,
       "name": "13 Days to Escape [ALPHA]"
+    },
+    {
+      "rank": 76,
+      "universeId": 10769671316,
+      "placeId": 77900175935766,
+      "name": "🦃 Survive Your Ideas"
     },
     {
       "rank": 77,
@@ -472,27 +472,27 @@
     },
     {
       "rank": 79,
-      "universeId": 10769420234,
-      "placeId": 81688312343760,
-      "name": "MOUSE 🎄"
-    },
-    {
-      "rank": 80,
       "universeId": 184199275,
       "placeId": 2338325648,
       "name": "[🍗EVENT] NFL Universe Football"
     },
     {
-      "rank": 81,
-      "universeId": 5995470825,
-      "placeId": 17516596118,
-      "name": "[🔥THANKSGIVING] Hypershot"
+      "rank": 80,
+      "universeId": 10769420234,
+      "placeId": 81688312343760,
+      "name": "MOUSE 🎄"
     },
     {
-      "rank": 82,
+      "rank": 81,
       "universeId": 10733617110,
       "placeId": 93660722909304,
       "name": "[BE THE MONSTER] Fatal Baboons"
+    },
+    {
+      "rank": 82,
+      "universeId": 5995470825,
+      "placeId": 17516596118,
+      "name": "[🔥THANKSGIVING] Hypershot"
     },
     {
       "rank": 83,
@@ -502,27 +502,27 @@
     },
     {
       "rank": 84,
-      "universeId": 10771533429,
-      "placeId": 93349291960708,
-      "name": "Stay the Night"
+      "universeId": 2936053166,
+      "placeId": 7554888362,
+      "name": "[🦑] Squid Game X"
     },
     {
       "rank": 85,
-      "universeId": 10773971368,
-      "placeId": 129516203408961,
-      "name": "[💈] Barber Empire"
-    },
-    {
-      "rank": 86,
       "universeId": 10775599302,
       "placeId": 96040168895349,
       "name": "Draw Your Cart!"
     },
     {
+      "rank": 86,
+      "universeId": 10773971368,
+      "placeId": 129516203408961,
+      "name": "[💈] Barber Empire"
+    },
+    {
       "rank": 87,
-      "universeId": 2936053166,
-      "placeId": 7554888362,
-      "name": "[🦑] Squid Game X"
+      "universeId": 10771533429,
+      "placeId": 93349291960708,
+      "name": "Stay the Night"
     },
     {
       "rank": 88,
@@ -532,27 +532,27 @@
     },
     {
       "rank": 89,
+      "universeId": 10772854892,
+      "placeId": 79122499196822,
+      "name": "[2x WEEKEND] Omega Evolution"
+    },
+    {
+      "rank": 90,
+      "universeId": 10774254581,
+      "placeId": 104950695908342,
+      "name": "[🚇] Find The Anomaly"
+    },
+    {
+      "rank": 91,
       "universeId": 6325068386,
       "placeId": 18668065416,
       "name": "[OG BLR] Blue Lock: Rivals"
     },
     {
-      "rank": 90,
-      "universeId": 10638886777,
-      "placeId": 80959592833753,
-      "name": "[🦃] 🧈 Stack A Butter Squishy [ASMR]"
-    },
-    {
-      "rank": 91,
-      "universeId": 10767012496,
-      "placeId": 101880234193261,
-      "name": "Turbo Soccer ⚽ [Season 1]"
-    },
-    {
       "rank": 92,
-      "universeId": 10772854892,
-      "placeId": 79122499196822,
-      "name": "[2x WEEKEND] Omega Evolution"
+      "universeId": 4342047058,
+      "placeId": 12334109280,
+      "name": "[UPDATE] Guts & Blackpowder"
     },
     {
       "rank": 93,
@@ -562,33 +562,33 @@
     },
     {
       "rank": 94,
-      "universeId": 10774254581,
-      "placeId": 104950695908342,
-      "name": "[🚇] Find The Anomaly"
+      "universeId": 10767012496,
+      "placeId": 101880234193261,
+      "name": "Turbo Soccer ⚽ [Season 1]"
     },
     {
       "rank": 95,
-      "universeId": 4342047058,
-      "placeId": 12334109280,
-      "name": "[UPDATE] Guts & Blackpowder"
-    },
-    {
-      "rank": 96,
       "universeId": 10771881861,
       "placeId": 108901361810209,
       "name": "[LION🦁] FERAL 🐺 Animal Survival"
     },
     {
-      "rank": 97,
-      "universeId": 9584852943,
-      "placeId": 95082159892680,
-      "name": "X100| +1 Speed Keyboard Escape | Candy & Chocolate"
+      "rank": 96,
+      "universeId": 10638886777,
+      "placeId": 80959592833753,
+      "name": "[🦃] 🧈 Stack A Butter Squishy [ASMR]"
     },
     {
-      "rank": 98,
+      "rank": 97,
       "universeId": 10775759810,
       "placeId": 131424283721618,
       "name": "Cast For Fish!"
+    },
+    {
+      "rank": 98,
+      "universeId": 10148749921,
+      "placeId": 78515283254292,
+      "name": "Animal Hospital (Anomaly) 🧪"
     }
   ]
 }
