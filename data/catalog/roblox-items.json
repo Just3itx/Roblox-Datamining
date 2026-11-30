@@ -9,6 +9,18 @@
     "created": "2026-11-11T18:10:17.536Z"
   },
   {
+    "id": 84271337813105,
+    "itemType": "Asset",
+    "type": "Hat",
+    "name": "Ghostly Pumpkin Head",
+    "price": "R$ 310,000",
+    "restrictions": [
+      "LimitedUnique"
+    ],
+    "quantity": 310,
+    "created": "2026-10-21T21:47:22.478Z"
+  },
+  {
     "id": 93762663362787,
     "itemType": "Asset",
     "type": "Hat",
