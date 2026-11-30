@@ -21,7 +21,7 @@
     "price": 2424,
     "remaining": 0,
     "totalQuantity": 56574,
-    "lowestResale": 30000
+    "lowestResale": 29998
   },
   "1098282": {
     "id": 1098282,
@@ -311,18 +311,6 @@
     "totalQuantity": 3907,
     "lowestResale": 8250
   },
-  "152980562": {
-    "id": 152980562,
-    "name": "Elegant Fabergé Egg of Fancy Times",
-    "type": "Hat",
-    "created": "2014-04-11T04:55:44.093Z",
-    "kind": "Limited",
-    "onSale": false,
-    "price": 0,
-    "remaining": 0,
-    "totalQuantity": 23558,
-    "lowestResale": 497
-  },
   "152980589": {
     "id": 152980589,
     "name": "Bellegg",
@@ -381,7 +369,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 64387,
-    "lowestResale": 293
+    "lowestResale": 294
   },
   "152980754": {
     "id": 152980754,
@@ -3501,7 +3489,7 @@
     "price": 350,
     "remaining": 0,
     "totalQuantity": 1200,
-    "lowestResale": 2977
+    "lowestResale": 2976
   },
   "286511038": {
     "id": 286511038,
@@ -3633,7 +3621,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 4032,
-    "lowestResale": 88998
+    "lowestResale": 88990
   },
   "292970740": {
     "id": 292970740,
@@ -4605,7 +4593,7 @@
     "price": 76,
     "remaining": 0,
     "totalQuantity": 1779,
-    "lowestResale": 2811
+    "lowestResale": 2810
   },
   "362082707": {
     "id": 362082707,
@@ -5361,7 +5349,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 719,
-    "lowestResale": 5755
+    "lowestResale": 5753
   },
   "477858669": {
     "id": 477858669,
@@ -5769,7 +5757,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 2143,
-    "lowestResale": 2998
+    "lowestResale": 2997
   },
   "553726283": {
     "id": 553726283,
@@ -6753,7 +6741,7 @@
     "price": 2000,
     "remaining": 0,
     "totalQuantity": 552,
-    "lowestResale": 9385
+    "lowestResale": 9384
   },
   "1191112079": {
     "id": 1191112079,
@@ -6945,7 +6933,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 339861,
-    "lowestResale": 632
+    "lowestResale": 630
   },
   "1230409188": {
     "id": 1230409188,
@@ -7101,7 +7089,7 @@
     "price": 200,
     "remaining": 0,
     "totalQuantity": 8590,
-    "lowestResale": 946
+    "lowestResale": 997
   },
   "1402319378": {
     "id": 1402319378,
@@ -8385,7 +8373,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2891760,
-    "lowestResale": 269
+    "lowestResale": 273
   },
   "4255053867": {
     "id": 4255053867,
@@ -8421,7 +8409,7 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 251516,
-    "lowestResale": 38475
+    "lowestResale": 38449
   },
   "10159606132": {
     "id": 10159606132,
@@ -8445,7 +8433,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 167117,
-    "lowestResale": 11000
+    "lowestResale": 10999
   },
   "10159617728": {
     "id": 10159617728,
@@ -8901,7 +8889,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 405535,
-    "lowestResale": 729
+    "lowestResale": 749
   },
   "10999681015": {
     "id": 10999681015,
@@ -9427,7 +9415,7 @@
     "kind": "Collectible",
     "onSale": true,
     "price": 105,
-    "remaining": 9469122,
+    "remaining": 9469120,
     "totalQuantity": 10000000,
     "lowestResale": 105
   },
@@ -9465,7 +9453,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 186015,
-    "lowestResale": 3650
+    "lowestResale": 3700
   },
   "13241836994": {
     "id": 13241836994,
@@ -9477,7 +9465,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1203707,
-    "lowestResale": 3600
+    "lowestResale": 3700
   },
   "133968423526059": {
     "id": 133968423526059,
@@ -9693,7 +9681,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 25567,
-    "lowestResale": 14000
+    "lowestResale": 14500
   },
   "151293515880748": {
     "id": 151293515880748,
@@ -9729,7 +9717,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1591273,
-    "lowestResale": 790
+    "lowestResale": 694
   },
   "157682378774406": {
     "id": 157682378774406,
@@ -10029,7 +10017,19 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1526149,
-    "lowestResale": 1973
+    "lowestResale": 1975
+  },
+  "17756304457": {
+    "id": 17756304457,
+    "name": "Flaming Pink Horned Helmet",
+    "type": "Hat",
+    "created": "2024-06-06T17:54:17.72Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 0,
+    "remaining": 0,
+    "totalQuantity": 388226,
+    "lowestResale": 5200
   },
   "180840496952935": {
     "id": 180840496952935,
@@ -10473,7 +10473,7 @@
     "price": 50,
     "remaining": 0,
     "totalQuantity": 2505,
-    "lowestResale": 32000
+    "lowestResale": 31999
   },
   "3404964728936": {
     "id": 3404964728936,
@@ -10485,7 +10485,7 @@
     "price": 1024,
     "remaining": 0,
     "totalQuantity": 1173,
-    "lowestResale": 18280
+    "lowestResale": 18279
   },
   "37386908552638": {
     "id": 37386908552638,
@@ -10689,7 +10689,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4525697,
-    "lowestResale": 278
+    "lowestResale": 279
   },
   "4773579034": {
     "id": 4773579034,
@@ -11025,7 +11025,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 74962,
-    "lowestResale": 342
+    "lowestResale": 341
   },
   "6803412842": {
     "id": 6803412842,
@@ -11433,7 +11433,7 @@
     "price": 750,
     "remaining": 0,
     "totalQuantity": 2680,
-    "lowestResale": 18967
+    "lowestResale": 18965
   },
   "82601882965079": {
     "id": 82601882965079,
@@ -11493,7 +11493,7 @@
     "price": 310000,
     "remaining": 0,
     "totalQuantity": 310,
-    "lowestResale": 1230000
+    "lowestResale": 1199997
   },
   "85157065680913": {
     "id": 85157065680913,
@@ -11625,7 +11625,7 @@
     "price": 5000,
     "remaining": 0,
     "totalQuantity": 1899,
-    "lowestResale": 5276
+    "lowestResale": 5274
   },
   "87983592197138": {
     "id": 87983592197138,
@@ -11889,7 +11889,7 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 34348,
-    "lowestResale": 334
+    "lowestResale": 333
   },
   "9838284017": {
     "id": 9838284017,
