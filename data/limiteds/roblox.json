@@ -311,18 +311,6 @@
     "totalQuantity": 3907,
     "lowestResale": 8250
   },
-  "152980589": {
-    "id": 152980589,
-    "name": "Bellegg",
-    "type": "Hat",
-    "created": "2014-04-11T04:56:18.55Z",
-    "kind": "Limited",
-    "onSale": false,
-    "price": 0,
-    "remaining": 0,
-    "totalQuantity": 60955,
-    "lowestResale": 302
-  },
   "152980606": {
     "id": 152980606,
     "name": "Egg of Partnership",
@@ -1173,7 +1161,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 21293,
-    "lowestResale": 19999
+    "lowestResale": 19998
   },
   "162066176": {
     "id": 162066176,
@@ -2037,7 +2025,7 @@
     "price": 25,
     "remaining": 0,
     "totalQuantity": 8690,
-    "lowestResale": 3500
+    "lowestResale": 3499
   },
   "188003914": {
     "id": 188003914,
@@ -2145,7 +2133,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 155275,
-    "lowestResale": 712
+    "lowestResale": 711
   },
   "190247659": {
     "id": 190247659,
@@ -3249,7 +3237,7 @@
     "price": 7500,
     "remaining": 0,
     "totalQuantity": 796,
-    "lowestResale": 89998
+    "lowestResale": 89997
   },
   "259425017": {
     "id": 259425017,
@@ -3465,7 +3453,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 301,
-    "lowestResale": 221533
+    "lowestResale": 221532
   },
   "280896465": {
     "id": 280896465,
@@ -3573,7 +3561,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 1000,
-    "lowestResale": 6846
+    "lowestResale": 6845
   },
   "287426148": {
     "id": 287426148,
@@ -5841,7 +5829,7 @@
     "price": 45,
     "remaining": 0,
     "totalQuantity": 10972,
-    "lowestResale": 119000
+    "lowestResale": 119994
   },
   "553971558": {
     "id": 553971558,
@@ -6501,7 +6489,7 @@
     "price": 50,
     "remaining": 0,
     "totalQuantity": 94130,
-    "lowestResale": 4201
+    "lowestResale": 4000
   },
   "928911381": {
     "id": 928911381,
@@ -6777,7 +6765,7 @@
     "price": 25,
     "remaining": 0,
     "totalQuantity": 30007,
-    "lowestResale": 470
+    "lowestResale": 590
   },
   "1191135761": {
     "id": 1191135761,
@@ -7353,7 +7341,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 10027,
-    "lowestResale": 48888
+    "lowestResale": 49000
   },
   "1609402609": {
     "id": 1609402609,
@@ -7365,7 +7353,7 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 518280,
-    "lowestResale": 1455
+    "lowestResale": 1497
   },
   "1645055518": {
     "id": 1645055518,
@@ -8409,7 +8397,7 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 251516,
-    "lowestResale": 37500
+    "lowestResale": 37000
   },
   "10159606132": {
     "id": 10159606132,
@@ -9081,7 +9069,7 @@
     "price": 450,
     "remaining": 0,
     "totalQuantity": 3298,
-    "lowestResale": 1237
+    "lowestResale": 1235
   },
   "114706745345742": {
     "id": 114706745345742,
@@ -9415,7 +9403,7 @@
     "kind": "Collectible",
     "onSale": true,
     "price": 105,
-    "remaining": 9469058,
+    "remaining": 9469057,
     "totalQuantity": 10000000,
     "lowestResale": 105
   },
@@ -9825,7 +9813,7 @@
     "price": 0,
     "remaining": 2,
     "totalQuantity": 262687,
-    "lowestResale": 5600
+    "lowestResale": 5800
   },
   "16491604946": {
     "id": 16491604946,
@@ -10029,7 +10017,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 388226,
-    "lowestResale": 5399
+    "lowestResale": 5000
   },
   "180840496952935": {
     "id": 180840496952935,
@@ -10425,7 +10413,7 @@
     "price": 50,
     "remaining": 0,
     "totalQuantity": 5003,
-    "lowestResale": 4440
+    "lowestResale": 4500
   },
   "27697993551041": {
     "id": 27697993551041,
@@ -10533,7 +10521,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 26535,
-    "lowestResale": 4150
+    "lowestResale": 4100
   },
   "4390848511": {
     "id": 4390848511,
@@ -10701,7 +10689,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3729662,
-    "lowestResale": 333
+    "lowestResale": 332
   },
   "4773588762": {
     "id": 4773588762,
@@ -10737,7 +10725,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3182221,
-    "lowestResale": 287
+    "lowestResale": 285
   },
   "4786877411": {
     "id": 4786877411,
@@ -10917,7 +10905,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 24389,
-    "lowestResale": 300
+    "lowestResale": 345
   },
   "6803398976": {
     "id": 6803398976,
@@ -11157,7 +11145,7 @@
     "price": 50,
     "remaining": 0,
     "totalQuantity": 1506,
-    "lowestResale": 16499
+    "lowestResale": 15000
   },
   "7212273948": {
     "id": 7212273948,
@@ -11254,6 +11242,18 @@
     "remaining": 0,
     "totalQuantity": 2971,
     "lowestResale": 2600
+  },
+  "74457178768653": {
+    "id": 74457178768653,
+    "name": "The Null Star",
+    "type": "Hat",
+    "created": "2026-10-21T21:47:43.92Z",
+    "kind": "LimitedUnique",
+    "onSale": false,
+    "price": 1010101,
+    "remaining": 0,
+    "totalQuantity": 101,
+    "lowestResale": 2850067
   },
   "75323696152166": {
     "id": 75323696152166,

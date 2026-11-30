@@ -9,6 +9,18 @@
     "created": "2026-11-11T18:10:17.536Z"
   },
   {
+    "id": 74457178768653,
+    "itemType": "Asset",
+    "type": "Hat",
+    "name": "The Null Star",
+    "price": "R$ 1,010,101",
+    "restrictions": [
+      "LimitedUnique"
+    ],
+    "quantity": 101,
+    "created": "2026-10-21T21:47:43.92Z"
+  },
+  {
     "id": 84271337813105,
     "itemType": "Asset",
     "type": "Hat",
