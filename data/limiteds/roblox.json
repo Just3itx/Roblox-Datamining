@@ -311,18 +311,6 @@
     "totalQuantity": 3907,
     "lowestResale": 8250
   },
-  "152980562": {
-    "id": 152980562,
-    "name": "Elegant Fabergé Egg of Fancy Times",
-    "type": "Hat",
-    "created": "2014-04-11T04:55:44.093Z",
-    "kind": "Limited",
-    "onSale": false,
-    "price": 0,
-    "remaining": 0,
-    "totalQuantity": 23558,
-    "lowestResale": 497
-  },
   "152980589": {
     "id": 152980589,
     "name": "Bellegg",
@@ -897,7 +885,7 @@
     "price": 150,
     "remaining": 0,
     "totalQuantity": 2501,
-    "lowestResale": 2188
+    "lowestResale": 2187
   },
   "156105465": {
     "id": 156105465,
@@ -1749,7 +1737,7 @@
     "price": 600,
     "remaining": 0,
     "totalQuantity": 1033,
-    "lowestResale": 9399
+    "lowestResale": 9397
   },
   "181644522": {
     "id": 181644522,
@@ -2157,7 +2145,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 155275,
-    "lowestResale": 714
+    "lowestResale": 713
   },
   "190247659": {
     "id": 190247659,
@@ -3441,7 +3429,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 1295,
-    "lowestResale": 8999
+    "lowestResale": 9000
   },
   "277859296": {
     "id": 277859296,
@@ -3477,7 +3465,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 301,
-    "lowestResale": 221536
+    "lowestResale": 221535
   },
   "280896465": {
     "id": 280896465,
@@ -4293,7 +4281,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 20018,
-    "lowestResale": 2499
+    "lowestResale": 2496
   },
   "334663683": {
     "id": 334663683,
@@ -5361,7 +5349,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 719,
-    "lowestResale": 5745
+    "lowestResale": 5743
   },
   "477858669": {
     "id": 477858669,
@@ -5445,7 +5433,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 2502,
-    "lowestResale": 10239
+    "lowestResale": 10237
   },
   "489170175": {
     "id": 489170175,
@@ -6285,7 +6273,7 @@
     "price": 75,
     "remaining": 0,
     "totalQuantity": 10004,
-    "lowestResale": 1350
+    "lowestResale": 1349
   },
   "833771311": {
     "id": 833771311,
@@ -7437,7 +7425,7 @@
     "price": 10000,
     "remaining": 0,
     "totalQuantity": 2403,
-    "lowestResale": 171949
+    "lowestResale": 166666
   },
   "1743906481": {
     "id": 1743906481,
@@ -8325,7 +8313,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 6467908,
-    "lowestResale": 281
+    "lowestResale": 280
   },
   "3798231832": {
     "id": 3798231832,
@@ -8421,7 +8409,7 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 251516,
-    "lowestResale": 38571
+    "lowestResale": 38400
   },
   "10159606132": {
     "id": 10159606132,
@@ -8433,7 +8421,7 @@
     "price": 400,
     "remaining": 0,
     "totalQuantity": 50736,
-    "lowestResale": 7200
+    "lowestResale": 7150
   },
   "10159610478": {
     "id": 10159610478,
@@ -8877,7 +8865,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 38852,
-    "lowestResale": 2143
+    "lowestResale": 2150
   },
   "10927612825": {
     "id": 10927612825,
@@ -8925,7 +8913,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 73124,
-    "lowestResale": 9999
+    "lowestResale": 9998
   },
   "11123556756": {
     "id": 11123556756,
@@ -9427,7 +9415,7 @@
     "kind": "Collectible",
     "onSale": true,
     "price": 105,
-    "remaining": 9469077,
+    "remaining": 9469073,
     "totalQuantity": 10000000,
     "lowestResale": 105
   },
@@ -9477,7 +9465,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1203707,
-    "lowestResale": 3800
+    "lowestResale": 3750
   },
   "133968423526059": {
     "id": 133968423526059,
@@ -9537,7 +9525,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1129269,
-    "lowestResale": 285
+    "lowestResale": 284
   },
   "13753760092": {
     "id": 13753760092,
@@ -9729,7 +9717,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1591273,
-    "lowestResale": 790
+    "lowestResale": 750
   },
   "157682378774406": {
     "id": 157682378774406,
@@ -9861,7 +9849,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 235098,
-    "lowestResale": 2000
+    "lowestResale": 2080
   },
   "16733631749": {
     "id": 16733631749,
@@ -10053,7 +10041,7 @@
     "price": 50,
     "remaining": 0,
     "totalQuantity": 2506,
-    "lowestResale": 6500
+    "lowestResale": 6000
   },
   "182287144489277": {
     "id": 182287144489277,
@@ -10174,6 +10162,18 @@
     "remaining": 0,
     "totalQuantity": 1006,
     "lowestResale": 19999
+  },
+  "207033123750918": {
+    "id": 207033123750918,
+    "name": "Radioactive Beast Mode",
+    "type": "Asset #?",
+    "created": "2026-01-17T08:40:43.663Z",
+    "kind": "LimitedUnique",
+    "onSale": false,
+    "price": 100,
+    "remaining": 0,
+    "totalQuantity": 5009,
+    "lowestResale": 43000
   },
   "207362786996620": {
     "id": 207362786996620,
@@ -10689,7 +10689,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4525697,
-    "lowestResale": 279
+    "lowestResale": 280
   },
   "4773579034": {
     "id": 4773579034,
@@ -11625,7 +11625,7 @@
     "price": 5000,
     "remaining": 0,
     "totalQuantity": 1899,
-    "lowestResale": 5265
+    "lowestResale": 5264
   },
   "87983592197138": {
     "id": 87983592197138,
@@ -11961,6 +11961,6 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 6185,
-    "lowestResale": 758
+    "lowestResale": 750
   }
 }
