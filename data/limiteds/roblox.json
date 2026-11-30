@@ -237,7 +237,7 @@
     "price": 2500,
     "remaining": 0,
     "totalQuantity": 1391,
-    "lowestResale": 10778
+    "lowestResale": 10670
   },
   "128217885": {
     "id": 128217885,
@@ -249,7 +249,7 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 63775,
-    "lowestResale": 7100
+    "lowestResale": 7099
   },
   "139617823": {
     "id": 139617823,
@@ -261,7 +261,7 @@
     "price": 75,
     "remaining": 0,
     "totalQuantity": 10007,
-    "lowestResale": 1676
+    "lowestResale": 1642
   },
   "143635868": {
     "id": 143635868,
@@ -311,6 +311,138 @@
     "totalQuantity": 3907,
     "lowestResale": 8250
   },
+  "151784526": {
+    "id": 151784526,
+    "name": "Sparkle Time Traffic Cone",
+    "type": "Hat",
+    "created": "2014-04-01T00:15:14.237Z",
+    "kind": "LimitedUnique",
+    "onSale": false,
+    "price": 1000,
+    "remaining": 0,
+    "totalQuantity": 301,
+    "lowestResale": 5999999
+  },
+  "151787490": {
+    "id": 151787490,
+    "name": "Brilliant Samurai",
+    "type": "Hat",
+    "created": "2014-04-01T00:39:28.203Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 0,
+    "remaining": 0,
+    "totalQuantity": 2759,
+    "lowestResale": 1399
+  },
+  "151789690": {
+    "id": 151789690,
+    "name": "DIY Dominus Empyreus",
+    "type": "Hat",
+    "created": "2014-04-01T00:56:49.72Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 133,
+    "remaining": 0,
+    "totalQuantity": 8302,
+    "lowestResale": 15499
+  },
+  "152173424": {
+    "id": 152173424,
+    "name": "Crown of Tones",
+    "type": "Hat",
+    "created": "2014-04-04T18:43:19.407Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 5000,
+    "remaining": 0,
+    "totalQuantity": 140,
+    "lowestResale": 500000
+  },
+  "152187346": {
+    "id": 152187346,
+    "name": "Piano Man Bowler",
+    "type": "Hat",
+    "created": "2014-04-04T20:30:32.047Z",
+    "kind": "LimitedUnique",
+    "onSale": false,
+    "price": 250,
+    "remaining": 0,
+    "totalQuantity": 1000,
+    "lowestResale": 29998
+  },
+  "152980324": {
+    "id": 152980324,
+    "name": "Basic Egg 2014",
+    "type": "Hat",
+    "created": "2014-04-11T04:49:21.42Z",
+    "kind": "Limited",
+    "onSale": true,
+    "price": 0,
+    "remaining": 1,
+    "totalQuantity": 243724,
+    "lowestResale": 279
+  },
+  "152980413": {
+    "id": 152980413,
+    "name": "Egg of Friendship",
+    "type": "Hat",
+    "created": "2014-04-11T04:51:49.24Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 0,
+    "remaining": 0,
+    "totalQuantity": 77765,
+    "lowestResale": 282
+  },
+  "152980428": {
+    "id": 152980428,
+    "name": "Egg of Life",
+    "type": "Hat",
+    "created": "2014-04-11T04:52:17.117Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 0,
+    "remaining": 0,
+    "totalQuantity": 137570,
+    "lowestResale": 389
+  },
+  "152980442": {
+    "id": 152980442,
+    "name": "Egg of Luck",
+    "type": "Hat",
+    "created": "2014-04-11T04:52:46.493Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 0,
+    "remaining": 0,
+    "totalQuantity": 93465,
+    "lowestResale": 320
+  },
+  "152980450": {
+    "id": 152980450,
+    "name": "Egg of Time",
+    "type": "Hat",
+    "created": "2014-04-11T04:53:05.303Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 0,
+    "remaining": 0,
+    "totalQuantity": 80724,
+    "lowestResale": 289
+  },
+  "152980504": {
+    "id": 152980504,
+    "name": "Aqua Fabergé Egg of Never-ending Winter",
+    "type": "Hat",
+    "created": "2014-04-11T04:54:20.26Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 0,
+    "remaining": 0,
+    "totalQuantity": 20638,
+    "lowestResale": 530
+  },
   "152980562": {
     "id": 152980562,
     "name": "Elegant Fabergé Egg of Fancy Times",
@@ -345,7 +477,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 47004,
-    "lowestResale": 290
+    "lowestResale": 306
   },
   "152980628": {
     "id": 152980628,
@@ -357,7 +489,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 48897,
-    "lowestResale": 410
+    "lowestResale": 450
   },
   "152980639": {
     "id": 152980639,
@@ -393,7 +525,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 20909,
-    "lowestResale": 583
+    "lowestResale": 577
   },
   "152980763": {
     "id": 152980763,
@@ -406,18 +538,6 @@
     "remaining": 0,
     "totalQuantity": 34030,
     "lowestResale": 300
-  },
-  "152980772": {
-    "id": 152980772,
-    "name": "Egg of Frost",
-    "type": "Hat",
-    "created": "2014-04-11T05:02:57.243Z",
-    "kind": "Limited",
-    "onSale": false,
-    "price": 0,
-    "remaining": 0,
-    "totalQuantity": 82309,
-    "lowestResale": 341
   },
   "152980777": {
     "id": 152980777,
@@ -897,7 +1017,7 @@
     "price": 150,
     "remaining": 0,
     "totalQuantity": 2501,
-    "lowestResale": 2189
+    "lowestResale": 2188
   },
   "156105465": {
     "id": 156105465,
@@ -1005,7 +1125,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 557291,
-    "lowestResale": 460
+    "lowestResale": 459
   },
   "158068251": {
     "id": 158068251,
@@ -1223,18 +1343,6 @@
     "totalQuantity": 7431,
     "lowestResale": 2099
   },
-  "162372650": {
-    "id": 162372650,
-    "name": "LOL Moon",
-    "type": "Hat",
-    "created": "2014-06-20T23:41:38.437Z",
-    "kind": "LimitedUnique",
-    "onSale": false,
-    "price": 300,
-    "remaining": 0,
-    "totalQuantity": 1001,
-    "lowestResale": 28999
-  },
   "162374695": {
     "id": 162374695,
     "name": "Mayor of Summer",
@@ -1293,7 +1401,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 501,
-    "lowestResale": 73999
+    "lowestResale": 59983
   },
   "163491866": {
     "id": 163491866,
@@ -1414,18 +1522,6 @@
     "remaining": 0,
     "totalQuantity": 1952,
     "lowestResale": 4799
-  },
-  "168167114": {
-    "id": 168167114,
-    "name": "Wanwood Visor",
-    "type": "Hat",
-    "created": "2014-07-24T22:44:49.873Z",
-    "kind": "LimitedUnique",
-    "onSale": false,
-    "price": 50,
-    "remaining": 0,
-    "totalQuantity": 10007,
-    "lowestResale": 1354
   },
   "169284783": {
     "id": 169284783,
@@ -2157,7 +2253,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 155275,
-    "lowestResale": 716
+    "lowestResale": 714
   },
   "190247659": {
     "id": 190247659,
@@ -2242,18 +2338,6 @@
     "remaining": 0,
     "totalQuantity": 10004,
     "lowestResale": 3429
-  },
-  "192562352": {
-    "id": 192562352,
-    "name": "New Years Doge",
-    "type": "Hat",
-    "created": "2014-12-16T01:21:55.837Z",
-    "kind": "LimitedUnique",
-    "onSale": false,
-    "price": 1000,
-    "remaining": 0,
-    "totalQuantity": 751,
-    "lowestResale": 29790
   },
   "193659065": {
     "id": 193659065,
@@ -3287,18 +3371,6 @@
     "totalQuantity": 1296,
     "lowestResale": 6800
   },
-  "259425810": {
-    "id": 259425810,
-    "name": "Red Sleepy Owl",
-    "type": "Shoulder",
-    "created": "2015-06-16T21:16:05.767Z",
-    "kind": "Limited",
-    "onSale": false,
-    "price": 50,
-    "remaining": 0,
-    "totalQuantity": 1773,
-    "lowestResale": 2999
-  },
   "259425946": {
     "id": 259425946,
     "name": "Yellow Sleepy Owl",
@@ -3382,18 +3454,6 @@
     "remaining": 0,
     "totalQuantity": 288,
     "lowestResale": 159995
-  },
-  "271015154": {
-    "id": 271015154,
-    "name": "CW Ultimate: Emerald Entropy",
-    "type": "Hat",
-    "created": "2015-07-16T23:47:53.637Z",
-    "kind": "Limited",
-    "onSale": false,
-    "price": 25000,
-    "remaining": 0,
-    "totalQuantity": 98,
-    "lowestResale": 3599999
   },
   "271015669": {
     "id": 271015669,
@@ -3994,18 +4054,6 @@
     "remaining": 0,
     "totalQuantity": 1000,
     "lowestResale": 7500
-  },
-  "321346550": {
-    "id": 321346550,
-    "name": ":( Front Stand",
-    "type": "Hat",
-    "created": "2015-11-19T21:21:53.61Z",
-    "kind": "LimitedUnique",
-    "onSale": false,
-    "price": 100000,
-    "remaining": 0,
-    "totalQuantity": 100,
-    "lowestResale": 1234567890
   },
   "321346616": {
     "id": 321346616,
@@ -5207,18 +5255,6 @@
     "totalQuantity": 10028,
     "lowestResale": 474899
   },
-  "439945864": {
-    "id": 439945864,
-    "name": "Gold King of the Night",
-    "type": "Hat",
-    "created": "2016-06-23T22:39:56.207Z",
-    "kind": "LimitedUnique",
-    "onSale": false,
-    "price": 500,
-    "remaining": 0,
-    "totalQuantity": 1004,
-    "lowestResale": 350000
-  },
   "439946101": {
     "id": 439946101,
     "name": "Adurite King of the Night",
@@ -5445,7 +5481,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 2502,
-    "lowestResale": 10446
+    "lowestResale": 10239
   },
   "489170175": {
     "id": 489170175,
@@ -5698,18 +5734,6 @@
     "remaining": 0,
     "totalQuantity": 679,
     "lowestResale": 9000
-  },
-  "549058243": {
-    "id": 549058243,
-    "name": "Golden Specttofocals",
-    "type": "Face Accessory",
-    "created": "2016-11-18T01:26:38.623Z",
-    "kind": "LimitedUnique",
-    "onSale": false,
-    "price": 1000,
-    "remaining": 0,
-    "totalQuantity": 751,
-    "lowestResale": 9296
   },
   "553707410": {
     "id": 553707410,
@@ -6489,7 +6513,7 @@
     "price": 2000,
     "remaining": 0,
     "totalQuantity": 570,
-    "lowestResale": 11111
+    "lowestResale": 11110
   },
   "928819079": {
     "id": 928819079,
@@ -6945,7 +6969,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 339861,
-    "lowestResale": 620
+    "lowestResale": 580
   },
   "1230409188": {
     "id": 1230409188,
@@ -8049,7 +8073,7 @@
     "price": 75,
     "remaining": 0,
     "totalQuantity": 75022,
-    "lowestResale": 950
+    "lowestResale": 1000
   },
   "2620478831": {
     "id": 2620478831,
@@ -8217,7 +8241,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2046106,
-    "lowestResale": 265
+    "lowestResale": 250
   },
   "3064215952": {
     "id": 3064215952,
@@ -8325,7 +8349,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 6467908,
-    "lowestResale": 280
+    "lowestResale": 281
   },
   "3798231832": {
     "id": 3798231832,
@@ -8337,7 +8361,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4203154,
-    "lowestResale": 281
+    "lowestResale": 260
   },
   "3798239844": {
     "id": 3798239844,
@@ -8349,7 +8373,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4120993,
-    "lowestResale": 278
+    "lowestResale": 250
   },
   "3798243238": {
     "id": 3798243238,
@@ -8361,7 +8385,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3142552,
-    "lowestResale": 399
+    "lowestResale": 350
   },
   "3798248888": {
     "id": 3798248888,
@@ -8373,7 +8397,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4395927,
-    "lowestResale": 295
+    "lowestResale": 275
   },
   "3798251754": {
     "id": 3798251754,
@@ -8385,7 +8409,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2891760,
-    "lowestResale": 265
+    "lowestResale": 250
   },
   "4255053867": {
     "id": 4255053867,
@@ -8423,6 +8447,18 @@
     "totalQuantity": 251516,
     "lowestResale": 38000
   },
+  "10159606132": {
+    "id": 10159606132,
+    "name": "8-Bit Extra Life",
+    "type": "Hat",
+    "created": "2022-07-08T19:49:43.61Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 400,
+    "remaining": 0,
+    "totalQuantity": 50736,
+    "lowestResale": 7200
+  },
   "10159610478": {
     "id": 10159610478,
     "name": "8-Bit HP Bar",
@@ -8433,7 +8469,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 167117,
-    "lowestResale": 11300
+    "lowestResale": 11250
   },
   "10159617728": {
     "id": 10159617728,
@@ -8949,7 +8985,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 30620,
-    "lowestResale": 25800
+    "lowestResale": 24100
   },
   "112278583934553": {
     "id": 112278583934553,
@@ -9321,7 +9357,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1116368,
-    "lowestResale": 279
+    "lowestResale": 287
   },
   "123621683179706": {
     "id": 123621683179706,
@@ -9415,7 +9451,7 @@
     "kind": "Collectible",
     "onSale": true,
     "price": 105,
-    "remaining": 9469082,
+    "remaining": 9469081,
     "totalQuantity": 10000000,
     "lowestResale": 105
   },
@@ -9465,7 +9501,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1203707,
-    "lowestResale": 3800
+    "lowestResale": 3750
   },
   "133968423526059": {
     "id": 133968423526059,
@@ -9501,7 +9537,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 6016,
-    "lowestResale": 1029
+    "lowestResale": 1079
   },
   "136024737007504": {
     "id": 136024737007504,
@@ -9597,7 +9633,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 29343,
-    "lowestResale": 4999
+    "lowestResale": 4998
   },
   "143090179339167": {
     "id": 143090179339167,
@@ -9717,7 +9753,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1591273,
-    "lowestResale": 630
+    "lowestResale": 655
   },
   "157682378774406": {
     "id": 157682378774406,
@@ -9790,18 +9826,6 @@
     "remaining": 0,
     "totalQuantity": 140083,
     "lowestResale": 2500
-  },
-  "161273774968765": {
-    "id": 161273774968765,
-    "name": "Snow Queen Smile",
-    "type": "Asset #?",
-    "created": "2026-01-17T09:09:50.235Z",
-    "kind": "LimitedUnique",
-    "onSale": false,
-    "price": 100,
-    "remaining": 0,
-    "totalQuantity": 25006,
-    "lowestResale": 4000
   },
   "163046677043335": {
     "id": 163046677043335,
@@ -10029,7 +10053,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 388226,
-    "lowestResale": 5200
+    "lowestResale": 5399
   },
   "180840496952935": {
     "id": 180840496952935,
@@ -10174,18 +10198,6 @@
     "remaining": 0,
     "totalQuantity": 5009,
     "lowestResale": 43000
-  },
-  "207362786996620": {
-    "id": 207362786996620,
-    "name": "Pink Mermaid Princess",
-    "type": "Asset #?",
-    "created": "2026-01-17T08:45:58.136Z",
-    "kind": "LimitedUnique",
-    "onSale": false,
-    "price": 50,
-    "remaining": 0,
-    "totalQuantity": 10011,
-    "lowestResale": 5999
   },
   "210413213860781": {
     "id": 210413213860781,
@@ -10653,7 +10665,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2015512,
-    "lowestResale": 278
+    "lowestResale": 279
   },
   "4771632715": {
     "id": 4771632715,
@@ -10689,7 +10701,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4525697,
-    "lowestResale": 300
+    "lowestResale": 279
   },
   "4773579034": {
     "id": 4773579034,
@@ -10785,7 +10797,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 50027,
-    "lowestResale": 2599
+    "lowestResale": 2400
   },
   "504989506044": {
     "id": 504989506044,
@@ -11085,7 +11097,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 43511,
-    "lowestResale": 645
+    "lowestResale": 639
   },
   "6807137300": {
     "id": 6807137300,
@@ -11302,18 +11314,6 @@
     "remaining": 0,
     "totalQuantity": 9519,
     "lowestResale": 1100
-  },
-  "7592026396": {
-    "id": 7592026396,
-    "name": "Vans Checkerboard Era Necklace",
-    "type": "Neck",
-    "created": "2021-09-28T17:31:44.167Z",
-    "kind": "Limited",
-    "onSale": false,
-    "price": 350,
-    "remaining": 0,
-    "totalQuantity": 9785,
-    "lowestResale": 669
   },
   "7592037079": {
     "id": 7592037079,
@@ -11625,7 +11625,7 @@
     "price": 5000,
     "remaining": 0,
     "totalQuantity": 1899,
-    "lowestResale": 5267
+    "lowestResale": 5266
   },
   "87983592197138": {
     "id": 87983592197138,
@@ -11841,7 +11841,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 21379,
-    "lowestResale": 3999
+    "lowestResale": 3250
   },
   "9527968627": {
     "id": 9527968627,
@@ -11889,7 +11889,7 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 34348,
-    "lowestResale": 327
+    "lowestResale": 326
   },
   "9838284017": {
     "id": 9838284017,
