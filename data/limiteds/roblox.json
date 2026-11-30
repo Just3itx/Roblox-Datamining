@@ -69,7 +69,7 @@
     "price": 2500,
     "remaining": 1,
     "totalQuantity": 63541,
-    "lowestResale": 9940
+    "lowestResale": 9998
   },
   "20011925": {
     "id": 20011925,
@@ -105,7 +105,7 @@
     "price": 75,
     "remaining": 0,
     "totalQuantity": 10006,
-    "lowestResale": 1250
+    "lowestResale": 970
   },
   "74891470": {
     "id": 74891470,
@@ -249,7 +249,7 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 63775,
-    "lowestResale": 7099
+    "lowestResale": 7100
   },
   "139617823": {
     "id": 139617823,
@@ -2877,7 +2877,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 164640,
-    "lowestResale": 748
+    "lowestResale": 749
   },
   "241671482": {
     "id": 241671482,
@@ -2949,7 +2949,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 369,
-    "lowestResale": 44000
+    "lowestResale": 40000
   },
   "243853798": {
     "id": 243853798,
@@ -3153,7 +3153,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 3641,
-    "lowestResale": 15955
+    "lowestResale": 15953
   },
   "253153907": {
     "id": 253153907,
@@ -3465,7 +3465,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 301,
-    "lowestResale": 221535
+    "lowestResale": 221533
   },
   "280896465": {
     "id": 280896465,
@@ -4605,7 +4605,7 @@
     "price": 150,
     "remaining": 0,
     "totalQuantity": 1500,
-    "lowestResale": 5800
+    "lowestResale": 7000
   },
   "375820845": {
     "id": 375820845,
@@ -5661,7 +5661,7 @@
     "price": 200,
     "remaining": 0,
     "totalQuantity": 321672,
-    "lowestResale": 600
+    "lowestResale": 602
   },
   "532254782": {
     "id": 532254782,
@@ -6525,7 +6525,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 167766,
-    "lowestResale": 1000
+    "lowestResale": 900
   },
   "1016143686": {
     "id": 1016143686,
@@ -7245,7 +7245,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1938161,
-    "lowestResale": 281
+    "lowestResale": 230
   },
   "1560601706": {
     "id": 1560601706,
@@ -7365,7 +7365,7 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 518280,
-    "lowestResale": 1497
+    "lowestResale": 1460
   },
   "1645055518": {
     "id": 1645055518,
@@ -7689,7 +7689,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 2001,
-    "lowestResale": 2500
+    "lowestResale": 2300
   },
   "1974905841": {
     "id": 1974905841,
@@ -7773,7 +7773,7 @@
     "price": 1500,
     "remaining": 0,
     "totalQuantity": 382,
-    "lowestResale": 89999
+    "lowestResale": 80000
   },
   "2226807244": {
     "id": 2226807244,
@@ -7797,7 +7797,7 @@
     "price": 800,
     "remaining": 0,
     "totalQuantity": 2172,
-    "lowestResale": 6900
+    "lowestResale": 7599
   },
   "2316681099": {
     "id": 2316681099,
@@ -7833,7 +7833,7 @@
     "price": 5000,
     "remaining": 0,
     "totalQuantity": 130,
-    "lowestResale": 500000
+    "lowestResale": 450000
   },
   "2470750640": {
     "id": 2470750640,
@@ -7893,7 +7893,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3393768,
-    "lowestResale": 293
+    "lowestResale": 292
   },
   "2544538622": {
     "id": 2544538622,
@@ -8205,7 +8205,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2046106,
-    "lowestResale": 267
+    "lowestResale": 268
   },
   "3064215952": {
     "id": 3064215952,
@@ -8325,7 +8325,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4203154,
-    "lowestResale": 281
+    "lowestResale": 240
   },
   "3798239844": {
     "id": 3798239844,
@@ -8349,7 +8349,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3142552,
-    "lowestResale": 350
+    "lowestResale": 380
   },
   "3798248888": {
     "id": 3798248888,
@@ -8361,7 +8361,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4395927,
-    "lowestResale": 295
+    "lowestResale": 275
   },
   "3798251754": {
     "id": 3798251754,
@@ -8997,7 +8997,7 @@
     "price": 12500,
     "remaining": 0,
     "totalQuantity": 13811,
-    "lowestResale": 19750
+    "lowestResale": 20000
   },
   "11386269063": {
     "id": 11386269063,
@@ -9081,7 +9081,7 @@
     "price": 450,
     "remaining": 0,
     "totalQuantity": 3298,
-    "lowestResale": 1239
+    "lowestResale": 1237
   },
   "114706745345742": {
     "id": 114706745345742,
@@ -9415,7 +9415,7 @@
     "kind": "Collectible",
     "onSale": true,
     "price": 105,
-    "remaining": 9469069,
+    "remaining": 9469066,
     "totalQuantity": 10000000,
     "lowestResale": 105
   },
@@ -9465,7 +9465,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1203707,
-    "lowestResale": 3800
+    "lowestResale": 3948
   },
   "133968423526059": {
     "id": 133968423526059,
@@ -9849,7 +9849,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 235098,
-    "lowestResale": 2094
+    "lowestResale": 2000
   },
   "16733631749": {
     "id": 16733631749,
@@ -10017,7 +10017,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1526149,
-    "lowestResale": 1600
+    "lowestResale": 1800
   },
   "17756304457": {
     "id": 17756304457,
@@ -10185,7 +10185,7 @@
     "price": 50,
     "remaining": 0,
     "totalQuantity": 10011,
-    "lowestResale": 5999
+    "lowestResale": 5540
   },
   "210413213860781": {
     "id": 210413213860781,
@@ -10713,7 +10713,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2426313,
-    "lowestResale": 275
+    "lowestResale": 290
   },
   "4773591735": {
     "id": 4773591735,
@@ -10761,7 +10761,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2523434,
-    "lowestResale": 284
+    "lowestResale": 285
   },
   "49142176654239": {
     "id": 49142176654239,
@@ -10989,7 +10989,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 47967,
-    "lowestResale": 300
+    "lowestResale": 220
   },
   "6803405665": {
     "id": 6803405665,
@@ -11025,7 +11025,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 74962,
-    "lowestResale": 329
+    "lowestResale": 328
   },
   "6803412842": {
     "id": 6803412842,
@@ -11637,7 +11637,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 107691,
-    "lowestResale": 4950
+    "lowestResale": 4600
   },
   "8835792701": {
     "id": 8835792701,
