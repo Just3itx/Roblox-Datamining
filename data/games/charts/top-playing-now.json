@@ -100,15 +100,15 @@
     },
     {
       "rank": 17,
-      "universeId": 5750914919,
-      "placeId": 16732694052,
-      "name": "Fisch 🦃 [FISCHGIVING]"
-    },
-    {
-      "rank": 18,
       "universeId": 601130232,
       "placeId": 1537690962,
       "name": "Bee Swarm Simulator"
+    },
+    {
+      "rank": 18,
+      "universeId": 5750914919,
+      "placeId": 16732694052,
+      "name": "Fisch 🦃 [FISCHGIVING]"
     },
     {
       "rank": 19,
@@ -124,15 +124,15 @@
     },
     {
       "rank": 21,
-      "universeId": 4658598196,
-      "placeId": 13379208636,
-      "name": "Attack on Titan Revolution"
-    },
-    {
-      "rank": 22,
       "universeId": 4778845442,
       "placeId": 13775256536,
       "name": "[💻CYBER] Toilet Tower Defense"
+    },
+    {
+      "rank": 22,
+      "universeId": 4658598196,
+      "placeId": 13379208636,
+      "name": "Attack on Titan Revolution"
     },
     {
       "rank": 23,
@@ -160,15 +160,15 @@
     },
     {
       "rank": 27,
-      "universeId": 10629695169,
-      "placeId": 72858262610964,
-      "name": "🏴‍☠️ Tap Simulator REBORN"
-    },
-    {
-      "rank": 28,
       "universeId": 10765288803,
       "placeId": 114326934417838,
       "name": "Break and Steal an Egg"
+    },
+    {
+      "rank": 28,
+      "universeId": 10629695169,
+      "placeId": 72858262610964,
+      "name": "🏴‍☠️ Tap Simulator REBORN"
     },
     {
       "rank": 29,
@@ -202,27 +202,27 @@
     },
     {
       "rank": 34,
-      "universeId": 5203828273,
-      "placeId": 15101393044,
-      "name": "[🦃SALE] Dress To Impress"
-    },
-    {
-      "rank": 35,
       "universeId": 6331902150,
       "placeId": 18687417158,
       "name": "Forsaken"
     },
     {
-      "rank": 36,
-      "universeId": 10770526777,
-      "placeId": 95105291546154,
-      "name": "100 Miles Down the River"
+      "rank": 35,
+      "universeId": 5203828273,
+      "placeId": 15101393044,
+      "name": "[🦃SALE] Dress To Impress"
     },
     {
-      "rank": 37,
+      "rank": 36,
       "universeId": 10775182046,
       "placeId": 129081220403721,
       "name": "Throw a Seed"
+    },
+    {
+      "rank": 37,
+      "universeId": 10777337522,
+      "placeId": 81268852194868,
+      "name": "Crash Engine"
     },
     {
       "rank": 38,
@@ -232,9 +232,9 @@
     },
     {
       "rank": 39,
-      "universeId": 10777337522,
-      "placeId": 81268852194868,
-      "name": "Crash Engine"
+      "universeId": 10770526777,
+      "placeId": 95105291546154,
+      "name": "100 Miles Down the River"
     },
     {
       "rank": 40,
@@ -250,27 +250,27 @@
     },
     {
       "rank": 42,
-      "universeId": 10772066587,
-      "placeId": 91246277860636,
-      "name": "NIGHT WITH OPAH"
-    },
-    {
-      "rank": 43,
       "universeId": 10773149360,
       "placeId": 73547227876007,
       "name": "Half Punch"
     },
     {
-      "rank": 44,
-      "universeId": 9469309118,
-      "placeId": 113450637321433,
-      "name": "Build a Bakery 🥐"
+      "rank": 43,
+      "universeId": 10772066587,
+      "placeId": 91246277860636,
+      "name": "NIGHT WITH OPAH"
     },
     {
-      "rank": 45,
+      "rank": 44,
       "universeId": 7671049560,
       "placeId": 76558904092080,
       "name": "The Forge [SKILLS]"
+    },
+    {
+      "rank": 45,
+      "universeId": 9469309118,
+      "placeId": 113450637321433,
+      "name": "Build a Bakery 🥐"
     },
     {
       "rank": 46,
@@ -286,9 +286,9 @@
     },
     {
       "rank": 48,
-      "universeId": 7436755782,
-      "placeId": 126884695634066,
-      "name": "[📜] Grow a Garden 🌶️"
+      "universeId": 10773416193,
+      "placeId": 78884249003161,
+      "name": "Voxel Wars"
     },
     {
       "rank": 49,
@@ -298,15 +298,15 @@
     },
     {
       "rank": 50,
-      "universeId": 10773416193,
-      "placeId": 78884249003161,
-      "name": "Voxel Wars"
-    },
-    {
-      "rank": 51,
       "universeId": 10774784939,
       "placeId": 128749725449995,
       "name": "[🏹] Shoot Arrows For Animals!"
+    },
+    {
+      "rank": 51,
+      "universeId": 7436755782,
+      "placeId": 126884695634066,
+      "name": "[📜] Grow a Garden 🌶️"
     },
     {
       "rank": 52,
@@ -316,21 +316,21 @@
     },
     {
       "rank": 53,
+      "universeId": 8178086002,
+      "placeId": 117713779364528,
+      "name": "[UPD] Lethal Ape Experience"
+    },
+    {
+      "rank": 54,
       "universeId": 10776249452,
       "placeId": 87976997054785,
       "name": "[UPD🎄] Lifeguard Sim🌊"
     },
     {
-      "rank": 54,
+      "rank": 55,
       "universeId": 10774303559,
       "placeId": 107192230357786,
       "name": "Fish for Secret Animals!"
-    },
-    {
-      "rank": 55,
-      "universeId": 8178086002,
-      "placeId": 117713779364528,
-      "name": "[UPD] Lethal Ape Experience"
     },
     {
       "rank": 56,
@@ -370,33 +370,33 @@
     },
     {
       "rank": 62,
-      "universeId": 10769851460,
-      "placeId": 83048653078891,
-      "name": "[🏦HEISTS] Criminal Simulator 💰"
-    },
-    {
-      "rank": 63,
-      "universeId": 1831550657,
-      "placeId": 5233782396,
-      "name": "🦖 Creatures of Sonaria ✨ Survive Kaiju Animals"
-    },
-    {
-      "rank": 64,
-      "universeId": 1176784616,
-      "placeId": 3260590327,
-      "name": "Tower Defense Simulator"
-    },
-    {
-      "rank": 65,
       "universeId": 10770703729,
       "placeId": 129382295065915,
       "name": "🎃 KRN: Crosshair"
     },
     {
+      "rank": 63,
+      "universeId": 1176784616,
+      "placeId": 3260590327,
+      "name": "Tower Defense Simulator"
+    },
+    {
+      "rank": 64,
+      "universeId": 1831550657,
+      "placeId": 5233782396,
+      "name": "🦖 Creatures of Sonaria ✨ Survive Kaiju Animals"
+    },
+    {
+      "rank": 65,
+      "universeId": 10769851460,
+      "placeId": 83048653078891,
+      "name": "[🏦HEISTS] Criminal Simulator 💰"
+    },
+    {
       "rank": 66,
-      "universeId": 10773971368,
-      "placeId": 129516203408961,
-      "name": "[💈] Barber Empire"
+      "universeId": 10740316645,
+      "placeId": 79389059854988,
+      "name": "⛏️ My Anime Mine"
     },
     {
       "rank": 67,
@@ -412,15 +412,15 @@
     },
     {
       "rank": 69,
-      "universeId": 10740316645,
-      "placeId": 79389059854988,
-      "name": "⛏️ My Anime Mine"
-    },
-    {
-      "rank": 70,
       "universeId": 2619619496,
       "placeId": 6872265039,
       "name": "[🦃Cornucopia] BedWars"
+    },
+    {
+      "rank": 70,
+      "universeId": 6765805766,
+      "placeId": 104715542330896,
+      "name": "BlockSpin 🔪"
     },
     {
       "rank": 71,
@@ -430,9 +430,9 @@
     },
     {
       "rank": 72,
-      "universeId": 6765805766,
-      "placeId": 104715542330896,
-      "name": "BlockSpin 🔪"
+      "universeId": 10773971368,
+      "placeId": 129516203408961,
+      "name": "[💈] Barber Empire"
     },
     {
       "rank": 73,
@@ -442,21 +442,21 @@
     },
     {
       "rank": 74,
+      "universeId": 10771533429,
+      "placeId": 93349291960708,
+      "name": "Stay the Night"
+    },
+    {
+      "rank": 75,
       "universeId": 10764627709,
       "placeId": 107535308163741,
       "name": "Huss Valley [TEAMS]"
     },
     {
-      "rank": 75,
+      "rank": 76,
       "universeId": 10774759040,
       "placeId": 106267220422944,
       "name": "Warnetopia: Internet Cafe"
-    },
-    {
-      "rank": 76,
-      "universeId": 10771533429,
-      "placeId": 93349291960708,
-      "name": "Stay the Night"
     },
     {
       "rank": 77,
@@ -466,27 +466,27 @@
     },
     {
       "rank": 78,
-      "universeId": 3240075297,
-      "placeId": 8481844229,
-      "name": "Berry Avenue 🏠 RP"
-    },
-    {
-      "rank": 79,
       "universeId": 7018190066,
       "placeId": 116495829188952,
       "name": "Dead Rails"
     },
     {
-      "rank": 80,
+      "rank": 79,
       "universeId": 4777817887,
       "placeId": 13772394625,
       "name": "Blade Ball"
     },
     {
-      "rank": 81,
+      "rank": 80,
       "universeId": 10775759810,
       "placeId": 131424283721618,
       "name": "Cast For Fish!"
+    },
+    {
+      "rank": 81,
+      "universeId": 3240075297,
+      "placeId": 8481844229,
+      "name": "Berry Avenue 🏠 RP"
     },
     {
       "rank": 82,
@@ -508,15 +508,15 @@
     },
     {
       "rank": 85,
-      "universeId": 10772471673,
-      "placeId": 91422368408587,
-      "name": "Slay or Nay 💅 AI Fashion Judges"
+      "universeId": 10774087375,
+      "placeId": 87056435925124,
+      "name": "Realistic Climbing Game: Testing"
     },
     {
       "rank": 86,
-      "universeId": 10774254581,
-      "placeId": 104950695908342,
-      "name": "[🚇] Find The Anomaly"
+      "universeId": 10772471673,
+      "placeId": 91422368408587,
+      "name": "Slay or Nay 💅 AI Fashion Judges"
     },
     {
       "rank": 87,
@@ -526,21 +526,21 @@
     },
     {
       "rank": 88,
-      "universeId": 7529591378,
-      "placeId": 80681221431821,
-      "name": "[ALPHA] Practical Basketball"
+      "universeId": 10774254581,
+      "placeId": 104950695908342,
+      "name": "[🚇] Find The Anomaly"
     },
     {
       "rank": 89,
-      "universeId": 10774087375,
-      "placeId": 87056435925124,
-      "name": "Realistic Climbing Game: Testing"
-    },
-    {
-      "rank": 90,
       "universeId": 10770578523,
       "placeId": 135367647086904,
       "name": "mymy clicker"
+    },
+    {
+      "rank": 90,
+      "universeId": 7529591378,
+      "placeId": 80681221431821,
+      "name": "[ALPHA] Practical Basketball"
     },
     {
       "rank": 91,
@@ -556,33 +556,33 @@
     },
     {
       "rank": 93,
-      "universeId": 6504986360,
-      "placeId": 85896571713843,
-      "name": "[🎄XMAS] Bubble Gum Simulator INFINITY"
-    },
-    {
-      "rank": 94,
       "universeId": 10776162764,
       "placeId": 91173480534811,
       "name": "Realistic Ragdoll Traps"
     },
     {
+      "rank": 94,
+      "universeId": 10768198348,
+      "placeId": 84640130995225,
+      "name": "Kalye [BETA]"
+    },
+    {
       "rank": 95,
-      "universeId": 10766373483,
-      "placeId": 125233868013014,
-      "name": "Troll Grab Tower [FREE ESCAPE]"
+      "universeId": 6504986360,
+      "placeId": 85896571713843,
+      "name": "[🎄XMAS] Bubble Gum Simulator INFINITY"
     },
     {
       "rank": 96,
-      "universeId": 10768628464,
-      "placeId": 117337409758030,
-      "name": "[UPD3.5!] Anime Brawlers Simulator"
+      "universeId": 4049246711,
+      "placeId": 11379739543,
+      "name": "Timebomb Duels [Alpha]"
     },
     {
       "rank": 97,
-      "universeId": 10772359919,
-      "placeId": 111091502843748,
-      "name": "(UPD4.0) Rooster Rivals"
+      "universeId": 10766373483,
+      "placeId": 125233868013014,
+      "name": "Troll Grab Tower [FREE ESCAPE]"
     },
     {
       "rank": 98,
@@ -592,9 +592,9 @@
     },
     {
       "rank": 99,
-      "universeId": 4049246711,
-      "placeId": 11379739543,
-      "name": "Timebomb Duels [Alpha]"
+      "universeId": 10768628464,
+      "placeId": 117337409758030,
+      "name": "[UPD3.5!] Anime Brawlers Simulator"
     }
   ]
 }
