@@ -34,10 +34,10 @@
 | --- | --- | --- |
 | 🧩 API dump | 960 classes · 8,927 members · 664 enums | [`data/api-dump`](data/api-dump) |
 | 🚩 Fast flags | 210,356 values across 9 apps | [`data/fflags`](data/fflags) |
-| 🎮 Top playing now | [\[🍪\] Adopt Me!](https://www.roblox.com/games/920587237) · [Steal An Egg](https://www.roblox.com/games/107778070777162) · [Brookhaven 🏡RP](https://www.roblox.com/games/4924922222) | [`data/games`](data/games) |
+| 🎮 Top playing now | [\[🍪\] Adopt Me!](https://www.roblox.com/games/920587237) · [Steal An Egg](https://www.roblox.com/games/107778070777162) · [Blox Fruits](https://www.roblox.com/games/2753915549) | [`data/games`](data/games) |
 | 🛍️ Latest Roblox items | [Key of Infinite Wonders](https://www.roblox.com/catalog/122679841619004) · [The Null Star](https://www.roblox.com/catalog/74457178768653) · [Ghostly Pumpkin Head](https://www.roblox.com/catalog/84271337813105) | [`data/catalog`](data/catalog) |
 
-<sub>Last change detected 2026-12-01 01:40 UTC. This block is rewritten by the miner.</sub>
+<sub>Last change detected 2026-12-01 01:50 UTC. This block is rewritten by the miner.</sub>
 <!-- status:end -->
 
 ---
