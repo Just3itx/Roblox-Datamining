@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-01T17:10:28.766Z",
+    "binary": "WindowsPlayer",
+    "version": "0.749.0.7491426",
+    "clientVersionUpload": "version-a6be0dc9d0dd480e"
+  },
+  {
+    "date": "2026-12-01T17:10:28.766Z",
+    "binary": "WindowsStudio64",
+    "version": "0.749.0.7491426",
+    "clientVersionUpload": "version-7f4fdf0456f844a4"
+  },
+  {
+    "date": "2026-12-01T17:10:28.766Z",
+    "binary": "MacPlayer",
+    "version": "0.749.0.7491426",
+    "clientVersionUpload": "version-b1d67a8b6a484cff"
+  },
+  {
     "date": "2026-12-01T17:00:34.481Z",
     "binary": "MacStudio",
     "version": "0.749.0.7491426",
