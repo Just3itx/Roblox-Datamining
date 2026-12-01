@@ -17904,7 +17904,7 @@
   "FFlagMigrateTerrainEditorTelemetryToV2": "True",
   "FFlagMigrateUserSearchHttpRequestToRequestInternal": "True",
   "FFlagMigrateVoiceApiClientTelemetryLoggerLegacyTelemetry": "True",
-  "FFlagMigrateXboxAnalyticsTelemetryToV2_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-11-30T23:59:10",
+  "FFlagMigrateXboxAnalyticsTelemetryToV2": "True",
   "FFlagMimallocEnableLogsCallback": "True",
   "FFlagMinimizeAbilityActorPackage2": "True",
   "FFlagMobileGameCardDontShowChatWith_IXP": "1;Social.ViewFriendSortInGameFriends;Social.ViewFriendSortInGameFriends.MobileGameJoinCardCTACopyChange;1422411139;dev_controlled",
