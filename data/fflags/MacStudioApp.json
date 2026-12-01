@@ -12181,7 +12181,7 @@
   "FFlagDisableWarningWhenScriptDisabled": "True",
   "FFlagDisableWearAfterPurchaseForCollectibles": "False",
   "FFlagDisableWindowsAccessibilityHotkeys": "True",
-  "FFlagDisableXboxMainLegacyTelemetry_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;true;648907997;2026-11-30T23:21:27",
+  "FFlagDisableXboxMainLegacyTelemetry": "True",
   "FFlagDisableXboxPlatformLegacyTelemetry": "True",
   "FFlagDisableiOSDialogsHybridModule": "True",
   "FFlagDisableiOSNotificationStreamOpenEvent": "True",
