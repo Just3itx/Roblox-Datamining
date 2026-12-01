@@ -26,7 +26,7 @@
 | 🪟 Windows Player | `0.748.0 · build 7481526` |
 | 🪟 Windows Studio | `0.748.0 · build 7481526` |
 | 🍎 Mac Player | `0.748.0 · build 7481526` |
-| 🍎 Mac Studio | `0.748.0 · build 7481526` |
+| 🍎 Mac Studio | `0.749.0 · build 7491426` |
 
 ### 📊 Tracked right now
 
@@ -37,7 +37,7 @@
 | 🎮 Top playing now | [\[✏️2D TUESDAY\] Adopt Me!](https://www.roblox.com/games/920587237) · [Steal An Egg](https://www.roblox.com/games/107778070777162) · [Brookhaven 🏡RP](https://www.roblox.com/games/4924922222) | [`data/games`](data/games) |
 | 🛍️ Latest Roblox items | [Key of Infinite Wonders](https://www.roblox.com/catalog/122679841619004) · [Dowager of the Federation](https://www.roblox.com/catalog/123100016173083) · [The Null Star](https://www.roblox.com/catalog/74457178768653) | [`data/catalog`](data/catalog) |
 
-<sub>Last change detected 2026-12-01 16:50 UTC. This block is rewritten by the miner.</sub>
+<sub>Last change detected 2026-12-01 17:00 UTC. This block is rewritten by the miner.</sub>
 <!-- status:end -->
 
 ---
