@@ -878,7 +878,7 @@
   "DFFlagCreateWithEngineContext_MLService": "True",
   "DFFlagCreateWithEngineContext_ShimSoundEffectImpl": "True",
   "DFFlagCreationStorageSerializationKillSwitch": "False",
-  "DFFlagCreatorBanTextFilter_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;15;Promote;2026-12-01T00:07:27",
+  "DFFlagCreatorBanTextFilter": "True",
   "DFFlagCreatorConfigAssetFetcherSentinelNotInstrumented": "True",
   "DFFlagCreatorConfigAssetProviderFixDurationReporting": "True",
   "DFFlagCreatorConfigAssetProviderUseCdn": "True",
