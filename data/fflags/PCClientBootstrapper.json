@@ -215,6 +215,7 @@
   "FFlagMomentsEmojiSetsApi": "True",
   "FFlagMomentsReactToFeedItemV2": "True",
   "FFlagMomentsTextOverlayColorPickerIcon": "False",
+  "FFlagMomentsTextOverlayColorPickerIcon_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-01T20:29:57",
   "FFlagMusicPickerSongbirdAnalytics": "True",
   "FFlagPartyCoordinationUIExposureEnabled": "True",
   "FFlagPartyFormationCreateUserExposureEnabled": "True",
