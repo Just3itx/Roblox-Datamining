@@ -33,11 +33,11 @@
 |  | Snapshot | Data |
 | --- | --- | --- |
 | 🧩 API dump | 968 classes · 9,037 members · 667 enums | [`data/api-dump`](data/api-dump) |
-| 🚩 Fast flags | 211,342 values across 9 apps | [`data/fflags`](data/fflags) |
-| 🎮 Top playing now | [\[🍪\] Adopt Me!](https://www.roblox.com/games/920587237) · [Steal An Egg](https://www.roblox.com/games/107778070777162) · [Steal a Brainrot](https://www.roblox.com/games/109983668079237) | [`data/games`](data/games) |
+| 🚩 Fast flags | 211,366 values across 9 apps | [`data/fflags`](data/fflags) |
+| 🎮 Top playing now | [\[🍪\] Adopt Me!](https://www.roblox.com/games/920587237) · [Steal a Brainrot](https://www.roblox.com/games/109983668079237) · [Steal An Egg](https://www.roblox.com/games/107778070777162) | [`data/games`](data/games) |
 | 🛍️ Latest Roblox items | [Key of Infinite Wonders](https://www.roblox.com/catalog/122679841619004) · [Dowager of the Federation](https://www.roblox.com/catalog/123100016173083) · [The Null Star](https://www.roblox.com/catalog/74457178768653) | [`data/catalog`](data/catalog) |
 
-<sub>Last change detected 2026-12-01 23:00 UTC. This block is rewritten by the miner.</sub>
+<sub>Last change detected 2026-12-01 23:10 UTC. This block is rewritten by the miner.</sub>
 <!-- status:end -->
 
 ---
