@@ -9,6 +9,18 @@
     "created": "2026-11-11T18:10:17.536Z"
   },
   {
+    "id": 123100016173083,
+    "itemType": "Asset",
+    "type": "Hat",
+    "name": "Dowager of the Federation",
+    "price": "R$ 2,000,000",
+    "restrictions": [
+      "LimitedUnique"
+    ],
+    "quantity": 13,
+    "created": "2026-10-30T02:52:29.066Z"
+  },
+  {
     "id": 74457178768653,
     "itemType": "Asset",
     "type": "Hat",

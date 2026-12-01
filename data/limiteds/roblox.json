@@ -33,7 +33,7 @@
     "price": 350,
     "remaining": 0,
     "totalQuantity": 142654,
-    "lowestResale": 701
+    "lowestResale": 800
   },
   "1114768": {
     "id": 1114768,
@@ -249,7 +249,7 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 63775,
-    "lowestResale": 7493
+    "lowestResale": 7495
   },
   "139617823": {
     "id": 139617823,
@@ -311,18 +311,6 @@
     "totalQuantity": 3907,
     "lowestResale": 8245
   },
-  "152980606": {
-    "id": 152980606,
-    "name": "Egg of Partnership",
-    "type": "Hat",
-    "created": "2014-04-11T04:56:58.36Z",
-    "kind": "Limited",
-    "onSale": false,
-    "price": 0,
-    "remaining": 0,
-    "totalQuantity": 47004,
-    "lowestResale": 306
-  },
   "152980628": {
     "id": 152980628,
     "name": "Egg of Space",
@@ -381,7 +369,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 34030,
-    "lowestResale": 301
+    "lowestResale": 336
   },
   "152980772": {
     "id": 152980772,
@@ -705,7 +693,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 1482,
-    "lowestResale": 7890
+    "lowestResale": 7968
   },
   "154414770": {
     "id": 154414770,
@@ -1029,7 +1017,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 2003,
-    "lowestResale": 9204
+    "lowestResale": 9203
   },
   "158069180": {
     "id": 158069180,
@@ -2577,7 +2565,7 @@
     "price": 101,
     "remaining": 0,
     "totalQuantity": 3483,
-    "lowestResale": 19500
+    "lowestResale": 19991
   },
   "225921650": {
     "id": 225921650,
@@ -3345,7 +3333,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 1599,
-    "lowestResale": 4649
+    "lowestResale": 4651
   },
   "268586231": {
     "id": 268586231,
@@ -3453,7 +3441,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 301,
-    "lowestResale": 219981
+    "lowestResale": 219978
   },
   "280896465": {
     "id": 280896465,
@@ -5721,7 +5709,7 @@
     "price": 75,
     "remaining": 0,
     "totalQuantity": 5343,
-    "lowestResale": 6698
+    "lowestResale": 6697
   },
   "553723613": {
     "id": 553723613,
@@ -6513,7 +6501,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 167766,
-    "lowestResale": 850
+    "lowestResale": 849
   },
   "1016143686": {
     "id": 1016143686,
@@ -7341,7 +7329,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 10027,
-    "lowestResale": 48997
+    "lowestResale": 48998
   },
   "1609402609": {
     "id": 1609402609,
@@ -7857,7 +7845,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 781668,
-    "lowestResale": 290
+    "lowestResale": 289
   },
   "2528066922": {
     "id": 2528066922,
@@ -7869,7 +7857,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 5239277,
-    "lowestResale": 298
+    "lowestResale": 297
   },
   "2528067691": {
     "id": 2528067691,
@@ -8421,7 +8409,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 167117,
-    "lowestResale": 11429
+    "lowestResale": 10500
   },
   "10159617728": {
     "id": 10159617728,
@@ -8505,7 +8493,7 @@
     "price": 800,
     "remaining": 0,
     "totalQuantity": 2359,
-    "lowestResale": 2495
+    "lowestResale": 2450
   },
   "10161498326": {
     "id": 10161498326,
@@ -8685,7 +8673,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 11592,
-    "lowestResale": 2727
+    "lowestResale": 2726
   },
   "10487204569": {
     "id": 10487204569,
@@ -8901,7 +8889,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 73124,
-    "lowestResale": 9989
+    "lowestResale": 9960
   },
   "11123556756": {
     "id": 11123556756,
@@ -9299,6 +9287,18 @@
     "totalQuantity": 3819,
     "lowestResale": 895
   },
+  "123100016173083": {
+    "id": 123100016173083,
+    "name": "Dowager of the Federation",
+    "type": "Hat",
+    "created": "2026-10-30T02:52:29.066Z",
+    "kind": "LimitedUnique",
+    "onSale": false,
+    "price": 2000000,
+    "remaining": 0,
+    "totalQuantity": 13,
+    "lowestResale": 100000000
+  },
   "123375593579461": {
     "id": 123375593579461,
     "name": "Roblox Innovation Awards 24 Ribbon Wings",
@@ -9403,7 +9403,7 @@
     "kind": "Collectible",
     "onSale": true,
     "price": 105,
-    "remaining": 9468932,
+    "remaining": 9468929,
     "totalQuantity": 10000000,
     "lowestResale": 105
   },
@@ -9609,7 +9609,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 311801,
-    "lowestResale": 5300
+    "lowestResale": 5000
   },
   "14524326503": {
     "id": 14524326503,
@@ -9813,7 +9813,7 @@
     "price": 0,
     "remaining": 2,
     "totalQuantity": 262687,
-    "lowestResale": 5700
+    "lowestResale": 5775
   },
   "16491604946": {
     "id": 16491604946,
@@ -9921,7 +9921,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 238685,
-    "lowestResale": 3799
+    "lowestResale": 3798
   },
   "170591579555886": {
     "id": 170591579555886,
@@ -10653,7 +10653,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2137963,
-    "lowestResale": 270
+    "lowestResale": 260
   },
   "4771699155": {
     "id": 4771699155,
@@ -10689,7 +10689,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3729662,
-    "lowestResale": 331
+    "lowestResale": 330
   },
   "4773588762": {
     "id": 4773588762,
@@ -10713,7 +10713,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2589521,
-    "lowestResale": 299
+    "lowestResale": 297
   },
   "4786869155": {
     "id": 4786869155,
@@ -10737,7 +10737,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2254939,
-    "lowestResale": 280
+    "lowestResale": 279
   },
   "4786883113": {
     "id": 4786883113,
@@ -11109,7 +11109,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 51363,
-    "lowestResale": 329
+    "lowestResale": 328
   },
   "6807141494": {
     "id": 6807141494,
