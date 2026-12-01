@@ -20988,6 +20988,7 @@
   "FFlagSideSheetFocusNav2": "True",
   "FFlagSideSheetHeaderChatIcon_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-01T22:19:57",
   "FFlagSideSheetOpenPeoplePageRestoreChat": "False",
+  "FFlagSideSheetOpenPeoplePageRestoreChat2_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-01T22:27:54",
   "FFlagSideSheetOpenPeoplePage_IXP": "1;Experience.Menu;Experience.Menu.ProjectRose.SideSheet.3;1353521755;flagbank",
   "FFlagSideSheetSwapGalleryOrder": "True",
   "FFlagSideSheetUnifiedMenuOrder_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-01T22:19:25",
