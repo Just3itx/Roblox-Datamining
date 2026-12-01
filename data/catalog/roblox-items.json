@@ -1403,6 +1403,19 @@
     "created": "2024-07-17T00:26:13.8Z"
   },
   {
+    "id": 18237039997,
+    "itemType": "Asset",
+    "type": "Hat",
+    "name": "Folded Robux Viking Helmet",
+    "price": "Free",
+    "restrictions": [
+      "LimitedUnique"
+    ],
+    "quantity": 25396,
+    "created": "2024-06-27T21:18:08.11Z",
+    "upcoming": true
+  },
+  {
     "id": 18112493930,
     "itemType": "Asset",
     "type": "Face Accessory",

@@ -18087,6 +18087,7 @@
   "FFlagMomentsFilterUnavailableFeedItems": "True",
   "FFlagMomentsFixBackgroundFeedInput": "True",
   "FFlagMomentsFixBatchedGetMomentsQueryParams": "True",
+  "FFlagMomentsFixDeepLinkRefocusStaleNavigation_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-01T18:10:06",
   "FFlagMomentsFixDeeplinkRefocus": "True",
   "FFlagMomentsFixDelete": "True",
   "FFlagMomentsFixDeleteToastCopy": "True",
