@@ -1060,7 +1060,7 @@
   "DFFlagDeprecateLegacyGameJoinUtilCounters": "True",
   "DFFlagDeprecateLegacyGroupTeleportAnalytics": "True",
   "DFFlagDeprecateLegacyGroupTeleportCounters": "True",
-  "DFFlagDeprecateLegacyHttpServiceAnalyticsCounters_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;15;Promote;2026-12-02T00:39:47",
+  "DFFlagDeprecateLegacyHttpServiceAnalyticsCounters": "True",
   "DFFlagDeprecateLegacyMessagingServiceCounters": "True",
   "DFFlagDeprecateLegacyTelemetryCounters": "True",
   "DFFlagDeprecateLegacyTelemetryCounters3": "True",
