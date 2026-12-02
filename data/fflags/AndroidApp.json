@@ -9188,7 +9188,7 @@
   "FFlagAppFocusWrapperRefactor": "True",
   "FFlagAppHeaderBarSinkInput": "True",
   "FFlagAppHeaderBarUseSizeFull": "False",
-  "FFlagAppIaHomeCampaignTabAnalytics_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-02T20:47:20",
+  "FFlagAppIaHomeCampaignTabAnalytics": "True",
   "FFlagAppIaHomeCampaignTabNewBadge_IXP": "1;Subscriptions.PlusDays;Subscriptions.PlusDays.SubTab;653969990;flagbank",
   "FFlagAppIaHomeSubTabAnalytics": "True",
   "FFlagAppIaHomeSubTabFrame": "True",
