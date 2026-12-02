@@ -249,7 +249,7 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 63775,
-    "lowestResale": 7000
+    "lowestResale": 7250
   },
   "139617823": {
     "id": 139617823,
@@ -310,6 +310,18 @@
     "remaining": 0,
     "totalQuantity": 3907,
     "lowestResale": 8245
+  },
+  "152980734": {
+    "id": 152980734,
+    "name": "Poached Egg",
+    "type": "Hat",
+    "created": "2014-04-11T05:01:10.76Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 0,
+    "remaining": 0,
+    "totalQuantity": 64387,
+    "lowestResale": 288
   },
   "152980754": {
     "id": 152980754,
@@ -645,7 +657,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 2503,
-    "lowestResale": 13000
+    "lowestResale": 12999
   },
   "153962038": {
     "id": 153962038,
@@ -909,7 +921,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 2576,
-    "lowestResale": 3248
+    "lowestResale": 3250
   },
   "158068171": {
     "id": 158068171,
@@ -1665,7 +1677,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 17285,
-    "lowestResale": 2650
+    "lowestResale": 2800
   },
   "181356054": {
     "id": 181356054,
@@ -1905,7 +1917,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 125200,
-    "lowestResale": 550
+    "lowestResale": 500
   },
   "187845028": {
     "id": 187845028,
@@ -4533,7 +4545,7 @@
     "price": 76,
     "remaining": 0,
     "totalQuantity": 1779,
-    "lowestResale": 2784
+    "lowestResale": 2782
   },
   "362082707": {
     "id": 362082707,
@@ -5289,7 +5301,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 719,
-    "lowestResale": 6180
+    "lowestResale": 6178
   },
   "477858669": {
     "id": 477858669,
@@ -5325,7 +5337,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 3523,
-    "lowestResale": 1844
+    "lowestResale": 1841
   },
   "477860473": {
     "id": 477860473,
@@ -5865,7 +5877,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 2000,
-    "lowestResale": 3042
+    "lowestResale": 3041
   },
   "562478132": {
     "id": 562478132,
@@ -7833,7 +7845,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3393768,
-    "lowestResale": 270
+    "lowestResale": 280
   },
   "2544538622": {
     "id": 2544538622,
@@ -8121,7 +8133,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4131110,
-    "lowestResale": 265
+    "lowestResale": 298
   },
   "3016590511": {
     "id": 3016590511,
@@ -8350,18 +8362,6 @@
     "remaining": 0,
     "totalQuantity": 251516,
     "lowestResale": 38500
-  },
-  "10159606132": {
-    "id": 10159606132,
-    "name": "8-Bit Extra Life",
-    "type": "Hat",
-    "created": "2022-07-08T19:49:43.61Z",
-    "kind": "Limited",
-    "onSale": false,
-    "price": 400,
-    "remaining": 0,
-    "totalQuantity": 50736,
-    "lowestResale": 7950
   },
   "10159610478": {
     "id": 10159610478,
@@ -8721,7 +8721,7 @@
     "price": 400,
     "remaining": 0,
     "totalQuantity": 27110,
-    "lowestResale": 1599
+    "lowestResale": 1598
   },
   "107587989163065": {
     "id": 107587989163065,
@@ -8949,7 +8949,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 24089,
-    "lowestResale": 6000
+    "lowestResale": 6500
   },
   "11394133357": {
     "id": 11394133357,
@@ -9069,7 +9069,7 @@
     "price": 400,
     "remaining": 0,
     "totalQuantity": 3932,
-    "lowestResale": 2498
+    "lowestResale": 2497
   },
   "11700893543": {
     "id": 11700893543,
@@ -9741,7 +9741,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 140083,
-    "lowestResale": 2090
+    "lowestResale": 2089
   },
   "161273774968765": {
     "id": 161273774968765,
@@ -9969,7 +9969,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1526149,
-    "lowestResale": 1695
+    "lowestResale": 1700
   },
   "17756304457": {
     "id": 17756304457,
@@ -10017,7 +10017,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 25396,
-    "lowestResale": 5500
+    "lowestResale": 6000
   },
   "18284277335696": {
     "id": 18284277335696,
@@ -10065,7 +10065,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 225,
-    "lowestResale": 72000
+    "lowestResale": 74000
   },
   "196625578789242": {
     "id": 196625578789242,
@@ -10353,7 +10353,7 @@
     "price": 12500,
     "remaining": 0,
     "totalQuantity": 10626,
-    "lowestResale": 9250
+    "lowestResale": 9500
   },
   "260003104040405": {
     "id": 260003104040405,
@@ -10701,7 +10701,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3182221,
-    "lowestResale": 287
+    "lowestResale": 288
   },
   "4786877411": {
     "id": 4786877411,
@@ -10833,7 +10833,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 6121,
-    "lowestResale": 3000
+    "lowestResale": 3099
   },
   "66093949009701": {
     "id": 66093949009701,
@@ -11325,7 +11325,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 373714,
-    "lowestResale": 1998
+    "lowestResale": 2000
   },
   "76831638855316": {
     "id": 76831638855316,
@@ -11421,7 +11421,7 @@
     "price": 750,
     "remaining": 0,
     "totalQuantity": 2680,
-    "lowestResale": 18833
+    "lowestResale": 18831
   },
   "82601882965079": {
     "id": 82601882965079,
