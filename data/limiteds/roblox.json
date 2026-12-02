@@ -311,6 +311,18 @@
     "totalQuantity": 3907,
     "lowestResale": 8245
   },
+  "152980734": {
+    "id": 152980734,
+    "name": "Poached Egg",
+    "type": "Hat",
+    "created": "2014-04-11T05:01:10.76Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 0,
+    "remaining": 0,
+    "totalQuantity": 64387,
+    "lowestResale": 288
+  },
   "152980754": {
     "id": 152980754,
     "name": "Black Iron Fabergé Egg",
@@ -3405,7 +3417,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 301,
-    "lowestResale": 199937
+    "lowestResale": 199936
   },
   "280896465": {
     "id": 280896465,
@@ -4137,7 +4149,7 @@
     "price": 5000,
     "remaining": 0,
     "totalQuantity": 12278,
-    "lowestResale": 7495
+    "lowestResale": 7498
   },
   "327319628": {
     "id": 327319628,
@@ -4185,7 +4197,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 164669,
-    "lowestResale": 560
+    "lowestResale": 569
   },
   "332747438": {
     "id": 332747438,
@@ -5229,7 +5241,7 @@
     "price": 34952,
     "remaining": 0,
     "totalQuantity": 3361,
-    "lowestResale": 26750
+    "lowestResale": 26250
   },
   "456226536": {
     "id": 456226536,
@@ -5997,7 +6009,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 5171,
-    "lowestResale": 2800
+    "lowestResale": 2799
   },
   "583141755": {
     "id": 583141755,
@@ -6417,7 +6429,7 @@
     "price": 2000,
     "remaining": 0,
     "totalQuantity": 570,
-    "lowestResale": 11083
+    "lowestResale": 11082
   },
   "928819079": {
     "id": 928819079,
@@ -6441,7 +6453,7 @@
     "price": 50,
     "remaining": 0,
     "totalQuantity": 94130,
-    "lowestResale": 4205
+    "lowestResale": 4210
   },
   "928911381": {
     "id": 928911381,
@@ -7269,7 +7281,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 19117,
-    "lowestResale": 5500
+    "lowestResale": 5550
   },
   "1609394530": {
     "id": 1609394530,
@@ -8289,7 +8301,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3142552,
-    "lowestResale": 399
+    "lowestResale": 400
   },
   "3798248888": {
     "id": 3798248888,
@@ -9367,7 +9379,7 @@
     "kind": "Collectible",
     "onSale": true,
     "price": 105,
-    "remaining": 9468489,
+    "remaining": 9468487,
     "totalQuantity": 10000000,
     "lowestResale": 105
   },
@@ -9585,7 +9597,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1246054,
-    "lowestResale": 2095
+    "lowestResale": 2112
   },
   "148231230019774": {
     "id": 148231230019774,
@@ -9633,7 +9645,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 25567,
-    "lowestResale": 14000
+    "lowestResale": 13900
   },
   "151293515880748": {
     "id": 151293515880748,
@@ -9777,7 +9789,7 @@
     "price": 0,
     "remaining": 2,
     "totalQuantity": 262687,
-    "lowestResale": 4900
+    "lowestResale": 5000
   },
   "16491604946": {
     "id": 16491604946,
@@ -9958,18 +9970,6 @@
     "remaining": 0,
     "totalQuantity": 501,
     "lowestResale": 370000
-  },
-  "17682484184": {
-    "id": 17682484184,
-    "name": "Extraterrestrial Shades",
-    "type": "Face Accessory",
-    "created": "2024-05-31T16:20:13.673Z",
-    "kind": "LimitedUnique",
-    "onSale": false,
-    "price": 0,
-    "remaining": 0,
-    "totalQuantity": 1526149,
-    "lowestResale": 0
   },
   "17756304457": {
     "id": 17756304457,
@@ -11625,7 +11625,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 107691,
-    "lowestResale": 4500
+    "lowestResale": 4399
   },
   "8835792701": {
     "id": 8835792701,
