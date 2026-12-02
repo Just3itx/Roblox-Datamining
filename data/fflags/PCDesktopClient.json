@@ -18030,7 +18030,7 @@
   "FFlagMigratePropertyImporterToLua": "False",
   "FFlagMigratePublishingNewEndpoint": "True",
   "FFlagMigratePymkCarouselHttpRequestToRequestInternal": "True",
-  "FFlagMigrateRCCSecretStoreLegacyTelemetry_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-02T00:40:14",
+  "FFlagMigrateRCCSecretStoreLegacyTelemetry": "True",
   "FFlagMigrateRewardedToTelemetryBindings": "True",
   "FFlagMigrateSoapHandlersTelemetryToV2": "True",
   "FFlagMigrateSocialGraphSync": "True",
