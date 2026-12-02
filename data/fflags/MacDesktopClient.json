@@ -20910,7 +20910,7 @@
   "FFlagSendWebViewUserAgentEnabled": "True",
   "FFlagSendsGoThroughConnection4": "True",
   "FFlagSentinalValueGLESExtensionReporting": "True",
-  "FFlagSentryEnvironmentOverridesEnabled_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-02T19:04:55",
+  "FFlagSentryEnvironmentOverridesEnabled": "True",
   "FFlagSentryEnvironmentTaggingEnabled": "True",
   "FFlagSentryIncludeRolloutFlagsContext": "True",
   "FFlagSentryIxpEnrollmentsAsFeatureFlagsEnabled": "True",
