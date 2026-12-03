@@ -105,7 +105,7 @@
     "price": 75,
     "remaining": 0,
     "totalQuantity": 10006,
-    "lowestResale": 1241
+    "lowestResale": 1150
   },
   "74891470": {
     "id": 74891470,
@@ -310,6 +310,18 @@
     "remaining": 0,
     "totalQuantity": 3907,
     "lowestResale": 8245
+  },
+  "152980639": {
+    "id": 152980639,
+    "name": "Egg of Verticality",
+    "type": "Hat",
+    "created": "2014-04-11T04:58:06.267Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 0,
+    "remaining": 0,
+    "totalQuantity": 68210,
+    "lowestResale": 329
   },
   "152980734": {
     "id": 152980734,
@@ -1293,7 +1305,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 2000,
-    "lowestResale": 2783
+    "lowestResale": 2781
   },
   "163995329": {
     "id": 163995329,
@@ -1665,7 +1677,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 17285,
-    "lowestResale": 3086
+    "lowestResale": 3085
   },
   "181356054": {
     "id": 181356054,
@@ -2925,7 +2937,7 @@
     "price": 50,
     "remaining": 0,
     "totalQuantity": 15339,
-    "lowestResale": 3720
+    "lowestResale": 3700
   },
   "244097060": {
     "id": 244097060,
@@ -2973,7 +2985,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 331554,
-    "lowestResale": 299
+    "lowestResale": 298
   },
   "250394028": {
     "id": 250394028,
@@ -3429,7 +3441,7 @@
     "price": 350,
     "remaining": 0,
     "totalQuantity": 1200,
-    "lowestResale": 2929
+    "lowestResale": 2928
   },
   "286511038": {
     "id": 286511038,
@@ -3993,7 +4005,7 @@
     "price": 15,
     "remaining": 0,
     "totalQuantity": 333251,
-    "lowestResale": 750
+    "lowestResale": 745
   },
   "321570597": {
     "id": 321570597,
@@ -6549,7 +6561,7 @@
     "price": 750,
     "remaining": 0,
     "totalQuantity": 2000,
-    "lowestResale": 8468
+    "lowestResale": 8466
   },
   "1117744489": {
     "id": 1117744489,
@@ -6681,7 +6693,7 @@
     "price": 2000,
     "remaining": 0,
     "totalQuantity": 552,
-    "lowestResale": 9338
+    "lowestResale": 9337
   },
   "1191112079": {
     "id": 1191112079,
@@ -7173,7 +7185,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3702689,
-    "lowestResale": 300
+    "lowestResale": 316
   },
   "1556235379": {
     "id": 1556235379,
@@ -7833,7 +7845,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3393768,
-    "lowestResale": 220
+    "lowestResale": 288
   },
   "2544538622": {
     "id": 2544538622,
@@ -8121,7 +8133,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4131110,
-    "lowestResale": 240
+    "lowestResale": 298
   },
   "3016590511": {
     "id": 3016590511,
@@ -8133,7 +8145,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2036162,
-    "lowestResale": 275
+    "lowestResale": 277
   },
   "3016722037": {
     "id": 3016722037,
@@ -8277,7 +8289,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4120993,
-    "lowestResale": 280
+    "lowestResale": 250
   },
   "3798243238": {
     "id": 3798243238,
@@ -8313,7 +8325,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2891760,
-    "lowestResale": 250
+    "lowestResale": 270
   },
   "4255053867": {
     "id": 4255053867,
@@ -8373,7 +8385,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 167117,
-    "lowestResale": 11998
+    "lowestResale": 11899
   },
   "10159617728": {
     "id": 10159617728,
@@ -9367,7 +9379,7 @@
     "kind": "Collectible",
     "onSale": true,
     "price": 105,
-    "remaining": 9468112,
+    "remaining": 9468109,
     "totalQuantity": 10000000,
     "lowestResale": 105
   },
@@ -9513,7 +9525,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 50038,
-    "lowestResale": 2399
+    "lowestResale": 2390
   },
   "142690107235068": {
     "id": 142690107235068,
@@ -9585,7 +9597,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1246054,
-    "lowestResale": 1798
+    "lowestResale": 1797
   },
   "148231230019774": {
     "id": 148231230019774,
@@ -9658,18 +9670,6 @@
     "remaining": 0,
     "totalQuantity": 2507,
     "lowestResale": 15700
-  },
-  "15381472359": {
-    "id": 15381472359,
-    "name": "Solar System Aura",
-    "type": "Hat",
-    "created": "2023-11-17T20:25:22.253Z",
-    "kind": "LimitedUnique",
-    "onSale": false,
-    "price": 0,
-    "remaining": 0,
-    "totalQuantity": 1591273,
-    "lowestResale": 0
   },
   "157682378774406": {
     "id": 157682378774406,
@@ -9969,7 +9969,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1526149,
-    "lowestResale": 1700
+    "lowestResale": 1798
   },
   "17756304457": {
     "id": 17756304457,
@@ -9981,7 +9981,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 388226,
-    "lowestResale": 5196
+    "lowestResale": 5195
   },
   "180840496952935": {
     "id": 180840496952935,
@@ -10101,7 +10101,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 10005,
-    "lowestResale": 3697
+    "lowestResale": 3695
   },
   "205962437217019": {
     "id": 205962437217019,
@@ -10617,7 +10617,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2015512,
-    "lowestResale": 220
+    "lowestResale": 275
   },
   "4771632715": {
     "id": 4771632715,
@@ -10653,7 +10653,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4525697,
-    "lowestResale": 294
+    "lowestResale": 295
   },
   "4773579034": {
     "id": 4773579034,
@@ -10689,7 +10689,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2589521,
-    "lowestResale": 300
+    "lowestResale": 280
   },
   "4786869155": {
     "id": 4786869155,
@@ -10725,7 +10725,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2523434,
-    "lowestResale": 298
+    "lowestResale": 270
   },
   "49142176654239": {
     "id": 49142176654239,
@@ -10917,7 +10917,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 65296,
-    "lowestResale": 300
+    "lowestResale": 299
   },
   "6803402872": {
     "id": 6803402872,
@@ -11337,7 +11337,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 45350,
-    "lowestResale": 4097
+    "lowestResale": 4095
   },
   "77596436624061": {
     "id": 77596436624061,
