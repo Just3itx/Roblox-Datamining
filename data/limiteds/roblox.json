@@ -311,18 +311,6 @@
     "totalQuantity": 3907,
     "lowestResale": 8245
   },
-  "152980639": {
-    "id": 152980639,
-    "name": "Egg of Verticality",
-    "type": "Hat",
-    "created": "2014-04-11T04:58:06.267Z",
-    "kind": "Limited",
-    "onSale": false,
-    "price": 0,
-    "remaining": 0,
-    "totalQuantity": 68210,
-    "lowestResale": 329
-  },
   "152980734": {
     "id": 152980734,
     "name": "Poached Egg",
@@ -1029,7 +1017,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 10280,
-    "lowestResale": 1490
+    "lowestResale": 1491
   },
   "159229806": {
     "id": 159229806,
@@ -1857,7 +1845,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 55320,
-    "lowestResale": 639
+    "lowestResale": 638
   },
   "185813692": {
     "id": 185813692,
@@ -3417,7 +3405,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 301,
-    "lowestResale": 199849
+    "lowestResale": 199848
   },
   "280896465": {
     "id": 280896465,
@@ -5123,6 +5111,18 @@
     "totalQuantity": 1293,
     "lowestResale": 3970
   },
+  "439944384": {
+    "id": 439944384,
+    "name": "Summer Bowler",
+    "type": "Hat",
+    "created": "2016-06-23T22:37:32.427Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 250,
+    "remaining": 0,
+    "totalQuantity": 15180,
+    "lowestResale": 550
+  },
   "439945661": {
     "id": 439945661,
     "name": "Silver King of the Night",
@@ -6465,7 +6465,7 @@
     "price": 100,
     "remaining": 0,
     "totalQuantity": 167766,
-    "lowestResale": 980
+    "lowestResale": 1000
   },
   "1016143686": {
     "id": 1016143686,
@@ -8013,7 +8013,7 @@
     "price": 900,
     "remaining": 0,
     "totalQuantity": 4369,
-    "lowestResale": 1290
+    "lowestResale": 1195
   },
   "2830413360": {
     "id": 2830413360,
@@ -8037,7 +8037,7 @@
     "price": 600,
     "remaining": 0,
     "totalQuantity": 10003,
-    "lowestResale": 1100
+    "lowestResale": 1095
   },
   "2830432345": {
     "id": 2830432345,
@@ -8301,7 +8301,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4395927,
-    "lowestResale": 300
+    "lowestResale": 329
   },
   "3798251754": {
     "id": 3798251754,
@@ -8733,7 +8733,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 8092,
-    "lowestResale": 398
+    "lowestResale": 417
   },
   "10855907451": {
     "id": 10855907451,
@@ -9367,7 +9367,7 @@
     "kind": "Collectible",
     "onSale": true,
     "price": 105,
-    "remaining": 9468077,
+    "remaining": 9468075,
     "totalQuantity": 10000000,
     "lowestResale": 105
   },
@@ -9969,7 +9969,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1526149,
-    "lowestResale": 1895
+    "lowestResale": 1894
   },
   "17756304457": {
     "id": 17756304457,
@@ -10665,7 +10665,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3729662,
-    "lowestResale": 299
+    "lowestResale": 295
   },
   "4773588762": {
     "id": 4773588762,
@@ -11325,7 +11325,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 373714,
-    "lowestResale": 2099
+    "lowestResale": 2098
   },
   "76831638855316": {
     "id": 76831638855316,
@@ -11853,7 +11853,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 185983,
-    "lowestResale": 2000
+    "lowestResale": 2200
   },
   "9650895151": {
     "id": 9650895151,
