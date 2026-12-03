@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:31:20Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T19:52:22Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ChromeShared = script:FindFirstAncestor("ChromeShared")
@@ -11,7 +11,9 @@ local _Chrome = require(CorePackages.Workspace.Packages.Chrome)
 local ViewportUtil = require(ChromeShared.Service.ViewportUtil)
 local Constants = require(ChromeShared.Unibar.Constants)
 
-local FFlagChromeWindowSignalConstraintsToggle = require(CorePackages.Workspace.Packages.SharedFlags).FFlagChromeWindowSignalConstraintsToggle
+local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagChromeWindowSignalConstraintsToggle = SharedFlags.FFlagChromeWindowSignalConstraintsToggle
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 
 local function getConstrainedWindowSize(xOffset: number, yOffset: number, bool1: boolean?): UDim2
     local var1 = ViewportUtil.mobileDevice:get()
@@ -47,8 +49,12 @@ function module:connect(arg1)
     return self._changeSignal:connect(arg1)
 end
 
-function module:requestSize(num1: number, num2: number)
-    local uDim2 = if FFlagChromeWindowSignalConstraintsToggle then getConstrainedWindowSize(num1, num2, self._ignoreConstraints) else getConstrainedWindowSize(num1, num2)
+function module:requestSize(xOffset: number, yOffset: number, bool1: boolean?)
+    if FFlagKeepSideSheetOpenBesideMenu then
+        self._requestIgnoreConstraints = bool1 == true
+    end
+
+    local uDim2 = if FFlagKeepSideSheetOpenBesideMenu and bool1 == true then UDim2.new(0, xOffset, 0, yOffset) elseif FFlagChromeWindowSignalConstraintsToggle then getConstrainedWindowSize(xOffset, yOffset, self._ignoreConstraints) else getConstrainedWindowSize(xOffset, yOffset)
 
     if self._state ~= uDim2 then
         self._state = uDim2
@@ -71,7 +77,10 @@ function module:getIsLarge()
 end
 
 function module:updateConstraints()
-    self:requestSize(self._state.Width.Offset, self._state.Height.Offset)
+    local offset = self._state.Width.Offset
+    local offset2 = self._state.Height.Offset
+    local _requestIgnoreConstraints = if FFlagKeepSideSheetOpenBesideMenu then self._requestIgnoreConstraints else nil
+    self:requestSize(offset, offset2, _requestIgnoreConstraints)
 end
 
 return module

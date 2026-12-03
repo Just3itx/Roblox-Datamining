@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:31:22Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T19:52:23Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local RobloxGui = game:GetService("CoreGui"):WaitForChild("RobloxGui")
@@ -39,6 +39,8 @@ local FFlagRemoveLeaveShortcutFromLeaveConfirm = Flags2.FFlagRemoveLeaveShortcut
 local FFlagRemoveRespawnShortcutFromRespawnConfirmation = Flags2.FFlagRemoveRespawnShortcutFromRespawnConfirmation
 local ChatSelector = if FFlagEnableConsoleExpControls then require(RobloxGui.Modules.ChatSelector) else nil
 local leaveGame = require(RobloxGui.Modules.Settings.leaveGame)
+
+local FFlagLeaveGameButtonKeepsFocusWhileLeaving = require(RobloxGui.Modules.Settings.Flags.FFlagLeaveGameButtonKeepsFocusWhileLeaving)
 local PioneerUtils = require(CorePackages.Workspace.Packages.PioneerUtils)
 local FFlagPioneerLeaveLogsOut = SharedFlags.FFlagPioneerLeaveLogsOut
 
@@ -69,35 +71,45 @@ local tbl1 = {
             end
 
             settingsHub:SetVisibility(true, false, leaveGamePage)
-
             return
         end
 
         if settingsHub.Instance.Pages.CurrentPage ~= leaveGamePage then
             if FFlagLeaveChromeShortcutTelemetry then
                 switchToLeavePage()
-            else
-                settingsHub:SwitchToPage(leaveGamePage, true)
+                return
             end
 
+            settingsHub:SwitchToPage(leaveGamePage, true)
             return
         end
 
-        if FFlagPioneerLeaveLogsOut and PioneerUtils.isPioneerLaunch() then
-            leaveGame(false, {
-                leaveReason = PioneerUtils.PioneerLeaveReason.Logout,
-                inhibitAppRating = true,
-                telemetryFields = FFlagLeaveActionChromeShortcutTelemetry and {
-                    used_shortcut = true
-                } or nil
-            })
-        elseif FFlagLeaveActionChromeShortcutTelemetry then
-            leaveGame(true, { telemetryFields = { used_shortcut = true } })
-        else
-            leaveGame(true)
+        local var2 = FFlagLeaveGameButtonKeepsFocusWhileLeaving and leaveGamePage.ShowLeaving ~= nil
+        if var2 then
+            leaveGamePage.ShowLeaving(true)
+        end
+        if not (FFlagPioneerLeaveLogsOut and PioneerUtils.isPioneerLaunch()) then
+            if FFlagLeaveActionChromeShortcutTelemetry then
+                leaveGame(true, { telemetryFields = { used_shortcut = true }, keepSelection = if var2 then true else nil })
+                return
+            end
+
+            leaveGame(true, var2 and { keepSelection = true } or nil)
+            return
+        end
+
+        leaveGame(false, {
+            leaveReason = PioneerUtils.PioneerLeaveReason.Logout,
+            inhibitAppRating = true,
+            telemetryFields = FFlagLeaveActionChromeShortcutTelemetry and { used_shortcut = true } or nil,
+            keepSelection = if var2 then true else nil
+        })
+        if FFlagLeaveGameButtonKeepsFocusWhileLeaving and leaveGamePage.ShowLeaving then
+            leaveGamePage.ShowLeaving(false)
         end
     end
 }
+
 local tbl2 = {
     keyCode = Enum.KeyCode.ButtonY,
     integration = "respawn",

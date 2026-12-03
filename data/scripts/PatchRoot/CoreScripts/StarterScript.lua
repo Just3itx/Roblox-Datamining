@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T17:41:24Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T19:52:18Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CorePackages = game:GetService("CorePackages")
@@ -491,6 +491,12 @@ require(CorePackages.Workspace.Packages.SoundManager).SoundManager.init()
 
 if GetFFlagEnableSocialContextToast() then
     ScriptContext:AddCoreScriptLocal("CoreScripts/SocialContextToast", RobloxGui)
+end
+
+if require(CorePackages.Workspace.Packages.SharedFlags).FFlagSpawnEffectFirstTimeTooltip
+    and game:GetEngineFeature("SpawnEffectPlayedSignal")
+then
+    ScriptContext:AddCoreScriptLocal("CoreScripts/SpawnEffectTooltip", RobloxGui)
 end
 
 ScriptContext:AddCoreScriptLocal("CoreScripts/GameInviteModalGUI", script.Parent)

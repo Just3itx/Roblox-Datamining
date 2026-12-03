@@ -1,7 +1,7 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T17:41:21Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T19:52:15Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
-local _Players = game:GetService("Players")
+local Players = game:GetService("Players")
 local RobloxReplicatedStorage = game:GetService("RobloxReplicatedStorage")
 local VoiceChatService = game:GetService("VoiceChatService")
 local SoundService = game:GetService("SoundService")
@@ -17,6 +17,8 @@ local FFlagUseAudioDeviceInputAddedSignal = require(CorePackages.Workspace.Packa
 local engineFeature = game:GetEngineFeature("AudioInstanceAddedApiEnabled")
 
 local FFlagExpChatDictation = require(CorePackages.Workspace.Packages.SharedFlags).FFlagExpChatDictation
+local engineFeature2 = require(CorePackages.Workspace.Packages.SharedFlags).FFlagFaeEnablesVoiceDevice
+    and game:GetEngineFeature("AvatarChatServicePlayerClientFeaturesResolved")
 
 local function log(...)
     if bool1 then
@@ -75,7 +77,7 @@ local function addEmitterToHead(character): AudioEmitter
     return audioEmitter
 end
 
-local function hookupDeviceInputToEmitter(character, audioDeviceInput: AudioDeviceInput) -- Luacid: Inlined by compiler; 2 call sites recovered
+local function hookupDeviceInputToEmitter(character, audioDeviceInput: AudioDeviceInput) -- Luacid: Inlined by compiler; 4 call sites recovered
     local audioEmitter = addEmitterToHead(character)
     log("Hooking input device to emitter", character, audioDeviceInput, audioEmitter)
     local wire = Instance.new("Wire")
@@ -155,28 +157,85 @@ local function createAudioDevice(player)
     log("Creating device for ", player.Name)
 end
 
+local function createDefaultVoiceDevice(player)
+    local var1 = tbl3[player]
+    if var1 then
+        var1:Disconnect()
+    end
+
+    local audioDeviceInput = Instance.new("AudioDeviceInput")
+    audioDeviceInput.Player = player
+    audioDeviceInput.Parent = player
+    audioDeviceInput.Active = false
+    trackDevice(audioDeviceInput)
+
+    if player.Character then
+        hookupDeviceInputToEmitter(player.Character, audioDeviceInput)
+    end
+
+    tbl3[player] = player.CharacterAdded:Connect(function(character: Model)
+        hookupDeviceInputToEmitter(character, audioDeviceInput)
+    end)
+    log("Creating device for ", player.Name)
+end
+
+local function playerHasDevice(arg1): boolean
+    local var1 = tbl1[arg1]
+    return not (var1 == nil) and next(var1) ~= nil
+end
+
 if not VoiceChatService.UseNewAudioApi then
     return
 end
 
 log("Using new Audio API, EnableDefaultVoice: ", VoiceChatService.EnableDefaultVoice)
 if VoiceChatService.EnableDefaultVoice then
-    local Players = game:GetService("Players")
-    Players.PlayerAdded:Connect(createAudioDevice)
-    Players.PlayerRemoving:Connect(function(player: Player)
-        local var1 = tbl1[player]
-        local var2 = tbl3[player]
-        log(player.Name, "removed. Deleting instance", var1)
-        if var1 then
+    local Players2 = game:GetService("Players")
+    local var1 = nil
+    if engineFeature2 then
+        var1 = require(CoreGui:WaitForChild("RobloxGui").Modules.Server.createDefaultVoiceDeviceRequester)({
+            isVoiceEnabledAsync = function(arg1): boolean
+                return VoiceChatService:IsVoiceEnabledForUserIdAsync(arg1.UserId)
+            end,
+            playerHasDevice = playerHasDevice,
+            isPlayerInGame = function(arg1): boolean
+                return arg1.Parent == Players
+            end,
+            createDevice = createDefaultVoiceDevice,
+            log = log
+        })
+        Players2.PlayerAdded:Connect(var1)
+    else
+        Players2.PlayerAdded:Connect(createAudioDevice)
+    end
+    Players2.PlayerRemoving:Connect(function(player: Player)
+        local var2 = tbl1[player]
+        local var3 = tbl3[player]
+        log(player.Name, "removed. Deleting instance", var2)
+        if var2 then
             tbl1[player] = nil
         end
-        if var2 then
-            var2:Disconnect()
+        if var3 then
+            var3:Disconnect()
         end
     end)
 
-    for _, player in Players:GetPlayers() do
-        createAudioDevice(player)
+    if engineFeature2 then
+        AvatarChatService.PlayerClientFeaturesResolved:Connect(function(arg1, mask: number)
+            local isEnabled = AvatarChatService:IsEnabled(mask, Enum.AvatarChatServiceFeature.UserAudio)
+            log("Client features resolved for", arg1.Name, "UserAudio enabled:", isEnabled)
+            if isEnabled then
+                var1(arg1)
+            end
+        end)
+    end
+
+    for _, player in Players2:GetPlayers() do
+        if engineFeature2 then
+            var1(player)
+        else
+            createAudioDevice(player)
+        end
     end
 end
 

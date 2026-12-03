@@ -1,11 +1,10 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T17:31:17Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T19:52:09Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local StarterGui = game:GetService("StarterGui")
 local Players = game:GetService("Players")
 local CoreGui = game:GetService("CoreGui")
 local RbxAnalyticsService = game:GetService("RbxAnalyticsService")
-local IXPService = game:GetService("IXPService")
 local CorePackages = game:GetService("CorePackages")
 
 local RobloxGui = CoreGui.RobloxGui
@@ -25,8 +24,6 @@ local UserRelationshipModals = require(CorePackages.Workspace.Packages.UserRelat
 
 local LegacyThumbnailUrls = require(Modules.Common.LegacyThumbnailUrls)
 local FFlagRemoveHardCodedFriendLimitPrompt = require(Modules.Flags.FFlagRemoveHardCodedFriendLimitPrompt)
-local bool1 = game:DefineFastFlag("FriendRequestModalIxpEnabled", false)
-local layerName = game:DefineFastString("FriendRequestModalIxpLayer", "")
 
 local _Thumbnail = LegacyThumbnailUrls.Thumbnail
 local _Bust = LegacyThumbnailUrls.Bust
@@ -80,9 +77,6 @@ function DoPromptRequestFriendPlayer(player)
         return
     end
 
-    if bool1 then
-        IXPService:LogFlagLinkedUserLayerExposure(layerName)
-    end
     UserRelationshipModals.launchPromptFriendRequestModal(player.UserId)
 end
 

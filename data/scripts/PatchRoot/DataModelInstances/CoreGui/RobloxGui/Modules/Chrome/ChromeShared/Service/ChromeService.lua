@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:31:12Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T19:52:20Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ChromeShared = script:FindFirstAncestor("ChromeShared")
@@ -14,6 +14,7 @@ local AppCommonLib = require(CorePackages.Workspace.Packages.AppCommonLib)
 local Localization = require(CorePackages.Workspace.Packages.InExperienceLocales).Localization
 
 local Chrome = require(CorePackages.Workspace.Packages.Chrome)
+local SideSheetOpenBehavior = Chrome.Enums.SideSheetOpenBehavior
 local SideSheetPlacement = Chrome.Enums.SideSheetPlacement
 
 local Signal = AppCommonLib.Signal
@@ -38,6 +39,8 @@ local FFlagIntegrationsChromeShortcutTelemetry = require(ChromeShared.Parent.Fla
 local bool1 = game:DefineFastFlag("ChromeDeprecateMRUs", false)
 local isSideSheetEnabled = require(CorePackages.Workspace.Packages.InExperienceSideSheetUtils.isSideSheetEnabled)
 local FFlagEnableSideSheetWidgets = SharedFlags.FFlagEnableSideSheetWidgets
+local FFlagAllowGrayUnsupportedFeatures = SharedFlags.FFlagAllowGrayUnsupportedFeatures
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagSideSheetUnifiedMenuOrder = SharedFlags.FFlagSideSheetUnifiedMenuOrder
 local FFlagEnableChromeWindowsNotInMenu = require(ChromeShared.Flags).FFlagEnableChromeWindowsNotInMenu
 local FFlagChromeNineDotActivityIndicator = require(ChromeShared.Flags).FFlagChromeNineDotActivityIndicator
@@ -328,9 +331,15 @@ function module:register(arg1)
     self._integrationsConnections[arg1.id] = {}
     local _integrationsConnection = self._integrationsConnections[arg1.id]
 
-    if isSideSheetEnabled and arg1.sideSheetPlacement == nil then
-        local belowFold = SideSheetPlacement.BelowFold
-        arg1.sideSheetPlacement = belowFold
+    if isSideSheetEnabled then
+        if arg1.sideSheetPlacement == nil then
+            local belowFold = SideSheetPlacement.BelowFold
+            arg1.sideSheetPlacement = belowFold
+        end
+        if FFlagKeepSideSheetOpenBesideMenu and arg1.sideSheetOpenBehavior == nil then
+            local closeSheet = SideSheetOpenBehavior.CloseSheet
+            arg1.sideSheetOpenBehavior = closeSheet
+        end
     end
 
     if arg1.initialAvailability == nil then
@@ -959,6 +968,14 @@ function module:activate(arg1, arg2)
     local var1 = nil
 
     if self._integrations[arg1] then
+        local _integration = self._integrations[arg1]
+        if FFlagAllowGrayUnsupportedFeatures and _integration.isDisabled then
+            if _integration.disabledActivated then
+                _integration.disabledActivated(_integration)
+            end
+            return
+        end
+
         local activated = self._integrations[arg1].activated
         if FFlagIntegrationsChromeShortcutTelemetry then
             self._onIntegrationActivated:fire(arg1, arg2)

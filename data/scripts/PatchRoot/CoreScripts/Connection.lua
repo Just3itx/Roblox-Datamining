@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T17:21:34Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T19:52:07Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GuiService = game:GetService("GuiService")
@@ -60,8 +60,6 @@ local var1 = if bool6 then Random.new() else nil
 local engineFeature2 = game:GetEngineFeature("CoreGuiOverflowDetection")
 
 local FFlagCoreScriptShowTeleportPrompt = require(RobloxGui.Modules.Flags.FFlagCoreScriptShowTeleportPrompt)
-
-local FFlagAllowDisconnectGuiForOkUnknown = require(RobloxGui.Modules.Flags.FFlagAllowDisconnectGuiForOkUnknown)
 
 local bool8 = game:DefineFastFlag("EnableExperienceGenericChallengeRenderingConnection2", false)
 
@@ -127,8 +125,6 @@ if bool13 then
         bool14 = true
     end
 end
-
-local FFlagConnectionAmpParentalApprovalUpsell = require(CorePackages.Workspace.Packages.SharedFlags).FFlagConnectionAmpParentalApprovalUpsell
 
 local FFlagConnectionParentalApprovalLeaveOnly = require(CorePackages.Workspace.Packages.SharedFlags).FFlagConnectionParentalApprovalLeaveOnly
 
@@ -760,25 +756,23 @@ tbl7[tbl1.RECONNECT_AGE_CHECK_REQUIRED] = {
     }
 }
 
-if FFlagConnectionAmpParentalApprovalUpsell then
-    local callback = ConnectionAmpUpsellOnLeave.createParentalApprovalCallback(config, func3, 9)
+local parentalApprovalCallback = ConnectionAmpUpsellOnLeave.createParentalApprovalCallback(config, func3, 9)
 
-    tbl7[tbl1.RECONNECT_PARENT_APPROVAL_REQUIRED] = {
-        {
-            Text = "Leave",
-            LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
-            LayoutOrder = 1,
-            Callback = func4
-        },
-        {
-            Text = ConnectionAmpUpsellOnLeave.PrimaryButtonText,
-            LocalizationKey = ConnectionAmpUpsellOnLeave.PrimaryButtonLocalizationKey,
-            LayoutOrder = 2,
-            Callback = callback,
-            Primary = true
-        }
+tbl7[tbl1.RECONNECT_PARENT_APPROVAL_REQUIRED] = {
+    {
+        Text = "Leave",
+        LocalizationKey = "Feature.SettingsHub.Label.LeaveButton",
+        LayoutOrder = 1,
+        Callback = func4
+    },
+    {
+        Text = ConnectionAmpUpsellOnLeave.PrimaryButtonText,
+        LocalizationKey = ConnectionAmpUpsellOnLeave.PrimaryButtonLocalizationKey,
+        LayoutOrder = 2,
+        Callback = parentalApprovalCallback,
+        Primary = true
     }
-end
+}
 
 if FFlagConnectionParentalApprovalLeaveOnly then
     tbl7[tbl1.RECONNECT_PARENT_APPROVAL_REQUIRED] = {{
@@ -906,9 +900,7 @@ end
 
 local var9 = tbl8[tbl1.RECONNECT_PLACELAUNCH]
 tbl8[tbl1.RECONNECT_AGE_CHECK_REQUIRED] = var9
-if FFlagConnectionAmpParentalApprovalUpsell then
-    tbl8[tbl1.RECONNECT_PARENT_APPROVAL_REQUIRED] = var9
-end
+tbl8[tbl1.RECONNECT_PARENT_APPROVAL_REQUIRED] = var9
 
 if bool15 then
     tbl8[tbl1.RECONNECT_COLLABORATION_CORE_GATED] = function()
@@ -942,11 +934,7 @@ local function onExit(isReconnecting) -- Luacid: Inlined by compiler; 1 call sit
 end
 
 local function stateTransit(connectionError, connectionError2, arg1)
-    if FFlagAllowDisconnectGuiForOkUnknown then
-        if connectionError2 == Enum.ConnectionError.OK then
-            return tbl1.NONE
-        end
-    elseif connectionError == Enum.ConnectionError.OK then
+    if connectionError2 == Enum.ConnectionError.OK then
         return tbl1.NONE
     end
 
@@ -956,11 +944,9 @@ local function stateTransit(connectionError, connectionError2, arg1)
         end
         var4 = tick()
 
-        if FFlagAllowDisconnectGuiForOkUnknown then
-            assert(connectionError2 ~= Enum.ConnectionError.OK)
-            if connectionError == Enum.ConnectionError.OK then
-                return tbl1.RECONNECT_DISCONNECT
-            end
+        assert(connectionError2 ~= Enum.ConnectionError.OK)
+        if connectionError == Enum.ConnectionError.OK then
+            return tbl1.RECONNECT_DISCONNECT
         end
 
         if connectionError == Enum.ConnectionError.ConnectErrors then
@@ -1006,15 +992,13 @@ local function stateTransit(connectionError, connectionError2, arg1)
                 end
                 return tbl1.RECONNECT_AGE_CHECK_REQUIRED
             end
-            if FFlagConnectionAmpParentalApprovalUpsell then
-                local parentalApprovalRequiredEnum = ConnectionAmpUpsellOnLeave.ParentalApprovalRequiredEnum
-                if parentalApprovalRequiredEnum and connectionError2 == parentalApprovalRequiredEnum then
-                    TelemetryService:LogCounter(config, { customFields = { selectedItem = "PlaceLaunchParentalApprovalRequired" } }, 1)
-                    if FFlagConnectionUpsellAnalytics then
-                        ConnectionAmpUpsellOnLeave.fireImpressionParentalApproval(config, game.PlaceId)
-                    end
-                    return tbl1.RECONNECT_PARENT_APPROVAL_REQUIRED
+            local parentalApprovalRequiredEnum = ConnectionAmpUpsellOnLeave.ParentalApprovalRequiredEnum
+            if parentalApprovalRequiredEnum and connectionError2 == parentalApprovalRequiredEnum then
+                TelemetryService:LogCounter(config, { customFields = { selectedItem = "PlaceLaunchParentalApprovalRequired" } }, 1)
+                if FFlagConnectionUpsellAnalytics then
+                    ConnectionAmpUpsellOnLeave.fireImpressionParentalApproval(config, game.PlaceId)
                 end
+                return tbl1.RECONNECT_PARENT_APPROVAL_REQUIRED
             end
             if bool15 and PlacelaunchCollaborationCoreGated and connectionError2 == PlacelaunchCollaborationCoreGated then
                 TelemetryService:LogCounter(config, { customFields = { selectedItem = "PlaceLaunchCollaborationCoreGated" } }, 1)

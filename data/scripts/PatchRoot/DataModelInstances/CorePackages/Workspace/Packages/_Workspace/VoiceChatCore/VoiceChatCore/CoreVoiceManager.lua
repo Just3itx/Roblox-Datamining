@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T17:11:17Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T19:52:03Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local RunService = game:GetService("RunService")
@@ -44,6 +44,8 @@ local log = require(scriptParentParent.CoreScriptsInitializer).CoreLogger:new(sc
 local bool1 = game:DefineFastFlag("StringKeyFixForParticipantsTable", false)
 local bool2 = game:DefineFastFlag("ConsoleVoiceIXPEnabled", false)
 local FFlagExpChatDictation = require(scriptParentParent.SharedFlags).FFlagExpChatDictation
+local FFlagMicIndicatorRequiresVoiceDevice = require(scriptParentParent.SharedFlags).FFlagMicIndicatorRequiresVoiceDevice
+local FFlagFaeEnablesVoiceDevice = require(scriptParentParent.SharedFlags).FFlagFaeEnablesVoiceDevice
 
 local str1 = game:DefineFastString("ConsoleVoiceIXPLayerName", "User.Communication.ConsoleVoice")
 
@@ -198,7 +200,10 @@ local module = {
     voiceCapturedDuringVideoCapture = false,
     _voiceJoinTimestampMs = nil,
     _voiceVolumeSliderEligibleAtJoin = false,
-    _gameSettingsOpenedTimestampMs = nil
+    _gameSettingsOpenedTimestampMs = nil,
+    _userAudioEnabledConnection = nil,
+    _voiceConsumerAwaitingDevice = false,
+    _voiceConsumerDevice = nil
 }
 
 local tbl2 = { localMuted = true, isTalking = true, permissionState = true }
@@ -237,6 +242,7 @@ function module.new(blockStatusChanged, PermissionsService, httpRbxApiService, s
         SequenceNumbers = {},
         SignalREventTable = {},
         audioDevices = {},
+        _localAudioDevices = {},
         BlockStatusChanged = blockStatusChanged,
         AppStorageService = appStorageService or AppStorageService,
         ThirdPartyUserService = thirdPartyUserService,
@@ -833,12 +839,61 @@ function module.SetupFAECompleteListener(arg1)
         end
 
         log:debug("FAE complete listener triggered, attempting voice rejoin")
-        if arg1:IsSeamlessVoice() then
-            log:debug("Opting-in user to voice")
-            arg1.AvatarChatService:EnableVoice()
-            arg1.attemptVoiceRejoin:Fire()
+        if not arg1:IsSeamlessVoice() then
+            return
+        end
+
+        log:debug("Opting-in user to voice")
+        if FFlagFaeEnablesVoiceDevice then
+            arg1:_enableVoiceThenRejoinWhenUserAudioEnabled()
+            return
+        end
+        arg1.AvatarChatService:EnableVoice()
+        arg1.attemptVoiceRejoin:Fire()
+    end)
+end
+
+function module._enableVoiceThenRejoinWhenUserAudioEnabled(arg1)
+    local AvatarChatService2 = arg1.AvatarChatService
+    local function isUserAudioEnabled() -- Luacid: Inlined by compiler; 2 call sites recovered
+        return AvatarChatService2:IsEnabled(AvatarChatService2.ClientFeatures, Enum.AvatarChatServiceFeature.UserAudio)
+    end
+
+    if arg1._userAudioEnabledConnection then
+        arg1._userAudioEnabledConnection:Disconnect()
+        arg1._userAudioEnabledConnection = nil
+    end
+
+    local bool7 = false
+    local function rejoin() -- Luacid: Inlined by compiler; 2 call sites recovered
+        if bool7 then
+            return
+        end
+        bool7 = true
+        if arg1._userAudioEnabledConnection then
+            arg1._userAudioEnabledConnection:Disconnect()
+            arg1._userAudioEnabledConnection = nil
+        end
+        log:debug("UserAudio enabled, attempting voice rejoin")
+        arg1.attemptVoiceRejoin:Fire()
+    end
+
+    arg1._userAudioEnabledConnection = AvatarChatService2:GetPropertyChangedSignal("ClientFeatures"):Connect(function()
+        local var5 = isUserAudioEnabled()
+
+        log:debug("ClientFeatures changed while waiting for UserAudio. UserAudio enabled: {}", var5)
+        if var5 then
+            rejoin()
         end
     end)
+
+    AvatarChatService2:EnableVoice()
+
+    if isUserAudioEnabled() then
+        rejoin()
+    else
+        log:debug("Waiting for UserAudio before voice rejoin")
+    end
 end
 
 function module.EligibleForAgeCheckToast(arg1)
@@ -1505,6 +1560,9 @@ function module.SetupParticipantListeners(arg1)
             if fFlagCoreMicManagerRefactor then
                 arg1.micManager:UnregisterConsumer("voice_chat")
             end
+            if FFlagMicIndicatorRequiresVoiceDevice then
+                arg1:_clearVoiceConsumerDevice()
+            end
             if bool5 then
                 arg1._voiceVolumeEligibilityReported = false
             end
@@ -1588,7 +1646,9 @@ function module.SetupParticipantListeners(arg1)
     if GetFFlagCoreMicManagerRefactor() then
         arg1.micManager:SetupMicActivityListener(arg1.service)
 
-        if GetFFlagMicConsumerRegistry() then
+        if GetFFlagMicConsumerRegistry() and FFlagMicIndicatorRequiresVoiceDevice then
+            arg1:_registerVoiceConsumerWhenDeviceReady()
+        elseif GetFFlagMicConsumerRegistry() then
             local localPlayer = Players.LocalPlayer
             local device = if localPlayer then localPlayer:FindFirstChildOfClass("AudioDeviceInput") else nil
             arg1.micManager:RegisterConsumer({ id = "voice_chat", consumerType = "VoiceChat", device = device })
@@ -1733,8 +1793,68 @@ function module._onAudioDeviceInputAdded(tbl3, arg1)
     end
     log:debug("Found new audio device instance for {}", arg1.Player and arg1.Player.Name)
     tbl3.audioDevices[arg1] = tbl3:CreateAudioDeviceData(arg1)
+    if FFlagMicIndicatorRequiresVoiceDevice then
+        tbl3:_setLocalAudioDevice(arg1, arg1.Player == Players.LocalPlayer)
+    end
     tbl3:emit("OnAudioDeviceInputAdded")
     tbl3:StartAnalysis(arg1)
+end
+
+function module._registerVoiceConsumerWhenDeviceReady(arg1)
+    local localPlayer = Players.LocalPlayer
+    local var6 = if localPlayer then localPlayer:FindFirstChildOfClass("AudioDeviceInput") else nil
+
+    if not var6 and VoiceChatService.UseNewAudioApi then
+        log:debug("No local AudioDeviceInput yet, registering voice consumer once it's added")
+        arg1._voiceConsumerAwaitingDevice = true
+        return
+    end
+    arg1:_registerVoiceConsumer(var6)
+end
+
+function module._registerVoiceConsumerForLocalDevice(tbl3, arg1)
+    tbl3._voiceConsumerAwaitingDevice = false
+    log:debug("Local AudioDeviceInput added, registering voice consumer")
+    tbl3:_registerVoiceConsumer(arg1)
+end
+
+function module._registerVoiceConsumer(tbl3, arg1)
+    local var6 = tbl3.micManager:RegisterConsumer({ id = "voice_chat", consumerType = "VoiceChat", device = arg1 })
+
+    if FFlagMicIndicatorRequiresVoiceDevice and var6 then
+        tbl3._voiceConsumerDevice = arg1
+    end
+end
+
+function module._clearVoiceConsumerDevice(arg1)
+    arg1._voiceConsumerAwaitingDevice = false
+    arg1._voiceConsumerDevice = nil
+end
+
+function module._setLocalAudioDevice(tbl3, _voiceConsumerDevice, bool7: boolean)
+    if bool7 == (tbl3._localAudioDevices[_voiceConsumerDevice] ~= nil) then
+        return
+    end
+
+    if bool7 then
+        tbl3._localAudioDevices[_voiceConsumerDevice] = true
+        if tbl3._voiceConsumerAwaitingDevice then
+            tbl3:_registerVoiceConsumerForLocalDevice(_voiceConsumerDevice)
+        end
+    else
+        tbl3._localAudioDevices[_voiceConsumerDevice] = nil
+        if tbl3._voiceConsumerDevice == _voiceConsumerDevice then
+            log:debug("Voice consumer's AudioDeviceInput removed, registering voice consumer once a new one is added")
+            tbl3.micManager:UnregisterConsumer("voice_chat", true)
+            tbl3._voiceConsumerDevice = nil
+            tbl3._voiceConsumerAwaitingDevice = true
+        end
+    end
+    tbl3:emit("OnLocalAudioDeviceChanged")
+end
+
+function module.HasLocalVoiceDevice(arg1): boolean
+    return not VoiceChatService.UseNewAudioApi or next(arg1._localAudioDevices) ~= nil
 end
 
 function module.onInstanceAdded(tbl3, arg1)
@@ -1987,6 +2107,9 @@ function module.CreateAudioDeviceData(tbl3, arg1)
             end
         end
 
+        if FFlagMicIndicatorRequiresVoiceDevice then
+            tbl3:_setLocalAudioDevice(arg1, bool7)
+        end
         tbl3:emit("OnDevicePlayerChanged")
         tbl3:StartAnalysis(arg1)
     end)
@@ -2055,6 +2178,9 @@ function module.onInstanceRemove(tbl3, arg1)
         end
     end
     tbl3.audioDevices[arg1] = nil
+    if FFlagMicIndicatorRequiresVoiceDevice then
+        tbl3:_setLocalAudioDevice(arg1, false)
+    end
     tbl3:emit("OnAudioDeviceInputRemoved")
     if var3 and arg1.Player then
         tbl3:GetAnalyzer(arg1.Player):Destroy()
@@ -2404,6 +2530,12 @@ function module._registerVoiceChatConsumerOnJoined(arg1, voiceChatState)
     then
         return
     end
+
+    if FFlagMicIndicatorRequiresVoiceDevice then
+        arg1:_registerVoiceConsumerWhenDeviceReady()
+        return
+    end
+
     local localPlayer = Players.LocalPlayer
     arg1.micManager:RegisterConsumer({
         id = "voice_chat",
@@ -2663,6 +2795,13 @@ function module.GetChannelId(arg1)
 end
 
 function module.Disconnect(arg1)
+    if FFlagFaeEnablesVoiceDevice and arg1._userAudioEnabledConnection then
+        arg1._userAudioEnabledConnection:Disconnect()
+        arg1._userAudioEnabledConnection = nil
+    end
+    if FFlagMicIndicatorRequiresVoiceDevice then
+        arg1:_clearVoiceConsumerDevice()
+    end
     if GetFFlagCoreMicManagerRefactor() then
         if GetFFlagMicConsumerRegistry() then
             arg1.micManager:UnregisterConsumer("voice_chat")

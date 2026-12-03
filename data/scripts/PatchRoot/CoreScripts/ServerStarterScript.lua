@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T17:41:22Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T19:52:17Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local RunService = game:GetService("RunService")
@@ -17,6 +17,8 @@ local getFFlagExpChatAlwaysRunTCS = require(CorePackages.Workspace.Packages.Shar
 
 local GetFFlagEnableReferredPlayerJoinRemoteEvent = require(CorePackages.Workspace.Packages.SharedFlags).GetFFlagEnableReferredPlayerJoinRemoteEvent
 local bool1 = game:DefineFastFlag("DebugLogExpchatMigration", false)
+local engineFeature = game:DefineFastFlag("ServerVersionIncludesArchitecture", false)
+    and game:GetEngineFeature("RunServiceGetRobloxArchitectureEnabled")
 
 local FFlagAXEnableInspectAndBuyBulkPurchase = require(CorePackages.Workspace.Packages.SharedFlags).FFlagAXEnableInspectAndBuyBulkPurchase
 
@@ -30,6 +32,7 @@ local RobloxGui = CoreGui:WaitForChild("RobloxGui", math.huge)
 assert(RobloxGui ~= nil, "RobloxGui should exist")
 
 local ServerUtil = require(RobloxGui.Modules.Server.ServerUtil)
+local getServerArchitectureSuffix = require(RobloxGui.Modules.Server.getServerArchitectureSuffix)
 
 if ServerUtil.getFFlagServerCoreScriptSourceCode() then
     ServerUtil.initSourceCodeFolder()
@@ -38,9 +41,7 @@ end
 require(RobloxGui.Modules.Server.RemoteAllowList)()
 
 ScriptContext:AddCoreScriptLocal("ServerCoreScripts/OpenCloud/OpenCloudV2", script.Parent)
-if game:DefineFastFlag("OpenCloudClientLibraryCoreScriptEnabled", false) then
-    ScriptContext:AddCoreScriptLocal("ServerCoreScripts/OpenCloud/OpenCloudClientLibraryCoreScript", script.Parent)
-end
+ScriptContext:AddCoreScriptLocal("ServerCoreScripts/OpenCloud/OpenCloudClientLibraryCoreScript", script.Parent)
 
 ScriptContext:AddCoreScriptLocal("ServerCoreScripts/ServerInGameMenu", script.Parent)
 ScriptContext:AddCoreScriptLocal("ServerCoreScripts/ServerSocialScript", script.Parent)
@@ -98,6 +99,9 @@ function GetServerVersion.OnServerInvoke()
     end
 
     local clientGitHash = RunService.ClientGitHash
+    if engineFeature then
+        return string.format("%s%s (%.6s)", str1, getServerArchitectureSuffix(RunService), clientGitHash)
+    end
     return string.format("%s (%.6s)", str1, clientGitHash)
 end
 

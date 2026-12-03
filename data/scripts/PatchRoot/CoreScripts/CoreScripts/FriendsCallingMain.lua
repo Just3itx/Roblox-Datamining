@@ -1,5 +1,6 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T17:31:19Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T19:52:11Z
 -- Luau bytecode version: 14 | Luau type version: 3
+--!optimize 1
 local CoreGui = game:GetService("CoreGui")
 local CorePackages = game:GetService("CorePackages")
 
@@ -9,6 +10,8 @@ local CallPip = require(CorePackages.Workspace.Packages.FriendsCalling.CallPip)
 local CallPipDisplayOrder = require(CorePackages.Workspace.Packages.FriendsCalling.CallPipDisplayOrder)
 local FFlagFriendsCallingCallPip = require(CorePackages.Workspace.Packages.FriendsCalling.FFlagFriendsCallingCallPip)
 
+local FriendsCallingExternalContext = require(CorePackages.Workspace.Packages.FriendsCalling.FriendsCallingExternalContext)
+
 local VoiceCallReceivedEventReceiver = require(CorePackages.Workspace.Packages.FriendsCalling.VoiceCallReceivedEventReceiver)
 
 local FriendsCalling = Instance.new("Folder")
@@ -17,17 +20,57 @@ FriendsCalling.Parent = CoreGui
 
 local host = {
     displayOrder = CallPipDisplayOrder.InExperience,
-    exposesTopSafeArea = true,
-    followsAppColorMode = false,
-    screenInsets = Enum.ScreenInsets.None
+    isInExperience = true,
+    followsAppColorMode = false
 }
+local element
 
-local root = ReactRoblox.createRoot(FriendsCalling)
-local createElement = React.createElement
-local Fragment = React.Fragment
-local var1 = nil
-local tbl2 = {
-    CallPip = if FFlagFriendsCallingCallPip then React.createElement(CallPip, { host = host, isMicrophoneMuted = false }) else nil,
-    VoiceCallReceivedEventReceiver = React.createElement(VoiceCallReceivedEventReceiver)
-}
-root:render(createElement(Fragment, var1, tbl2))
+if FFlagFriendsCallingCallPip then
+    local robloxGui = CoreGui:WaitForChild("RobloxGui")
+    local default = require(robloxGui.Modules.VoiceChat.VoiceChatServiceManager).default
+
+    element = React.createElement(function() -- name: InExperienceCallPip
+        local tryMuteExperienceVoice = React.useCallback(function(bool1: boolean?)
+            local var1 = if bool1 then "FriendsCallingUnmute" else nil
+            local micManager = default:GetMicManager()
+            if micManager and not micManager:HasConsumer("voice_chat") and micManager:GetConsumerCount() > 0 then
+                if micManager.localMuted == false then
+                    micManager:SetMicActiveForAllConsumers(false, var1)
+                end
+                return
+            end
+
+            if default.service ~= nil and default.localMuted == false then
+                default:ToggleMic(var1)
+            end
+
+            if micManager and micManager.localMuted ~= nil and micManager:GetConsumerCount() > 1 then
+                micManager:SetMicActiveForAllConsumers(false)
+            end
+        end, {})
+        local value = React.useMemo(function()
+            return { tryMuteExperienceVoice = tryMuteExperienceVoice }
+        end, { tryMuteExperienceVoice })
+
+        return React.createElement(
+            FriendsCallingExternalContext.Context.Provider,
+            { value = value },
+            {
+                CallPip = React.createElement(CallPip, { host = host })
+            }
+        )
+    end)
+else
+    element = nil
+end
+
+ReactRoblox.createRoot(FriendsCalling):render(
+    React.createElement(
+        React.Fragment,
+        nil,
+        {
+            CallPip = element,
+            VoiceCallReceivedEventReceiver = React.createElement(VoiceCallReceivedEventReceiver)
+        }
+    )
+)
