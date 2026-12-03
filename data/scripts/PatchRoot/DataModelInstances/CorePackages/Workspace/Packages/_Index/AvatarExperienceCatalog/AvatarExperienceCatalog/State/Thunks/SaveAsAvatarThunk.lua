@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T02:11:17Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:41:38Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceCatalogParent = script:FindFirstAncestor("AvatarExperienceCatalog").Parent
@@ -16,12 +16,14 @@ local SetCurrentToastMessage = ToastRodux.Actions.SetCurrentToastMessage
 local Constants = AvatarExperienceAnalytics.Constants
 local AVATAR_EDITOR_SERVICE_COUNTER_STATUS = Constants.AVATAR_EDITOR_SERVICE_COUNTER_STATUS
 local getGearAssetIdFromState = AvatarExperienceCommon.Utils.getGearAssetIdFromState
+local setAvatarEffectDescriptions = AvatarExperienceCommon.Utils.setAvatarEffectDescriptions
 
 local reportAvatarEventCounterNoAnalyticsArgument = AvatarExperienceAnalytics.reportAvatarEventCounterNoAnalyticsArgument
 local reportAvatarEditorServiceCounter = AvatarExperienceAnalytics.reportAvatarEditorServiceCounter
 local reportAvatarEventCounterV1 = AvatarExperienceAnalytics.reportAvatarEventCounterV1
 
 local FIntAXLookOutfitCreationDelayMs = AvatarExperienceFlags.FIntAXLookOutfitCreationDelayMs
+local FFlagAXSpawnEffectReplacedByOutfit = AvatarExperienceFlags.FFlagAXSpawnEffectReplacedByOutfit
 local FFlagAXAvatarEditorServiceTelemetryV2 = AvatarExperienceFlags.FFlagAXAvatarEditorServiceTelemetryV2
 
 local FFlagAXDeprecateAvatarEditorServiceTelemetryV1 = AvatarExperienceFlags.FFlagAXDeprecateAvatarEditorServiceTelemetryV1
@@ -55,6 +57,10 @@ return function(str1: string, func1: (...any) -> (...any), tbl4, callback: (...a
             local gearAssetIdFromState = getGearAssetIdFromState(state.AvatarExperience)
 
             local var2 = func1(state, tbl4)
+
+            if FFlagAXSpawnEffectReplacedByOutfit and typeof(var2) == "Instance" then
+                setAvatarEffectDescriptions(var2, state.AvatarExperience.AvatarEditor.Character.EquippedAssets)
+            end
 
             task.spawn(function()
                 task.wait(FIntAXLookOutfitCreationDelayMs / 1000)

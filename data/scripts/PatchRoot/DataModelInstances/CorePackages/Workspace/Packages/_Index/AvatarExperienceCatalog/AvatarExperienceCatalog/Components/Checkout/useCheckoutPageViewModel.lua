@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T01:51:15Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:41:33Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceCatalog = script:FindFirstAncestor("AvatarExperienceCatalog")
@@ -22,6 +22,7 @@ local SharedFlags = require(AvatarExperienceCatalogParent.SharedFlags)
 local RobloxEventReceiver = require(AvatarExperienceCatalogParent.RealtimeDelivery).RobloxEventReceiver
 
 local _CheckoutPage = require(AvatarExperienceCatalog.Components.Checkout.CheckoutPage)
+local getDeselectedItemPosition = require(AvatarExperienceCatalog.Components.Checkout.getDeselectedItemPosition)
 
 local PurchaseItemsSuccessThunk = require(AvatarExperienceCatalog.State.Thunks.PurchaseItemsSuccessThunk)
 local SaveAsAvatarThunk = require(AvatarExperienceCatalog.State.Thunks.SaveAsAvatarThunk)
@@ -63,14 +64,13 @@ local useLocalization = require(AvatarExperienceCatalogParent.Localization).Hook
 local LocalizationRoactContext = require(AvatarExperienceCatalogParent.Localization).LocalizationRoactContext
 
 local AvatarExperienceAnalytics = require(AvatarExperienceCatalogParent.AvatarExperienceAnalytics)
-local sendUnifiedEventForDeferredAction = AvatarExperienceAnalytics.sendUnifiedEventForDeferredAction
+local sendPartialUnifiedEventForDeferredAction = AvatarExperienceAnalytics.sendPartialUnifiedEventForDeferredAction
 local getUnifiedLoggingSurface = AvatarExperienceAnalytics.Utils.getUnifiedLoggingSurface
 local getMarketplaceUnifiedAssetType = AvatarExperienceAnalytics.Utils.getMarketplaceUnifiedAssetType
 local getMarketplaceUnifiedBundleType = AvatarExperienceAnalytics.Utils.getMarketplaceUnifiedBundleType
 local sendUnifiedEventsForMultiItemShopping = AvatarExperienceAnalytics.sendUnifiedEventsForMultiItemShopping
 local getUnifiedEventsForMIS = AvatarExperienceAnalytics.Utils.getUnifiedEventsForMIS
 local UnifiedEventLogEnums = AvatarExperienceAnalytics.UnifiedEventLogEnums
-local UnifiedEventLogConstants = AvatarExperienceAnalytics.UnifiedEventLogConstants
 local UnifiedSelectionListStore = AvatarExperienceAnalytics.Store.UnifiedSelectionListStore
 local CartIdService = AvatarExperienceAnalytics.Lib.CartIdService
 
@@ -414,7 +414,6 @@ local function useCheckoutPageViewModel(tbl1)
                         if not FFlagAXMISEnableMultiShoppingUnifiedEvents then
                             return
                         end
-
                         local var52 = nil
                         if value2.itemType == "Asset" then
                             var52 = UnifiedEventLogEnums.MarketplaceUnifiedItemType.ASSET
@@ -422,36 +421,24 @@ local function useCheckoutPageViewModel(tbl1)
                             var52 = UnifiedEventLogEnums.MarketplaceUnifiedItemType.BUNDLE
                         end
 
-                        local var53 = nil
-                        local var54 = nil
-                        local var55 = nil
-                        local var56 = nil
-                        local var57 = nil
-                        local var58 = nil
+                        local gridPositionRow, gridPositionColumn, elementSizeHeight, elementSizeWidth, screenSizeHeight, screenSizeWidth
+
                         if FFlagAXUnifiedEventStrictPayloads then
-                            local attributePrefix = UnifiedEventLogConstants.ATTRIBUTE_PREFIX
-                            local var59 = attributePrefix .. UnifiedEventLogConstants.FIELD_ITEM_ID
-                            local var60 = attributePrefix .. UnifiedEventLogConstants.FIELD_ITEM_TYPE
-                            for _, value3 in UnifiedSelectionListStore.getSelectionList() do
-                                local str1 = tostring(value3[var59])
+                            local deselectedItemPosition = getDeselectedItemPosition(UnifiedSelectionListStore.getSelectionList(), value2.itemId, var52)
 
-                                if str1 ~= tostring(value2.itemId) or tostring(value3[var60]) ~= tostring(var52) then
-                                    continue
-                                end
-
-                                var53 = value3[attributePrefix .. UnifiedEventLogConstants.FIELD_GRID_POSITION_ROW]
-
-                                var54 = value3[attributePrefix .. UnifiedEventLogConstants.FIELD_GRID_POSITION_COLUMN]
-
-                                var55 = value3[attributePrefix .. UnifiedEventLogConstants.FIELD_ELEMENT_SIZE_HEIGHT]
-
-                                var56 = value3[attributePrefix .. UnifiedEventLogConstants.FIELD_ELEMENT_SIZE_WIDTH]
-
-                                var57 = value3[attributePrefix .. UnifiedEventLogConstants.FIELD_SCREEN_SIZE_HEIGHT]
-
-                                var58 = value3[attributePrefix .. UnifiedEventLogConstants.FIELD_SCREEN_SIZE_WIDTH]
-                                break
-                            end
+                            gridPositionRow = deselectedItemPosition.gridPositionRow
+                            gridPositionColumn = deselectedItemPosition.gridPositionColumn
+                            elementSizeHeight = deselectedItemPosition.elementSizeHeight
+                            elementSizeWidth = deselectedItemPosition.elementSizeWidth
+                            screenSizeHeight = deselectedItemPosition.screenSizeHeight
+                            screenSizeWidth = deselectedItemPosition.screenSizeWidth
+                        else
+                            gridPositionRow = nil
+                            gridPositionColumn = nil
+                            elementSizeHeight = nil
+                            elementSizeWidth = nil
+                            screenSizeHeight = nil
+                            screenSizeWidth = nil
                         end
 
                         local tbl2 = {
@@ -482,51 +469,51 @@ local function useCheckoutPageViewModel(tbl1)
 
                         tbl2.bundleType = if value2.itemType == "Asset" then nil elseif FFlagAXUnifiedEventStrictPayloads then getMarketplaceUnifiedBundleType(value2.itemSubType) else value2.itemSubType
 
-                        tbl2.gridPositionRow = if FFlagAXUnifiedEventStrictPayloads then var53 or value else nil
+                        tbl2.gridPositionRow = if FFlagAXUnifiedEventStrictPayloads then gridPositionRow or value else nil
 
-                        tbl2.gridPositionColumn = FFlagAXUnifiedEventStrictPayloads and (var54 or 1) or nil
-
-                        if not FFlagAXUnifiedEventStrictPayloads then
-                            var55 = nil
-                        end
-
-                        tbl2.elementSizeHeight = var55
+                        tbl2.gridPositionColumn = FFlagAXUnifiedEventStrictPayloads and (gridPositionColumn or 1) or nil
 
                         if not FFlagAXUnifiedEventStrictPayloads then
-                            var56 = nil
+                            elementSizeHeight = nil
                         end
 
-                        tbl2.elementSizeWidth = var56
+                        tbl2.elementSizeHeight = elementSizeHeight
+
+                        if not FFlagAXUnifiedEventStrictPayloads then
+                            elementSizeWidth = nil
+                        end
+
+                        tbl2.elementSizeWidth = elementSizeWidth
 
                         if FFlagAXUnifiedEventStrictPayloads then
-                            if not var57 then
+                            if not screenSizeHeight then
                                 if var10 then
-                                    var57 = math.round(var10.Y)
+                                    screenSizeHeight = math.round(var10.Y)
                                 else
-                                    var57 = nil
+                                    screenSizeHeight = nil
                                 end
                             end
                         else
-                            var57 = nil
+                            screenSizeHeight = nil
                         end
 
-                        tbl2.screenSizeHeight = var57
+                        tbl2.screenSizeHeight = screenSizeHeight
 
                         if FFlagAXUnifiedEventStrictPayloads then
-                            if not var58 then
+                            if not screenSizeWidth then
                                 if var10 then
-                                    var58 = math.round(var10.X)
+                                    screenSizeWidth = math.round(var10.X)
                                 else
-                                    var58 = nil
+                                    screenSizeWidth = nil
                                 end
                             end
                         else
-                            var58 = nil
+                            screenSizeWidth = nil
                         end
 
-                        tbl2.screenSizeWidth = var58
+                        tbl2.screenSizeWidth = screenSizeWidth
 
-                        sendUnifiedEventForDeferredAction(
+                        sendPartialUnifiedEventForDeferredAction(
                             tbl2,
                             FFlagAXUnifiedEventStrictPayloads and {
                                 surface = getUnifiedLoggingSurface(var5)
@@ -1061,9 +1048,11 @@ local function useCheckoutPageViewModel(tbl1)
                     var34,
                     var35
                 )
+
                 sendUnifiedEventsForMultiItemShopping(var81, unifiedLoggingSurface, var82)
                 return
             end
+
             sendUnifiedEventsForMultiItemShopping(
                 getUnifiedEventsForMIS(var9, var28, var78, var79, UnifiedEventLogEnums.MarketplaceUnifiedAction.PURCHASE_ATTEMPT),
                 unifiedLoggingSurface

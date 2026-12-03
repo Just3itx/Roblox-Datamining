@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T03:31:01Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:42:06Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local HttpService = game:GetService("HttpService")
@@ -7,7 +7,6 @@ local AvatarExperienceProfilePictureEditorParent = script:FindFirstAncestor("Ava
 
 local AvatarExperienceAnalytics = require(AvatarExperienceProfilePictureEditorParent.AvatarExperienceAnalytics)
 local AvatarExperienceNavigation = require(AvatarExperienceProfilePictureEditorParent.AvatarExperienceNavigation)
-local SharedFlags = require(AvatarExperienceProfilePictureEditorParent.SharedFlags)
 
 local sendUnifiedEventLog = AvatarExperienceAnalytics.sendUnifiedEventLog
 local sendAXCounterV2 = AvatarExperienceAnalytics.sendAXCounterV2
@@ -16,10 +15,7 @@ local UnifiedEventLogEnums = AvatarExperienceAnalytics.UnifiedEventLogEnums
 local UnifiedLoggingElementNameEnums = AvatarExperienceAnalytics.Enums.UnifiedLoggingElementNameEnums
 local UnifiedLoggingSurface = AvatarExperienceNavigation.Enums.UnifiedLoggingSurface
 local Constants = AvatarExperienceAnalytics.Constants
-local AvatarExperienceFlags = require(AvatarExperienceProfilePictureEditorParent.AvatarExperienceFlags)
-
-local FFlagEditProfileImageV2Telemetry = SharedFlags.FFlagEditProfileImageV2Telemetry
-local FFlagAXUnifiedEventStrictPayloads = AvatarExperienceFlags.FFlagAXUnifiedEventStrictPayloads
+local FFlagAXUnifiedEventStrictPayloads = require(AvatarExperienceProfilePictureEditorParent.AvatarExperienceFlags).FFlagAXUnifiedEventStrictPayloads
 
 local module = {}
 
@@ -57,10 +53,6 @@ local function buildSubscribeElementMetadata(tbl2): string
 end
 
 function module.logPageView(tbl2)
-    if not FFlagEditProfileImageV2Telemetry then
-        return
-    end
-
     sendUnifiedEventLog({
         action = UnifiedEventLogEnums.MarketplaceUnifiedAction.PAGE_VIEW,
         surface = UnifiedLoggingSurface.EDIT_PROFILE_IMAGE,
@@ -72,10 +64,6 @@ function module.logPageView(tbl2)
 end
 
 function module.logSave(tbl2)
-    if not FFlagEditProfileImageV2Telemetry then
-        return
-    end
-
     sendAXCounterV2("EditProfileImageSave", {
         mode = tbl2.mode,
         is_plus_subscriber = if tbl2.isPlusSubscriber then "true" else "false",
@@ -97,10 +85,6 @@ function module.logSave(tbl2)
 end
 
 function module.logSubscribe(tbl2)
-    if not FFlagEditProfileImageV2Telemetry then
-        return
-    end
-
     sendUnifiedEventLog({
         action = UnifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_CLICK,
         surface = UnifiedLoggingSurface.EDIT_PROFILE_IMAGE,
@@ -112,10 +96,6 @@ function module.logSubscribe(tbl2)
 end
 
 function module.logClose(tbl2)
-    if not FFlagEditProfileImageV2Telemetry then
-        return
-    end
-
     sendUnifiedEventLog({
         action = UnifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_CLICK,
         surface = UnifiedLoggingSurface.EDIT_PROFILE_IMAGE,
@@ -127,10 +107,6 @@ function module.logClose(tbl2)
 end
 
 function module.logBack(tbl2)
-    if not FFlagEditProfileImageV2Telemetry then
-        return
-    end
-
     sendUnifiedEventLog({
         action = UnifiedEventLogEnums.MarketplaceUnifiedAction.UI_ELEMENT_CLICK,
         surface = UnifiedLoggingSurface.EDIT_PROFILE_IMAGE,
@@ -142,18 +118,10 @@ function module.logBack(tbl2)
 end
 
 function module.logFetchFailure(tbl2)
-    if not FFlagEditProfileImageV2Telemetry then
-        return
-    end
-
     sendAXCounterV2("EditProfileImageFetchFailure", { asset_type = tostring(tbl2.assetType) })
 end
 
 function module.logRetry(tbl2)
-    if not FFlagEditProfileImageV2Telemetry then
-        return
-    end
-
     sendAXCounterV2("EditProfileImageRetry", { mode = tbl2.mode, asset_type = tostring(tbl2.assetType) })
 end
 

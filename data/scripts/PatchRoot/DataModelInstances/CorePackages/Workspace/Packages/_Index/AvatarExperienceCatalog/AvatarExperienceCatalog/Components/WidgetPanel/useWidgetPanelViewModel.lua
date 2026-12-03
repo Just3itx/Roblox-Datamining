@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T02:00:55Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:41:35Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CollectionService = game:GetService("CollectionService")
