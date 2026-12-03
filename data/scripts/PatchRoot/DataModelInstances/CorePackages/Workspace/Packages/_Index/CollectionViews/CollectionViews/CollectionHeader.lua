@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T08:10:44Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:02:12Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CollectionViews = script:FindFirstAncestor("CollectionViews")
@@ -18,10 +18,13 @@ local Responsive = require(CollectionViewsParent.Responsive)
 local usePreferredInput = Responsive.usePreferredInput
 local checkAndFormatPossibleLink = require(CollectionViews.checkAndFormatPossibleLink)
 local _SeeAllButtonType_Legacy = require(CollectionViews.SeeAllButtonType_Legacy)
+local CollectionHeaderMenu = require(CollectionViews.CollectionHeaderMenu)
 
 local SharedFlags = require(CollectionViewsParent.SharedFlags)
 local FFlagLuaAppSortHeaderAnchorTag = SharedFlags.FFlagLuaAppSortHeaderAnchorTag
 local FFlagSduiComponentsUseFoundationTokens = SharedFlags.FFlagSduiComponentsUseFoundationTokens
+
+local FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint = SharedFlags.FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint
 
 local iconsActionsTruncationCollapse_small = Images["icons/actions/truncationCollapse_small"]
 local iconsActionsCycleRight = Images["icons/actions/cycleRight"]
@@ -102,6 +105,23 @@ return React.memo(function(tbl2) -- name: CollectionHeader
 
     local var20 = var15 and var17 ~= nil
 
+    local menuItems = nil
+    local size1000 = nil
+    local var21 = nil
+    if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then
+        if var1.menuItems and #var1.menuItems > 0 then
+            menuItems = var1.menuItems
+        else
+            menuItems = nil
+        end
+
+        size1000 = var6.Size.Size_1000
+        if menuItems then
+            var21 = size1000 + size300
+        else
+            var21 = 0
+        end
+    end
     local createElement = React.createElement
     local str1 = "Frame"
     local tbl3 = {
@@ -115,12 +135,12 @@ return React.memo(function(tbl2) -- name: CollectionHeader
         [React.Tag] = if FFlagLuaAppSortHeaderAnchorTag then var1.headerTag else nil,
         [React.Change.AbsoluteSize] = var4
     }
-    local tbl4 = { LeftContentFrame = 0, IconWithTooltip = 0 }
+    local tbl4 = { LeftContentFrame = 0, IconWithTooltip = 0, HeaderMenu = 0 }
     local createElement2 = React.createElement
     local str2 = if bool1 then "TextButton" else "Frame"
     local tbl5 = {
         Text = if bool1 then "" else nil,
-        Size = UDim2.new(1, -var14, 0, 0),
+        Size = UDim2.new(1, if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then -var14 - var21 else -var14, 0, 0),
         AutomaticSize = Enum.AutomaticSize.Y,
         BackgroundTransparency = 1,
         AnchorPoint = var1.AnchorPoint,
@@ -182,7 +202,8 @@ return React.memo(function(tbl2) -- name: CollectionHeader
         }, {
             UISizeConstraint = React.createElement("UISizeConstraint", {
                 MaxSize = var2:map(function(num1: number)
-                    local x = num1 - var12 - var13
+                    local x = if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then num1 - var12 - var13 - var21 else num1 - var12 - var13
+
                     if x > 0 then
                         return Vector2.new(x, math.huge)
                     end
@@ -198,18 +219,17 @@ return React.memo(function(tbl2) -- name: CollectionHeader
 
     tbl8.Title = element
 
-    tbl8.SeeAllButton = bool1
-        and React.createElement(
-            HeaderButton,
-            {
-                LayoutOrder = 2,
-                Size = UDim2.fromOffset(size500, size500),
-                image = iconsActionsCycleRight
-            }
-        )
-        or nil
+    tbl8.SeeAllButton = if bool1 then React.createElement(
+        HeaderButton,
+        {
+            LayoutOrder = 2,
+            Size = UDim2.fromOffset(size500, size500),
+            image = iconsActionsCycleRight
+        }
+    )
+        or nil else nil
     tbl6.TitleContainer = createElement3(str3, tbl7, tbl8)
-    local var21
+    local var22
 
     if bool3 then
         local createElement4 = React.createElement
@@ -232,8 +252,7 @@ return React.memo(function(tbl2) -- name: CollectionHeader
         tbl9[activated] = var17
         tbl9.Active = var20
         tbl9.Selectable = var20
-
-        var21 = createElement4(str4, tbl9, {
+        local tbl10 = {
             UIListLayout = React.createElement("UIListLayout", {
                 SortOrder = Enum.SortOrder.LayoutOrder,
                 FillDirection = Enum.FillDirection.Horizontal,
@@ -258,7 +277,8 @@ return React.memo(function(tbl2) -- name: CollectionHeader
             }, {
                 UISizeConstraint = React.createElement("UISizeConstraint", {
                     MaxSize = var2:map(function(num1: number)
-                        local x = num1 - var19
+                        local x = if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then num1 - var19 - var21 else num1 - var19
+
                         if x > 0 then
                             return Vector2.new(x, math.huge)
                         end
@@ -266,33 +286,42 @@ return React.memo(function(tbl2) -- name: CollectionHeader
                     end)
                 })
             }),
-            SubtitleLinkArrow = var18
-                and React.createElement(
-                    "Frame",
-                    {
-                        LayoutOrder = 2,
-                        Size = UDim2.fromOffset(var19, var19),
-                        BackgroundTransparency = 1,
-                        ClipsDescendants = true
-                    },
-                    {
-                        Icon = React.createElement(HeaderButton, {
-                            image = iconsActionsTruncationCollapse_small,
-                            Size = UDim2.new(1, var6.Size.Size_50, 1, var6.Size.Size_50),
-                            Rotation = 90,
-                            Position = UDim2.fromScale(0.5, 0.5),
-                            AnchorPoint = Vector2.new(0.5, 0.5)
-                        })
-                    }
-                )
+            SubtitleLinkArrow = 0
+        }
+
+        local element2
+
+        if var18 then
+            element2 = React.createElement(
+                "Frame",
+                {
+                    LayoutOrder = 2,
+                    Size = UDim2.fromOffset(var19, var19),
+                    BackgroundTransparency = 1,
+                    ClipsDescendants = true
+                },
+                {
+                    Icon = React.createElement(HeaderButton, {
+                        image = iconsActionsTruncationCollapse_small,
+                        Size = UDim2.new(1, var6.Size.Size_50, 1, var6.Size.Size_50),
+                        Rotation = 90,
+                        Position = UDim2.fromScale(0.5, 0.5),
+                        AnchorPoint = Vector2.new(0.5, 0.5)
+                    })
+                }
+            )
                 or nil
-        })
-            or nil
+        else
+            element2 = nil
+        end
+
+        tbl10.SubtitleLinkArrow = element2
+        var22 = createElement4(str4, tbl9, tbl10) or nil
     else
-        var21 = nil
+        var22 = nil
     end
 
-    tbl6.SubtitleFrame = var21
+    tbl6.SubtitleFrame = var22
     tbl4.LeftContentFrame = createElement2(str2, tbl5, tbl6)
     local element2
 
@@ -305,7 +334,7 @@ return React.memo(function(tbl2) -- name: CollectionHeader
             supportVR = var1.tooltipSupportsVR,
             supportTenFootUi = var1.tooltipSupportsTenFootUi,
             size = UDim2.new(0, size700, 0, size700),
-            position = if bool3 then UDim2.new(1, 0, 0, 0) else UDim2.new(1, 0, 0.5, 0),
+            position = if bool3 then UDim2.new(1, if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then -var21 else 0, 0, 0) else UDim2.new(1, if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then -var21 else 0, 0.5, 0),
             anchorPoint = if bool3 then Vector2.new(1, 0) else Vector2.new(1, 0.5)
         })
             or nil
@@ -314,5 +343,31 @@ return React.memo(function(tbl2) -- name: CollectionHeader
     end
 
     tbl4.IconWithTooltip = element2
+    local var23
+
+    if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint and menuItems then
+        local createElement4 = React.createElement
+        local str4 = "Frame"
+        local tbl9 = {
+            Size = UDim2.fromOffset(size1000, 0),
+            BackgroundTransparency = 1,
+            Position = if bool3 then UDim2.fromScale(1, 0) else UDim2.fromScale(1, 0.5),
+            AnchorPoint = if bool3 then Vector2.new(1, 0) else Vector2.new(1, 0.5)
+        }
+        local tbl10 = {
+            Menu = React.createElement(
+                CollectionHeaderMenu,
+                {
+                    menuItems = menuItems,
+                    anchorPoint = if bool3 then Vector2.zero else Vector2.new(0, 0.5)
+                }
+            )
+        }
+        var23 = createElement4(str4, tbl9, tbl10)
+    else
+        var23 = nil
+    end
+
+    tbl4.HeaderMenu = var23
     return createElement(str1, tbl3, tbl4)
 end)

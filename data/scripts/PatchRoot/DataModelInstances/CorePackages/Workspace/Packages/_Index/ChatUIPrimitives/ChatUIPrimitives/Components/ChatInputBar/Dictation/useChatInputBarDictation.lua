@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T07:01:14Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:01:38Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ChatUIPrimitivesParent = script:FindFirstAncestor("ChatUIPrimitives").Parent
@@ -54,7 +54,22 @@ local function useChatInputBarDictation(tbl1, tbl2, onSubmit: (...any) -> (...an
     })
 
     local var6 = SignalsReact.useSignalState(getDictationState)
-    return bool3, var5, bool3 and (var6 == DictationState.Recording or var6 == DictationState.Transcribing)
+    local bool4 = bool3 and (var6 == DictationState.Recording or var6 == DictationState.Transcribing)
+
+    local bool5 = bool3 and var6 ~= DictationState.Idle
+    local onActiveChanged = if tbl1 then tbl1.onActiveChanged else nil
+
+    React.useEffect(function()
+        if onActiveChanged == nil or not bool5 then
+            return nil
+        end
+        onActiveChanged(true)
+        return function()
+            onActiveChanged(false)
+        end
+    end, { bool5, onActiveChanged })
+
+    return bool3, var5, bool4
 end
 
 return useChatInputBarDictation

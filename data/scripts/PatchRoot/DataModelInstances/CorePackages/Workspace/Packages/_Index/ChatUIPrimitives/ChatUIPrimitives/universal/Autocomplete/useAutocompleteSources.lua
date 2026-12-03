@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T07:30:37Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:01:45Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ChatUIPrimitives = script:FindFirstAncestor("ChatUIPrimitives")
@@ -10,6 +10,7 @@ local assertUniqueSourceIds = require(script.Parent.assertUniqueSourceIds)
 local textBoxRange = require(script.Parent.textBoxRange)
 local useAutocompleteKeyboardNavigation = require(script.Parent.useAutocompleteKeyboardNavigation)
 local FFlagExpChatAutocompleteRematchOnCursorMove = require(ChatUIPrimitives.Flags.FFlagExpChatAutocompleteRematchOnCursorMove)
+local FFlagExpChatComposerReportFocusAfterPick = require(ChatUIPrimitives.Flags.FFlagExpChatComposerReportFocusAfterPick)
 
 local tbl1 = {
     activated = false,
@@ -55,7 +56,7 @@ local function capResults(tbl2, num1: number) -- Luacid: Inlined by compiler; 1 
     return result
 end
 
-local function useAutocompleteSources(tbl2, current, arg1)
+local function useAutocompleteSources(tbl2, current, arg1, current2: ((...any) -> (...any))?)
     local var1, var2 = React.useState(tbl1)
     local var3 = React.useRef(var1)
     var3.current = var1
@@ -68,13 +69,22 @@ local function useAutocompleteSources(tbl2, current, arg1)
     local var9 = React.useRef(false)
     local var10 = React.useRef(0)
     local var11 = React.useRef(0)
+    local var12 = React.useRef(current2)
+    var12.current = current2
+
+    local function reportRefocus(current3) -- Luacid: Inlined by compiler; 10 call sites recovered
+        local current4 = var12.current
+        if current4 ~= nil and current3:IsFocused() then
+            current4()
+        end
+    end
 
     local function readCursor() -- Luacid: Inlined by compiler; 5 call sites recovered
-        local current2 = tbl2.current
-        if current2 ~= nil then
-            local var12 = textBoxRange.readCursor(current2)
-            if var12 ~= nil then
-                return var12
+        local current3 = tbl2.current
+        if current3 ~= nil then
+            local var13 = textBoxRange.readCursor(current3)
+            if var13 ~= nil then
+                return var13
             end
         end
         return var7.current
@@ -86,81 +96,84 @@ local function useAutocompleteSources(tbl2, current, arg1)
             if FFlagExpChatAutocompleteRematchOnCursorMove then
                 var10.current = 0
             end
-            local current2 = tbl2.current
-            if current2 == nil then
+            local current3 = tbl2.current
+            if current3 == nil then
                 return
             end
-            current2:CaptureFocus()
+            current3:CaptureFocus()
 
             if num1 ~= nil then
-                textBoxRange.placeCursor(current2, num1)
+                textBoxRange.placeCursor(current3, num1)
+            end
+            if FFlagExpChatComposerReportFocusAfterPick then
+                reportRefocus(current3)
             end
         end)
     end
 
     local function commitRow(num1: number): boolean
-        local current2 = var3.current
-        local row = current2.rows[num1]
-        local current3 = tbl2.current
-        if row == nil or current3 == nil then
+        local current3 = var3.current
+        local row = current3.rows[num1]
+        local current4 = tbl2.current
+        if row == nil or current4 == nil then
             var9.current = true
             restoreFocus(nil)
 
             return false
         end
-        local section = current2.sections[row.sectionIndex]
-        local var12 = var5.current[row.sourceId]
-        if section == nil or var12 == nil then
+        local section = current3.sections[row.sectionIndex]
+        local var13 = var5.current[row.sourceId]
+        if section == nil or var13 == nil then
             var9.current = true
             restoreFocus(nil)
 
             return false
         end
 
-        local var13 = var12.select(row.item)
+        local var14 = var13.select(row.item)
 
-        if var13 == nil then
+        if var14 == nil then
             restoreFocus((readCursor()))
             return true
         end
 
-        if var13.kind == "insert" then
+        if var14.kind == "insert" then
             var9.current = true
 
-            local var14, var15 = textBoxRange.splice(current3, section.replaceStart, section.replaceFinish, var13.text)
-            if var14 then
+            local var15, var16 = textBoxRange.splice(current4, section.replaceStart, section.replaceFinish, var14.text)
+            if var15 then
                 var2(tbl1)
             end
 
-            restoreFocus(var15)
-            return var14 == true
+            restoreFocus(var16)
+            return var15 == true
         end
 
-        if var13.kind ~= "sendDraft" then
+        if var14.kind ~= "sendDraft" then
             restoreFocus((readCursor()))
             return true
         end
 
-        local current4 = var4.current
-        local onAction = if current4 == nil then nil else current4.onAction
+        local current5 = var4.current
+        local onAction = if current5 == nil then nil else current5.onAction
 
-        if onAction == nil or not onAction(var13) then
+        if onAction == nil or not onAction(var14) then
             restoreFocus((readCursor()))
         else
             var9.current = true
-            current3.Text = ""
+            current4.Text = ""
             var2(tbl1)
             restoreFocus(1)
         end
         return true
     end
 
-    local var12 = React.useCallback(function(str1: string)
+    local var13 = React.useCallback(function(str1: string)
         if var9.current then
             return
         end
-        local current2 = var4.current
-        if current2 == nil then
+        local current3 = var4.current
+        if current3 == nil then
             return
         end
 
@@ -172,28 +185,28 @@ local function useAutocompleteSources(tbl2, current, arg1)
             return
         end
 
-        local var12 = readCursor()
-        local current3 = tbl2.current
-        if current3 ~= nil then
-            for _, value in current2.sources do
+        local var13 = readCursor()
+        local current4 = tbl2.current
+        if current4 ~= nil then
+            for _, value in current3.sources do
                 if value.matchCompletion == nil then
                     continue
                 end
 
-                local var13 = value.matchCompletion(str1, var12)
-                if var13 == nil then
+                local var14 = value.matchCompletion(str1, var13)
+                if var14 == nil then
                     continue
                 end
 
                 var9.current = true
-                local var14, var15 = textBoxRange.splice(current3, var13.replaceStart, var13.replaceFinish, var13.replacement)
+                local var15, var16 = textBoxRange.splice(current4, var14.replaceStart, var14.replaceFinish, var14.replacement)
 
-                if var14 then
+                if var15 then
                     if var3.current.activated then
                         var2(tbl1)
                     end
 
-                    restoreFocus(var15)
+                    restoreFocus(var16)
                     return
                 end
                 var9.current = false
@@ -202,14 +215,14 @@ local function useAutocompleteSources(tbl2, current, arg1)
 
         local sections = {}
         local rows = {}
-        for _, value in current2.sources do
-            local var13 = value.matchTrigger(str1, var12)
-            if var13 == nil then
+        for _, value in current3.sources do
+            local var14 = value.matchTrigger(str1, var13)
+            if var14 == nil then
                 continue
             end
 
-            local var14 = if value.maxResults == nil then 20 else value.maxResults
-            local results = capResults(value.search(var13.query), var14)
+            local var15 = if value.maxResults == nil then 20 else value.maxResults
+            local results = capResults(value.search(var14.query), var15)
             if not (#results > 0) then
                 continue
             end
@@ -219,8 +232,8 @@ local function useAutocompleteSources(tbl2, current, arg1)
                 {
                     sourceId = value.id,
                     results = results,
-                    replaceStart = var13.replaceStart,
-                    replaceFinish = var13.replaceFinish
+                    replaceStart = var14.replaceStart,
+                    replaceFinish = var14.replaceFinish
                 }
             )
             local sectionsLen = #sections
@@ -241,18 +254,18 @@ local function useAutocompleteSources(tbl2, current, arg1)
     end, {})
 
     React.useEffect(function()
-        local current2 = tbl2.current
-        if current2 == nil or current == nil then
+        local current3 = tbl2.current
+        if current3 == nil or current == nil then
             return
         end
 
-        local connection = current2:GetPropertyChangedSignal("CursorPosition"):Connect(function()
-            local var13 = textBoxRange.readCursor(current2)
-            if var13 == nil then
+        local connection = current3:GetPropertyChangedSignal("CursorPosition"):Connect(function()
+            local var14 = textBoxRange.readCursor(current3)
+            if var14 == nil then
                 return
             end
 
-            var7.current = var13
+            var7.current = var14
 
             if not FFlagExpChatAutocompleteRematchOnCursorMove or not (os.clock() <= var10.current) then
                 return
@@ -260,8 +273,8 @@ local function useAutocompleteSources(tbl2, current, arg1)
 
             var10.current = 0
 
-            if current2:IsFocused() and current2.Text == var8.current and var13 ~= var11.current then
-                var12(current2.Text)
+            if current3:IsFocused() and current3.Text == var8.current and var14 ~= var11.current then
+                var13(current3.Text)
             end
         end)
 
@@ -270,9 +283,9 @@ local function useAutocompleteSources(tbl2, current, arg1)
         end
     end, { tbl2.current, current })
 
-    local var13 = React.useCallback(function(keyCode)
-        local current2 = var3.current
-        if not current2.activated or #current2.rows == 0 then
+    local var14 = React.useCallback(function(keyCode)
+        local current3 = var3.current
+        if not current3.activated or #current3.rows == 0 then
             return
         end
 
@@ -281,56 +294,55 @@ local function useAutocompleteSources(tbl2, current, arg1)
             if FFlagExpChatAutocompleteRematchOnCursorMove then
                 var10.current = 0
             end
-            local current3 = tbl2.current
-            local current4 = var7.current
+            local current4 = tbl2.current
+            local current5 = var7.current
             task.defer(function()
-                if current3 then
-                    current3:CaptureFocus()
-                    textBoxRange.placeCursor(current3, current4)
+                if not current4 then
+                    return
+                end
+
+                current4:CaptureFocus()
+                textBoxRange.placeCursor(current4, current5)
+                if FFlagExpChatComposerReportFocusAfterPick then
+                    reportRefocus(current4)
                 end
             end)
+        elseif nextIndex(keyCode, current3.selectedIndex, #current3.rows) ~= nil then
+            var2(function(tbl3)
+                local var14 = nextIndex(keyCode, tbl3.selectedIndex, #tbl3.rows)
 
-            return
+                if var14 == nil then
+                    return tbl3
+                end
+
+                return {
+                    activated = tbl3.activated,
+                    sections = tbl3.sections,
+                    rows = tbl3.rows,
+                    selectedIndex = var14,
+                    keyboardIndex = var14
+                }
+            end)
         end
-
-        if nextIndex(keyCode, current2.selectedIndex, #current2.rows) == nil then
-            return
-        end
-
-        var2(function(tbl3)
-            local var13 = nextIndex(keyCode, tbl3.selectedIndex, #tbl3.rows)
-
-            if var13 == nil then
-                return tbl3
-            end
-
-            return {
-                activated = tbl3.activated,
-                sections = tbl3.sections,
-                rows = tbl3.rows,
-                selectedIndex = var13,
-                keyboardIndex = var13
-            }
-        end)
     end, {})
 
-    local var14 = useAutocompleteKeyboardNavigation
-    local var15 = var1.activated and #var1.rows > 0
+    local var15 = useAutocompleteKeyboardNavigation
+    local var16 = var1.activated and #var1.rows > 0
     if current == nil then
-        var13 = nil
+        var14 = nil
     end
 
-    var14(var15, var13, arg1)
+    var15(var16, var14, arg1)
 
     React.useEffect(function()
-        local current2 = var4.current
-        if current2 == nil then
+        local current3 = var4.current
+        if current3 == nil then
             return
         end
 
         local bool1 = false
         local tbl3 = {}
-        for _, value in current2.sources do
+        for _, value in current3.sources do
             if value.subscribe == nil then
                 continue
             end
@@ -339,13 +351,13 @@ local function useAutocompleteSources(tbl2, current, arg1)
                 if bool1 then
                     return
                 end
-                var12(var8.current)
+                var13(var8.current)
             end)))
         end
-        local current3 = tbl2.current
-        local var16 = if current3 ~= nil then current3.Text else var8.current
-        var8.current = var16
-        var12(var16)
+        local current4 = tbl2.current
+        local var17 = if current4 ~= nil then current4.Text else var8.current
+        var8.current = var17
+        var13(var17)
         return function()
             bool1 = true
             for _, value in tbl3 do
@@ -353,16 +365,16 @@ local function useAutocompleteSources(tbl2, current, arg1)
             end
             var2(tbl1)
         end
-    end, { current, var12 })
+    end, { current, var13 })
 
-    local onTextChanged = React.useCallback(function(current2: string)
-        var8.current = current2
+    local onTextChanged = React.useCallback(function(current3: string)
+        var8.current = current3
         if FFlagExpChatAutocompleteRematchOnCursorMove and not var9.current then
             var10.current = os.clock() + 0.5
             var11.current = readCursor()
         end
-        var12(current2)
-    end, { var12 })
+        var13(current3)
+    end, { var13 })
 
     local commitSelection = React.useCallback(function(num1: number)
         commitRow(num1)
@@ -372,11 +384,11 @@ local function useAutocompleteSources(tbl2, current, arg1)
         if not bool1 then
             return false
         end
-        local current2 = var3.current
-        if not current2.activated or #current2.rows == 0 or current2.selectedIndex < 1 then
+        local current3 = var3.current
+        if not current3.activated or #current3.rows == 0 or current3.selectedIndex < 1 then
             return false
         end
-        return (commitRow(current2.selectedIndex))
+        return (commitRow(current3.selectedIndex))
     end, {})
 
     local dismiss = React.useCallback(function()
@@ -396,11 +408,11 @@ local function useAutocompleteSources(tbl2, current, arg1)
     end, {})
 
     local renderEntry = React.useCallback(function(tbl3, bool1: boolean)
-        local var21 = var5.current[tbl3.sourceId]
-        if var21 == nil then
+        local var22 = var5.current[tbl3.sourceId]
+        if var22 == nil then
             return nil
         end
-        return var21.renderEntry(tbl3.item, bool1)
+        return var22.renderEntry(tbl3.item, bool1)
     end, {})
 
     local tbl3 = indexSources(current)

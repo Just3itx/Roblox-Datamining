@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T08:01:27Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:02:09Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CollectionViews = script:FindFirstAncestor("CollectionViews")
@@ -30,6 +30,8 @@ local _CollectionViewTypes = require(CollectionViews.CollectionViewTypes)
 local useCollectionLayout = require(CollectionViews.CollectionLayoutStore.useCollectionLayout)
 
 local CompositionTags = require(CollectionViewsParent.AppComposition).CompositionTags
+
+local FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint = require(CollectionViewsParent.SharedFlags).FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint
 
 local var1 = t.strictInterface({
     testId = t.optional(t.string),
@@ -69,6 +71,7 @@ local var1 = t.strictInterface({
     onScrollButtonLeave = t.optional(t.callback),
     AutomaticSize = t.optional(t.enum(Enum.AutomaticSize)),
     headerComponent = t.optional(t.table),
+    headerMenuItems = if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then t.optional(t.table) else nil,
     collectionItemSize = t.optional(t.string),
     enableHoverOverflow = t.optional(t.boolean),
     hideSubtitleChevron = t.optional(t.boolean)
@@ -279,7 +282,8 @@ return (React.memo(function(tbl2) -- name: CollectionCarousel
             buttonText = var2.headerButtonText,
             titleColor = if bool2 then white100 else nil,
             subtitleColor = 0,
-            hideSubtitleChevron = 0
+            hideSubtitleChevron = 0,
+            menuItems = 0
         }
 
         if not bool2 then
@@ -288,6 +292,7 @@ return (React.memo(function(tbl2) -- name: CollectionCarousel
 
         tbl8.subtitleColor = white100
         tbl8.hideSubtitleChevron = var2.hideSubtitleChevron
+        tbl8.menuItems = if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then var2.headerMenuItems else nil
         headerComponent = var28(createElement4(var29, tbl8), bool2)
     end
 

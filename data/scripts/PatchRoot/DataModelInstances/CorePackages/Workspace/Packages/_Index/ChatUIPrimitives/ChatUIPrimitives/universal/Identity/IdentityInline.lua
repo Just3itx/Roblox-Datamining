@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T07:31:07Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:01:46Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ChatUIPrimitivesParent = script:FindFirstAncestor("ChatUIPrimitives").Parent
@@ -9,10 +9,12 @@ local SignalsReact = require(ChatUIPrimitivesParent.SignalsReact)
 local createNextOrder = require(ChatUIPrimitivesParent.ReactUtils).createNextOrder
 
 local _Types = require(script.Parent.Parent.Types)
+local useIdentityNameStyle = require(script.Parent.useIdentityNameStyle)
 
 local function IdentityInline(tbl1)
     local nextOrder = createNextOrder()
     local var1 = SignalsReact.useSignalBinding(tbl1.getIdentity)
+    local textStyle = useIdentityNameStyle(var1)
 
     return React.createElement(
         Foundation.View,
@@ -37,6 +39,7 @@ local function IdentityInline(tbl1)
 
                     return ""
                 end),
+                textStyle = textStyle,
                 LayoutOrder = nextOrder()
             })
         }

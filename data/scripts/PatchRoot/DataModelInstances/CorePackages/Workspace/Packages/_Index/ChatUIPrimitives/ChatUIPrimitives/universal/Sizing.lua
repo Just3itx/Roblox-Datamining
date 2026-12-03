@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T07:41:25Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:01:52Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ChatUIPrimitives = script:FindFirstAncestor("ChatUIPrimitives")
@@ -7,7 +7,10 @@ local React = require(ChatUIPrimitivesParent.React)
 local Foundation = require(ChatUIPrimitivesParent.Foundation)
 local Responsive = require(ChatUIPrimitivesParent.Responsive)
 
+local FFlagExpChatIdentityDisplayColor = require(ChatUIPrimitives.Flags.FFlagExpChatIdentityDisplayColor)
 local FFlagExpChatMessageListScrollParity = require(ChatUIPrimitives.Flags.FFlagExpChatMessageListScrollParity)
+
+local str1 = if FFlagExpChatIdentityDisplayColor then "" else " content-default"
 
 local Keys = Responsive.Keys
 local getMinWidthFor = Responsive.BreakpointConfig.getMinWidthFor
@@ -131,7 +134,7 @@ local function resolve(density: string, num1: number, arg1)
         avatarTag = if bool1 then "size-600-600" else "size-800-800",
         columnTag = "col grow size-0 auto-y gap-xsmall",
         topLineTag = "row align-y-center size-full-0 auto-y gap-xsmall",
-        nameTag = if bool1 then "auto-xy text-align-x-left text-caption-small content-default" else "auto-xy text-align-x-left text-caption-large content-default",
+        nameTag = if bool1 then "auto-xy text-align-x-left text-caption-small" .. str1 else "auto-xy text-align-x-left text-caption-large" .. str1,
         timestampTag = if bool1 then "auto-xy padding-x-xsmall text-caption-small content-muted" else "auto-xy padding-x-xsmall text-body-small content-muted",
         estimatedRowHeight = 0
     }

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T07:01:10Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:01:37Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ChatUIPrimitives = script:FindFirstAncestor("ChatUIPrimitives")
@@ -12,6 +12,7 @@ local FFlagExpChatHidePlaceholderUnderOverlay = require(ChatUIPrimitives.Flags.F
 local FFlagExpChatComposerKeepTrayEntryMounted = require(ChatUIPrimitives.Flags.FFlagExpChatComposerKeepTrayEntryMounted)
 
 local FFlagExpChatComposerKeepTrayEntryOnDisabledOverlay = require(ChatUIPrimitives.Flags.FFlagExpChatComposerKeepTrayEntryOnDisabledOverlay)
+local FFlagExpChatComposerReportFocusAfterPick = require(ChatUIPrimitives.Flags.FFlagExpChatComposerReportFocusAfterPick)
 
 local getTextLengthIfValidUtf8 = require(script.Parent.getTextLengthIfValidUtf8)
 local ChannelChip = require(script.Parent.ChannelChip)
@@ -604,47 +605,53 @@ return React.memo(function(props) -- name: ChatInputBarView
     local textBoxRef = props.textBoxRef or var6
     local barContainerRef = React.useRef(nil)
     local var9 = useChatAutocompleteEngine(textBoxRef, props.autocomplete)
-    local var10 = useAutocompleteSources(textBoxRef, props.autocompleteOptions)
-    if props.autocompleteOptions == nil then
-        var10 = var9
+    local var10 = useAutocompleteSources
+
+    local autocompleteOptions = props.autocompleteOptions
+    local var11 = nil
+    local onFocusGained = if FFlagExpChatComposerReportFocusAfterPick then props.onFocusGained else nil
+    local var12 = var10(textBoxRef, autocompleteOptions, var11, onFocusGained)
+
+    if props.autocompleteOptions ~= nil then
+        var9 = var12
     end
 
-    local var11 = React.useRef(props.defaultValue or "")
-    local var12, var13 = React.useState(function(): boolean
+    local var13 = React.useRef(props.defaultValue or "")
+    local var14, var15 = React.useState(function(): boolean
         return (props.defaultValue or "") == ""
     end)
 
-    local var14, var15 = React.useBinding(0)
+    local var16, var17 = React.useBinding(0)
 
     local onChannelChipAbsoluteSizeChanged = React.useCallback(function(arg1)
-        var15(arg1.AbsoluteSize.X)
+        var17(arg1.AbsoluteSize.X)
     end, {})
 
     local size200 = tokens.Size.Size_200
     local bool2 = props.composerLayout == true
     local reserveSize = React.useMemo(function()
         if bool2 then
-            return var14:map(function(num1: number): UDim2
-                local var17 = if num1 > 0 then num1 + size200 else 0
-                return UDim2.new(1, -var17, 0, 0)
+            return var16:map(function(num1: number): UDim2
+                local var19 = if num1 > 0 then num1 + size200 else 0
+                return UDim2.new(1, -var19, 0, 0)
             end)
         end
-        return var14:map(function(num1: number): UDim2
+        return var16:map(function(num1: number): UDim2
             return UDim2.new(1, -(num1 + size200), 0, 0)
         end)
-    end, { var14, size200, bool2 })
+    end, { var16, size200, bool2 })
 
     local onSendActivated = React.useCallback(function()
         local current = textBoxRef.current
-        local var18 = if current then current.Text else ""
-        if var18 == "" then
+        local var20 = if current then current.Text else ""
+        if var20 == "" then
             return
         end
-        onSend(var18)
+        onSend(var20)
         if current then
             current.Text = ""
         end
-        var13(true)
+        var15(true)
     end, { onSend, textBoxRef })
 
     local onReturnPressedFromOnScreenKeyboard = React.useCallback(function()
@@ -661,26 +668,26 @@ return React.memo(function(props) -- name: ChatInputBarView
                 local textLengthIfValidUtf8 = getTextLengthIfValidUtf8(text)
                 if textLengthIfValidUtf8 ~= nil then
                     if maximumCharacterLimit < textLengthIfValidUtf8 then
-                        arg1.Text = var11.current
+                        arg1.Text = var13.current
                         return
                     end
-                    var11.current = text
+                    var13.current = text
                 end
             else
-                local var20 = utf8.nfcnormalize(text)
-                if (utf8.len(var20) or #var20) > maximumCharacterLimit then
-                    arg1.Text = var11.current
+                local var22 = utf8.nfcnormalize(text)
+                if (utf8.len(var22) or #var22) > maximumCharacterLimit then
+                    arg1.Text = var13.current
                     return
                 end
-                var11.current = text
+                var13.current = text
             end
         end
-        var13(text == "")
+        var15(text == "")
         if onChange then
             onChange(text)
         end
-        var10.onTextChanged(text)
-    end, { onChange, maximumCharacterLimit, var10.onTextChanged })
+        var9.onTextChanged(text)
+    end, { onChange, maximumCharacterLimit, var9.onTextChanged })
 
     local onFocused = React.useCallback(function()
         if props.onFocusGained then
@@ -688,24 +695,24 @@ return React.memo(function(props) -- name: ChatInputBarView
         end
     end, { props.onFocusGained })
 
-    local var22 = React.useCallback(function(arg1)
+    local var24 = React.useCallback(function(arg1)
         if props.autocompleteOptions ~= nil then
-            var13(arg1.Text == "")
+            var15(arg1.Text == "")
         end
     end, { props.autocompleteOptions })
 
     local onCommitSelection = React.useCallback(function(num1: number)
-        var10.commitSelection(num1)
+        var9.commitSelection(num1)
         local current = textBoxRef.current
         if current ~= nil then
-            var22(current)
+            var24(current)
         end
-    end, { var10.commitSelection, textBoxRef, var22 })
+    end, { var9.commitSelection, textBoxRef, var24 })
 
     local onFocusLost = React.useCallback(function(_, bool3: boolean)
         local current = textBoxRef.current
-        if current and var10.interceptSend(current, bool3) then
-            var22(current)
+        if current and var9.interceptSend(current, bool3) then
+            var24(current)
         elseif bool3 then
             onSendActivated()
         end
@@ -716,40 +723,40 @@ return React.memo(function(props) -- name: ChatInputBarView
         onSendActivated,
         props.onFocusLost,
         textBoxRef,
-        var10.interceptSend,
-        var22
+        var9.interceptSend,
+        var24
     })
 
     React.useEffect(function()
         if not canLocalUserChat then
-            var13(true)
+            var15(true)
         end
     end, { canLocalUserChat })
 
-    local var25 = useExpressionTray(props.expressionTray)
+    local var27 = useExpressionTray(props.expressionTray)
     local element, element2
 
-    if var25 == nil or not var25.isVisible then
+    if var27 == nil or not var27.isVisible then
         element = nil
         element2 = nil
     else
-        element = React.createElement(ExpressionTrayView, (withVariant(var25, "entry")))
-        element2 = React.createElement(ExpressionTrayView, (withVariant(var25, "overlay")))
+        element = React.createElement(ExpressionTrayView, (withVariant(var27, "entry")))
+        element2 = React.createElement(ExpressionTrayView, (withVariant(var27, "overlay")))
     end
 
     local leadingAddon = if element == nil then props.leftAddon else element
     local hasLeadingAction = leadingAddon ~= nil
-    local showLeadingAction = if FFlagExpChatComposerKeepTrayEntryOnDisabledOverlay then hasLeadingAction and var12 and (element ~= nil or not shouldReplaceDisabledContent) else hasLeadingAction and var12 and not shouldReplaceDisabledContent
+    local showLeadingAction = if FFlagExpChatComposerKeepTrayEntryOnDisabledOverlay then hasLeadingAction and var14 and (element ~= nil or not shouldReplaceDisabledContent) else hasLeadingAction and var14 and not shouldReplaceDisabledContent
 
     if FFlagExpChatComposerKeepTrayEntryMounted then
-        local var28 = props.composerLayout == true and var25 ~= nil and var25.isOpen and not showLeadingAction
-        local onPressedOutside = if var25 == nil then nil else var25.onPressedOutside
+        local var30 = props.composerLayout == true and var27 ~= nil and var27.isOpen and not showLeadingAction
+        local onPressedOutside = if var27 == nil then nil else var27.onPressedOutside
 
         React.useEffect(function()
-            if var28 and onPressedOutside ~= nil then
+            if var30 and onPressedOutside ~= nil then
                 onPressedOutside()
             end
-        end, { var28, onPressedOutside })
+        end, { var30, onPressedOutside })
     end
 
     assert(
@@ -763,8 +770,8 @@ return React.memo(function(props) -- name: ChatInputBarView
         leadingAddon = leadingAddon,
         trayOverlay = element2,
         canChat = canLocalUserChat,
-        isEmpty = var12,
-        isSendDisabled = var12 or not canLocalUserChat,
+        isEmpty = var14,
+        isSendDisabled = var14 or not canLocalUserChat,
         hasLeadingAction = hasLeadingAction,
         showLeadingAction = showLeadingAction,
         shouldReplaceDisabledContent = shouldReplaceDisabledContent,
@@ -780,7 +787,7 @@ return React.memo(function(props) -- name: ChatInputBarView
         textBoxRef = textBoxRef,
         barContainerRef = barContainerRef,
         reserveSize = reserveSize,
-        autocomplete = var10,
+        autocomplete = var9,
         sendButtonContainerWidth = 30,
         onChannelChipAbsoluteSizeChanged = onChannelChipAbsoluteSizeChanged,
         onSendActivated = onSendActivated,

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T06:30:50Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:01:26Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Charts = script:FindFirstAncestor("Charts")
@@ -12,6 +12,7 @@ local CompositionTags = require(ChartsParent.AppComposition).CompositionTags
 
 local AppPage = RobloxAppEnums.AppPage
 local FFlagAppThemeHalloween2026HomeBackground = require(ChartsParent.SharedFlags).FFlagAppThemeHalloween2026HomeBackground
+local FFlagSduiChartsSeeAllLogExposure = require(Charts.Flags.FFlagSduiChartsSeeAllLogExposure)
 
 local SduiPageEntryPoint = SduiSharedUtilities.SduiPageEntryPoint
 local SduiSurfaceLoadTimeTracker = SduiSharedUtilities.SduiSurfaceLoadTimeTracker
@@ -23,6 +24,7 @@ local ChartsSortDetailConstants = require(Charts.ChartsSortDetailPage.ChartsSort
 local ChartsSortDetailScopeFields = require(Charts.ChartsSortDetailPage.ChartsSortDetailScopeFields)
 local fetchChartsSortDetail = require(Charts.ChartsSortDetailPage.fetchChartsSortDetail)
 local getChartsSortDetailPageKey = require(Charts.ChartsSortDetailPage.getChartsSortDetailPageKey)
+local logChartsSeeAllExposure = if FFlagSduiChartsSeeAllLogExposure then require(Charts.ChartsSortDetailPage.logChartsSeeAllExposure) else nil
 
 local function getFromPropsOrNavigationParams(tbl1, str1: string) -- Luacid: Inlined by compiler; 2 call sites recovered
     return tbl1[str1] or tbl1.navigation and tbl1.navigation.getParam(str1)
@@ -60,6 +62,14 @@ return React.memo(function(tbl1) -- name: ChartsSortDetailPage
             fetchChartsSortDetail(fromPropsOrNavigationParams, pageTimer)
         end
     end, { fromPropsOrNavigationParams, pageTimer })
+
+    if FFlagSduiChartsSeeAllLogExposure then
+        React.useEffect(function()
+            if fromPropsOrNavigationParams then
+                logChartsSeeAllExposure()
+            end
+        end, {})
+    end
 
     local refresh = React.useCallback(function()
         if not fromPropsOrNavigationParams then

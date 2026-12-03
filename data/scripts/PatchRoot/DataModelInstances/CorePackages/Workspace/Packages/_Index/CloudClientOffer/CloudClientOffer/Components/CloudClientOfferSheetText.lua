@@ -1,22 +1,45 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T08:00:51Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:02:00Z
 -- Luau bytecode version: 14 | Luau type version: 3
 local CloudClientOffer = script:FindFirstAncestor("CloudClientOffer")
 
 local _createCloudClientOffer = require(CloudClientOffer.createCloudClientOffer)
 
+local FIntLuaAppCloudClientRobloxRealityDemoMinutes = require(CloudClientOffer.Flags.FIntLuaAppCloudClientRobloxRealityDemoMinutes)
+
+local FStringLuaAppCloudClientRobloxRealityName = require(CloudClientOffer.Flags.FStringLuaAppCloudClientRobloxRealityName)
+
 return {
     RobloxReality = {
-        title = "Try Roblox Reality",
-        body = "Roblox Reality gives your favorite games a fresh look. Try an early preview, then tell us what you think.",
-        features = { "15 minute demo", "Graphics that look like real life", "Only for Plus subscribers" },
-        accept = "Play",
-        decline = "Play without Roblox Reality"
+        title = {
+            "Feature.CloudClient.Heading.RobloxRealityOffer",
+            productName = FStringLuaAppCloudClientRobloxRealityName
+        },
+        body = {
+            "Feature.CloudClient.Description.RobloxRealityOffer",
+            productName = FStringLuaAppCloudClientRobloxRealityName
+        },
+        features = {
+            {
+                "Feature.CloudClient.Label.RobloxRealityDemoLength",
+                minutes = FIntLuaAppCloudClientRobloxRealityDemoMinutes
+            },
+            "Feature.CloudClient.Label.RobloxRealityGraphics",
+            "Feature.CloudClient.Label.RobloxRealityPlusOnly"
+        },
+        accept = {
+            "Feature.CloudClient.Action.TryRobloxReality",
+            productName = FStringLuaAppCloudClientRobloxRealityName
+        },
+        decline = {
+            "Feature.CloudClient.Action.PlayWithoutRobloxReality",
+            productName = FStringLuaAppCloudClientRobloxRealityName
+        }
     },
     CloudPlay = {
-        title = "Play with Cloud Play",
-        body = "Cloud Play runs the game on Roblox's computers, so it may load faster and have fewer crashes. It only lasts while you're playing this game.",
+        title = "Feature.CloudClient.Heading.CloudPlayOffer",
+        body = "Feature.CloudClient.Description.CloudPlayOffer",
         features = {},
-        accept = "Play",
-        decline = "Play without Cloud Play"
+        accept = "Feature.ExperienceDetails.PlayButtonText.Play",
+        decline = "Feature.CloudClient.Action.PlayWithoutCloudPlay"
     }
 }

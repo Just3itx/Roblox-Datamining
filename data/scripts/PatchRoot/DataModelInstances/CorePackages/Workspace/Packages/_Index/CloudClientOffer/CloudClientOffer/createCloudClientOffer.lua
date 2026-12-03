@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T08:00:52Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:02:01Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CloudClientOffer = script:FindFirstAncestor("CloudClientOffer")
@@ -11,6 +11,8 @@ local _CloudClientExperiment = require(CloudClientOffer.CloudClientExperiment)
 
 local _createCloudClientSessionStore = require(CloudClientOffer.Stores.GetCloudClientSessionStore.createCloudClientSessionStore)
 local FFlagLuaAppCloudClientOfferDryRun = require(CloudClientOffer.Flags.FFlagLuaAppCloudClientOfferDryRun)
+
+local FFlagLuaAppCloudClientOfferSurvivesUnmount = require(CloudClientOffer.Flags.FFlagLuaAppCloudClientOfferSurvivesUnmount)
 
 local FFlagLuaAppCloudClientOfferDecisionTelemetry = require(CloudClientOffer.Flags.FFlagLuaAppCloudClientOfferDecisionTelemetry)
 
@@ -29,25 +31,26 @@ local function createCloudClientOffer(tbl1)
     local var4 = nil
     local var5 = nil
     local num1 = 0
+    local var6 = nil
     local bool1 = false
 
     local function decide(tbl2) -- Luacid: Inlined by compiler; 7 call sites recovered
-        local var6 = var4
+        local var7 = var4
         var4 = nil
         var5 = nil
         if var3 ~= nil then
             var3 = nil
             var2(nil)
         end
-        if var6 ~= nil then
-            var6(tbl2)
+        if var7 ~= nil then
+            var7(tbl2)
         end
     end
 
     local function releaseHeldOffer() -- Luacid: Inlined by compiler; 3 call sites recovered
-        local var6 = var3
-        if var6 ~= nil then
-            service.releaseReservation(var6.reservationToken)
+        local var7 = var3
+        if var7 ~= nil then
+            service.releaseReservation(var7.reservationToken)
         end
     end
 
@@ -55,8 +58,8 @@ local function createCloudClientOffer(tbl1)
         local function isStale(): boolean -- Luacid: Inlined by compiler; 7 call sites recovered
             return bool1 or num3 ~= num1
         end
-        local var6 = candidates[num2]
-        if var6 == nil then
+        local var7 = candidates[num2]
+        if var7 == nil then
             decide({ kind = "Local" })
             return
         end
@@ -66,9 +69,9 @@ local function createCloudClientOffer(tbl1)
             end
         end
 
-        local refusalKey = getRefusalKey(var6.kind, str1)
+        local refusalKey = getRefusalKey(var7.kind, str1)
         local tbl2 = {
-            kind = var6.kind
+            kind = var7.kind
         }
 
         if session.isPlaceRefused(refusalKey) then
@@ -82,14 +85,14 @@ local function createCloudClientOffer(tbl1)
                 return
             end
             local tbl3 = {
-                kind = var6.kind,
+                kind = var7.kind,
                 reservationToken = reservationToken
             }
             var3 = tbl3
             var2(tbl3)
-            local var7 = var5
-            if var7 ~= nil then
-                var7(tbl3)
+            local var8 = var5
+            if var8 ~= nil then
+                var8(tbl3)
             end
         end
 
@@ -129,9 +132,15 @@ local function createCloudClientOffer(tbl1)
     end
 
     local function request(str1: string, func1: (...any) -> (...any), func2: (...any) -> (...any))
-        if bool1 or var4 ~= nil then
+        if FFlagLuaAppCloudClientOfferSurvivesUnmount then
+            if bool1 or var3 ~= nil or var4 ~= nil and var6 == str1 then
+                return nil
+            end
+            var6 = str1
+        elseif bool1 or var4 ~= nil then
             return nil
         end
+
         num1 += 1
         var4 = func1
         var5 = func2
@@ -141,6 +150,15 @@ local function createCloudClientOffer(tbl1)
 
     local function cancel(num2: number)
         if bool1 or num2 ~= num1 or var3 ~= nil or var4 == nil then
+            return
+        end
+        num1 += 1
+        var4 = nil
+        var5 = nil
+    end
+
+    local function cancelPending()
+        if bool1 or var3 ~= nil or var4 == nil then
             return
         end
         num1 += 1
@@ -183,9 +201,9 @@ local function createCloudClientOffer(tbl1)
         decide({ kind = "Stay", expired = false })
     end
 
-    local var6 = service.onReservationExpired(function(reservationToken: string)
-        local var6 = var3
-        if bool1 or var6 == nil or var6.reservationToken ~= reservationToken then
+    local var7 = service.onReservationExpired(function(reservationToken: string)
+        local var7 = var3
+        if bool1 or var7 == nil or var7.reservationToken ~= reservationToken then
             return
         end
         decide({ kind = "Stay", expired = true })
@@ -195,6 +213,7 @@ local function createCloudClientOffer(tbl1)
         getHeldOffer = getHeldOffer,
         request = request,
         cancel = cancel,
+        cancelPending = cancelPending,
         accept = accept,
         decline = decline,
         dismiss = dismiss,
@@ -204,7 +223,7 @@ local function createCloudClientOffer(tbl1)
             var5 = nil
             releaseHeldOffer()
             var3 = nil
-            var6:Disconnect()
+            var7:Disconnect()
         end
     }
 end

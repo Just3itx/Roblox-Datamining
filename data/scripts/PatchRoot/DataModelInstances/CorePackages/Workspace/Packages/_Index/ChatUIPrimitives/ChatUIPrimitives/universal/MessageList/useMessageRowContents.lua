@@ -1,11 +1,13 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T07:41:17Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:01:51Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
-local ChatUIPrimitivesParent = script:FindFirstAncestor("ChatUIPrimitives").Parent
+local ChatUIPrimitives = script:FindFirstAncestor("ChatUIPrimitives")
+local ChatUIPrimitivesParent = ChatUIPrimitives.Parent
 local React = require(ChatUIPrimitivesParent.React)
 local Signals = require(ChatUIPrimitivesParent.Signals)
 local SignalsReact = require(ChatUIPrimitivesParent.SignalsReact)
 
+local FFlagExpChatIdentityDisplayColor = require(ChatUIPrimitives.Flags.FFlagExpChatIdentityDisplayColor)
 local _Types = require(script.Parent.Parent.Types)
 local getReplyPreview = require(script.Parent.Reply.getReplyPreview)
 local _groupMessages = require(script.Parent.groupMessages)
@@ -24,16 +26,15 @@ end
 
 local function useMessageRowContents(arg1)
     local getIdentity = React.useMemo(function()
-        return function(arg2)
+        return function(arg2): {avatarContent: number, displayColor: number, displayName: any, isRobloxVerified: boolean, userId: any}?
             local author = arg1(arg2).message.author
-
             if author == nil then
                 return nil
             end
-
             return {
                 userId = author.userId,
                 displayName = author.displayName,
+                displayColor = if FFlagExpChatIdentityDisplayColor then author.displayColor else nil,
                 isRobloxVerified = false,
                 avatarContent = `rbxthumb://type=AvatarHeadShot&id={author.userId}&w=150&h=150`
             }

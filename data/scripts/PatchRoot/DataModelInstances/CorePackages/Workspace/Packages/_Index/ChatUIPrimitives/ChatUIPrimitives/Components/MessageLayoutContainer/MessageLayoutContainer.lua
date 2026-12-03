@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T07:10:34Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:01:40Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ChatUIPrimitives = script:FindFirstAncestor("ChatUIPrimitives")
@@ -16,6 +16,7 @@ local TextLineEntry = require(script.Parent.TextLineEntry)
 local BubbleEntry = require(script.Parent.BubbleEntry)
 local _Types = require(ChatUIPrimitives.Types)
 local FFlagExpChatLatestUsernameWithoutRender = require(ChatUIPrimitives.Flags.FFlagExpChatLatestUsernameWithoutRender)
+local FFlagExpChatTCWMessageRowsSubscription = require(ChatUIPrimitives.Flags.FFlagExpChatTCWMessageRowsSubscription)
 
 local function createSlotElementFactory(arg1, getMessagesMap, fontFace, selectableRows: boolean?, selectionCursor, isTranslationSettingEnabled: boolean?, getLatestMessageId, reportLatestUsername: ((...any) -> (...any))?) -- Luacid: Inlined by compiler; 1 call site recovered
     return function(arg2)
@@ -39,6 +40,19 @@ local tbl1 = {
     left = UDim.new(0, 8),
     right = UDim.new(0, 8)
 }
+
+local function MessageRows(tbl2)
+    local var1 = SignalsReact.useSignalState(tbl2.getChildComponents)
+
+    local var2 = React.useMemo(function()
+        local var2 = table.clone(var1)
+        var2["$layout"] = React.createElement("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) })
+
+        return var2
+    end, { var1 })
+
+    return React.createElement(React.Fragment, nil, var2)
+end
 
 return React.memo(function(tbl2) -- name: MessageLayoutContainer
     local var1 = tbl2.messagesSignal or signal
@@ -103,9 +117,34 @@ return React.memo(function(tbl2) -- name: MessageLayoutContainer
         tbl2.onLatestUsernameChanged or false
     })
 
-    local var5 = useMessagePool({ messageIdsSignal = messageIdsSignal, createSlotElement = createSlotElement })
+    local getChildComponents = useMessagePool({ messageIdsSignal = messageIdsSignal, createSlotElement = createSlotElement })
 
-    local var6 = SignalsReact.useSignalState(var5)
+    if FFlagExpChatTCWMessageRowsSubscription then
+        local children = React.useMemo(function()
+            return {
+                rows = React.createElement(MessageRows, { getChildComponents = getChildComponents })
+            }
+        end, { getChildComponents })
+
+        return React.createElement(
+            Foundation.View,
+            {
+                tag = "fill padding-y-xsmall",
+                Size = tbl2.Size or UDim2.fromScale(1, 1)
+            },
+            {
+                scrollView = React.createElement(BottomLockedScrollView, {
+                    Size = UDim2.fromScale(1, 1),
+                    contentPadding = tbl2.contentPadding or tbl1,
+                    children = children,
+                    onScroll = tbl2.onScroll,
+                    selectableRows = tbl2.selectableRows
+                })
+            }
+        )
+    end
+
+    local var6 = SignalsReact.useSignalState(getChildComponents)
 
     local children = React.useMemo(function()
         local var7 = table.clone(var6)

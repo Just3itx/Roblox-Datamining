@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T06:30:52Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:01:28Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Charts = script:FindFirstAncestor("Charts")
@@ -20,9 +20,7 @@ local getChartsSortDetailPostUrl = require(Charts.ChartsSortDetailPage.getCharts
 local getChartsSortDetailPageKey = require(Charts.ChartsSortDetailPage.getChartsSortDetailPageKey)
 local buildChartsSortDetailRequest = require(Charts.ChartsSortDetailPage.buildChartsSortDetailRequest)
 
-local SharedFlags = require(ChartsParent.SharedFlags)
-local FFlagSduiChartsSortDetailGenreFilter = SharedFlags.FFlagSduiChartsSortDetailGenreFilter
-local FFlagSduiAdvertiseRuntimeSupportSets = SharedFlags.FFlagSduiAdvertiseRuntimeSupportSets
+local FFlagSduiChartsSortDetailGenreFilter = require(ChartsParent.SharedFlags).FFlagSduiChartsSortDetailGenreFilter
 
 local function getInheritedFilterSelections() -- Luacid: Inlined by compiler; 3 call sites recovered
     return getSduiClientPageScope(ChartsConstants.ConfigKey).get(ChartsPageScopeFields.FilterSelections)
@@ -75,15 +73,9 @@ local function fetchChartsSortDetail(sortId: string, loadTimer)
 
     local chartsSortDetailPostUrl = getChartsSortDetailPostUrl()
 
-    local serviceContractsProto = require(ChartsParent.ServiceContractsProto)
-    local chartsPage = serviceContractsProto.apppageplatform.charts.charts_page
+    local chartsPage = require(ChartsParent.ServiceContractsProto).apppageplatform.charts.charts_page
 
-    local clientCapabilities = serviceContractsProto.apppageplatform.shared.client_capabilities.ClientCapabilities
-    local clientCapabilities2 = if FFlagSduiAdvertiseRuntimeSupportSets then SduiCapabilities.buildClientCapabilities() else clientCapabilities.new(
-        {
-            enabled_capabilities = SduiCapabilities.getEnabledCapabilityNumbers({ "CAPABILITY_SUPPORTS_HYDRATION_CLIENT_HINTS" })
-        }
-    )
+    local clientCapabilities = SduiCapabilities.buildClientCapabilities()
 
     local function buildBody(contentPageToken: string?)
         return buildChartsSortDetailRequest(chartsPage, {
@@ -92,7 +84,7 @@ local function fetchChartsSortDetail(sortId: string, loadTimer)
             sessionId = ChartsPageSession:Get(),
             filterSelections = if FFlagSduiChartsSortDetailGenreFilter then getFilterSelectionsWithGenre(configKey) else getInheritedFilterSelections(),
             cachedRobloxComponentToTemplateId = getSduiTemplateStore().getCachedRobloxComponentToTemplateId("ChartsSortDetail"),
-            clientCapabilities = clientCapabilities2
+            clientCapabilities = clientCapabilities
         })
     end
 

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T06:30:42Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:01:25Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Charts = script:FindFirstAncestor("Charts")
@@ -27,7 +27,6 @@ local GetFStringTopSongsSortExploreApiPageType = SharedFlags.GetFStringTopSongsS
 local FFlagSduiChartsRequestPlaceholders = SharedFlags.FFlagSduiChartsRequestPlaceholders
 local FFlagSduiChartsPlaceholderMergeStrategySupport = SharedFlags.FFlagSduiChartsPlaceholderMergeStrategySupport
 local FFlagChartsHydrationStreaming = SharedFlags.FFlagChartsHydrationStreaming
-local FFlagSduiAdvertiseRuntimeSupportSets = SharedFlags.FFlagSduiAdvertiseRuntimeSupportSets
 
 local function getCurrentFilterSelections() -- Luacid: Inlined by compiler; 1 call site recovered
     return getSduiClientPageScope(ChartsConstants.ConfigKey).get(ChartsPageScopeFields.FilterSelections)
@@ -78,14 +77,8 @@ local function fetchChartsPage(loadTimer, bool1: boolean?)
     end
 
     local url = if FFlagChartsHydrationStreaming then getChartsPageStreamUrl() else getChartsPagePostUrl()
-    local serviceContractsProto = require(ChartsParent.ServiceContractsProto)
-    local chartsPage = serviceContractsProto.apppageplatform.charts.charts_page
-    local clientCapabilities = serviceContractsProto.apppageplatform.shared.client_capabilities.ClientCapabilities
-    local clientCapabilities2 = if FFlagSduiAdvertiseRuntimeSupportSets then SduiCapabilities.buildClientCapabilities() else clientCapabilities.new(
-        {
-            enabled_capabilities = SduiCapabilities.getEnabledCapabilityNumbers({ "CAPABILITY_SUPPORTS_HYDRATION_CLIENT_HINTS" })
-        }
-    )
+    local chartsPage = require(ChartsParent.ServiceContractsProto).apppageplatform.charts.charts_page
+    local clientCapabilities = SduiCapabilities.buildClientCapabilities()
 
     local function buildBody(feedPageToken: string?)
         return buildChartsPageRequest(chartsPage, {
@@ -96,7 +89,7 @@ local function fetchChartsPage(loadTimer, bool1: boolean?)
             includePlaceholders = if FFlagSduiChartsRequestPlaceholders then true else nil,
             hydrationStreamEnabled = if FFlagChartsHydrationStreaming then true else nil,
             cachedRobloxComponentToTemplateId = getSduiTemplateStore().getCachedRobloxComponentToTemplateId(AppPage.Games),
-            clientCapabilities = clientCapabilities2
+            clientCapabilities = clientCapabilities
         })
     end
 
