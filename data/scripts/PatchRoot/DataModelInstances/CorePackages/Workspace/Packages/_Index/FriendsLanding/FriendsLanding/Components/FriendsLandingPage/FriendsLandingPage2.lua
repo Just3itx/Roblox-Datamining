@@ -1,10 +1,11 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T15:50:40Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:42:00Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local FriendsLanding = script:FindFirstAncestor("FriendsLanding")
 local dependencies = require(FriendsLanding.dependencies)
 local FriendsLandingParent = FriendsLanding.Parent
 local React = require(FriendsLandingParent.React)
+local AppCommonLib = require(FriendsLandingParent.AppCommonLib)
 local Roact = require(FriendsLandingParent.Roact)
 local UIBlox = dependencies.UIBlox
 local useNavigation = require(FriendsLandingParent.Navigation).useNavigation
@@ -49,6 +50,7 @@ local FriendTile = require(FriendsLanding.Components.FriendTile)
 local EmptyResultsView = require(FriendsLanding.Components.EmptyResultsView)
 local NoFriendsView = require(FriendsLanding.Components.NoFriendsView)
 local isFromConnectionsHub = require(FriendsLanding.Navigator.isFromConnectionsHub)
+local TrustedFriendCandidatesHost = require(FriendsLanding.Components.TrustedFriendCandidatesHost)
 
 local AmpApiProvider = require(FriendsLandingParent.AmpUpsell).AmpApiProvider
 local AccessResponseEnum = require(FriendsLandingParent.AmpUpsell).AmpEnums.AccessResponseEnum
@@ -69,6 +71,7 @@ local FFlagFriendsPageUserListCtaEnabled = require(FriendsLanding.Flags.FFlagFri
 local FriendsLandingCtaConfig = if FFlagFriendsPageUserListCtaEnabled then require(FriendsLanding.Common.FriendsLandingCtaConfig) else nil
 
 local FFlagConnectionManagementChips = require(FriendsLandingParent.SharedFlags).FFlagConnectionManagementChips
+local FFlagLogFriendsFilterPillType = require(FriendsLanding.Flags.FFlagLogFriendsFilterPillType)
 local FFlagCreateConnectionsHub = require(FriendsLandingParent.SharedFlags).FFlagCreateConnectionsHub
 
 local FFlagAppThemeHalloween2026FriendsBackground = require(FriendsLandingParent.SharedFlags).FFlagAppThemeHalloween2026FriendsBackground
@@ -79,7 +82,10 @@ local FFlagFriendsPageUserListEnabled = require(FriendsLandingParent.SharedFlags
 local FFlagExtendScrollingFramesBySafeInsets = require(FriendsLandingParent.SharedFlags).FFlagExtendScrollingFramesBySafeInsets
 local FStringIsUserInTcEligibleCountryAmpFeature = require(FriendsLandingParent.SharedFlags).FStringIsUserInTcEligibleCountryAmpFeature
 local FStringCanAccessTrustedContactsAmpNameSpace = require(FriendsLandingParent.SharedFlags).FStringCanAccessTrustedContactsAmpNameSpace
-local bool1 = game:DefineFastFlag("FixFriendsLandingRightMargin", false)
+local FFlagTrustedFriendCandidatesSection = require(FriendsLandingParent.SharedFlags).FFlagTrustedFriendCandidatesSection
+
+local FFlagTrustedFriendCandidatesSectionIxpEnabled = require(FriendsLanding.Flags.FFlagTrustedFriendCandidatesSectionIxpEnabled)
+local FFlagFriendsLandingRefreshKeepsFilter = require(FriendsLandingParent.SharedFlags).FFlagFriendsLandingRefreshKeepsFilter
 
 local function FriendsLandingPage(tbl1)
     local var1 = useLocalization({
@@ -100,25 +106,23 @@ local function FriendsLandingPage(tbl1)
     local focusGuiObject = useFocusGuiObject()
 
     local pageMargin = getPageMargin(useScreenSize().X)
-    local bool2 = var6.uiMode == UiMode.TenFoot
+    local bool1 = var6.uiMode == UiMode.TenFoot
 
-    local bool3 = FocusNavigationUtils.useLastInputMode() == "Cursor"
+    local bool2 = FocusNavigationUtils.useLastInputMode() == "Cursor"
     local var9 = InputHandlers.onRelease(function(arg1)
         arg1:cancel()
         var4.navigate(AppPage.UserSearch, { shouldShowUserSearchLandingPage = true })
     end)
 
     local var10 = ReactFocusNavigation.useEventHandler(FocusNavigationEventNameEnum.Search, var9)
-    local var11 = if bool2 then var5.Size.Size_1600 else var5.Size.Size_2000
+    local var11 = if bool1 then var5.Size.Size_1600 else var5.Size.Size_2000
     local var12 = useTextSizeOffset()
     local var13 = var11 + var12 * 3
 
     local var14 = nil
     local var15 = nil
     if FFlagConnectionManagementChips then
-        local var16
-        var14, var16 = React.useState(false)
-        var15 = var16
+        var14, var15 = React.useState(false)
     end
 
     React.useEffect(function()
@@ -152,7 +156,7 @@ local function FriendsLandingPage(tbl1)
     end, { var2.openPlayerContextualMenu })
 
     local openPlayerProfileHandle = React.useCallback(function(friendId, num1: number, arg1)
-        if not FFlagFriendsPageAlwaysOpenPPV and bool2 and var16 then
+        if not FFlagFriendsPageAlwaysOpenPPV and bool1 and var16 then
             return var16(arg1)()
         end
 
@@ -168,7 +172,7 @@ local function FriendsLandingPage(tbl1)
         )
 
         var2.openProfilePeekView(friendId, { source = Constants.FriendsLandingPageSourceName })
-    end, { analytics, var16, bool2 })
+    end, { analytics, var16, bool1 })
 
     local function pageLoadingTimeReport()
         analytics:pageLoadingTimeReport()
@@ -193,7 +197,7 @@ local function FriendsLandingPage(tbl1)
                 })
             }
         ), "FriendTile"
-    end, { tbl1.selectedItemIndex, bool2, openPlayerProfileHandle })
+    end, { tbl1.selectedItemIndex, bool1, openPlayerProfileHandle })
 
     local getItemHeight = React.useCallback(function(num1: number): number
         return num1 + var13
@@ -210,14 +214,36 @@ local function FriendsLandingPage(tbl1)
         )
     end, dependencyArray(var4, analytics))
 
-    local var21 = if FFlagConnectionManagementChips then React.useCallback(function(str1: string)
-        analytics:buttonClick(ButtonClickEvents.FriendFilterPill)
-        var2.setFilterKeys(str1)
+    local var21 = if FFlagConnectionManagementChips then React.useCallback(function(filter: string)
+        if FFlagLogFriendsFilterPillType then
+            analytics:buttonClick(ButtonClickEvents.FriendFilterPill, { filter = filter })
+        else
+            analytics:buttonClick(ButtonClickEvents.FriendFilterPill)
+        end
+        var2.setFilterKeys(filter)
     end, dependencyArray(analytics, var2.setFilterKeys)) else nil
+
+    local var22 = if FFlagTrustedFriendCandidatesSection or FFlagTrustedFriendCandidatesSectionIxpEnabled then React.useMemo(function(): boolean
+        return var2.filter == filterStates.Trusted and (tbl1.totalFriendCount or 0) > 0 and var14 == true
+    end, { var2.filter, tbl1.totalFriendCount, var14 }) else nil
+
+    if FFlagTrustedFriendCandidatesSectionIxpEnabled then
+        TrustedFriendCandidatesHost.useTrustedFriendCandidatesExposureLogging(var22)
+    end
+
+    local refreshSignal = if FFlagFriendsLandingRefreshKeepsFilter and FFlagTrustedFriendCandidatesSection then React.useMemo(function()
+        return AppCommonLib.Signal.new()
+    end, {}) else nil
 
     local refresh = React.useCallback(function()
         analytics:pageLoaded()
-        var2.setFilterKeys(filterStates.All)
+        if FFlagFriendsLandingRefreshKeepsFilter then
+            if refreshSignal then
+                refreshSignal:fire()
+            end
+        else
+            var2.setFilterKeys(filterStates.All)
+        end
 
         return var2.refreshPage({
             errorMessage = var1.pageError,
@@ -225,7 +251,7 @@ local function FriendsLandingPage(tbl1)
                 analytics:pageLoadedWithArgs()
             end
         })
-    end, dependencyArray(var2.refreshPage, var1, analytics, var2.setFilterKeys))
+    end, dependencyArray(var2.refreshPage, var1, analytics, var2.setFilterKeys, refreshSignal))
 
     local openAddFriendsPage = React.useCallback(function()
         analytics:buttonClick(ButtonClickEvents.AddFriendsNoFriendsEmptyView)
@@ -239,21 +265,21 @@ local function FriendsLandingPage(tbl1)
 
     local friendsLen = tbl1.friends and #tbl1.friends or 0
     local totalFriendCount = tbl1.totalFriendCount or 0
-    local bool4 = totalFriendCount == 0
-    local bool5 = friendsLen == 0 and totalFriendCount > 0
-    local hasMore = tbl1.fetchMoreFriends and not (bool4 or bool5) and (not var2.filter or var2.filter == filterStates.All)
+    local bool3 = totalFriendCount == 0
+    local bool4 = friendsLen == 0 and totalFriendCount > 0
+    local hasMore = tbl1.fetchMoreFriends and not (bool3 or bool4) and (not var2.filter or var2.filter == filterStates.All)
 
-    local var25 = React.useCallback(function()
+    local var27 = React.useCallback(function()
         if tbl1.fetchMoreFriends then
             tbl1.fetchMoreFriends()
         end
     end, { tbl1.fetchMoreFriends })
 
-    local verticalPadding = if bool2 then 24 else 12
-    local var26, var27 = React.useState(100)
+    local verticalPadding = if bool1 then 24 else 12
+    local var28, var29 = React.useState(100)
     local tbl2, num2
 
-    if bool2 then
+    if bool1 then
         tbl2 = var5.LuaApps.FriendsLanding.FriendsLandingPage.GridViewItemMetrics
         num2 = var5.LuaApps.FriendsLanding.FriendsLandingPage.GridHorizontalSpacing
     else
@@ -265,30 +291,30 @@ local function FriendsLandingPage(tbl1)
         num2 = 12
     end
 
-    local var28 = React.useMemo(function()
+    local var30 = React.useMemo(function()
         return GridMetrics.makeCustomMetricsGetter(tbl2)
     end, { tbl2 })
 
-    local var29 = React.useMemo(function()
-        return var28(var26, num2)
-    end, { var28 })
+    local var31 = React.useMemo(function()
+        return var30(var28, num2)
+    end, { var30 })
 
     local onContainerSizeChanged = React.useCallback(function(vector2: Vector2)
-        var27(vector2.X)
+        var29(vector2.X)
     end, {})
 
     local verticalScrollingFrameRef = React.useRef({})
     local scrollAnimationConfig = var5.LuaApps.App.Page.ScrollAnimationConfig
 
-    local canvasPosition, var33 = useAnimatedScrollToSelection(Enum.ScrollingDirection.Y, 0, var5.Size.Size_2000, scrollAnimationConfig)
+    local canvasPosition, var35 = useAnimatedScrollToSelection(Enum.ScrollingDirection.Y, 0, var5.Size.Size_2000, scrollAnimationConfig)
 
-    local num3 = bool2 and (if bool4 then 8 elseif bool5 then 8 elseif bool3 then 8 else 1000) or 8
-    local var34 = if FFlagExtendScrollingFramesBySafeInsets then useSignalState(Display.GetDisplayStore().getDeviceSafePadding) else nil
-    local yOffset = num3 + (if FFlagExtendScrollingFramesBySafeInsets then var34.bottom else 0)
+    local num3 = bool1 and (if bool3 then 8 elseif bool4 then 8 elseif bool2 then 8 else 1000) or 8
+    local var36 = if FFlagExtendScrollingFramesBySafeInsets then useSignalState(Display.GetDisplayStore().getDeviceSafePadding) else nil
+    local yOffset = num3 + (if FFlagExtendScrollingFramesBySafeInsets then var36.bottom else 0)
 
-    local var35 = FFlagCreateConnectionsHub and isFromConnectionsHub(var4)
-    local bool6 = if FFlagAppThemeHalloween2026FriendsBackground then useThemeBackground() ~= nil else false
-    local yOffset2 = -(if FFlagFixFriendsListGapInConnectionsHub then 0 else Constants.TOP_BAR_HEIGHT) + (if FFlagExtendScrollingFramesBySafeInsets then var34.bottom else 0)
+    local var37 = FFlagCreateConnectionsHub and isFromConnectionsHub(var4)
+    local bool5 = if FFlagAppThemeHalloween2026FriendsBackground then useThemeBackground() ~= nil else false
+    local yOffset2 = -(if FFlagFixFriendsListGapInConnectionsHub then 0 else Constants.TOP_BAR_HEIGHT) + (if FFlagExtendScrollingFramesBySafeInsets then var36.bottom else 0)
 
     local containerRef = useFocusOnMount()
 
@@ -307,28 +333,22 @@ local function FriendsLandingPage(tbl1)
     local tbl3 = {
         [Roact.Ref] = var10,
         Size = UDim2.new(1, 0, 1, 0),
-        BackgroundColor3 = if var35 then nil else var5.LuaApps.App.Page.BackgroundColor,
-        BackgroundTransparency = if var35 then 1 elseif bool6 then 1 else var5.LuaApps.App.Page.BackgroundTransparency
+        BackgroundColor3 = if var37 then nil else var5.LuaApps.App.Page.BackgroundColor,
+        BackgroundTransparency = if var37 then 1 elseif bool5 then 1 else var5.LuaApps.App.Page.BackgroundTransparency
     }
     local tbl4 = { HorizontalPageMargin = 0 }
     local createElement2 = React.createElement
-    local var38 = HorizontalPageMargin
+    local var40 = HorizontalPageMargin
     local tbl5 = {
         Size = UDim2.fromScale(1, 1),
         backgroundTransparency = 1
     }
     local tbl6 = {
-        Padding = React.createElement(
-            "UIPadding",
-            {
-                PaddingLeft = UDim.new(0, pageMargin),
-                PaddingRight = if bool1 then UDim.new(0, pageMargin) else nil
-            }
-        ),
+        Padding = React.createElement("UIPadding", { PaddingLeft = UDim.new(0, pageMargin), PaddingRight = UDim.new(0, pageMargin) }),
         scrollView = 0
     }
     local createElement3 = React.createElement
-    local var39 = RefreshScrollingFrame
+    local var41 = RefreshScrollingFrame
     local tbl7 = {
         scrollingElementProps = {
             Size = UDim2.new(1, 0, 1, yOffset2),
@@ -338,7 +358,7 @@ local function FriendsLandingPage(tbl1)
             CanvasSize = UDim2.new(1, 0, 0, 0),
             AutomaticCanvasSize = Enum.AutomaticSize.XY,
             CanvasPosition = canvasPosition,
-            [Roact.Event.SelectionChanged] = var33,
+            [Roact.Event.SelectionChanged] = var35,
             Selectable = false
         },
         [Roact.Ref] = verticalScrollingFrameRef,
@@ -360,12 +380,13 @@ local function FriendsLandingPage(tbl1)
         NoFriendsView = 0,
         UserListLayoutAdaptor = 0,
         FriendsGridView = 0,
+        TrustedFriendCandidatesSection = 0,
         showMoreFrame = 0,
         additionalPadding = 0
     }
 
     local createElement4 = React.createElement
-    local var40 = FilterByButton
+    local var42 = FilterByButton
     local tbl9 = {
         analytics = analytics,
         filter = var2.filter,
@@ -391,16 +412,12 @@ local function FriendsLandingPage(tbl1)
     tbl9.onActivated = var21
 
     tbl9.maxWidth = if FFlagConnectionManagementChips then 640 else nil
-    if not FFlagConnectionManagementChips then
-        var14 = nil
-    end
+    tbl9.canAccessTrustedContacts = if FFlagConnectionManagementChips then var14 else nil
+    tbl8.filterByButton = createElement4(var42, tbl9)
 
-    tbl9.canAccessTrustedContacts = var14
-    tbl8.filterByButton = createElement4(var40, tbl9)
+    tbl8.NoResultsView = if bool4 then React.createElement(EmptyResultsView, { layoutOrder = 6 }) else nil
 
-    tbl8.NoResultsView = if bool5 then React.createElement(EmptyResultsView, { layoutOrder = 6 }) else nil
-
-    tbl8.NoFriendsView = if bool4 then React.createElement(
+    tbl8.NoFriendsView = if bool3 then React.createElement(
         NoFriendsView,
         {
             layoutOrder = 6,
@@ -408,7 +425,7 @@ local function FriendsLandingPage(tbl1)
             openAddFriendsPage = openAddFriendsPage
         }
     ) else nil
-    local element = if FFlagFriendsPageUserListEnabled and not (bool5 or bool4) then React.createElement(
+    local element = if FFlagFriendsPageUserListEnabled and not (bool4 or bool3) then React.createElement(
         UserListLayoutAdaptor,
         {
             layoutOrder = 6,
@@ -421,12 +438,12 @@ local function FriendsLandingPage(tbl1)
             renderRow = renderRow,
             ctaConfig = if FFlagFriendsPageUserListCtaEnabled then FriendsLandingCtaConfig else nil,
             hasMore = hasMore,
-            onLoadMore = var25
+            onLoadMore = var27
         }
     ) else nil
     tbl8.UserListLayoutAdaptor = element
 
-    tbl8.FriendsGridView = if FFlagFriendsPageUserListEnabled or bool5 or bool4 then nil else React.createElement(
+    tbl8.FriendsGridView = if FFlagFriendsPageUserListEnabled or bool4 or bool3 then nil else React.createElement(
         CollectionGrid,
         {
             containerRef = containerRef,
@@ -435,12 +452,17 @@ local function FriendsLandingPage(tbl1)
             verticalScrollingFrameRef = verticalScrollingFrameRef,
             renderItem = renderItem,
             getItemHeight = getItemHeight,
-            numColumns = var29.itemsPerRow,
+            numColumns = var31.itemsPerRow,
             columnGap = num2,
             verticalPadding = verticalPadding,
             onContainerSizeChanged = onContainerSizeChanged
         }
     )
+
+    tbl8.TrustedFriendCandidatesSection = if FFlagTrustedFriendCandidatesSection and var22 then React.createElement(
+        TrustedFriendCandidatesHost.TrustedFriendCandidatesHost,
+        { layoutOrder = 7, refreshSignal = refreshSignal }
+    ) else nil
     local element2
 
     if FFlagFriendsPageUserListEnabled or not hasMore then
@@ -467,7 +489,7 @@ local function FriendsLandingPage(tbl1)
                     {
                         buttonType = ButtonType.Secondary,
                         size = UDim2.new(1, 0, 1, 0),
-                        onActivated = var25,
+                        onActivated = var27,
                         text = var1.showMore
                     }
                 )
@@ -478,8 +500,8 @@ local function FriendsLandingPage(tbl1)
     tbl8.showMoreFrame = element2
 
     tbl8.additionalPadding = React.createElement("Frame", { Size = UDim2.new(1, 0, 0, yOffset), BackgroundTransparency = 1, LayoutOrder = 8 })
-    tbl6.scrollView = createElement3(var39, tbl7, tbl8)
-    tbl4.HorizontalPageMargin = createElement2(var38, tbl5, tbl6)
+    tbl6.scrollView = createElement3(var41, tbl7, tbl8)
+    tbl4.HorizontalPageMargin = createElement2(var40, tbl5, tbl6)
     return createElement(str1, tbl3, tbl4)
 end
 
