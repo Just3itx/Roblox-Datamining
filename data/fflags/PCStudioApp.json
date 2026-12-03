@@ -16587,6 +16587,7 @@
   "FFlagHeapProfilerHostScriptAttribution": "True",
   "FFlagHeapProfilerSharedGraphBuild": "True",
   "FFlagHeapProfilerShutdownFix": "True",
+  "FFlagHeartbeatForStreamingFrametime2_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-03T17:09:24",
   "FFlagHelpPageIXPExposure": "True",
   "FFlagHelpPageIXPExposure2": "True",
   "FFlagHelpPageIXPExposure3": "True",
