@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T21:40:34Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:21:51Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AmpV2Wizard = script:FindFirstAncestor("AmpV2Wizard")
@@ -14,6 +14,7 @@ local HeaderBar = Foundation.HeaderBar
 local IconName = Foundation.Enums.IconName
 
 local FFlagAmpV2WizardFullPageHeaderAlign = require(AmpV2Wizard.FFlagAmpV2WizardFullPageHeaderAlign)
+local FFlagLuaAppAddTestIdsForArrow = require(AmpV2WizardParent.SharedFlags).FFlagLuaAppAddTestIdsForArrow
 
 local function FullPageChrome(tbl1)
     local onBack = tbl1.onBack
@@ -40,14 +41,12 @@ local function FullPageChrome(tbl1)
                     }}
                 }
             ),
-            Title = if title == nil or title == "" then nil else React.createElement(
-                FoundationText,
-                {
-                    Text = title,
-                    tag = "auto-xy text-heading-medium content-emphasis",
-                    LayoutOrder = 2
-                }
-            )
+            Title = if title == nil or title == "" then nil else React.createElement(FoundationText, {
+                testId = if FFlagLuaAppAddTestIdsForArrow then "amp-v2-wizard-full-page-header-title" else nil,
+                Text = title,
+                tag = "auto-xy text-heading-medium content-emphasis",
+                LayoutOrder = 2
+            })
         })
     end
 

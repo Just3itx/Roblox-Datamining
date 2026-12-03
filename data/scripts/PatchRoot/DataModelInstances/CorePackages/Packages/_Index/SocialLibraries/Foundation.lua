@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T15:30:58Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:21:31Z
 -- Luau bytecode version: 14 | Luau type version: 3
 local _Index = script.Parent.Parent.Parent._Index
 

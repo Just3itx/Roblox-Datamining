@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T21:41:05Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:21:53Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AmpV2Wizard = script:FindFirstAncestor("AmpV2Wizard")
@@ -26,6 +26,7 @@ local LinkBehavior = InlineRichText.Enums.LinkBehavior
 local _Types = require(AmpV2Wizard.Types)
 local FullPageChrome = require(AmpV2Wizard.FullPageChrome)
 local OdpAnalytics = require(AmpV2Wizard.OdpAnalytics)
+local FFlagLuaAppAddTestIdsForArrow = require(AmpV2WizardParent.SharedFlags).FFlagLuaAppAddTestIdsForArrow
 local prepareRichTextCopy = InlineRichText.prepareRichTextCopy
 
 local function canonicalLegalUrl(url: string): string -- Luacid: Inlined by compiler; 1 call site recovered
@@ -75,19 +76,27 @@ local function renderBullet(tbl1, layoutOrder: number)
     }
     local tbl3 = {
         Leading = renderBulletLeading(tbl1),
-        Copy = React.createElement(View, { tag = "col fill gap-xsmall auto-y", LayoutOrder = 2 }, {
-            Title = React.createElement(FoundationText, {
-                Text = tbl1.title,
-                tag = "size-full-0 auto-y text-title-large text-wrap text-align-x-left content-emphasis",
-                LayoutOrder = 1
-            }),
-            Description = if tbl1.description == nil or tbl1.description == "" then nil else React.createElement(FoundationText, {
-                Text = tbl1.description,
-                tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-left content-default",
-                LayoutOrder = 2
-            })
+        Copy = 0
+    }
+    local createElement2 = React.createElement
+    local var2 = View
+    local tbl4 = { tag = "col fill gap-xsmall auto-y", LayoutOrder = 2 }
+
+    local tbl5 = {
+        Title = React.createElement(FoundationText, {
+            testId = if FFlagLuaAppAddTestIdsForArrow then `amp-v2-wizard-user-agreement-bullet-{layoutOrder}-title` else nil,
+            Text = tbl1.title,
+            tag = "size-full-0 auto-y text-title-large text-wrap text-align-x-left content-emphasis",
+            LayoutOrder = 1
+        }),
+        Description = if tbl1.description == nil or tbl1.description == "" then nil else React.createElement(FoundationText, {
+            testId = if FFlagLuaAppAddTestIdsForArrow then `amp-v2-wizard-user-agreement-bullet-{layoutOrder}-description` else nil,
+            Text = tbl1.description,
+            tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-left content-default",
+            LayoutOrder = 2
         })
     }
+    tbl3.Copy = createElement2(var2, tbl4, tbl5)
     return createElement(var1, tbl2, tbl3)
 end
 
@@ -197,6 +206,7 @@ local function UserAgreementNode(arg1)
             LayoutOrder = 1
         }, {
             Title = React.createElement(FoundationText, {
+                testId = if FFlagLuaAppAddTestIdsForArrow then "amp-v2-wizard-user-agreement-title" else nil,
                 Text = props.title,
                 tag = "size-full-0 auto-y text-heading-medium text-wrap text-align-x-left content-emphasis",
                 LayoutOrder = 1
@@ -204,6 +214,7 @@ local function UserAgreementNode(arg1)
             Description = if props.description == nil or props.description == "" then nil else React.createElement(
                 FoundationText,
                 {
+                    testId = if FFlagLuaAppAddTestIdsForArrow then "amp-v2-wizard-user-agreement-description" else nil,
                     Text = props.description,
                     tag = "size-full-0 auto-y text-body-large text-wrap text-align-x-left content-default",
                     LayoutOrder = 2

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T21:40:58Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:21:52Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AmpV2Wizard = script:FindFirstAncestor("AmpV2Wizard")
@@ -18,6 +18,7 @@ local _Types = require(AmpV2Wizard.Types)
 local FullPageChrome = require(AmpV2Wizard.FullPageChrome)
 local ODPTiltedCardsArt = require(AmpV2Wizard.ODPTiltedCardsArt)
 local OdpAnalytics = require(AmpV2Wizard.OdpAnalytics)
+local FFlagLuaAppAddTestIdsForArrow = require(AmpV2WizardParent.SharedFlags).FFlagLuaAppAddTestIdsForArrow
 
 local function OdpHandoffNode(arg1)
     local props = arg1.props
@@ -89,6 +90,7 @@ local function OdpHandoffNode(arg1)
             LayoutOrder = 1
         }, {
             Title = React.createElement(FoundationText, {
+                testId = if FFlagLuaAppAddTestIdsForArrow then "amp-v2-wizard-odp-handoff-title" else nil,
                 Text = props.title,
                 tag = "size-full-0 auto-y text-heading-medium text-wrap text-align-x-left content-emphasis",
                 LayoutOrder = 1
@@ -96,6 +98,7 @@ local function OdpHandoffNode(arg1)
             Description = if props.description == nil or props.description == "" then nil else React.createElement(
                 FoundationText,
                 {
+                    testId = if FFlagLuaAppAddTestIdsForArrow then "amp-v2-wizard-odp-handoff-description" else nil,
                     Text = props.description,
                     tag = "size-full-0 auto-y text-body-large text-wrap text-align-x-left content-default",
                     LayoutOrder = 2

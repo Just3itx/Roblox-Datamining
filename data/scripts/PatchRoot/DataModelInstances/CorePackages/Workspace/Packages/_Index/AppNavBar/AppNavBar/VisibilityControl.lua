@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T22:51:00Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:22:05Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local UserInputService = game:GetService("UserInputService")
@@ -14,6 +14,7 @@ local num1 = game:DefineFastInt("AppIaScrollAwayThreshold", 10)
 local FFlagAppIaScrollAwayPinHeader = SharedFlags.FFlagAppIaScrollAwayPinHeader
 local FFlagAppIaScopedScrollAway = SharedFlags.FFlagAppIaScopedScrollAway
 local FFlagEnableScrollAwayContentScrollableFix = SharedFlags.FFlagEnableScrollAwayContentScrollableFix
+local FFlagPauseScrollAwayForNotificationsDropdown = SharedFlags.FFlagPauseScrollAwayForNotificationsDropdown
 
 local tbl1 = {
     dampingRatio = 1,
@@ -81,7 +82,8 @@ local tbl3 = {
     touchPositionY = 0,
     horizontalLocked = false,
     scrollDistance = 50,
-    contentScrollable = true
+    contentScrollable = true,
+    pauseCount = 0
 }
 
 tbl3.__index = tbl3
@@ -89,9 +91,12 @@ tbl3.__index = tbl3
 local var1 = nil
 
 function tbl3.onTouchMoved(tbl4, num2: number)
-    if FFlagEnableScrollAwayContentScrollableFix and not tbl4.contentScrollable then
+    if FFlagPauseScrollAwayForNotificationsDropdown and tbl4.pauseCount > 0
+        or FFlagEnableScrollAwayContentScrollableFix and not tbl4.contentScrollable
+    then
         return
     end
+
     local var2 = num2 / tbl4.scrollDistance
 
     if tbl4.footerVisible then
@@ -104,11 +109,15 @@ function tbl3.onTouchMoved(tbl4, num2: number)
 end
 
 function tbl3.onTouchEnded(arg1)
+    if FFlagPauseScrollAwayForNotificationsDropdown and arg1.pauseCount > 0 then
+        return
+    end
+
     if arg1.footerVisible then
         arg1.footer:finishUp()
     end
 
-    if not (FFlagAppIaScrollAwayPinHeader and arg1.headerScrollAwayDisabled) then
+    if not FFlagAppIaScrollAwayPinHeader or not arg1.headerScrollAwayDisabled then
         arg1.header:finishUp()
     end
 end
@@ -278,6 +287,24 @@ function tbl3.hide(arg1)
     end
 end
 
+function tbl3.pause(arg1)
+    arg1.pauseCount += 1
+    if arg1.pauseCount == 1 then
+        arg1.header:show()
+        if arg1.footerVisible then
+            arg1.footer:show()
+        end
+    end
+    local bool2 = false
+    return function()
+        if bool2 then
+            return
+        end
+        bool2 = true
+        arg1.pauseCount -= 1
+    end
+end
+
 function tbl3.getInstance()
     if not var1 then
         var1 = {}
@@ -355,5 +382,8 @@ return {
     end or nil,
     setContentScrollable = function(bool2: boolean)
         tbl3.getInstance():setContentScrollable(bool2)
+    end,
+    pause = function()
+        return tbl3.getInstance():pause()
     end
 }

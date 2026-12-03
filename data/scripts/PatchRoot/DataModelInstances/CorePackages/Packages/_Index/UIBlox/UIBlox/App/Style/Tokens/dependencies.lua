@@ -1,10 +1,20 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T19:00:58Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:21:38Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParent = script.Parent.Parent
 local scriptParentParentParentParentParent = scriptParentParent.Parent.Parent.Parent
+local Foundation = require(scriptParentParentParentParentParent.Foundation)
 local RbxDesignFoundationsV1 = require(scriptParentParentParentParentParent.RbxDesignFoundationsV1)
 local Constants = require(scriptParentParent.Constants)
+
+local ColorMode = Foundation.Enums.ColorMode
+local Device = Foundation.Enums.Device
+
+local function createFoundationTokens(arg1) -- Luacid: Inlined by compiler; 2 call sites recovered
+    return function(num1: number)
+        return Foundation.Utility.getTokens(arg1, Device.Desktop, num1)
+    end
+end
 
 return {
     GetTokenGenerators = function(arg1)
@@ -21,18 +31,13 @@ return {
         return nil
     end,
     GetFoundationTokens = function(arg1)
-        local rbxDesignFoundationsV4 = require(scriptParentParentParentParentParent.RbxDesignFoundationsV4)
-        local var1 = rbxDesignFoundationsV4.themes[rbxDesignFoundationsV4.Theme.Default]()
-        local var2 = arg1:lower()
+        local var1 = arg1:lower()
 
-        if var2 == Constants.ThemeName.Dark:lower() then
-            return var1.Dark
+        if var1 == Constants.ThemeName.Dark:lower() then
+            return createFoundationTokens(ColorMode.Dark)
+        elseif var1 == Constants.ThemeName.Light:lower() then
+            return createFoundationTokens(ColorMode.Light)
         end
-
-        if var2 == Constants.ThemeName.Light:lower() then
-            return var1.Light
-        end
-
         return nil
     end
 }

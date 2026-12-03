@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T19:40:35Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:21:42Z
 -- Luau bytecode version: 14 | Luau type version: 3
 return {
     fixCoplayFooterConditionalHooks = false,
@@ -19,5 +19,6 @@ return {
     removeStackedNavigationTabIconLabelSpacing = false,
     addFoundationNavigationTabIcon = false,
     useFoundationToastButtonSizing = false,
-    addNavigationTabTooltipAndTruncation = false
+    addNavigationTabTooltipAndTruncation = false,
+    shareDerivedStyleTokens = false
 }

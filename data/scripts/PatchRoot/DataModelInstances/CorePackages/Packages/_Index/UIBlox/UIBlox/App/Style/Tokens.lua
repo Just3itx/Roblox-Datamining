@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T19:00:57Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:21:37Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local dependencies = require(script.dependencies)
@@ -10,6 +10,8 @@ local GetFoundationTokens = dependencies.GetFoundationTokens
 local UIBloxConfig = require(scriptParentParentParent.UIBloxConfig)
 local Types = require(script.Types)
 local Constants = require(script.Parent.Constants)
+
+local tbl1 = ({})
 
 local function getPlatformScale(console, num1: number?) -- Luacid: Inlined by compiler; 2 call sites recovered
     if UIBloxConfig.disableTokenScaling then
@@ -33,7 +35,19 @@ return {
     end,
     Types = Types,
     getFoundationTokens = function(console, arg1, num1: number?)
-        return (GetFoundationTokens(arg1) or GetFoundationTokens(Constants.DefaultThemeName))((getPlatformScale(console, num1)))
+        local platformScale = getPlatformScale(console, num1)
+
+        if not UIBloxConfig.shareDerivedStyleTokens then
+            return (GetFoundationTokens(arg1) or GetFoundationTokens(Constants.DefaultThemeName))(platformScale)
+        end
+
+        local str1 = `{arg1}|{platformScale}`
+        local var1 = tbl1[str1]
+        if var1 == nil then
+            var1 = (GetFoundationTokens(arg1) or GetFoundationTokens(Constants.DefaultThemeName))(platformScale)
+            tbl1[str1] = var1
+        end
+        return var1
     end,
     getFoundationTokensDefaultScale = function(arg1)
         return (GetFoundationTokens(arg1) or GetFoundationTokens(Constants.DefaultThemeName))(1)

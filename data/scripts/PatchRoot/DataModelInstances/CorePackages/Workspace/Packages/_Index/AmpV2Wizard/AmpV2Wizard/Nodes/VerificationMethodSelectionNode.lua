@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T21:41:07Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:21:55Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AmpV2Wizard = script:FindFirstAncestor("AmpV2Wizard")
@@ -19,6 +19,7 @@ local InputSize = Foundation.Enums.InputSize
 local _Types = require(AmpV2Wizard.Types)
 local OdpAnalytics = require(AmpV2Wizard.OdpAnalytics)
 local FullPageChrome = require(AmpV2Wizard.FullPageChrome)
+local FFlagLuaAppAddTestIdsForArrow = require(AmpV2WizardParent.SharedFlags).FFlagLuaAppAddTestIdsForArrow
 
 local tbl1 = {
     FAE = "square-person",
@@ -75,11 +76,13 @@ local function VerificationMethodSelectionNode(arg1)
             LayoutOrder = 1
         }, {
             Title = React.createElement(FoundationText, {
+                testId = if FFlagLuaAppAddTestIdsForArrow then "amp-v2-wizard-verification-method-title" else nil,
                 Text = props.title,
                 tag = "size-full-0 auto-y text-heading-medium text-wrap text-align-x-left text-align-y-top content-emphasis",
                 LayoutOrder = 1
             }),
             Description = React.createElement(FoundationText, {
+                testId = if FFlagLuaAppAddTestIdsForArrow then "amp-v2-wizard-verification-method-description" else nil,
                 Text = props.description,
                 tag = "size-full-0 auto-y text-body-large text-wrap text-align-x-left text-align-y-top content-default",
                 LayoutOrder = 2

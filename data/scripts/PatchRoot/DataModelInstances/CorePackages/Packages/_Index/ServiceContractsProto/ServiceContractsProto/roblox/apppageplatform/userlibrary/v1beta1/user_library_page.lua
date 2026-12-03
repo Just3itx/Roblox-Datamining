@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T15:11:00Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:21:30Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local proto = require(script.Parent.Parent.Parent.Parent.Parent.proto)
@@ -26,7 +26,10 @@ function LibraryPageRequest.new(tbl3)
         surface_key = if tbl3 == nil or tbl3.surface_key == nil then "" else tbl3.surface_key,
         cached_roblox_component_to_template_id = (tbl3 == nil or tbl3.cached_roblox_component_to_template_id == nil) and {}
             or tbl3.cached_roblox_component_to_template_id,
-        client_capabilities = if tbl3 == nil or tbl3.client_capabilities == nil then nil else tbl3.client_capabilities
+        client_capabilities = if tbl3 == nil or tbl3.client_capabilities == nil then nil else tbl3.client_capabilities,
+        subcategory = if tbl3 == nil or tbl3.subcategory == nil then nil else tbl3.subcategory,
+        owner_user_id = if tbl3 == nil or tbl3.owner_user_id == nil then nil else tbl3.owner_user_id,
+        include_navigation = if tbl3 == nil or tbl3.include_navigation == nil then nil else tbl3.include_navigation
     }
     return (setmetatable(tbl4, LibraryPageRequest))
 end
@@ -78,6 +81,21 @@ function LibraryPageRequest:encode(): buffer
         buffer2, num1 = proto.writeBuffer(var1, var2, buf, buffer.len(buf))
     end
 
+    if self.subcategory ~= nil then
+        local var1, var2 = proto.writeTag(buffer2, num1, 8, proto.wireTypes.lengthDelimited)
+        buffer2, num1 = proto.writeString(var1, var2, self.subcategory)
+    end
+
+    if self.owner_user_id ~= nil then
+        local var1, var2 = proto.writeTag(buffer2, num1, 9, proto.wireTypes.varint)
+        buffer2, num1 = proto.writeVarInt(var1, var2, self.owner_user_id)
+    end
+
+    if self.include_navigation ~= nil then
+        local var1, var2 = proto.writeTag(buffer2, num1, 10, proto.wireTypes.varint)
+        buffer2, num1 = proto.writeVarInt(var1, var2, if self.include_navigation then 1 else 0)
+    end
+
     local buffer3 = buffer.create(num1)
     buffer.copy(buffer3, 0, buffer2, 0, num1)
     return buffer3
@@ -100,6 +118,14 @@ function LibraryPageRequest.decode(buf1: buffer)
                 local var4
                 var4, num1 = proto.readVarIntI32(buf1, num1)
                 var1.page_size = var4
+            elseif var2 == 9 then
+                local var4
+                var4, num1 = proto.readVarIntI64(buf1, num1)
+                var1.owner_user_id = var4
+            elseif var2 == 10 then
+                local var4
+                var4, num1 = proto.readVarInt(buf1, num1)
+                var1.include_navigation = var4 ~= 0
             else
                 local _
                 _, num1 = proto.readVarInt(buf1, num1)
@@ -128,6 +154,10 @@ function LibraryPageRequest.decode(buf1: buffer)
                 local var4
                 var4, num1 = proto.readBuffer(buf1, num1)
                 var1.client_capabilities = client_capabilities.ClientCapabilities.decode(var4)
+            elseif var2 == 8 then
+                local buf
+                buf, num1 = proto.readBuffer(buf1, num1)
+                var1.subcategory = buffer.tostring(buf)
             else
                 local var4, var5 = proto.readVarInt(buf1, num1)
 
@@ -180,6 +210,18 @@ function LibraryPageRequest:jsonEncode()
 
     if self.client_capabilities ~= nil then
         result.clientCapabilities = self.client_capabilities:jsonEncode()
+    end
+
+    if self.subcategory ~= nil then
+        result.subcategory = self.subcategory
+    end
+
+    if self.owner_user_id ~= nil then
+        result.ownerUserId = self.owner_user_id
+    end
+
+    if self.include_navigation ~= nil then
+        result.includeNavigation = self.include_navigation
     end
 
     return result
@@ -244,6 +286,26 @@ function LibraryPageRequest:jsonDecode()
 
     if self.clientCapabilities ~= nil then
         var1.client_capabilities = client_capabilities.ClientCapabilities.jsonDecode(self.clientCapabilities)
+    end
+
+    if self.subcategory ~= nil then
+        var1.subcategory = self.subcategory
+    end
+
+    if self.owner_user_id ~= nil then
+        var1.owner_user_id = self.owner_user_id
+    end
+
+    if self.ownerUserId ~= nil then
+        var1.owner_user_id = self.ownerUserId
+    end
+
+    if self.include_navigation ~= nil then
+        var1.include_navigation = self.include_navigation
+    end
+
+    if self.includeNavigation ~= nil then
+        var1.include_navigation = self.includeNavigation
     end
 
     return var1

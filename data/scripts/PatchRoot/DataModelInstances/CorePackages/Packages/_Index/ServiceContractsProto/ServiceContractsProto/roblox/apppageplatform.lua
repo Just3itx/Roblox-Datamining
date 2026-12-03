@@ -1,9 +1,10 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T14:41:06Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:21:18Z
 -- Luau bytecode version: 14 | Luau type version: 3
 local _proto = require(script.Parent.Parent.proto)
 
 return {
     badges = require(script.badges.v1beta1),
+    build = require(script.build.v1beta1),
     buyrobux = require(script.buyrobux.v1beta1),
     campaign = require(script.campaign.v1beta1),
     charts = require(script.charts.v1beta1),

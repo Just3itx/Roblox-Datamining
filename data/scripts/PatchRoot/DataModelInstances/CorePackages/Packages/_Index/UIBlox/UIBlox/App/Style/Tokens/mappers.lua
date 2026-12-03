@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T19:01:00Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:21:39Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParent = script.Parent.Parent
@@ -55,9 +55,10 @@ local tbl1 = {
 
 return {
     mapColorTokensToFoundation = function(arg1, arg2)
-        arg1.Semantic.Color = Cryo.Dictionary.join(arg1.Semantic.Color, arg2.Semantic.Color)
-        arg1.Global.Color = Cryo.Dictionary.join(arg1.Global.Color, arg2.Global.Color)
-        arg1.Component = Cryo.Dictionary.join(arg1.Component, arg2.Component)
+        local semantic = arg2.Semantic
+        if semantic then
+            arg1.Semantic.Color = Cryo.Dictionary.join(arg1.Semantic.Color, semantic.Color)
+        end
 
         return arg1
     end,

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T15:10:54Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:21:29Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local proto = require(script.Parent.Parent.Parent.Parent.Parent.proto)
@@ -21,7 +21,8 @@ function SpotlightCollectionPageRequest.new(tbl3)
     return (setmetatable({
         spotlight_collection_id = if tbl3 == nil or tbl3.spotlight_collection_id == nil then "" else tbl3.spotlight_collection_id,
         session_id = if tbl3 == nil or tbl3.session_id == nil then "" else tbl3.session_id,
-        client_capabilities = if tbl3 == nil or tbl3.client_capabilities == nil then nil else tbl3.client_capabilities
+        client_capabilities = if tbl3 == nil or tbl3.client_capabilities == nil then nil else tbl3.client_capabilities,
+        page_parameters = (tbl3 == nil or tbl3.page_parameters == nil) and {} or tbl3.page_parameters
     }, SpotlightCollectionPageRequest))
 end
 
@@ -43,6 +44,18 @@ function SpotlightCollectionPageRequest:encode(): buffer
         local buf = self.client_capabilities:encode()
         local var1, var2 = proto.writeTag(buffer2, num1, 3, proto.wireTypes.lengthDelimited)
         buffer2, num1 = proto.writeBuffer(var1, var2, buf, buffer.len(buf))
+    end
+
+    if self.page_parameters ~= nil and next(self.page_parameters) ~= nil then
+        for k, pageParameter in self.page_parameters do
+            local buffer3 = buffer.create(0)
+            local var1, var2 = proto.writeTag(buffer3, 0, 1, proto.wireTypes.lengthDelimited)
+            local var3, var4 = proto.writeString(var1, var2, k)
+            local var5, var6 = proto.writeTag(var3, var4, 2, proto.wireTypes.lengthDelimited)
+            local var7, var8 = proto.writeString(var5, var6, pageParameter)
+            local var9, var10 = proto.writeTag(buffer2, num1, 4, proto.wireTypes.lengthDelimited)
+            buffer2, num1 = proto.writeBuffer(var9, var10, var7, var8)
+        end
     end
 
     local buffer3 = buffer.create(num1)
@@ -74,6 +87,13 @@ function SpotlightCollectionPageRequest.decode(buf1: buffer)
                 local var4
                 var4, num1 = proto.readBuffer(buf1, num1)
                 var1.client_capabilities = client_capabilities.ClientCapabilities.decode(var4)
+            elseif var2 == 4 then
+                local var4
+                var4, num1 = proto.readBuffer(buf1, num1)
+
+                local var5 = tbl1.SpotlightCollectionPageRequest_PageParametersEntry.decode(var4)
+
+                var1.page_parameters[var5.key or ""] = var5.value or ""
             else
                 local var4, var5 = proto.readVarInt(buf1, num1)
 
@@ -108,6 +128,14 @@ function SpotlightCollectionPageRequest:jsonEncode()
         result.clientCapabilities = self.client_capabilities:jsonEncode()
     end
 
+    if self.page_parameters ~= nil and next(self.page_parameters) ~= nil then
+        local pageParameters = ({})
+        for k, pageParameter in self.page_parameters do
+            pageParameters[k] = pageParameter
+        end
+        result.pageParameters = pageParameters
+    end
+
     return result
 end
 
@@ -138,6 +166,24 @@ function SpotlightCollectionPageRequest:jsonDecode()
         var1.client_capabilities = client_capabilities.ClientCapabilities.jsonDecode(self.clientCapabilities)
     end
 
+    if self.page_parameters ~= nil then
+        local pageParameters = ({})
+        for k, pageParameter in self.page_parameters do
+            pageParameters[k] = pageParameter
+        end
+
+        var1.page_parameters = pageParameters
+    end
+
+    if self.pageParameters ~= nil then
+        local pageParameters = ({})
+        for k, pageParameter in self.pageParameters do
+            pageParameters[k] = pageParameter
+        end
+
+        var1.page_parameters = pageParameters
+    end
+
     return var1
 end
 
@@ -150,15 +196,120 @@ tbl1.SpotlightCollectionPageRequest = SpotlightCollectionPageRequest
 
 typeRegistry.default:register(tbl1.SpotlightCollectionPageRequest)
 
+local SpotlightCollectionPageRequest_PageParametersEntry = {}
+SpotlightCollectionPageRequest_PageParametersEntry.__index = SpotlightCollectionPageRequest_PageParametersEntry
+
+function SpotlightCollectionPageRequest_PageParametersEntry.new(tbl4)
+    return (setmetatable({
+        key = if tbl4 == nil or tbl4.key == nil then "" else tbl4.key,
+        value = if tbl4 == nil or tbl4.value == nil then "" else tbl4.value
+    }, SpotlightCollectionPageRequest_PageParametersEntry))
+end
+
+function SpotlightCollectionPageRequest_PageParametersEntry:encode(): buffer
+    local buffer2 = buffer.create(0)
+    local num1 = 0
+
+    if self.key ~= nil and self.key ~= "" then
+        local var1, var2 = proto.writeTag(buffer2, num1, 1, proto.wireTypes.lengthDelimited)
+        buffer2, num1 = proto.writeString(var1, var2, self.key)
+    end
+
+    if self.value ~= nil and self.value ~= "" then
+        local var1, var2 = proto.writeTag(buffer2, num1, 2, proto.wireTypes.lengthDelimited)
+        buffer2, num1 = proto.writeString(var1, var2, self.value)
+    end
+
+    local buffer3 = buffer.create(num1)
+    buffer.copy(buffer3, 0, buffer2, 0, num1)
+    return buffer3
+end
+
+function SpotlightCollectionPageRequest_PageParametersEntry.decode(buf1: buffer)
+    local var1 = SpotlightCollectionPageRequest_PageParametersEntry.new()
+    local num1 = 0
+
+    while num1 < buffer.len(buf1) do
+        local var2, var3
+        var2, var3, num1 = proto.readTag(buf1, num1)
+
+        if var3 == proto.wireTypes.varint then
+            local _
+            _, num1 = proto.readVarInt(buf1, num1)
+        elseif var3 == proto.wireTypes.lengthDelimited then
+            if var2 == 1 then
+                local buf
+                buf, num1 = proto.readBuffer(buf1, num1)
+                var1.key = buffer.tostring(buf)
+            elseif var2 == 2 then
+                local buf
+                buf, num1 = proto.readBuffer(buf1, num1)
+                var1.value = buffer.tostring(buf)
+            else
+                local var4, var5 = proto.readVarInt(buf1, num1)
+
+                num1 = var5 + var4
+            end
+        elseif var3 == proto.wireTypes.i32 then
+            local _
+            _, num1 = proto.readFixed32(buf1, num1)
+        elseif var3 == proto.wireTypes.i64 then
+            local _
+            _, num1 = proto.readFixed64(buf1, num1)
+        else
+            error("Unsupported wire type: " .. var3)
+        end
+    end
+
+    return var1
+end
+
+function SpotlightCollectionPageRequest_PageParametersEntry:jsonEncode()
+    local result = {}
+
+    if self.key ~= nil and self.key ~= "" then
+        result.key = self.key
+    end
+
+    if self.value ~= nil and self.value ~= "" then
+        result.value = self.value
+    end
+
+    return result
+end
+
+function SpotlightCollectionPageRequest_PageParametersEntry:jsonDecode()
+    local var1 = SpotlightCollectionPageRequest_PageParametersEntry.new()
+
+    if self.key ~= nil then
+        var1.key = self.key
+    end
+
+    if self.value ~= nil then
+        var1.value = self.value
+    end
+
+    return var1
+end
+
+SpotlightCollectionPageRequest_PageParametersEntry.descriptor = {
+    name = "SpotlightCollectionPageRequest_PageParametersEntry",
+    fullName = "roblox.apppageplatform.spotlightcollection.v1beta1.PageParametersEntry"
+}
+
+tbl1.SpotlightCollectionPageRequest_PageParametersEntry = SpotlightCollectionPageRequest_PageParametersEntry
+
+typeRegistry.default:register(tbl1.SpotlightCollectionPageRequest_PageParametersEntry)
+
 local SpotlightCollectionPageResponse = {}
 SpotlightCollectionPageResponse.__index = SpotlightCollectionPageResponse
 
-function SpotlightCollectionPageResponse.new(tbl4)
+function SpotlightCollectionPageResponse.new(tbl5)
     return (setmetatable({
-        page_entries = (tbl4 == nil or tbl4.page_entries == nil) and {} or tbl4.page_entries,
-        hydration_data = if tbl4 == nil or tbl4.hydration_data == nil then nil else tbl4.hydration_data,
-        templates = (tbl4 == nil or tbl4.templates == nil) and {} or tbl4.templates,
-        localized_literals = (tbl4 == nil or tbl4.localized_literals == nil) and {} or tbl4.localized_literals
+        page_entries = (tbl5 == nil or tbl5.page_entries == nil) and {} or tbl5.page_entries,
+        hydration_data = if tbl5 == nil or tbl5.hydration_data == nil then nil else tbl5.hydration_data,
+        templates = (tbl5 == nil or tbl5.templates == nil) and {} or tbl5.templates,
+        localized_literals = (tbl5 == nil or tbl5.localized_literals == nil) and {} or tbl5.localized_literals
     }, SpotlightCollectionPageResponse))
 end
 
@@ -370,10 +521,10 @@ typeRegistry.default:register(tbl1.SpotlightCollectionPageResponse)
 local SpotlightCollectionPageResponse_TemplatesEntry = {}
 SpotlightCollectionPageResponse_TemplatesEntry.__index = SpotlightCollectionPageResponse_TemplatesEntry
 
-function SpotlightCollectionPageResponse_TemplatesEntry.new(tbl5)
+function SpotlightCollectionPageResponse_TemplatesEntry.new(tbl6)
     return (setmetatable({
-        key = if tbl5 == nil or tbl5.key == nil then "" else tbl5.key,
-        value = if tbl5 == nil or tbl5.value == nil then nil else tbl5.value
+        key = if tbl6 == nil or tbl6.key == nil then "" else tbl6.key,
+        value = if tbl6 == nil or tbl6.value == nil then nil else tbl6.value
     }, SpotlightCollectionPageResponse_TemplatesEntry))
 end
 
@@ -476,10 +627,10 @@ typeRegistry.default:register(tbl1.SpotlightCollectionPageResponse_TemplatesEntr
 local SpotlightCollectionPageResponse_LocalizedLiteralsEntry = {}
 SpotlightCollectionPageResponse_LocalizedLiteralsEntry.__index = SpotlightCollectionPageResponse_LocalizedLiteralsEntry
 
-function SpotlightCollectionPageResponse_LocalizedLiteralsEntry.new(tbl6)
+function SpotlightCollectionPageResponse_LocalizedLiteralsEntry.new(tbl7)
     return (setmetatable({
-        key = if tbl6 == nil or tbl6.key == nil then "" else tbl6.key,
-        value = if tbl6 == nil or tbl6.value == nil then "" else tbl6.value
+        key = if tbl7 == nil or tbl7.key == nil then "" else tbl7.key,
+        value = if tbl7 == nil or tbl7.value == nil then "" else tbl7.value
     }, SpotlightCollectionPageResponse_LocalizedLiteralsEntry))
 end
 

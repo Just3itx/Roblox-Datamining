@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T15:00:44Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:21:26Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local _proto = require(script.Parent.Parent.Parent.Parent.Parent.proto)
@@ -30,6 +30,10 @@ tbl1.Capability = {
             return "CAPABILITY_SUPPORTS_GAME_TILE_FOOTER_TRAILING_COMPONENT"
         elseif num1 == 10 then
             return "CAPABILITY_SUPPORTS_GAME_TILE_ACTIVE_FRIENDS_TREATMENT"
+        elseif num1 == 11 then
+            return "CAPABILITY_SUPPORTS_PERSONALIZED_RECOMMENDATIONS_ENTRY_POINT"
+        elseif num1 == 12 then
+            return "CAPABILITY_SUPPORTS_FULL_BLEED_HERO"
         elseif num1 == 2000 then
             return "CAPABILITY_SUPPORTS_EDP_PERSISTENT_ACTION_BAR_PLAY_BUTTON"
         elseif num1 == 2001 then
@@ -54,6 +58,8 @@ tbl1.Capability = {
             return "CAPABILITY_SUPPORTS_LEADERBOARD"
         elseif num1 == 3000 then
             return "CAPABILITY_SUPPORTS_OPEN_EXPERIENCE_STORE_SEE_ALL_WITH_WEBVIEW_FALLBACK_ACTION"
+        elseif num1 == 3001 then
+            return "CAPABILITY_SUPPORTS_OPEN_GAME_ITEM_DETAILS_ACTION"
         elseif num1 == 4000 then
             return "CAPABILITY_SUPPORTS_EVENT_RSVP_FACE_PILE"
         elseif num1 == 5000 then
@@ -66,7 +72,9 @@ tbl1.Capability = {
             return "CAPABILITY_SUPPORTS_GROUP_FORUM_POST_TEMPLATE"
         elseif num1 == 6000 then
             return "CAPABILITY_SUPPORTS_FOUNDATION_BADGE_OVERMEDIA_LIGHT"
-        elseif num1 == 6001 then
+        end
+
+        if num1 == 6001 then
             return "CAPABILITY_SUPPORTS_FOUNDATION_BADGE_SHAPE"
         elseif num1 == 7000 then
             return "CAPABILITY_SUPPORTS_SAFETY_RESOURCE_BANNER"
@@ -76,7 +84,7 @@ tbl1.Capability = {
 
         return nil
     end,
-    toNumber = function(arg1)
+    toNumber = function(arg1): number
         if arg1 == "CAPABILITY_INVALID" then
             return 0
         elseif arg1 == "CAPABILITY_SUPPORTS_HYDRATION_CLIENT_HINTS" then
@@ -99,6 +107,10 @@ tbl1.Capability = {
             return 9
         elseif arg1 == "CAPABILITY_SUPPORTS_GAME_TILE_ACTIVE_FRIENDS_TREATMENT" then
             return 10
+        elseif arg1 == "CAPABILITY_SUPPORTS_PERSONALIZED_RECOMMENDATIONS_ENTRY_POINT" then
+            return 11
+        elseif arg1 == "CAPABILITY_SUPPORTS_FULL_BLEED_HERO" then
+            return 12
         elseif arg1 == "CAPABILITY_SUPPORTS_EDP_PERSISTENT_ACTION_BAR_PLAY_BUTTON" then
             return 2000
         elseif arg1 == "CAPABILITY_SUPPORTS_PIN_SHORTCUT_ACTION" then
@@ -123,6 +135,8 @@ tbl1.Capability = {
             return 2010
         elseif arg1 == "CAPABILITY_SUPPORTS_OPEN_EXPERIENCE_STORE_SEE_ALL_WITH_WEBVIEW_FALLBACK_ACTION" then
             return 3000
+        elseif arg1 == "CAPABILITY_SUPPORTS_OPEN_GAME_ITEM_DETAILS_ACTION" then
+            return 3001
         elseif arg1 == "CAPABILITY_SUPPORTS_EVENT_RSVP_FACE_PILE" then
             return 4000
         elseif arg1 == "CAPABILITY_SUPPORTS_COMMUNITY_ANNOUNCEMENTS" then
@@ -135,7 +149,9 @@ tbl1.Capability = {
             return 5003
         elseif arg1 == "CAPABILITY_SUPPORTS_FOUNDATION_BADGE_OVERMEDIA_LIGHT" then
             return 6000
-        elseif arg1 == "CAPABILITY_SUPPORTS_FOUNDATION_BADGE_SHAPE" then
+        end
+
+        if arg1 == "CAPABILITY_SUPPORTS_FOUNDATION_BADGE_SHAPE" then
             return 6001
         elseif arg1 == "CAPABILITY_SUPPORTS_SAFETY_RESOURCE_BANNER" then
             return 7000
@@ -168,6 +184,10 @@ tbl1.Capability = {
             return "CAPABILITY_SUPPORTS_GAME_TILE_FOOTER_TRAILING_COMPONENT"
         elseif str1 == "CAPABILITY_SUPPORTS_GAME_TILE_ACTIVE_FRIENDS_TREATMENT" then
             return "CAPABILITY_SUPPORTS_GAME_TILE_ACTIVE_FRIENDS_TREATMENT"
+        elseif str1 == "CAPABILITY_SUPPORTS_PERSONALIZED_RECOMMENDATIONS_ENTRY_POINT" then
+            return "CAPABILITY_SUPPORTS_PERSONALIZED_RECOMMENDATIONS_ENTRY_POINT"
+        elseif str1 == "CAPABILITY_SUPPORTS_FULL_BLEED_HERO" then
+            return "CAPABILITY_SUPPORTS_FULL_BLEED_HERO"
         elseif str1 == "CAPABILITY_SUPPORTS_EDP_PERSISTENT_ACTION_BAR_PLAY_BUTTON" then
             return "CAPABILITY_SUPPORTS_EDP_PERSISTENT_ACTION_BAR_PLAY_BUTTON"
         elseif str1 == "CAPABILITY_SUPPORTS_PIN_SHORTCUT_ACTION" then
@@ -192,6 +212,8 @@ tbl1.Capability = {
             return "CAPABILITY_SUPPORTS_LEADERBOARD"
         elseif str1 == "CAPABILITY_SUPPORTS_OPEN_EXPERIENCE_STORE_SEE_ALL_WITH_WEBVIEW_FALLBACK_ACTION" then
             return "CAPABILITY_SUPPORTS_OPEN_EXPERIENCE_STORE_SEE_ALL_WITH_WEBVIEW_FALLBACK_ACTION"
+        elseif str1 == "CAPABILITY_SUPPORTS_OPEN_GAME_ITEM_DETAILS_ACTION" then
+            return "CAPABILITY_SUPPORTS_OPEN_GAME_ITEM_DETAILS_ACTION"
         elseif str1 == "CAPABILITY_SUPPORTS_EVENT_RSVP_FACE_PILE" then
             return "CAPABILITY_SUPPORTS_EVENT_RSVP_FACE_PILE"
         elseif str1 == "CAPABILITY_SUPPORTS_COMMUNITY_ANNOUNCEMENTS" then
@@ -204,7 +226,9 @@ tbl1.Capability = {
             return "CAPABILITY_SUPPORTS_GROUP_FORUM_POST_TEMPLATE"
         elseif str1 == "CAPABILITY_SUPPORTS_FOUNDATION_BADGE_OVERMEDIA_LIGHT" then
             return "CAPABILITY_SUPPORTS_FOUNDATION_BADGE_OVERMEDIA_LIGHT"
-        elseif str1 == "CAPABILITY_SUPPORTS_FOUNDATION_BADGE_SHAPE" then
+        end
+
+        if str1 == "CAPABILITY_SUPPORTS_FOUNDATION_BADGE_SHAPE" then
             return "CAPABILITY_SUPPORTS_FOUNDATION_BADGE_SHAPE"
         elseif str1 == "CAPABILITY_SUPPORTS_SAFETY_RESOURCE_BANNER" then
             return "CAPABILITY_SUPPORTS_SAFETY_RESOURCE_BANNER"

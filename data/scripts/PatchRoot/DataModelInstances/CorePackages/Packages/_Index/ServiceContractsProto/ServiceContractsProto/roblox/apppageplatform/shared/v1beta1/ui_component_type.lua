@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T15:10:37Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:21:27Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local _proto = require(script.Parent.Parent.Parent.Parent.Parent.proto)
@@ -228,6 +228,18 @@ tbl1.UiComponentType = {
             return "UI_COMPONENT_TYPE_STATUS_BADGE"
         elseif num1 == 286 then
             return "UI_COMPONENT_TYPE_MURAL_SECTION"
+        elseif num1 == 287 then
+            return "UI_COMPONENT_TYPE_STATUS_INDICATOR"
+        elseif num1 == 288 then
+            return "UI_COMPONENT_TYPE_RATING"
+        elseif num1 == 289 then
+            return "UI_COMPONENT_TYPE_FLOATING_BANNER"
+        elseif num1 == 290 then
+            return "UI_COMPONENT_TYPE_DROPDOWN_CHIP"
+        elseif num1 == 291 then
+            return "UI_COMPONENT_TYPE_FULL_BLEED_HERO"
+        elseif num1 == 292 then
+            return "UI_COMPONENT_TYPE_AVATAR_ICON"
         elseif num1 == 300 then
             return "UI_COMPONENT_TYPE_FOCUS_NAV_ACTIONS"
         elseif num1 == 400 then
@@ -258,7 +270,9 @@ tbl1.UiComponentType = {
             return "UI_COMPONENT_TYPE_FILTER_PILLS_CAROUSEL"
         elseif num1 == 701 then
             return "UI_COMPONENT_TYPE_PILL_TABS_CAROUSEL"
-        elseif num1 == 800 then
+        end
+
+        if num1 == 800 then
             return "UI_COMPONENT_TYPE_USER_LIST"
         elseif num1 == 801 then
             return "UI_COMPONENT_TYPE_FRIEND_REQUEST_BUTTON"
@@ -270,12 +284,12 @@ tbl1.UiComponentType = {
             return "UI_COMPONENT_TYPE_FRIENDS_OWNED_CHIP"
         elseif num1 == 900 then
             return "UI_COMPONENT_TYPE_GROUP_FORUM_POST_PREVIEW"
-        end
-
-        if num1 == 901 then
+        elseif num1 == 901 then
             return "UI_COMPONENT_TYPE_GROUP_SIDEBAR"
         elseif num1 == 902 then
             return "UI_COMPONENT_TYPE_GROUP_SECTION"
+        elseif num1 == 903 then
+            return "UI_COMPONENT_TYPE_GROUP_HEADER"
         elseif num1 == 9999 then
             return "UI_COMPONENT_TYPE_MOCK_COMPONENT"
         end
@@ -503,6 +517,18 @@ tbl1.UiComponentType = {
             return 285
         elseif arg1 == "UI_COMPONENT_TYPE_MURAL_SECTION" then
             return 286
+        elseif arg1 == "UI_COMPONENT_TYPE_STATUS_INDICATOR" then
+            return 287
+        elseif arg1 == "UI_COMPONENT_TYPE_RATING" then
+            return 288
+        elseif arg1 == "UI_COMPONENT_TYPE_FLOATING_BANNER" then
+            return 289
+        elseif arg1 == "UI_COMPONENT_TYPE_DROPDOWN_CHIP" then
+            return 290
+        elseif arg1 == "UI_COMPONENT_TYPE_FULL_BLEED_HERO" then
+            return 291
+        elseif arg1 == "UI_COMPONENT_TYPE_AVATAR_ICON" then
+            return 292
         elseif arg1 == "UI_COMPONENT_TYPE_FOCUS_NAV_ACTIONS" then
             return 300
         elseif arg1 == "UI_COMPONENT_TYPE_FRAGMENT" then
@@ -533,7 +559,9 @@ tbl1.UiComponentType = {
             return 700
         elseif arg1 == "UI_COMPONENT_TYPE_PILL_TABS_CAROUSEL" then
             return 701
-        elseif arg1 == "UI_COMPONENT_TYPE_USER_LIST" then
+        end
+
+        if arg1 == "UI_COMPONENT_TYPE_USER_LIST" then
             return 800
         elseif arg1 == "UI_COMPONENT_TYPE_FRIEND_REQUEST_BUTTON" then
             return 801
@@ -545,12 +573,12 @@ tbl1.UiComponentType = {
             return 804
         elseif arg1 == "UI_COMPONENT_TYPE_GROUP_FORUM_POST_PREVIEW" then
             return 900
-        end
-
-        if arg1 == "UI_COMPONENT_TYPE_GROUP_SIDEBAR" then
+        elseif arg1 == "UI_COMPONENT_TYPE_GROUP_SIDEBAR" then
             return 901
         elseif arg1 == "UI_COMPONENT_TYPE_GROUP_SECTION" then
             return 902
+        elseif arg1 == "UI_COMPONENT_TYPE_GROUP_HEADER" then
+            return 903
         elseif arg1 == "UI_COMPONENT_TYPE_MOCK_COMPONENT" then
             return 9999
         end
@@ -778,6 +806,18 @@ tbl1.UiComponentType = {
             return "UI_COMPONENT_TYPE_STATUS_BADGE"
         elseif str1 == "UI_COMPONENT_TYPE_MURAL_SECTION" then
             return "UI_COMPONENT_TYPE_MURAL_SECTION"
+        elseif str1 == "UI_COMPONENT_TYPE_STATUS_INDICATOR" then
+            return "UI_COMPONENT_TYPE_STATUS_INDICATOR"
+        elseif str1 == "UI_COMPONENT_TYPE_RATING" then
+            return "UI_COMPONENT_TYPE_RATING"
+        elseif str1 == "UI_COMPONENT_TYPE_FLOATING_BANNER" then
+            return "UI_COMPONENT_TYPE_FLOATING_BANNER"
+        elseif str1 == "UI_COMPONENT_TYPE_DROPDOWN_CHIP" then
+            return "UI_COMPONENT_TYPE_DROPDOWN_CHIP"
+        elseif str1 == "UI_COMPONENT_TYPE_FULL_BLEED_HERO" then
+            return "UI_COMPONENT_TYPE_FULL_BLEED_HERO"
+        elseif str1 == "UI_COMPONENT_TYPE_AVATAR_ICON" then
+            return "UI_COMPONENT_TYPE_AVATAR_ICON"
         elseif str1 == "UI_COMPONENT_TYPE_FOCUS_NAV_ACTIONS" then
             return "UI_COMPONENT_TYPE_FOCUS_NAV_ACTIONS"
         elseif str1 == "UI_COMPONENT_TYPE_FRAGMENT" then
@@ -808,7 +848,9 @@ tbl1.UiComponentType = {
             return "UI_COMPONENT_TYPE_FILTER_PILLS_CAROUSEL"
         elseif str1 == "UI_COMPONENT_TYPE_PILL_TABS_CAROUSEL" then
             return "UI_COMPONENT_TYPE_PILL_TABS_CAROUSEL"
-        elseif str1 == "UI_COMPONENT_TYPE_USER_LIST" then
+        end
+
+        if str1 == "UI_COMPONENT_TYPE_USER_LIST" then
             return "UI_COMPONENT_TYPE_USER_LIST"
         elseif str1 == "UI_COMPONENT_TYPE_FRIEND_REQUEST_BUTTON" then
             return "UI_COMPONENT_TYPE_FRIEND_REQUEST_BUTTON"
@@ -820,12 +862,12 @@ tbl1.UiComponentType = {
             return "UI_COMPONENT_TYPE_FRIENDS_OWNED_CHIP"
         elseif str1 == "UI_COMPONENT_TYPE_GROUP_FORUM_POST_PREVIEW" then
             return "UI_COMPONENT_TYPE_GROUP_FORUM_POST_PREVIEW"
-        end
-
-        if str1 == "UI_COMPONENT_TYPE_GROUP_SIDEBAR" then
+        elseif str1 == "UI_COMPONENT_TYPE_GROUP_SIDEBAR" then
             return "UI_COMPONENT_TYPE_GROUP_SIDEBAR"
         elseif str1 == "UI_COMPONENT_TYPE_GROUP_SECTION" then
             return "UI_COMPONENT_TYPE_GROUP_SECTION"
+        elseif str1 == "UI_COMPONENT_TYPE_GROUP_HEADER" then
+            return "UI_COMPONENT_TYPE_GROUP_HEADER"
         elseif str1 == "UI_COMPONENT_TYPE_MOCK_COMPONENT" then
             return "UI_COMPONENT_TYPE_MOCK_COMPONENT"
         end
