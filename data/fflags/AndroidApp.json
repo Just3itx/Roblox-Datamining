@@ -2879,6 +2879,7 @@
   "DFFlagRakNetFixBwCollapse": "False",
   "DFFlagRakNetFixShutdownRaceCond": "True",
   "DFFlagRakNetFreeIgnoredIncomingConnection": "True",
+  "DFFlagRakNetMemorySubScopes_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;15;Promote;2026-12-03T18:27:33",
   "DFFlagRakNetPacketTracingInit": "True",
   "DFFlagRakNetPrioritizedReceive": "True",
   "DFFlagRakNetReapStaleIncompleteSplitPackets": "True",
