@@ -11156,7 +11156,7 @@
   "FFlagDHMigrationSaveStaticFacialAnimationProperty": "True",
   "FFlagDMCTGracefulOOMHandling": "True",
   "FFlagDMCTGracefulOOMHandling_IXP": "1;DataModelChangeTracking.ClientRecording;DataModelChangeTracking.ClientRecordingPerformanceEvaluation.FullClient.V4;728214478;flagbank",
-  "FFlagDMCTMemoryTeardownEnabled_Staged": "True;SteadyState;1;90;Rollout;10;30;SteadyState;10;90;Rollout;50;30;SteadyState;50;120;Rollout;100;30;SteadyState;100;75;Promote;2026-12-02T23:21:33",
+  "FFlagDMCTMemoryTeardownEnabled": "True",
   "FFlagDMCTMetadataChannelOverride2_IXP": "1;DataModelChangeTracking.ClientRecording;DataModelChangeTracking.ClientRecordingPerformanceEvaluation.FullClient.V6;1259245382;flagbank",
   "FFlagDMCTMetadataIncludeChannelAndRecordingType": "True",
   "FFlagDMCTMigrateAttachment": "True",
