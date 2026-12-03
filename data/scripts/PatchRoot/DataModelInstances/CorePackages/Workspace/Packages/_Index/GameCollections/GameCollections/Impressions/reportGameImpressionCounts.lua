@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T17:21:10Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:51:38Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -6,6 +6,7 @@ local UserInputService = game:GetService("UserInputService")
 local GameCollectionsParent = script:FindFirstAncestor("GameCollections").Parent
 local IsVRAppBuild = require(GameCollectionsParent.AppCommonLib).IsVRAppBuild
 local AppPage = require(GameCollectionsParent.RobloxAppEnums).AppPage
+local FFlagAppIaHomeCampaignSubTab = require(GameCollectionsParent.SharedFlags).FFlagAppIaHomeCampaignSubTab
 
 local str1 = "Other"
 pcall(function()
@@ -33,23 +34,21 @@ return function(arg1, str2: string, num1: number, num2: number?)
     end
 
     local str3 = "Other"
-    if str2 == AppPage.Home or str2 == AppPage.Games then
-        if num2 == 1 then
-            str3 = "GamesList"
-        elseif str2 == AppPage.Home then
-            str3 = "Home"
-        else
-            assert(str2 == AppPage.Games, `{str2} should always be Games here`)
-            str3 = "Games"
-        end
-    elseif str2 == "recommended" then
-        str3 = "GameDetail"
-    elseif str2 == AppPage.SearchPage then
-        str3 = "SearchPage"
+    local var1
+
+    if str2 ~= AppPage.Home and str2 ~= AppPage.Games then
+        var1 = if str2 == "recommended" then "GameDetail" elseif str2 == AppPage.SearchPage then "SearchPage" else FFlagAppIaHomeCampaignSubTab and str2 == AppPage.Campaign and (if num2 == 1 then "GamesList" else "Campaign") or str3
+    elseif num2 == 1 then
+        var1 = "GamesList"
+    elseif str2 == AppPage.Home then
+        var1 = "Home"
+    else
+        assert(str2 == AppPage.Games, `{str2} should always be Games here`)
+        var1 = "Games"
     end
 
     local str4 = str1
 
-    local str5 = (if IsVRAppBuild() then "VR" else str4) .. "-GameImps-" .. str3
+    local str5 = (if IsVRAppBuild() then "VR" else str4) .. "-GameImps-" .. var1
     arg1.Diag:reportCounterSimple(str5, num1)
 end

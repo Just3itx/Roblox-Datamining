@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T17:21:07Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:51:36Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -25,11 +25,12 @@ local num1 = game:DefineFastInt("LuaAppGameImpressionsShadowThrottlingHundredths
 
 local FFlagLuaAppGameImpressionsAddUnifiedFields = require(GameCollectionsParent.SharedFlags).FFlagLuaAppGameImpressionsAddUnifiedFields
 local FFlagLuaAppSduiLandingPageEnabled = require(GameCollectionsParent.SharedFlags).FFlagLuaAppSduiLandingPageEnabled
+local FFlagAppIaHomeCampaignSubTab = require(GameCollectionsParent.SharedFlags).FFlagAppIaHomeCampaignSubTab
+local FFlagBuildInspirationTab = require(GameCollectionsParent.SharedFlags).FFlagBuildInspirationTab
 
 local FFlagLuaAppAddAnalyticsDataToSeeAllImpressions = require(GameCollectionsParent.SharedFlags).FFlagLuaAppAddAnalyticsDataToSeeAllImpressions
 local FFlagSduiSearchResultsPageEnabled = require(GameCollectionsParent.SharedFlags).FFlagSduiSearchResultsPageEnabled
-
-local FFlagLuaAppSearchResultsPageGameTileVideo = require(GameCollectionsParent.SharedFlags).FFlagLuaAppSearchResultsPageGameTileVideo
+local FFlagLuaAppSduiSearchResultsVideoPreview = require(GameCollectionsParent.SharedFlags).FFlagLuaAppSduiSearchResultsVideoPreview
 local FFlagLuaAppDiscoveryMomentVideoTelemetry = require(GameCollectionsParent.SharedFlags).FFlagLuaAppDiscoveryMomentVideoTelemetry
 
 local config = nil
@@ -135,7 +136,7 @@ local var3 = t.strictInterface({
     mobileAdvertisingId = if FFlagLuaAppGameImpressionsMobileAdsId then t.optional(t.string) else nil,
     thumbnailAssetIds = t.optional(t.string),
     thumbnailListIds = t.optional(t.string),
-    videoThumbnailAssetIds = if FFlagLuaAppSearchResultsPageGameTileVideo then t.optional(t.string) else nil,
+    videoThumbnailAssetIds = if FFlagLuaAppSduiSearchResultsVideoPreview then t.optional(t.string) else nil,
     videoIsMoment_arr = if FFlagLuaAppDiscoveryMomentVideoTelemetry then t.optional(t.string) else nil,
     footerTextLiterals = t.optional(t.string),
     footerLocalizationKeys = t.optional(t.string),
@@ -213,16 +214,18 @@ end
 
 local tbl1 = {
     [AppPage.Home] = var1,
-    [AppPage.Games] = var1
+    [AppPage.Games] = var1,
+    [AppPage.Campaign] = if FFlagAppIaHomeCampaignSubTab then var1 else nil,
+    [AppPage.SduiLandingPage] = if FFlagLuaAppSduiLandingPageEnabled then var1 else nil
 }
-local SduiLandingPage = AppPage.SduiLandingPage
 
-if not FFlagLuaAppSduiLandingPageEnabled then
+local Build = AppPage.Build
+
+if not FFlagBuildInspirationTab then
     var1 = nil
 end
 
-tbl1[SduiLandingPage] = var1
-
+tbl1[Build] = var1
 tbl1[AppPage.SearchPage] = var3
 tbl1[AppPage.SearchLandingPage] = var5
 tbl1.recommended = recommended
@@ -230,7 +233,7 @@ tbl1.Deeplink = Deeplink
 tbl1.InExpHistoryPage = var6
 
 return function(arg1, eventContext, arg2)
-    local var7 = if arg2.seeAllFlag and (eventContext == AppPage.Home or eventContext == AppPage.Games) then Deeplink else tbl1[eventContext]
+    local var7 = if arg2.seeAllFlag and (eventContext == AppPage.Home or eventContext == AppPage.Games) then Deeplink elseif FFlagAppIaHomeCampaignSubTab and arg2.seeAllFlag and eventContext == AppPage.Campaign then Deeplink else tbl1[eventContext]
 
     if var7 then
         local var8, var9 = var7(arg2)

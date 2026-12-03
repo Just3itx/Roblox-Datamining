@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T17:30:55Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:51:42Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GameCollections = script:FindFirstAncestor("GameCollections")
@@ -29,7 +29,6 @@ local FFlagLuaAppNarrowTileHidePlayerCount = require(GameCollectionsParent.Share
 local FFlagLuaAppEnableNxMRoduxApportioning = require(GameCollectionsParent.SharedFlags).FFlagLuaAppEnableNxMRoduxApportioning
 
 local FFlagLuaAppUsePrevalidatedVideoGamePlayability = require(GameCollectionsParent.SharedFlags).FFlagLuaAppUsePrevalidatedVideoGamePlayability
-local FFlagLuaAppEmphasisGameTileVideo = require(GameCollectionsParent.SharedFlags).FFlagLuaAppEmphasisGameTileVideo
 
 local FFlagLuaAppSduiGameTileInteractionFeedback = require(GameCollectionsParent.SharedFlags).FFlagLuaAppSduiGameTileInteractionFeedback
 
@@ -111,7 +110,7 @@ local function useRenderGameCollectionItem(playerCountStyle, isSponsoredFooterAl
                 enableReportExperience = if FFlagLuaAppEnableReportExperience then enableReportExperience else nil,
                 enableExplicitFeedback = enableExplicitFeedback,
                 videoPlaybackContext = videoPlaybackContext,
-                videoAnalytics = if FFlagLuaAppEmphasisGameTileVideo or FFlagLuaAppEnableNxMRoduxApportioning then videoAnalytics else nil
+                videoAnalytics = if FFlagLuaAppEnableNxMRoduxApportioning then videoAnalytics else nil
             })
         end
 

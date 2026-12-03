@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T17:20:52Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:51:34Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -29,6 +29,7 @@ local useTriggerGameTileFeedbackCallbacks = require(script.useTriggerGameTileFee
 
 return {
     GameCollectionGrid = require(script.GameCollectionGrid),
+    usePersonalizedRecommendationsMenuItems = require(script.usePersonalizedRecommendationsMenuItems),
     isSeeAllTileEnabled = isSeeAllTileEnabled,
     useCountdownSubtitleTextBinding = useCountdownSubtitleTextBinding,
     useGameCollectionLayoutParams = useGameCollectionLayoutParams,

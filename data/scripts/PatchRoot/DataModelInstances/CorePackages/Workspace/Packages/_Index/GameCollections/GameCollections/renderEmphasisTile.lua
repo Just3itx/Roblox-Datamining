@@ -1,11 +1,9 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T17:21:23Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:51:39Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GameCollectionsParent = script:FindFirstAncestor("GameCollections").Parent
 
 local GameCollectionItemTypes = require(GameCollectionsParent.DiscoveryTypes).GameCollectionItemTypes
-
-local FFlagLuaAppEmphasisGameTileVideo = require(GameCollectionsParent.SharedFlags).FFlagLuaAppEmphasisGameTileVideo
 
 local React = require(GameCollectionsParent.React)
 local EmphasisGameTile = require(GameCollectionsParent.GameTile).EmphasisGameTile
@@ -38,9 +36,7 @@ local var1 = React.memo(function(tbl1)
         textSizeOffset = tbl1.textSizeOffset,
         showDescription = tbl1.item.showDescription,
         zIndex = tbl1.zIndex,
-        videoPlaybackContext = tbl1.videoPlaybackContext,
-        appPage = if FFlagLuaAppEmphasisGameTileVideo then tbl1.appPage else nil,
-        videoAnalytics = if FFlagLuaAppEmphasisGameTileVideo then tbl1.videoAnalytics else nil
+        videoPlaybackContext = tbl1.videoPlaybackContext
     })
 end)
 
