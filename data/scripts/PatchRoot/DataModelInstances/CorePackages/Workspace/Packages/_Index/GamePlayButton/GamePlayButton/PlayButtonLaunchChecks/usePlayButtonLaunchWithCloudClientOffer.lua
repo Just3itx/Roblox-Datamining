@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T20:51:01Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:11:23Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GamePlayButton = script:FindFirstAncestor("GamePlayButton")
@@ -21,6 +21,10 @@ return function(universeId: string?, str2: string?, str3: string?, str4: string?
 
     React.useEffect(function()
         return function()
+            if CloudClientOffer.FFlagLuaAppCloudClientOfferSurvivesUnmount then
+                return
+            end
+
             local current = var3.current
             if current ~= nil then
                 CloudClientOffer.GetCloudClientOfferStore(false).cancel(current)
@@ -33,6 +37,9 @@ return function(universeId: string?, str2: string?, str3: string?, str4: string?
         local bool1 = if fFlagLuaAppEnableVirtualEventPlaceId then not (str2 == nil) and str3 ~= nil else str3 ~= nil
 
         if not bool1 or arg1 ~= nil and arg1.hasShownUpsell == true then
+            if CloudClientOffer.FFlagLuaAppCloudClientOfferSurvivesUnmount then
+                CloudClientOffer.GetCloudClientOfferStore(false).cancelPending()
+            end
             callback(func1, str6, arg1)
             return
         end

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T20:51:10Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:11:27Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GamePlayButton = script:FindFirstAncestor("GamePlayButton")
@@ -14,7 +14,8 @@ local ButtonVariant = Foundation.Enums.ButtonVariant
 local useTokens = Foundation.Hooks.useTokens
 local normalizeFontFace = Foundation.Utility.normalizeFontFace
 
-local useDispatch = require(GamePlayButtonParent.RoactUtils).Hooks.RoactRodux.useDispatch
+local RoactUtils = require(GamePlayButtonParent.RoactUtils)
+local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 
 local useRoactService = require(GamePlayButtonParent.RobloxAppHooks).useRoactService
 local AppLinking = require(GamePlayButtonParent.RoactServiceTags).AppLinking
@@ -27,6 +28,8 @@ local CentralOverlayType = require(GamePlayButtonParent.RobloxAppEnums).CentralO
 local extractAndStyleRichTextLinks = require(GamePlayButtonParent.DiscoveryUtils).extractAndStyleRichTextLinks
 
 local FFlagEnablePlayButtonWizardVPCPrologue = require(GamePlayButton.Flags.FFlagEnablePlayButtonWizardVPCPrologue)
+local FFlagLuaAppAddTestIdsForArrow = require(GamePlayButtonParent.SharedFlags).FFlagLuaAppAddTestIdsForArrow
+local getTestId = RoactUtils.getTestId
 
 local function PlayButtonUpsellDialog(tbl1)
     local var1 = useTokens()
@@ -69,7 +72,11 @@ local function PlayButtonUpsellDialog(tbl1)
         onClose = tbl1.onCloseModal
     }
     local tbl3 = {
-        Title = React.createElement(Dialog.Title, { LayoutOrder = 1, text = tbl1.titleText }),
+        Title = React.createElement(Dialog.Title, {
+            LayoutOrder = 1,
+            text = tbl1.titleText,
+            testId = if FFlagLuaAppAddTestIdsForArrow then "--play-button-upsell-dialog-title" else nil
+        }),
         Content = 0,
         Actions = 0
     }
@@ -108,6 +115,8 @@ local function PlayButtonUpsellDialog(tbl1)
         end
 
         tbl6[activated] = var5
+        local tag = React.Tag
+        tbl6[tag] = if FFlagLuaAppAddTestIdsForArrow then getTestId("play-button-upsell-dialog-body") else nil
         element = createElement3(str1, tbl6)
     end
 

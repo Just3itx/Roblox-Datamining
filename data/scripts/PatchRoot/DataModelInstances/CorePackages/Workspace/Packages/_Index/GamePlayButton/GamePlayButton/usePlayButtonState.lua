@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T21:00:44Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:11:28Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GamePlayButton = script:FindFirstAncestor("GamePlayButton")
@@ -42,6 +42,8 @@ local FFlagLuaAppPlayButtonPrivatePTEnableSingleButton = require(GamePlayButtonP
 
 local FFlagLuaAppPlayButtonPrivatePTEnableDualButton = require(GamePlayButtonParent.SharedFlags).FFlagLuaAppPlayButtonPrivatePTEnableDualButton
 local bool1 = game:DefineFastFlag("LuaAppPlaytestSingleBlocksPlayable", false)
+
+local FFlagLuaAppEnableFlexibleFeatureTileVariants = require(GamePlayButtonParent.SharedFlags).FFlagLuaAppEnableFlexibleFeatureTileVariants
 
 local function selectPlayButtonState(done, arg1, arg2, arg3, bool2: boolean?, arg4, bool3: boolean?, bool4: boolean?)
     local var1
@@ -126,10 +128,14 @@ local function selectSecondaryPlayButtonState(str1: string, arg1)
         and arg1.demoModeAvailable then PlayButtonStates.DemoMode else nil
 end
 
-return function(arg1, current: number?, num1: number?, bool2: boolean?, bool3: boolean?, str1: string?, bool4: boolean?)
+return function(arg1, current, num1: number?, bool2: boolean?, bool3: boolean?, str1: string?, bool4: boolean?)
     local var1 = useDispatch()
 
     React.useEffect(function()
+        if FFlagLuaAppEnableFlexibleFeatureTileVariants and current == "" then
+            return
+        end
+
         local var2 = nil
         if num1 ~= nil and num1 > 0 then
             var2 = task.delay(num1, function()

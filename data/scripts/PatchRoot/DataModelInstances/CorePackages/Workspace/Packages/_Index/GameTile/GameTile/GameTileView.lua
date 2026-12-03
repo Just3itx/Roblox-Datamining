@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T22:30:50Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:11:57Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GameTile = script:FindFirstAncestor("GameTile")
@@ -22,8 +22,6 @@ local ZoomAnimatedFrame = require(GameTile.ZoomAnimatedFrame)
 local GameTileViewConfig = require(GameTile.GameTileViewConfig)
 local FFlagLuaAppContinueSortInstantPlay = require(GameTileParent.SharedFlags).FFlagLuaAppContinueSortInstantPlay
 local FFlagLuaAppMigrateGameTileHoverFixes = require(GameTileParent.SharedFlags).FFlagLuaAppMigrateGameTileHoverFixes
-
-local FFlagLuaAppGameViewTileBackgroundColorOverride = require(GameTileParent.SharedFlags).FFlagLuaAppGameViewTileBackgroundColorOverride
 
 local FFlagLuaAppHomePageFirstImageLoadObserver = require(GameTileParent.SharedFlags).FFlagLuaAppHomePageFirstImageLoadObserver
 
@@ -83,7 +81,7 @@ local function GameTileView(tbl1)
     local var7 = if var2 and tbl1.isUnifiedGameTile then isHovered and var2.Color.Surface.Surface_100.Transparency or 1 else isHovered and var1.Color.Surface.Surface_300.Transparency or 1
     local color3 = if var2 and tbl1.isUnifiedGameTile then var2.Color.Surface.Surface_100.Color3 else var1.Color.Surface.Surface_300.Color3
 
-    if FFlagLuaAppGameViewTileBackgroundColorOverride and tbl1.backgroundStyle then
+    if tbl1.backgroundStyle then
         var7 = isHovered and tbl1.backgroundStyle.Transparency or 1
         color3 = tbl1.backgroundStyle.Color3
     end

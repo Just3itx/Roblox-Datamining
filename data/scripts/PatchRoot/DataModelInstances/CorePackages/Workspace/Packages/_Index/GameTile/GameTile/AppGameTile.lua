@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T22:20:51Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:11:54Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ContentProvider = game:GetService("ContentProvider")
@@ -101,7 +101,6 @@ local FIntLuaAppGameTileVideoDwellTimeInSec = require(GameTileParent.SharedFlags
 local FIntLuaAppGameTileVideoVisiblePercent = require(GameTileParent.SharedFlags).FIntLuaAppGameTileVideoVisiblePercent
 local FFlagLuaAppTileVideoCandidateOnly = require(GameTileParent.SharedFlags).FFlagLuaAppTileVideoCandidateOnly
 local FFlagLuaAppOneByTwoHoverIdleAutoplay = require(GameTileParent.SharedFlags).FFlagLuaAppOneByTwoHoverIdleAutoplay
-local bool1 = game:DefineFastFlag("LuaAppKeepTileBadgesDuringVideo", false)
 local FFlagLuaAppVideoTileDisableActivation = require(GameTileParent.SharedFlags).FFlagLuaAppVideoTileDisableActivation
 local FFlagLuaAppFixHiddenTileVideoCleanup = require(GameTileParent.SharedFlags).FFlagLuaAppFixHiddenTileVideoCleanup
 
@@ -154,8 +153,8 @@ end
 
 local var2 = if FFlagLuaAppContinueSortInstantPlay then table.freeze({ isActive = false, isTreatment1 = false, isTreatment2 = false, isTreatment3 = false }) else nil
 
-local var3 = FFlagLuaAppContinueSortInstantPlay and function(bool2: boolean?, str1: string?)
-    if bool2 ~= true or str1 == nil or tbl2[str1] ~= true then
+local var3 = FFlagLuaAppContinueSortInstantPlay and function(bool1: boolean?, str1: string?)
+    if bool1 ~= true or str1 == nil or tbl2[str1] ~= true then
         return var2
     end
 
@@ -298,11 +297,11 @@ function var4.init(arg1)
         end
     })
 
-    function arg1.onMenuOpenChanged(bool2: boolean, availableMenuItems: string?)
+    function arg1.onMenuOpenChanged(bool1: boolean, availableMenuItems: string?)
         local tbl3 = {
             universeId = arg1.props.universeId,
             sortId = arg1.props.topicId,
-            actionType = if bool2 then "GameTileOverflowMenuClosed" else "GameTileOverflowMenuOpened",
+            actionType = if bool1 then "GameTileOverflowMenuClosed" else "GameTileOverflowMenuOpened",
             availableMenuItems = availableMenuItems
         }
 
@@ -666,7 +665,7 @@ function var4.renderGridTilesFooter(arg1)
 
     local textLiteralForTextFooter = getTextLiteralForTextFooter(arg1.props.footerLayoutData)
     local genreText = if FFlagLuaAppGenreRatingFooter then var5(arg1.props.footerLayoutData) else nil
-    local bool2 = false
+    local bool1 = false
     local gameAgeDisplayName
 
     if arg1.props.hidePlayButton or arg1.props.forceHideAgeRatings then
@@ -686,10 +685,10 @@ function var4.renderGridTilesFooter(arg1)
         and not arg1.props.hidePlayButton
     then
         textLiteralForTextFooter = gameAgeDisplayName
-        bool2 = true
+        bool1 = true
     end
 
-    local bool3 = textLiteralForTextFooter ~= nil
+    local bool2 = textLiteralForTextFooter ~= nil
     local var10 = if FFlagLuaAppGenreRatingFooter then genreText ~= nil else nil
     local entry = arg1.props.entry
     local var11 = entry.isSponsored
@@ -698,7 +697,7 @@ function var4.renderGridTilesFooter(arg1)
     if FFlagLuaAppMigrateGameTileFixConsoleMetadataText
         and arg1.props.gameTileLayoutType == GameTileTypes.GameTileLayoutType.Narrow
         and arg1.props.useExperienceTileMetadata
-        and (var11 or bool3 or FFlagLuaAppGenreRatingFooter and var10)
+        and (var11 or bool2 or FFlagLuaAppGenreRatingFooter and var10)
         or arg1.props.compactMetadataFormat
     then
         var7 = false
@@ -739,7 +738,7 @@ function var4.renderGridTilesFooter(arg1)
                 })
             end
 
-            if bool2 then
+            if bool1 then
                 return React.createElement(
                     GridTileTextFooter,
                     {
@@ -763,7 +762,7 @@ function var4.renderGridTilesFooter(arg1)
             isSponsoredRatingFooterAllowed = arg1.props.isSponsoredRatingFooterAllowed,
             gameStatsElement = gameStatsElement
         }))
-    elseif FFlagLuaAppGenreRatingFooter and var10 and not bool2 then
+    elseif FFlagLuaAppGenreRatingFooter and var10 and not bool1 then
         return (React.createElement(RatingWithGenreFooter, {
             useLargerFont = var7,
             totalUpVotes = totalUpVotes,
@@ -771,7 +770,7 @@ function var4.renderGridTilesFooter(arg1)
             genreText = genreText,
             isUnifiedGameTile = true
         }))
-    elseif bool3 then
+    elseif bool2 then
         return (React.createElement(
             GridTileTextFooter,
             { text = textLiteralForTextFooter, useLargerFont = var7, isUnifiedGameTile = true }
@@ -885,9 +884,7 @@ function var4.renderContent(arg1, reducedMotion, arg2, arg3)
         element2 = nil
     end
 
-    if not bool1 and arg1.props.isVideoPlaying then
-        element = nil
-    elseif arg1.props.tileBadges then
+    if arg1.props.tileBadges then
         element = Roact.createFragment({
             SocialFeaturePill = element,
             Badge = React.createElement(GameTileThumbnailBadges, { tileBadgesByPosition = arg1.props.tileBadges })
@@ -1280,11 +1277,11 @@ local function func1(arg1)
 
     local isHovered = useIsHoveredTile(var7, str1, useHoverTile)
 
-    local bool2 = useUiModeInfo().uiMode == UiMode.TenFoot
-    local hasBackground = if bool2 then true else arg1.useHoverTile
+    local bool1 = useUiModeInfo().uiMode == UiMode.TenFoot
+    local hasBackground = if bool1 then true else arg1.useHoverTile
 
     if arg1.useExperienceTileMetadata ~= nil then
-        bool2 = arg1.useExperienceTileMetadata
+        bool1 = arg1.useExperienceTileMetadata
     end
 
     local tileBadges = useValidTileBadges(arg1.entry.universeId, arg1.topicId, arg1.badgeOverride)
@@ -1349,22 +1346,22 @@ local function func1(arg1)
         onSelectionLost = nil
     end
 
-    local bool3 = not (arg1.videoPlaybackContext == nil) and arg1.videoPlaybackContext.disablePlayback == true
-    local bool4 = FFlagLuaAppSuppressVideoDetectorDuringScroll
+    local bool2 = not (arg1.videoPlaybackContext == nil) and arg1.videoPlaybackContext.disablePlayback == true
+    local bool3 = FFlagLuaAppSuppressVideoDetectorDuringScroll
 
-    if bool4 then
+    if bool3 then
         if arg1.videoPlaybackContext == nil then
-            bool4 = false
+            bool3 = false
         else
-            bool4 = arg1.videoPlaybackContext.disableDetectors == true
+            bool3 = arg1.videoPlaybackContext.disableDetectors == true
         end
     end
 
     React.useEffect(function()
-        if FFlagLuaAppFixHiddenTileVideoCleanup and arg1.isHidden or bool3 then
+        if FFlagLuaAppFixHiddenTileVideoCleanup and arg1.isHidden or bool2 then
             onPlaybackChange(false)
         end
-    end, { arg1.isHidden, bool3 })
+    end, { arg1.isHidden, bool2 })
 
     local var23 = nil
     local var24 = nil
@@ -1486,7 +1483,7 @@ local function func1(arg1)
     local var33 = if FFlagLuaAppGameTileSelectionVideoPlayback or not FFlagLuaAppEdpMediaGalleryVideoPreview then nil else usePreferredInput()
     local element
 
-    if var32 and not (arg1.isHidden or FFlagLuaAppSuppressVideoDetectorDuringScroll and bool4) and not bool3 then
+    if var32 and not (arg1.isHidden or FFlagLuaAppSuppressVideoDetectorDuringScroll and bool3) and not bool2 then
         element = React.createElement(GameVideoPlaybackDetector, {
             videoKey = str1,
             itemIndex = arg1.index,
@@ -1512,7 +1509,7 @@ local function func1(arg1)
     local var34 = var6
     local join = Cryo.Dictionary.join
     local tbl3 = {
-        useExperienceTileMetadata = bool2,
+        useExperienceTileMetadata = bool1,
         hasBackground = hasBackground,
         gameIconUrl = gameIconUrl,
         hoverRef = var7,

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T20:51:09Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:11:25Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GamePlayButtonParent = script:FindFirstAncestor("GamePlayButton").Parent
@@ -8,7 +8,10 @@ local Foundation = require(GamePlayButtonParent.Foundation)
 local useTokens = Foundation.Hooks.useTokens
 local normalizeFontFace = Foundation.Utility.normalizeFontFace
 
-local useDispatch = require(GamePlayButtonParent.RoactUtils).Hooks.RoactRodux.useDispatch
+local RoactUtils = require(GamePlayButtonParent.RoactUtils)
+local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
+local getTestId = RoactUtils.getTestId
+local FFlagLuaAppAddTestIdsForArrow = require(GamePlayButtonParent.SharedFlags).FFlagLuaAppAddTestIdsForArrow
 
 local useRoactService = require(GamePlayButtonParent.RobloxAppHooks).useRoactService
 local AppLinking = require(GamePlayButtonParent.RoactServiceTags).AppLinking
@@ -77,6 +80,8 @@ local function PlayButtonUpsellBody(tbl1)
     end
 
     tbl2[activated] = var5
+    local tag = React.Tag
+    tbl2[tag] = if FFlagLuaAppAddTestIdsForArrow then getTestId("play-button-upsell-dialog-body") else nil
     return createElement(str1, tbl2)
 end
 
