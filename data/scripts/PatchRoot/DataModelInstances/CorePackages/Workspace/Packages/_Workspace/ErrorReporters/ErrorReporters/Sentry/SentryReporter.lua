@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T12:11:12Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T19:41:53Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ErrorReportersParent = script:FindFirstAncestor("ErrorReporters").Parent
@@ -19,6 +19,9 @@ local ErrorReport = require(script.Parent.ErrorReport)
 local SentryReporterUtility = require(script.Parent.SentryReporterUtility)
 local Constants = require(script.Parent.Constants)
 local FFlagLuaAppSentryStampOccurrenceTime = require(script.Parent.Flags.FFlagLuaAppSentryStampOccurrenceTime)
+
+local FFlagLuaAppSentryReportIxpLayersAsFeatureFlags = require(script.Parent.Flags.FFlagLuaAppSentryReportIxpLayersAsFeatureFlags)
+local buildIxpFeatureFlagsContext = require(script.Parent.buildIxpFeatureFlagsContext)
 
 local IAttributes = ErrorReport.IAttributes
 local IAnnotations = ErrorReport.IAnnotations
@@ -82,10 +85,16 @@ local var1 = t.strictInterface({
     sentryClientFailureCallback = t.optional(t.callback),
     logAttachmentSuccessCallback = t.optional(t.callback),
     logAttachmentFailureCallback = t.optional(t.callback),
-    disableDevelopmentLogging = t.optional(t.boolean)
+    disableDevelopmentLogging = t.optional(t.boolean),
+    ixpService = t.optional(
+        t.some(
+            t.instanceOf("IXPService"),
+            t.interface({ GetRegisteredUserLayersToStatus = t.callback, GetUserLayerVariables = t.callback })
+        )
+    )
 })
 
-function module.new(arg1): {_debugLevelQueue: nil, _dsn: any, _environment: any, _errorFlushedCallback: any, _errorLevelQueue: nil, _errorQueuedCallback: any, _generateLogMethod: any, _httpService: any, _isEnabled: boolean, _lastLogTime: number, _logAttachmentFailureCallback: any, _logAttachmentSuccessCallback: any, _logIntervalInSeconds: any, _processErrorReportMethod: any, _release: any, _sentryClient: any, _sentryClientFailureCallback: any, _sentryClientSuccessCallback: any, _sharedAnnotations: {[any]: any}, _sharedAttributes: {[any]: any}, _shouldLogDevelopmentInfo: any}?
+function module.new(arg1): {_debugLevelQueue: nil, _dsn: number, _environment: number, _errorFlushedCallback: number, _errorLevelQueue: nil, _errorQueuedCallback: number, _generateLogMethod: number, _httpService: any, _isEnabled: boolean, _ixpService: number, _lastLogTime: number, _logAttachmentFailureCallback: number, _logAttachmentSuccessCallback: number, _logIntervalInSeconds: number, _processErrorReportMethod: number, _release: number, _sentryClient: number, _sentryClientFailureCallback: number, _sentryClientSuccessCallback: number, _sharedAnnotations: number, _sharedAttributes: number, _shouldLogDevelopmentInfo: number}?
     local var2, var3 = var1(arg1)
 
     if not var2 then
@@ -99,6 +108,7 @@ function module.new(arg1): {_debugLevelQueue: nil, _dsn: any, _environment: any,
     local tbl1 = {
         _isEnabled = true,
         _httpService = arg1.httpService,
+        _ixpService = if FFlagLuaAppSentryReportIxpLayersAsFeatureFlags then arg1.ixpService else nil,
         _debugLevelQueue = nil,
         _errorLevelQueue = nil,
         _processErrorReportMethod = arg1.processErrorReportMethod,
@@ -245,6 +255,11 @@ function module:sendErrorReport(arg1, str1: string?): boolean
 
     local var3 = SentryReporterUtility.parseErrorToContext(arg1)
     local var4 = SentryReporterUtility.parseThreadsToSentry(arg1.threads)
+
+    if FFlagLuaAppSentryReportIxpLayersAsFeatureFlags then
+        local var5 = self._ixpService or game:GetService("IXPService")
+        var3.flags = buildIxpFeatureFlagsContext(var5)
+    end
 
     local stacktrace = nil
     if var4 and var4.values then

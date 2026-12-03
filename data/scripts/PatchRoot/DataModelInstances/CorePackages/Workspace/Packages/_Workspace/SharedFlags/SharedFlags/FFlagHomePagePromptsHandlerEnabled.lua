@@ -1,4 +1,3 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T14:11:18Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T19:42:20Z
 -- Luau bytecode version: 14 | Luau type version: 3
-local FFlagPromptsHandlerEnabled = require(script.Parent.FFlagPromptsHandlerEnabled)
-return game:DefineFastFlag("HomePagePromptsHandlerEnabled", false) and FFlagPromptsHandlerEnabled
+return game:DefineFastFlag("HomePagePromptsHandlerEnabled", false)

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T11:31:03Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T19:41:43Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -173,6 +173,7 @@ return {
     BadgesSeeAll = "BadgesSeeAll",
     BadgeDetails = "BadgeDetails",
     DevStoreSeeAll = "DevStoreSeeAll",
+    GameItemDetails = "GameItemDetails",
     ExperienceLeaderboardSeeAll = "ExperienceLeaderboardSeeAll",
     UserLibrary = "UserLibrary",
     UserLibraryCollection = "UserLibraryCollection",
@@ -186,5 +187,6 @@ return {
     SocialTabsFriends = "SocialTabsFriends",
     FriendsActivityFeed = "FriendsActivityFeed",
     Schools = "Schools",
-    PlusReferralDashboard = "PlusReferralDashboard"
+    PlusReferralDashboard = "PlusReferralDashboard",
+    TimespentAuditPage = "TimespentAuditPage"
 }

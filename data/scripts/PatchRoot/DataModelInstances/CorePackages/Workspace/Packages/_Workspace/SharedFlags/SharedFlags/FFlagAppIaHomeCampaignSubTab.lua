@@ -1,3 +1,3 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T12:50:31Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T19:42:02Z
 -- Luau bytecode version: 14 | Luau type version: 3
-return game:DefineFastFlag("AppIaHomeCampaignSubTab", false)
+return game:DefineFastFlag("AppIaHomeCampaignSubTab3", false)

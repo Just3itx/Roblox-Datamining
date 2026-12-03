@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T11:51:04Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T19:41:47Z
 -- Luau bytecode version: 14 | Luau type version: 3
 local scriptParentParent = script.Parent.Parent
 
@@ -13,5 +13,6 @@ return {
     didMountUpdateFullPageModal = true,
     useFoundationToastButtonSizing = UIBlox.FFlagUIBloxToastFoundationButtonSizing,
     useTokenizedShortcutBar = SharedFlags.FFlagEnableConsoleExpControls,
-    disableTokenScaling = UIBlox.FFlagUIBloxDisableTokenScaling
+    disableTokenScaling = UIBlox.FFlagUIBloxDisableTokenScaling,
+    shareDerivedStyleTokens = UIBlox.FFlagUIBloxShareDerivedStyleTokens
 }
