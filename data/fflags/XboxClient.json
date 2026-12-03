@@ -14710,7 +14710,7 @@
   "FFlagFriendsRequestsRemoveRedundantParams": "True",
   "FFlagFriendsRoduxFixBlock": "True",
   "FFlagFriendsSignalMigrationTelemetry_v1": "True",
-  "FFlagFriendsSkipInvalidUserIdFetches_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-02T23:42:35",
+  "FFlagFriendsSkipInvalidUserIdFetches": "True",
   "FFlagFriendsSortFeatureLoggingEnabled": "True",
   "FFlagFriendsSortFriendsApiFeatureLoggingEnabled": "True",
   "FFlagFriendsStoreRteRequestStatusUpdates_v1": "True",
