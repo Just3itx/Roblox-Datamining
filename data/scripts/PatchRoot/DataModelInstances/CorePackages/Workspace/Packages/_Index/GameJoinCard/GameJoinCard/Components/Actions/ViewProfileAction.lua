@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T19:50:40Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:01:58Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GameJoinCard = script:FindFirstAncestor("GameJoinCard")
@@ -19,6 +19,7 @@ local useTokens = Foundation.Hooks.useTokens
 local AppPage = RobloxAppEnums.AppPage
 local FFlagEnableSplitPane = SharedFlags.FFlagEnableSplitPane
 local FFlagSocialCarouselBuildPresence = SharedFlags.FFlagSocialCarouselBuildPresence
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 
 local AnalyticsConstants = require(GameJoinCard.Analytics.AnalyticsConstants)
 local GameJoinCardButtonAction = AnalyticsConstants.GameJoinCardButtonAction
@@ -46,7 +47,8 @@ local function ViewProfileLink2(tbl1)
         stateLayer = {
             affordance = StateLayerAffordance.None
         },
-        LayoutOrder = tbl1.LayoutOrder
+        LayoutOrder = tbl1.LayoutOrder,
+        testId = tbl1.testId
     }
     local tbl3 = {
         Label = React.createElement(FoundationText, {
@@ -74,7 +76,8 @@ module[UserCtaAction.ViewProfile] = function(arg1)
                 onActivated = function()
                     arg2.onActivated(viewProfileSourceValues.ViewProfileButton)
                 end,
-                LayoutOrder = layoutOrder
+                LayoutOrder = layoutOrder,
+                testId = if FFlagLuaAppAddTestIdsForArrow then "--game-join-card-action-ViewProfile" else nil
             })
         end,
         onActivated = function(arg2)

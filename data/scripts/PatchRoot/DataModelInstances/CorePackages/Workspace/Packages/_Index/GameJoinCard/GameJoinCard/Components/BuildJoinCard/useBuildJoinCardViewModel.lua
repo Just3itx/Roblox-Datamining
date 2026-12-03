@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T19:50:51Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:02:01Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GameJoinCard = script:FindFirstAncestor("GameJoinCard")
@@ -18,6 +18,7 @@ local useRoactService = require(GameJoinCardParent.RobloxAppHooks).useRoactServi
 local useAppPolicy = require(GameJoinCardParent.UniversalAppPolicy).useAppPolicy
 local FFlagEnableSplitPane = require(GameJoinCardParent.SharedFlags).FFlagEnableSplitPane
 local FFlagSocialCarouselBuildPresence = require(GameJoinCardParent.SharedFlags).FFlagSocialCarouselBuildPresence
+local FFlagLuaAppAddTestIdsForArrow = require(GameJoinCardParent.SharedFlags).FFlagLuaAppAddTestIdsForArrow
 
 local AnalyticsConstants = require(GameJoinCard.Analytics.AnalyticsConstants)
 local useGameJoinCardAnalytics = require(GameJoinCard.Analytics.useGameJoinCardAnalytics)
@@ -45,7 +46,12 @@ local function logBuildCardButton(num1: number, friendId: string) -- Luacid: Inl
 end
 
 local function renderViewProfileLink(arg1, layoutOrder: number)
-    return React.createElement(ViewProfileLink, { text = arg1.text, onActivated = arg1.onActivated, LayoutOrder = layoutOrder })
+    return React.createElement(ViewProfileLink, {
+        text = arg1.text,
+        onActivated = arg1.onActivated,
+        LayoutOrder = layoutOrder,
+        testId = if FFlagLuaAppAddTestIdsForArrow then "--build-join-card-action-ViewProfile" else nil
+    })
 end
 
 local function useBuildJoinCardViewModel(arg1)

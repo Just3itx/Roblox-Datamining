@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T19:51:08Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:02:04Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GameJoinCard = script:FindFirstAncestor("GameJoinCard")
@@ -39,6 +39,7 @@ local SharedFlags = require(GameJoinCardParent.SharedFlags)
 local FFlagMobileGameJoinCardGamepadSupport = SharedFlags.FFlagMobileGameJoinCardGamepadSupport
 local FFlagGameJoinCardOptionalActions = SharedFlags.FFlagGameJoinCardOptionalActions
 local FFlagGameJoinCardContent = SharedFlags.FFlagGameJoinCardContent
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 
 local useGameJoinCardGamepadNavigation = nil
 local assignPrimaryFocusRef = nil
@@ -235,7 +236,8 @@ local function MobileGameJoinCard(tbl1)
                     isLoading = arg1.isLoading,
                     isDisabled = arg1.isDisabled,
                     width = arg1.width,
-                    LayoutOrder = layoutOrder
+                    LayoutOrder = layoutOrder,
+                    testId = if FFlagLuaAppAddTestIdsForArrow then `--game-join-card-action-{arg1.id}` else nil
                 })
             end)
         end
@@ -551,7 +553,8 @@ local function MobileGameJoinCard(tbl1)
                     isLoading = 0,
                     isDisabled = 0,
                     width = 0,
-                    LayoutOrder = 1
+                    LayoutOrder = 1,
+                    testId = 0
                 }
 
                 if not FFlagMobileGameJoinCardGamepadSupport then
@@ -567,6 +570,8 @@ local function MobileGameJoinCard(tbl1)
                 tbl19.isLoading = tbl1.isLoading
                 tbl19.isDisabled = not tbl1.isInExperience
                 tbl19.width = UDim.new(1, 0)
+
+                tbl19.testId = if FFlagLuaAppAddTestIdsForArrow then "--game-join-card-action-JoinExperience" else nil
                 var31 = createElement10(var32, tbl19)
             end
 
@@ -588,7 +593,8 @@ local function MobileGameJoinCard(tbl1)
                     variant = ButtonVariant.Utility,
                     inputSize = InputSize.Medium,
                     width = UDim.new(1, 0),
-                    LayoutOrder = 3
+                    LayoutOrder = 3,
+                    testId = if FFlagLuaAppAddTestIdsForArrow then "--game-join-card-action-ViewProfile" else nil
                 }
             )
             tbl2.SecondaryButton = secondaryButton

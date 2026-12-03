@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T19:50:42Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:01:59Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GameJoinCardParent = script:FindFirstAncestor("GameJoinCard").Parent
@@ -30,7 +30,8 @@ local function ViewProfileLink(tbl1)
         stateLayer = {
             affordance = StateLayerAffordance.None
         },
-        LayoutOrder = tbl1.LayoutOrder
+        LayoutOrder = tbl1.LayoutOrder,
+        testId = tbl1.testId
     }
     local tbl3 = {
         Label = React.createElement(FoundationText, {

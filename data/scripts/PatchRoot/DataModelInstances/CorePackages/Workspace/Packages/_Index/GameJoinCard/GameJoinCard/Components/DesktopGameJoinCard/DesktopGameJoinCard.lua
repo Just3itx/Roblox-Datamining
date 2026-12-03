@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T19:50:54Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:02:02Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GameJoinCard = script:FindFirstAncestor("GameJoinCard")
@@ -36,6 +36,7 @@ local FFlagJoinabilityCTAContextCopy = SharedFlags.FFlagJoinabilityCTAContextCop
 local FFlagDesktopGameJoinCardGamepadSupport = SharedFlags.FFlagDesktopGameJoinCardGamepadSupport
 local FFlagConsoleOpenGameJoinCard = SharedFlags.FFlagConsoleOpenGameJoinCard
 local FFlagGameJoinCardContent = SharedFlags.FFlagGameJoinCardContent
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 
 local useGameJoinCardGamepadNavigation = nil
 local assignPrimaryFocusRef = nil
@@ -135,7 +136,8 @@ local function DesktopGameJoinCard(tbl1)
                         size = arg1.inputSize,
                         width = arg1.width,
                         tag = "align-x-center fill size-full-0",
-                        LayoutOrder = layoutOrder2
+                        LayoutOrder = layoutOrder2,
+                        testId = if FFlagLuaAppAddTestIdsForArrow then `--game-join-card-action-{arg1.id}` else nil
                     })
                 end
             )
@@ -416,7 +418,8 @@ local function DesktopGameJoinCard(tbl1)
                     size = InputSize.Medium,
                     tag = "align-x-center fill size-full-0",
                     width = UDim.new(1, 0),
-                    LayoutOrder = 1
+                    LayoutOrder = 1,
+                    testId = if FFlagLuaAppAddTestIdsForArrow then "--game-join-card-action-JoinExperience" else nil
                 })
             end
 
@@ -444,7 +447,8 @@ local function DesktopGameJoinCard(tbl1)
                     stateLayer = {
                         affordance = StateLayerAffordance.None
                     },
-                    LayoutOrder = 3
+                    LayoutOrder = 3,
+                    testId = if FFlagLuaAppAddTestIdsForArrow then "--game-join-card-action-ViewProfile" else nil
                 }, {
                     Label = React.createElement(
                         FoundationText,
