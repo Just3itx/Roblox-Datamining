@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:01:02Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:42:10Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Moments = script:FindFirstAncestor("Moments")
@@ -47,6 +47,7 @@ local GetToastStore = require(Moments.Stores.GetToastStore)
 
 local SignalActionType = require(Moments.Enums.SignalActionType)
 local FFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticProfilePending
+local FFlagMomentsRenderAvatarPostsInFeed = SharedFlags.FFlagMomentsRenderAvatarPostsInFeed
 local FFlagMomentsServeEDPVideos = SharedFlags.FFlagMomentsServeEDPVideos
 local bool1 = game:DefineFastFlag("MomentsUseSmallOverflowMenu", false)
 local bool2 = game:DefineFastFlag("MomentsReportButtonAnalytics", false)
@@ -93,6 +94,16 @@ return function(tbl2)
 
     local var3 = useFeed()
     local var4 = if FFlagMomentsPersonalizedRecommendationsEntryPoint then SignalsReact.useSignalState(GetMomentsCapabilities(false).getCanShowPersonalizedRecommendationsEntryPoint) else false
+    local bool3 = FFlagMomentsRenderAvatarPostsInFeed
+
+    if bool3 then
+        if tbl2.moment.postAsset == nil then
+            bool3 = false
+        else
+            bool3 = tbl2.moment.postAsset.isAvatar == true
+        end
+    end
+
     local var5 = FFlagMomentsServeEDPVideos and tbl2.moment.entityType == "edpVideo"
 
     local openMomentsFeedReport = useMomentsHost().openMomentsFeedReport
@@ -193,14 +204,14 @@ return function(tbl2)
         var6.disable()
     end, { var6.disable, momentsPreferencesStore.toggleFeedDebugMode })
 
-    local onSubmitReport = React.useCallback(function(str1: string?, bool3: boolean?, bool4: boolean?)
+    local onSubmitReport = React.useCallback(function(str1: string?, bool4: boolean?, bool5: boolean?)
         if not tbl2.moment then
             return nil
         end
 
         local success, result, result2
 
-        if bool4 then
+        if bool5 then
             success = true
             result = true
             result2 = nil
@@ -236,7 +247,7 @@ return function(tbl2)
             fireAnalyticsEvent(EventNames.FeedAbuseReported, feedActionFields)
         end
 
-        if not bool3 then
+        if not bool4 then
             moderatedItemsStore.markReported(tbl2.moment.momentId)
             var3.removeCurrentItem()
 
@@ -402,25 +413,27 @@ return function(tbl2)
 
     local useMemo = React.useMemo
     local function func2()
-        local items = {
-            {
-                id = "details",
-                icon = if var20 then "icons/actions/viewOn" else "icons/actions/viewOff",
-                text = if var20 then var2.showDetails else var2.hideDetails,
-                onActivated = var7
-            },
-            {
+        local items = {{
+            id = "details",
+            icon = if var20 then "icons/actions/viewOn" else "icons/actions/viewOff",
+            text = if var20 then var2.showDetails else var2.hideDetails,
+            onActivated = var7
+        }}
+
+        if not bool3 then
+            table.insert(items, {
                 id = "minimize",
                 icon = if var21 then "icons/actions/previewExpand" else "icons/actions/previewShrink",
                 text = if var21 then var2.expand else var2.minimize,
                 onActivated = var16
-            }
-        }
-        local bool3 = not (tbl2.moment.recommendationMetadata == nil or tbl2.moment.recommendationMetadata.feedItemId == nil)
+            })
+        end
+
+        local bool4 = not (tbl2.moment.recommendationMetadata == nil or tbl2.moment.recommendationMetadata.feedItemId == nil)
             and tbl2.moment.recommendationMetadata.feedItemId ~= ""
 
         if FFlagMomentsServeEDPVideos and var5
-            or tbl2.moment.creatorId ~= (if LocalPlayer then LocalPlayer.UserId else nil) and bool3
+            or tbl2.moment.creatorId ~= (if LocalPlayer then LocalPlayer.UserId else nil) and bool4
         then
             table.insert(
                 items,
@@ -431,7 +444,7 @@ return function(tbl2)
                     onActivated = var22
                 }
             )
-        elseif bool3 and (not FFlagMomentsOptimisticProfilePending or tbl2.moment.status ~= "Pending") then
+        elseif bool4 and (not FFlagMomentsOptimisticProfilePending or tbl2.moment.status ~= "Pending") then
             table.insert(items, { id = "delete", icon = "icons/actions/delete", text = var2.delete, onActivated = var24 })
         end
 
@@ -482,6 +495,7 @@ return function(tbl2)
         moment2,
         var20,
         var21,
+        bool3,
         var2,
         var18,
         var7,

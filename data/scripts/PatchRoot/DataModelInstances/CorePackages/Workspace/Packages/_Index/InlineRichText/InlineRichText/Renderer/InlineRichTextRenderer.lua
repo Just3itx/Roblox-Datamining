@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T02:11:04Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:41:25Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InlineRichText = script:FindFirstAncestor("InlineRichText")

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T03:51:14Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:42:09Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local LocalizationService = game:GetService("LocalizationService")
@@ -29,8 +29,6 @@ local useCommentBodyToggle = require(script.Parent.useCommentBodyToggle)
 local useCommentBodyTranslationFade = require(script.Parent.useCommentBodyTranslationFade)
 local useCommentTimestamp = require(script.Parent.useCommentTimestamp)
 local _CommentRowTypes = require(script.Parent.Parent.CommentRowTypes)
-
-local FFlagMomentsEngagementMetricsFeature = MomentsCommon.Flags.FFlagMomentsEngagementMetricsFeature
 local GetMomentsCapabilities = MomentsCommon.Stores.GetMomentsCapabilities
 
 local FeedbackManagerInjectionContext = UIBlox.Core.Control.FeedbackManagerInjectionContext
@@ -134,7 +132,8 @@ local function useCommentRowViewModel(tbl2)
         or bool3
     local var18 = countForEmote(reactions2, thumbsUpEmoteId)
     local reactionCountLabel = Localization.abbreviateCount(var18, LocalizationService.RobloxLocaleId) or tostring(var18)
-    local isReactionCountHidden = if FFlagMomentsEngagementMetricsFeature then not SignalsReact.useSignalState(GetMomentsCapabilities(false).getIsEngagementMetricsEnabled) else nil
+
+    local isReactionCountHidden = not SignalsReact.useSignalState(GetMomentsCapabilities(false).getIsEngagementMetricsEnabled)
     local bool6 = showReactionControl and not (isReactionDisabled or isReactionSelected)
 
     local onReactionActivated = React.useCallback(function()

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T02:40:42Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:41:30Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Leaderboards = script:FindFirstAncestor("Leaderboards")
@@ -14,6 +14,8 @@ local SduiPageEntryPoint = SduiSharedUtilities.SduiPageEntryPoint
 local usePageScopeRef = SduiSharedUtilities.usePageScopeRef
 local CompositionTags = require(LeaderboardsParent.AppComposition).CompositionTags
 
+local FFlagSplitPaneLeaderboardSeeAllSupportRegion = require(LeaderboardsParent.SharedFlags).FFlagSplitPaneLeaderboardSeeAllSupportRegion
+local PaneHostContext = if FFlagSplitPaneLeaderboardSeeAllSupportRegion then require(LeaderboardsParent.SplitPane).PaneHostContext else nil
 local fetchExperienceLeaderboardSeeAllPageIfNeeded = require(Leaderboards.ExperienceLeaderboardSeeAllPage.fetchExperienceLeaderboardSeeAllPageIfNeeded)
 
 local getExperienceLeaderboardSeeAllPageKey = require(Leaderboards.ExperienceLeaderboardSeeAllPage.getExperienceLeaderboardSeeAllPageKey)
@@ -28,6 +30,7 @@ return React.memo(function(tbl1) -- name: ExperienceLeaderboardSeeAllPage
     local configKey = getExperienceLeaderboardSeeAllPageKey(fromPropsOrNavigationParams)
     usePageScopeRef(configKey)
     local var1 = useLocalization({ pageTitle = "Feature.Leaderboards.Heading.Leaderboard" })
+    local var2 = if FFlagSplitPaneLeaderboardSeeAllSupportRegion then React.useContext(PaneHostContext) else nil
 
     local pageTimer = React.useMemo(function()
         return getFromPropsOrNavigationParams(tbl1, "pageTimer") or SduiLoadTimer.createLoadTimer("ExperienceLeaderboardSeeAll")
@@ -56,6 +59,7 @@ return React.memo(function(tbl1) -- name: ExperienceLeaderboardSeeAllPage
         configKey = configKey,
         pageTimer = pageTimer,
         includeNavigationHeaderBar = true,
+        navButtonType = if FFlagSplitPaneLeaderboardSeeAllSupportRegion and var2 ~= nil then if var2.isHostCloseVisible then "none" else nil else nil,
         pageTitle = var1.pageTitle,
         refresh = refresh,
         layoutTag = CompositionTags.Layout.Detail,
