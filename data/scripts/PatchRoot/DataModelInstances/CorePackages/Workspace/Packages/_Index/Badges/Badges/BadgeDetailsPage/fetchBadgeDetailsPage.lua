@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T05:31:00Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:51:55Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Players = game:GetService("Players")
@@ -8,10 +8,7 @@ local AppPage = require(BadgesParent.RobloxAppEnums).AppPage
 local SduiSharedUtilities = require(BadgesParent.SduiSharedUtilities)
 local SduiResponseType = SduiSharedUtilities.SduiResponseType
 local getSduiApiStore = SduiSharedUtilities.getSduiApiStore
-local getBadgeDetailsUrl = require(Badges.BadgesSeeAllPage.getBadgeDetailsUrl)
 local getBadgeDetailsPageKey = require(script.Parent.getBadgeDetailsPageKey)
-
-local FFlagSduiExtendedCapabilitiesDiscovery = require(BadgesParent.SharedFlags).FFlagSduiExtendedCapabilitiesDiscovery
 
 local function getLocalPlayerUserId() -- Luacid: Inlined by compiler; 1 call site recovered
     local localPlayer = Players.LocalPlayer
@@ -27,23 +24,6 @@ end
 
 local function fetchBadgeDetailsPage(str1: string, loadTimer)
     local localPlayerUserId = getLocalPlayerUserId()
-
-    if not FFlagSduiExtendedCapabilitiesDiscovery then
-        local url = getBadgeDetailsUrl(str1, localPlayerUserId)
-
-        local badgeDetailsPage = require(BadgesParent.ServiceContractsProto).apppageplatform.badges.badge_details_page
-
-        getSduiApiStore().fetchIfNeeded({
-            responseType = SduiResponseType.Protobuf,
-            url = url,
-            surfaceKey = AppPage.BadgeDetails,
-            configKey = getBadgeDetailsPageKey(str1),
-            loadTimer = loadTimer,
-            apiProto = badgeDetailsPage.BadgeDetailsPageV2Response
-        })
-        return
-    end
-
     local serviceContractsProto = require(BadgesParent.ServiceContractsProto)
     local badgeDetailsPage = serviceContractsProto.apppageplatform.badges.badge_details_page
     local getBadgeDetailsPostUrl = require(Badges.BadgesSeeAllPage.getBadgeDetailsPostUrl)
@@ -57,6 +37,7 @@ local function fetchBadgeDetailsPage(str1: string, loadTimer)
         page_entry_format = pageEntryFormat.toNumber("PAGE_ENTRY_FORMAT_UNIVERSAL"),
         client_capabilities = sduiCapabilities.buildClientCapabilities()
     })
+
     getSduiApiStore().fetchIfNeeded({
         responseType = SduiResponseType.Protobuf,
         url = url,

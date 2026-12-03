@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T05:31:05Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:51:56Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Badges = script:FindFirstAncestor("Badges")
@@ -7,36 +7,9 @@ local AppPage = require(BadgesParent.RobloxAppEnums).AppPage
 local SduiSharedUtilities = require(BadgesParent.SduiSharedUtilities)
 local SduiResponseType = SduiSharedUtilities.SduiResponseType
 local getSduiApiStore = SduiSharedUtilities.getSduiApiStore
-local getBadgesSeeAllUrl = require(Badges.BadgesSeeAllPage.getBadgesSeeAllUrl)
 local getBadgesSeeAllPageKey = require(Badges.BadgesSeeAllPage.getBadgesSeeAllPageKey)
-local FFlagSduiExtendedCapabilitiesDiscovery = require(BadgesParent.SharedFlags).FFlagSduiExtendedCapabilitiesDiscovery
 
 local function fetchBadgesSeeAllPageIfNeeded(str1: string, loadTimer, bool1: boolean?)
-    if not FFlagSduiExtendedCapabilitiesDiscovery then
-        local url = getBadgesSeeAllUrl(str1)
-        local configKey = getBadgesSeeAllPageKey(str1)
-
-        local badgesSeeAll = require(BadgesParent.ServiceContractsProto).apppageplatform.badges.badges_see_all
-
-        getSduiApiStore().fetchIfNeeded({
-            responseType = SduiResponseType.Protobuf,
-            url = url,
-            surfaceKey = AppPage.BadgesSeeAll,
-            configKey = configKey,
-            loadTimer = loadTimer,
-            apiProto = badgesSeeAll.BadgesSeeAllV2Response,
-            buildNextPageUrl = function(arg1)
-                local nextCursor = arg1 and arg1.pagination and arg1.pagination.next_cursor
-                if nextCursor and nextCursor ~= "" then
-                    return getBadgesSeeAllUrl(str1, nextCursor)
-                end
-                return nil
-            end
-        }, bool1)
-
-        return url
-    end
-
     local configKey = getBadgesSeeAllPageKey(str1)
 
     local serviceContractsProto = require(BadgesParent.ServiceContractsProto)

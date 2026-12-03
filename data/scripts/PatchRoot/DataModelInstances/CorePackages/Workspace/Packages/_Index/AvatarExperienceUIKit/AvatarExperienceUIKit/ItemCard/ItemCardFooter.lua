@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T05:10:42Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:51:42Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceUIKitParent = script:FindFirstAncestor("AvatarExperienceUIKit").Parent
@@ -10,6 +10,8 @@ local ItemCardCreatorName = require(script.Parent.ItemCardCreatorName)
 local ItemCardTitle = require(script.Parent.ItemCardTitle)
 
 local FFlagAXAddTextXAlignmentProp = require(AvatarExperienceUIKitParent.AvatarExperienceFlags).FFlagAXAddTextXAlignmentProp
+local FFlagAXItemCardComponentsMemo = require(AvatarExperienceUIKitParent.AvatarExperienceFlags).FFlagAXItemCardComponentsMemo
+local FFlagAXItemCardTitleMaxLines = require(AvatarExperienceUIKitParent.AvatarExperienceFlags).FFlagAXItemCardTitleMaxLines
 
 local function ItemCardFooter(tbl1)
     local var1 = useTokens()
@@ -56,6 +58,7 @@ local function ItemCardFooter(tbl1)
             ItemCardFooterInfoTitle = if tbl1.title then React.createElement(ItemCardTitle, {
                 title = tbl1.title,
                 titleTextSize = tbl1.titleTextSize,
+                maxLines = if FFlagAXItemCardTitleMaxLines then tbl1.titleMaxLines else nil,
                 LayoutOrder = 1,
                 TextXAlignment = if FFlagAXAddTextXAlignmentProp then tbl1.TextXAlignment else nil
             }) else nil,
@@ -77,7 +80,7 @@ local function ItemCardFooter(tbl1)
     return createElement(str1, tbl2, tbl3)
 end
 
-if require(AvatarExperienceUIKitParent.AvatarExperienceFlags).FFlagAXItemCardComponentsMemo then
+if FFlagAXItemCardComponentsMemo then
     return (React.memo(ItemCardFooter))
 end
 

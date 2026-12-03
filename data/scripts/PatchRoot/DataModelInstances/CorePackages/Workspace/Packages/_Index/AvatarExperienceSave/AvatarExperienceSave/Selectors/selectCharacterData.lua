@@ -1,10 +1,12 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T04:30:45Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:51:26Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceSave = script:FindFirstAncestor("AvatarExperienceSave")
 local AvatarExperienceSaveParent = AvatarExperienceSave.Parent
 
 local _AvatarSaveContext = require(AvatarExperienceSave.Context.AvatarSaveContext)
+local AvatarExperienceCommon = require(AvatarExperienceSaveParent.AvatarExperienceCommon)
+local FFlagSplitPaneAvatarInitialSnapshot = require(AvatarExperienceSaveParent.SharedFlags).FFlagSplitPaneAvatarInitialSnapshot
 local FFlagAXBackgroundsPersistence = require(AvatarExperienceSaveParent.AvatarExperienceFlags).FFlagAXBackgroundsPersistence
 
 local function selectCharacterData(arg1)
@@ -22,7 +24,8 @@ local function selectCharacterData(arg1)
             EquippedAssets = arg1.AvatarExperience.AvatarEditor.Character.EquippedAssets,
             EquippedEmotes = arg1.AvatarExperience.AvatarEditor.EquippedEmotes,
             BackgroundAssetId = if FFlagAXBackgroundsPersistence then arg1.AvatarExperience.AvatarScene.ProfileConfiguration.BackgroundAssetId else nil
-        }
+        },
+        lastEquippedOutfitId = if FFlagSplitPaneAvatarInitialSnapshot then AvatarExperienceCommon.Stores.getEquippedAvatarOutfitIdStore(false).getLastEquippedAvatarOutfitId(false) else nil
     }
 end
 

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T05:11:18Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:51:50Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local UserGameSettings = UserSettings():GetService("UserGameSettings")
@@ -22,7 +22,6 @@ local VirtualizedList = require(AvatarExperienceUIKitParent.VirtualizedList)
 local FlatList = VirtualizedList.FlatList
 local ScrollView = VirtualizedList.ScrollView
 local isFeedContentScrollable = require(script.Parent.isFeedContentScrollable)
-local FFlagVirtualizedFeedFooterWrapperProp = require(AvatarExperienceUIKitParent.SharedFlags).FFlagVirtualizedFeedFooterWrapperProp
 local FFlagAXScrollTelemetryIntegration2 = require(AvatarExperienceUIKitParent.SharedFlags).FFlagAXScrollTelemetryIntegration2
 local useFlatListScrollPerformanceTracker = require(script.Parent.useFlatListScrollPerformanceTracker)
 
@@ -91,7 +90,7 @@ end
 return React.forwardRef(function(tbl4, ref) -- name: VirtualizedFeed
     local horizontalPadding = tbl4.horizontalPadding or 0
     local verticalPadding = FFlagAXVirtualizedFeedVerticalPadding and tbl4.verticalPadding or 0
-    local shouldWrap = not FFlagVirtualizedFeedFooterWrapperProp or tbl4.shouldWrapFooter ~= false
+    local shouldWrap = tbl4.shouldWrapFooter ~= false
     local var1 = React.useRef(nil)
 
     local var2 = React.useCallback(function(current)
@@ -187,14 +186,14 @@ return React.forwardRef(function(tbl4, ref) -- name: VirtualizedFeed
         end, { nativeScrollingFrameRef })
     end
 
-    local var12 = nil
+    local footerComponent = nil
     if FFlagAXSduiFeedBackToTopAndNavClearance then
         if not FFlagAXFixVirtualizedFeedUpdateDepth then
             var3 = isFeedContentScrollable(var5 or 0, var7 or 0, verticalPadding)
         end
 
-        local var13 = var3 and tbl4.isEndOfList == true
-        local footerContent = if tbl4.ListFooterComponent then tbl4.ListFooterComponent elseif var13 then React.createElement(VirtualizedFeedBackToTopButton, { text = tbl4.scrollToTopLabel, onActivated = onActivated }) elseif tbl4.isLoading then React.createElement(Loading, { size = IconSize.Medium }) else nil
+        local var12 = var3 and tbl4.isEndOfList == true
+        local footerContent = if tbl4.ListFooterComponent then tbl4.ListFooterComponent elseif var12 then React.createElement(VirtualizedFeedBackToTopButton, { text = tbl4.scrollToTopLabel, onActivated = onActivated }) elseif tbl4.isLoading then React.createElement(Loading, { size = IconSize.Medium }) else nil
         local endOfListBottomPadding = tbl4.endOfListBottomPadding or 0
         local padding = React.useMemo(function(): {bottom: UDim}?
             return if endOfListBottomPadding <= 0 then nil else {
@@ -204,44 +203,32 @@ return React.forwardRef(function(tbl4, ref) -- name: VirtualizedFeed
 
         if padding then
             local createElement = React.createElement
-            local var16 = View
+            local var15 = View
             local tbl5 = { tag = "size-full-0 auto-y", padding = padding }
             local tbl6 = { FooterContent = 0 }
-            local var17
+            local footerComponent2
 
             if footerContent then
-                if FFlagVirtualizedFeedFooterWrapperProp then
-                    local tbl7 = { footerContent = footerContent, shouldWrap = shouldWrap }
-                    var17 = createFooterComponent(tbl7)
-                else
-                    var17 = React.createElement(VirtualizedFeedFooterLayout, {}, footerContent)
-                end
+                local tbl7 = { footerContent = footerContent, shouldWrap = shouldWrap }
+                footerComponent2 = createFooterComponent(tbl7)
             else
-                var17 = nil
+                footerComponent2 = nil
             end
 
-            tbl6.FooterContent = var17
-            var12 = createElement(var16, tbl5, tbl6)
+            tbl6.FooterContent = footerComponent2
+            footerComponent = createElement(var15, tbl5, tbl6)
         elseif footerContent then
-            if FFlagVirtualizedFeedFooterWrapperProp then
-                local tbl5 = { footerContent = footerContent, shouldWrap = shouldWrap }
-                var12 = createFooterComponent(tbl5)
-            else
-                var12 = React.createElement(VirtualizedFeedFooterLayout, {}, footerContent)
-            end
+            local tbl5 = { footerContent = footerContent, shouldWrap = shouldWrap }
+            footerComponent = createFooterComponent(tbl5)
         end
     else
         local footerContent = if tbl4.ListFooterComponent then tbl4.ListFooterComponent elseif tbl4.isEndOfList and var3 then React.createElement(VirtualizedFeedBackToTopButton, { text = tbl4.scrollToTopLabel, onActivated = onActivated }) elseif tbl4.isLoading then React.createElement(Loading, { size = IconSize.Medium }) else nil
 
         if footerContent then
-            if FFlagVirtualizedFeedFooterWrapperProp then
-                local tbl5 = { footerContent = footerContent, shouldWrap = shouldWrap }
-                var12 = createFooterComponent(tbl5)
-            else
-                var12 = React.createElement(VirtualizedFeedFooterLayout, {}, footerContent)
-            end
+            local tbl5 = { footerContent = footerContent, shouldWrap = shouldWrap }
+            footerComponent = createFooterComponent(tbl5)
         else
-            var12 = nil
+            footerComponent = nil
         end
     end
 
@@ -251,7 +238,7 @@ return React.forwardRef(function(tbl4, ref) -- name: VirtualizedFeed
         end
     end, { tbl4.onScroll })
 
-    local var14 = React.useCallback(function(arg1)
+    local var13 = React.useCallback(function(arg1)
         if tbl4.onContainerWidthChanged then
             tbl4.onContainerWidthChanged(arg1.AbsoluteSize.X)
         end
@@ -272,7 +259,7 @@ return React.forwardRef(function(tbl4, ref) -- name: VirtualizedFeed
         Size = tbl4.Size or UDim2.new(1, 0, 1, 0),
         ClipsDescendants = tbl4.clipsDescendants == nil or tbl4.clipsDescendants,
         LayoutOrder = tbl4.LayoutOrder,
-        [React.Change.AbsoluteSize] = var14,
+        [React.Change.AbsoluteSize] = var13,
         ref = ref
     }
     local tbl6 = {
@@ -286,7 +273,7 @@ return React.forwardRef(function(tbl4, ref) -- name: VirtualizedFeed
     }
 
     local createElement2 = React.createElement
-    local var15 = FlatList
+    local var14 = FlatList
     local tbl7 = {
         data = tbl4.data,
         renderItem = tbl4.renderItem,
@@ -319,9 +306,9 @@ return React.forwardRef(function(tbl4, ref) -- name: VirtualizedFeed
     tbl7.onEndReached = tbl4.onEndReached
 
     tbl7.ListHeaderComponent = tbl4.ListHeaderComponent
-    tbl7.ListFooterComponent = var12
+    tbl7.ListFooterComponent = footerComponent
     tbl7.scrollEnabled = tbl4.scrollEnabled
     tbl7.renderScrollComponent = if FFlagAXSduiFeedSkipScrollWithoutContent and tbl4.skipScrollWithoutContent then renderScrollViewSkippingScrollsWithoutContent else nil
-    tbl6.FeedFlatList = createElement2(var15, tbl7)
+    tbl6.FeedFlatList = createElement2(var14, tbl7)
     return createElement(str2, tbl5, tbl6)
 end)

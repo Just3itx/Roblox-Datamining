@@ -1,8 +1,9 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T04:30:57Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:51:27Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceSave = script:FindFirstAncestor("AvatarExperienceSave")
 local AvatarExperienceSaveParent = AvatarExperienceSave.Parent
+local FFlagSplitPaneAvatarInitialSnapshot = require(AvatarExperienceSaveParent.SharedFlags).FFlagSplitPaneAvatarInitialSnapshot
 
 local tutils = require(AvatarExperienceSaveParent.tutils)
 local AvatarExperienceCommon = require(AvatarExperienceSaveParent.AvatarExperienceCommon)
@@ -18,6 +19,13 @@ local Constants = AvatarExperienceCommon.Constants
 local _AvatarExperienceRodux = require(AvatarExperienceSaveParent.AvatarExperienceRodux)
 
 local function shouldInsertNewHistoryEntry(arg1, arg2)
+    if FFlagSplitPaneAvatarInitialSnapshot
+        and arg1.lastEquippedOutfitId ~= nil
+        and arg2.lastEquippedOutfitId ~= nil
+        and arg1.lastEquippedOutfitId ~= arg2.lastEquippedOutfitId
+    then
+        return true
+    end
     local substateToTrackForChanges = getSubstateToTrackForChanges(arg1, true)
     local substateToTrackForChanges2 = getSubstateToTrackForChanges(arg2, true)
 

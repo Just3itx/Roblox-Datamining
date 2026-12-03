@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T04:30:31Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:51:24Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceSave = script:FindFirstAncestor("AvatarExperienceSave")
@@ -23,10 +23,12 @@ local LuauPolyfill = require(AvatarExperienceSaveParent.LuauPolyfill)
 local setTimeout = LuauPolyfill.setTimeout
 local clearTimeout = LuauPolyfill.clearTimeout
 
+local useHydrateEquippedAvatarOutfitId = AvatarExperienceCommon.Hooks.useHydrateEquippedAvatarOutfitId
 local useSelectorSignal = AvatarExperienceCommon.Hooks.useSelectorSignal
 local useSignal = AvatarExperienceCommon.Hooks.useSignal
 local useComputedSignal = AvatarExperienceCommon.Hooks.useComputedSignal
 local useDispatch = require(AvatarExperienceSaveParent.RoactUtils).Hooks.RoactRodux.useDispatch
+local useStore = require(AvatarExperienceSaveParent.RoactUtils).Hooks.RoactRodux.useStore
 local useNavigation = Navigation.useNavigation
 
 local _AvatarSaveContext = require(script.Parent.AvatarSaveContext)
@@ -55,7 +57,9 @@ local checkCharacterDataHasTryOnItems = require(AvatarExperienceSave.Utils.check
 local selectCharacterData = require(AvatarExperienceSave.Selectors.selectCharacterData)
 local selectHasAvatarData = require(AvatarExperienceSave.Selectors.selectHasAvatarData)
 local NavigateToRoute = NavigationRodux.Thunks.NavigateToRoute
-local FFlagSignalsNavP3Dispatch = require(AvatarExperienceSaveParent.SharedFlags).FFlagSignalsNavP3Dispatch
+local SharedFlags = require(AvatarExperienceSaveParent.SharedFlags)
+local FFlagSplitPaneAvatarInitialSnapshot = SharedFlags.FFlagSplitPaneAvatarInitialSnapshot
+local FFlagSignalsNavP3Dispatch = SharedFlags.FFlagSignalsNavP3Dispatch
 local NavigationCommands = if FFlagSignalsNavP3Dispatch then require(AvatarExperienceSaveParent.RobloxAppNavigation).NavigationCommands else nil
 local buildHumanoidDescription = AvatarExperienceCommon.Utils.buildHumanoidDescription
 local getGearAssetIdFromEquippedAssets = AvatarExperienceCommon.Utils.getGearAssetIdFromEquippedAssets
@@ -107,6 +111,9 @@ local function buildHumanoidDescriptionForCharacterData(arg1) -- Luacid: Inlined
 end
 
 local function useAvatarSaveContextProviderValue()
+    if FFlagSplitPaneAvatarInitialSnapshot then
+        useHydrateEquippedAvatarOutfitId()
+    end
     local var1 = useDispatch()
     local var2 = useNavigation()
 
@@ -127,21 +134,94 @@ local function useAvatarSaveContextProviderValue()
         var17, var18 = useSignal(nil)
     end
 
+    local var19 = nil
+    local var20 = nil
+    local equippedAvatarOutfitIdStore
+
+    if FFlagSplitPaneAvatarInitialSnapshot then
+        local var21 = useStore()
+        local appearanceSnapshotStore = AvatarExperienceCommon.Stores.getAppearanceSnapshotStore(false)
+        equippedAvatarOutfitIdStore = AvatarExperienceCommon.Stores.getEquippedAvatarOutfitIdStore(false)
+        local getLastEquippedAvatarOutfitId = equippedAvatarOutfitIdStore.getLastEquippedAvatarOutfitId
+
+        React.useEffect(function()
+            return Signals.createEffect(function(arg1)
+                local lastEquippedOutfitId = getLastEquippedAvatarOutfitId(arg1)
+                local var22 = getHistorySignal(false)
+                local var23 = getCurrentHistoryIndexSignal(false)
+                local var24 = var22[var23]
+                if lastEquippedOutfitId == nil or not var24 or var24.lastEquippedOutfitId ~= nil then
+                    return
+                end
+                local var25 = selectCharacterData(var21:getState())
+                if not tutils.deepEqual(var24.equipped, var25.equipped) then
+                    return
+                end
+
+                local var26 = table.clone(var22)
+                local var27 = table.clone(var24)
+                var27.lastEquippedOutfitId = lastEquippedOutfitId
+                var26[var23] = var27
+                var6(var26)
+            end)
+        end, {
+            getLastEquippedAvatarOutfitId,
+            getHistorySignal,
+            getCurrentHistoryIndexSignal,
+            var21,
+            var6
+        })
+
+        var19 = React.useCallback(function(): boolean
+            local lastEquippedOutfitId = getLastEquippedAvatarOutfitId(false)
+            local state = var21:getState()
+            if lastEquippedOutfitId == nil or not state.AvatarExperience.AvatarEditor.HasAvatarData then
+                return false
+            end
+            local var22 = selectCharacterData(state)
+            appearanceSnapshotStore.captureSnapshot({
+                equipped = var22.equipped,
+                tryOn = {
+                    TryOn = {},
+                    OutfitTryOn = {
+                        TryOnItems = {}
+                    },
+                    LastSavedTriedOnOutfit = {}
+                },
+                lastEquippedOutfitId = lastEquippedOutfitId
+            })
+            return true
+        end, { getLastEquippedAvatarOutfitId, var21, appearanceSnapshotStore })
+
+        var20 = React.useCallback(function(): boolean
+            local snapshot = appearanceSnapshotStore.getSnapshot(false)
+            if snapshot == nil then
+                return false
+            end
+            local var22 = tutils.deepCopy(snapshot)
+            equippedAvatarOutfitIdStore.setLastEquippedAvatarOutfitId(var22.lastEquippedOutfitId)
+            var21:dispatch(CharacterHistoryStateChangeButtonActivated(var22))
+            return true
+        end, { appearanceSnapshotStore, equippedAvatarOutfitIdStore, var21 })
+    else
+        equippedAvatarOutfitIdStore = nil
+    end
+
     React.useEffect(function()
         return Signals.createEffect(function(arg1)
-            local var19 = var4(arg1)
-            local var20 = var3(arg1)
-            local var21 = getHistorySignal(false)
+            local var21 = var4(arg1)
+            local var22 = var3(arg1)
+            local var23 = getHistorySignal(false)
 
-            local var22 = var20.equipped.BodyPartRangeIds and tutils.fieldCount(var20.equipped.BodyPartRangeIds) > 0
-            if not var19 or not var22 or #var21 ~= 0 then
+            local var24 = var22.equipped.BodyPartRangeIds and tutils.fieldCount(var22.equipped.BodyPartRangeIds) > 0
+            if not var21 or not var24 or #var23 ~= 0 then
                 return
             end
 
-            var6({ var20 })
+            var6({ var22 })
             var8(1)
 
-            var10(var20)
+            var10(var22)
             var12(nil)
             var14(0)
         end)
@@ -149,59 +229,67 @@ local function useAvatarSaveContextProviderValue()
 
     React.useEffect(function()
         return Signals.createEffect(function(arg1)
-            local var19 = var3(arg1)
-            local var20 = getHistorySignal(false)
-            local var21 = getCurrentHistoryIndexSignal(false)
-            local var22 = var20[var21] or var19
-            if not (shouldInsertNewHistoryEntry(var22, var19) and #var20 > 0) then
-                if shouldReplaceLastHistoryEntry(var22, var19) and #var20 > 0 then
-                    local var23 = Dash.slice(var20)
-                    var23[var21] = var19
-                    var6(var23)
-                    var8(var21)
+            local var21 = var3(arg1)
+            local var22 = getHistorySignal(false)
+            local var23 = getCurrentHistoryIndexSignal(false)
+            local var24 = var22[var23] or var21
+            if not (shouldInsertNewHistoryEntry(var24, var21) and #var22 > 0) then
+                if shouldReplaceLastHistoryEntry(var24, var21) and #var22 > 0 then
+                    local var25 = Dash.slice(var22)
+                    var25[var23] = var21
+                    var6(var25)
+                    var8(var23)
                 end
                 return
             end
 
-            local var23 = Dash.slice(var20, 1, var21)
-            table.insert(var23, var19)
-            local var24 = var21 + 1
+            local var25 = Dash.slice(var22, 1, var23)
+            table.insert(var25, var21)
+            local var26 = var23 + 1
 
-            if #var23 > num2 then
-                table.remove(var23, 1)
-                var24 -= 1
+            if #var25 > num2 then
+                table.remove(var25, 1)
+                var26 -= 1
             end
-            var6(var23)
-            var8(var24)
+            var6(var25)
+            var8(var26)
         end)
     end, {})
 
-    local updateHistoryIndexAndGetCharacterData = React.useCallback(function(num3: number)
-        local var19 = getHistorySignal(false)
+    local useCallback = React.useCallback
+    local function func1(num3: number)
+        local var21 = getHistorySignal(false)
 
-        if num3 < 1 or #var19 < num3 then
+        if num3 < 1 or #var21 < num3 then
             return nil
+        end
+        if FFlagSplitPaneAvatarInitialSnapshot then
+            local lastEquippedOutfitId = var21[num3].lastEquippedOutfitId
+            equippedAvatarOutfitIdStore.setLastEquippedAvatarOutfitId(lastEquippedOutfitId or "")
         end
         var8(num3)
-        return var19[num3]
-    end, { getHistorySignal, var8 })
+        return var21[num3]
+    end
 
-    local var20 = React.useCallback(function(tbl6)
-        local var20 = getHistorySignal(false)
-        local var21 = getCurrentHistoryIndexSignal(false)
-        local var22 = var20[var21]
-        if not var22 then
+    local var21 = if FFlagSplitPaneAvatarInitialSnapshot then equippedAvatarOutfitIdStore else nil
+    local updateHistoryIndexAndGetCharacterData = useCallback(func1, { getHistorySignal, var8, var21 })
+
+    local var23 = React.useCallback(function(tbl6)
+        local var23 = getHistorySignal(false)
+        local var24 = getCurrentHistoryIndexSignal(false)
+        local var25 = var23[var24]
+        if not var25 then
             return nil
         end
 
-        local var23, var24 = removeInvalidAssetsFromCharacterData(var22, tbl6)
-        if not var24 then
+        local var26, var27 = removeInvalidAssetsFromCharacterData(var25, tbl6)
+        if not var27 then
             return nil
         end
 
-        var20[var21] = var23
-        var6(var20)
-        return var23
+        var23[var24] = var26
+        var6(var23)
+        return var26
     end, { getHistorySignal, var6, var8 })
 
     local timeoutStatusStore = AvatarExperienceCommon.Stores.getTimeoutStatusStore()
@@ -211,34 +299,34 @@ local function useAvatarSaveContextProviderValue()
             return SaveStatusEnum.TimedOut
         end
 
-        local var21 = getHistorySignal(arg1)
-        local var22 = getCurrentHistoryIndexSignal(arg1)
-        local var23 = getLastSuccessfullySavedStateSignal(arg1)
-        local var24 = var11(arg1)
-        local var25 = var21[var22]
+        local var24 = getHistorySignal(arg1)
+        local var25 = getCurrentHistoryIndexSignal(arg1)
+        local var26 = getLastSuccessfullySavedStateSignal(arg1)
+        local var27 = var11(arg1)
+        local var28 = var24[var25]
 
-        if not (var25 and var23) then
+        if not (var28 and var26) then
             return SaveStatusEnum.NoData
         end
 
-        if var24 then
+        if var27 then
             return SaveStatusEnum.Saving
         end
 
-        if var23 and not checkHasChangesToSave(var25, var23) then
+        if var26 and not checkHasChangesToSave(var28, var26) then
             return SaveStatusEnum.AlreadySaved
         end
 
-        if checkCharacterDataHasTryOnItems(var25) then
+        if checkCharacterDataHasTryOnItems(var28) then
             return SaveStatusEnum.HasTryOns
         end
 
         return SaveStatusEnum.Eligible
     end)
 
-    local var22 = React.useCallback(function(arg1, arg2, arg3, _, arg4)
+    local var25 = React.useCallback(function(arg1, arg2, arg3, _, arg4)
         local success = SaveStatusEnum.Success
-        local var22
+        local var25
 
         if arg4.Assets then
             local invalidAssetIdsToAssetTypeIdMap = getInvalidAssetIdsToAssetTypeIdMap(
@@ -246,17 +334,17 @@ local function useAvatarSaveContextProviderValue()
                 getAssetIdToAssetTypeIdFromHumanoidDescription(arg2)
             )
 
-            var22 = var20(invalidAssetIdsToAssetTypeIdMap)
+            var25 = var23(invalidAssetIdsToAssetTypeIdMap)
 
             arg3 = removeInvalidAssetsFromCharacterData(arg3, invalidAssetIdsToAssetTypeIdMap)
         else
-            var22 = nil
+            var25 = nil
         end
 
         var10(arg3)
         var12(nil)
 
-        if var22 ~= nil then
+        if var25 ~= nil then
             success = SaveStatusEnum.SuccessWithInvalidAssets
         end
 
@@ -266,8 +354,8 @@ local function useAvatarSaveContextProviderValue()
             var1(SetCurrentToastMessage(tbl2))
         end
 
-        if var22 then
-            var1(CharacterHistoryStateChangeButtonActivated(var22))
+        if var25 then
+            var1(CharacterHistoryStateChangeButtonActivated(var25))
         end
 
         return success
@@ -276,10 +364,10 @@ local function useAvatarSaveContextProviderValue()
         getCurrentHistoryIndexSignal,
         var10,
         var12,
-        var20
+        var23
     })
 
-    local var23 = React.useCallback(function(throttled)
+    local var26 = React.useCallback(function(throttled)
         var12(nil)
         if throttled == SaveStatusEnum.Throttled then
             var1(SetCurrentToastMessage(tbl1))
@@ -295,34 +383,34 @@ local function useAvatarSaveContextProviderValue()
                     AvatarExperienceCommon.Utils.showAvatarChangeFeatureRestriction()
                     return
                 end
-                var23(SaveStatusEnum.TimedOut)
+                var26(SaveStatusEnum.TimedOut)
                 return
             end
 
-            local var24 = getHistorySignal(false)
-            local var25 = getCurrentHistoryIndexSignal(false)
-            local var26 = getLastSuccessfullySavedStateSignal(false)
-            local var27 = var24[var25]
+            local var27 = getHistorySignal(false)
+            local var28 = getCurrentHistoryIndexSignal(false)
+            local var29 = getLastSuccessfullySavedStateSignal(false)
+            local var30 = var27[var28]
 
-            if not var27 or not var26 then
+            if not var30 or not var29 then
                 return
             end
 
-            local var28 = var13(false)
-            if var28 > 0 and os.time() - var28 < num1 then
-                var23(SaveStatusEnum.Throttled)
+            local var31 = var13(false)
+            if var31 > 0 and os.time() - var31 < num1 then
+                var26(SaveStatusEnum.Throttled)
                 return
             end
 
-            var12(var27)
+            var12(var30)
             var14(os.time())
-            local humanoidDescriptionForCharacterData = buildHumanoidDescriptionForCharacterData(var27)
+            local humanoidDescriptionForCharacterData = buildHumanoidDescriptionForCharacterData(var30)
 
-            local var29 = Enum.HumanoidRigType[var27.equipped.AvatarType]
-            local saveDict = getSaveDict(var27, var26)
-            local backgroundAssetId = if FFlagAXBackgroundsPersistence then var27.equipped.BackgroundAssetId else nil
+            local var32 = Enum.HumanoidRigType[var30.equipped.AvatarType]
+            local saveDict = getSaveDict(var30, var29)
+            local backgroundAssetId = if FFlagAXBackgroundsPersistence then var30.equipped.BackgroundAssetId else nil
             local bool1 = saveDict.Background == true and backgroundAssetId ~= nil
-            local var30 = AvatarExperienceFlags.FFlagAXProfileConfigurationMultiFieldApply and {
+            local var33 = AvatarExperienceFlags.FFlagAXProfileConfigurationMultiFieldApply and {
                 BackgroundAssetId = backgroundAssetId
             }
                 or backgroundAssetId
@@ -339,50 +427,50 @@ local function useAvatarSaveContextProviderValue()
             end
 
             if bool1 and not bool2 then
-                saveProfileConfiguration(var30):andThen(function()
+                saveProfileConfiguration(var33):andThen(function()
                     var16(false)
-                    var22(humanoidDescriptionForCharacterData, humanoidDescriptionForCharacterData, var27, var26, saveDict)
+                    var25(humanoidDescriptionForCharacterData, humanoidDescriptionForCharacterData, var30, var29, saveDict)
 
                     callback()
                 end):catch(function()
                     var16(false)
-                    var23(SaveStatusEnum.Failure)
+                    var26(SaveStatusEnum.Failure)
                     callback2()
                 end)
                 return
             end
 
-            local var31 = if bool1 then saveProfileConfiguration(var30) else nil
-            local gearAssetIdFromEquippedAssets = getGearAssetIdFromEquippedAssets(var27.equipped.EquippedAssets)
-            saveAvatar(humanoidDescriptionForCharacterData, var29, saveDict, gearAssetIdFromEquippedAssets):andThen(function(arg1)
+            local var34 = if bool1 then saveProfileConfiguration(var33) else nil
+            local gearAssetIdFromEquippedAssets = getGearAssetIdFromEquippedAssets(var30.equipped.EquippedAssets)
+            saveAvatar(humanoidDescriptionForCharacterData, var32, saveDict, gearAssetIdFromEquippedAssets):andThen(function(arg1)
                 var16(false)
 
                 local function finishSuccess(arg2) -- Luacid: Inlined by compiler; 3 call sites recovered
-                    var22(humanoidDescriptionForCharacterData, arg1.humanoidDescriptionWithValidAssets, arg2, var26, saveDict)
+                    var25(humanoidDescriptionForCharacterData, arg1.humanoidDescriptionWithValidAssets, arg2, var29, saveDict)
 
                     callback()
                 end
 
-                if not var31 then
-                    finishSuccess(var27)
+                if not var34 then
+                    finishSuccess(var30)
 
                     return
                 end
 
-                var31:andThen(function()
-                    finishSuccess(var27)
+                var34:andThen(function()
+                    finishSuccess(var30)
                 end, function()
                     local join = Cryo.Dictionary.join
-                    local var32 = var27
+                    local var35 = var30
                     local tbl6 = {
                         equipped = Cryo.Dictionary.join(
-                            var27.equipped,
+                            var30.equipped,
                             {
-                                BackgroundAssetId = if var26.equipped.BackgroundAssetId ~= nil then var26.equipped.BackgroundAssetId else Cryo.None
+                                BackgroundAssetId = if var29.equipped.BackgroundAssetId ~= nil then var29.equipped.BackgroundAssetId else Cryo.None
                             }
                         )
                     }
-                    finishSuccess((join(var32, tbl6)))
+                    finishSuccess((join(var35, tbl6)))
                 end)
             end):catch(
                 function(_)
@@ -392,7 +480,7 @@ local function useAvatarSaveContextProviderValue()
                         timeoutStatusStore.fetchStatus()
                     end
 
-                    var23(SaveStatusEnum.Failure)
+                    var26(SaveStatusEnum.Failure)
                     callback2()
                 end
             )
@@ -404,13 +492,13 @@ local function useAvatarSaveContextProviderValue()
         var10,
         var12,
         var14,
-        var20,
         var23,
+        var26,
         var16
     })
 
     if FFlagAXEnableManualSavingBlockingPrompt then
-        local var25 = React.useCallback(function(name: string)
+        local var28 = React.useCallback(function(name: string)
             return function()
                 trySaveAvatar():finally(function()
                     if FFlagSignalsNavP3Dispatch then
@@ -422,12 +510,16 @@ local function useAvatarSaveContextProviderValue()
             end
         end, { trySaveAvatar, var1 })
 
-        local var26 = React.useCallback(function(name: string)
+        local useCallback2 = React.useCallback
+        local function func2(name: string)
             return function()
                 task.spawn(function()
-                    local var26 = getLastSuccessfullySavedStateSignal(false)
+                    local var29 = getLastSuccessfullySavedStateSignal(false)
+                    if FFlagSplitPaneAvatarInitialSnapshot and var29 ~= nil then
+                        equippedAvatarOutfitIdStore.setLastEquippedAvatarOutfitId(var29.lastEquippedOutfitId or "")
+                    end
 
-                    var1(CharacterHistoryStateChangeButtonActivated(var26))
+                    var1(CharacterHistoryStateChangeButtonActivated(var29))
 
                     task.wait()
                     if FFlagSignalsNavP3Dispatch then
@@ -437,9 +529,12 @@ local function useAvatarSaveContextProviderValue()
                     var1(NavigateToRoute({{ name = name, skipSaveBlockingPrompt = true }}))
                 end)
             end
-        end, { var1, getLastSuccessfullySavedStateSignal })
+        end
 
-        local var27 = React.useCallback(function(arg1, arg2)
+        local var29 = if FFlagSplitPaneAvatarInitialSnapshot then equippedAvatarOutfitIdStore else nil
+        local var30 = useCallback2(func2, { var1, getLastSuccessfullySavedStateSignal, var29 })
+
+        local var31 = React.useCallback(function(arg1, arg2)
             local routeName = (arg1 or {}).routeName
             local params = (arg1 or {}).params
 
@@ -469,67 +564,67 @@ local function useAvatarSaveContextProviderValue()
                 key = AvatarScreen.SaveAvatarOnLeaveAvatarExperiencePrompt,
                 routeName = AvatarScreen.SaveAvatarOnLeaveAvatarExperiencePrompt,
                 params = {
-                    saveAndContinue = var25(routeName),
-                    continueWithoutSave = var26(routeName)
+                    saveAndContinue = var28(routeName),
+                    continueWithoutSave = var30(routeName)
                 }
             }})
 
             return true, Cryo.Dictionary.join(arg2, { routes = routes, index = #routes })
-        end, { getSaveEligibilityStatusSignal, var25, var26 })
+        end, { getSaveEligibilityStatusSignal, var28, var30 })
 
         React.useEffect(function()
-            var2.dispatch(RegisterCustomGetStateForAction(CustomGetStateForAction.HandlerId.BlockAXExitOnUnsavedChanges, var27))
-        end, { var2, var27 })
+            var2.dispatch(RegisterCustomGetStateForAction(CustomGetStateForAction.HandlerId.BlockAXExitOnUnsavedChanges, var31))
+        end, { var2, var31 })
     end
 
-    local var25 = nil
-    local var26 = nil
+    local var28 = nil
+    local var29 = nil
     if FFlagAXMomentsLookTryOnDelayAutoSave then
-        local var27 = React.useRef(nil)
-        var25 = var27
+        local var30 = React.useRef(nil)
+        var28 = var30
 
-        local var28 = React.useCallback(function(num3: number?)
-            if var27.current ~= nil then
-                clearTimeout(var27.current)
-                var27.current = nil
+        local var31 = React.useCallback(function(num3: number?)
+            if var30.current ~= nil then
+                clearTimeout(var30.current)
+                var30.current = nil
             end
             if num3 == nil then
                 return
             end
-            var27.current = setTimeout(function()
-                var27.current = nil
-                local var28 = getSaveEligibilityStatusSignal(false)
+            var30.current = setTimeout(function()
+                var30.current = nil
+                local var31 = getSaveEligibilityStatusSignal(false)
 
-                if var28 == SaveStatusEnum.Eligible or var28 == SaveStatusEnum.HasTryOns then
+                if var31 == SaveStatusEnum.Eligible or var31 == SaveStatusEnum.HasTryOns then
                     trySaveAvatar()
                 end
             end, num3)
         end, { trySaveAvatar, getSaveEligibilityStatusSignal })
-        var26 = var28
+        var29 = var31
 
         React.useEffect(function()
             return function()
-                var28(nil)
+                var31(nil)
             end
         end, {})
     end
 
     React.useEffect(function()
         return Signals.createEffect(function(arg1)
-            local var27 = getHistorySignal(arg1)
-            if not var27[#var27] or not var15(false) then
+            local var30 = getHistorySignal(arg1)
+            if not var30[#var30] or not var15(false) then
                 return
             end
 
-            local var28 = getSaveEligibilityStatusSignal(false)
+            local var31 = getSaveEligibilityStatusSignal(false)
 
-            if var28 ~= SaveStatusEnum.Eligible and var28 ~= SaveStatusEnum.HasTryOns then
+            if var31 ~= SaveStatusEnum.Eligible and var31 ~= SaveStatusEnum.HasTryOns then
                 return
             end
 
-            if FFlagAXMomentsLookTryOnDelayAutoSave and var25 and var26 and var17 and var17(false) ~= nil then
-                if var25.current == nil then
-                    var26(var17(false))
+            if FFlagAXMomentsLookTryOnDelayAutoSave and var28 and var29 and var17 and var17(false) ~= nil then
+                if var28.current == nil then
+                    var29(var17(false))
                 end
             else
                 trySaveAvatar()
@@ -537,23 +632,26 @@ local function useAvatarSaveContextProviderValue()
         end)
     end, {})
 
-    local useCallback = React.useCallback
-    local function func1(num3: number?)
+    local useCallback2 = React.useCallback
+    local function func2(num3: number?)
         if FFlagAXMomentsLookTryOnDelayAutoSave and var18 then
             var18(num3)
-            if var25 and var25.current ~= nil and var26 then
-                var26(num3)
+            if var28 and var28.current ~= nil and var29 then
+                var29(num3)
             end
         end
         var16(true)
     end
 
-    local var27 = if FFlagAXMomentsLookTryOnDelayAutoSave then var18 else nil
-    local var28 = if FFlagAXMomentsLookTryOnDelayAutoSave then var26 else nil
-    local autoSaveNextNewSaveData = useCallback(func1, { var16, var27, var28 })
+    local var30 = if FFlagAXMomentsLookTryOnDelayAutoSave then var18 else nil
+    local var31 = if FFlagAXMomentsLookTryOnDelayAutoSave then var29 else nil
+    local autoSaveNextNewSaveData = useCallback2(func2, { var16, var30, var31 })
 
-    return React.useMemo(function()
+    local useMemo = React.useMemo
+    local function func3()
         return {
+            captureAppearanceSnapshot = if FFlagSplitPaneAvatarInitialSnapshot then var19 else nil,
+            restoreAppearanceSnapshot = if FFlagSplitPaneAvatarInitialSnapshot then var20 else nil,
             getHistorySignal = getHistorySignal,
             getCurrentHistoryIndexSignal = getCurrentHistoryIndexSignal,
             updateHistoryIndexAndGetCharacterData = updateHistoryIndexAndGetCharacterData,
@@ -562,14 +660,20 @@ local function useAvatarSaveContextProviderValue()
             trySaveAvatar = trySaveAvatar,
             autoSaveNextNewSaveData = autoSaveNextNewSaveData
         }
-    end, {
+    end
+
+    local var33 = if FFlagSplitPaneAvatarInitialSnapshot then var19 else nil
+    local var34 = if FFlagSplitPaneAvatarInitialSnapshot then var20 else nil
+    return useMemo(func3, {
         getHistorySignal,
         getCurrentHistoryIndexSignal,
         updateHistoryIndexAndGetCharacterData,
         getLastSuccessfullySavedStateSignal,
         getSaveEligibilityStatusSignal,
         trySaveAvatar,
-        autoSaveNextNewSaveData
+        autoSaveNextNewSaveData,
+        var33,
+        var34
     })
 end
 

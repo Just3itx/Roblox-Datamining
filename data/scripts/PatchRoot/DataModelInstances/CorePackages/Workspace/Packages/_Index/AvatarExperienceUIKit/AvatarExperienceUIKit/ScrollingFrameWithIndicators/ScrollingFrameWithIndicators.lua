@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T05:10:58Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:51:46Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceUIKit = script:FindFirstAncestor("AvatarExperienceUIKit")
@@ -22,6 +22,7 @@ local gradientTransparency = require(script.Parent.gradientTransparency)
 
 local AvatarExperienceFlags = require(AvatarExperienceUIKitParent.AvatarExperienceFlags)
 local FFlagAXCategoryMenuVisualFixes = AvatarExperienceFlags.FFlagAXCategoryMenuVisualFixes
+local FFlagAXCategoryTabFullRowTapArea = AvatarExperienceFlags.FFlagAXCategoryTabFullRowTapArea
 local FFlagAXFixScrollingFrameGradientOverlap = AvatarExperienceFlags.FFlagAXFixScrollingFrameGradientOverlap
 local FFlagAXTabGroupScrollOnlyWhenClipped = AvatarExperienceFlags.FFlagAXTabGroupScrollOnlyWhenClipped
 
@@ -101,58 +102,59 @@ return React.forwardRef(function(tbl4, ref) -- name: ScrollingFrameWithIndicator
 
     local backgroundTransparency = tbl4.BackgroundTransparency or var1.Color.Common.NavigationBar.Transparency
     local backgroundColor3 = tbl4.BackgroundColor3 or var1.Color.Common.NavigationBar.Color3
-    local offset = if FFlagAXCategoryMenuVisualFixes then var1.Size.Size_150 else var1.Size.Size_100
+    local var4 = if FFlagAXCategoryMenuVisualFixes then var1.Size.Size_150 else var1.Size.Size_100
+    local offset = if FFlagAXCategoryTabFullRowTapArea then 0 else var4
     local offset2 = if FFlagAXCategoryMenuVisualFixes then offset * 2 else offset
-    local var4 = var1.Size.Size_300 * 2
+    local var5 = var1.Size.Size_300 * 2
 
-    local var5, var6 = useAnimatedBinding(0)
-    local var7, var8 = useAnimatedBinding(0)
-    local var9, var10 = React.useBinding(0)
-    local var11, var12 = useAnimatedBinding(0)
-    local var13, var14 = React.useState(false)
-    local var15 = nil
+    local var6, var7 = useAnimatedBinding(0)
+    local var8, var9 = useAnimatedBinding(0)
+    local var10, var11 = React.useBinding(0)
+    local var12, var13 = useAnimatedBinding(0)
+    local var14, var15 = React.useState(false)
+    local var16 = nil
     if FFlagAXCategoryMenuVisualFixes then
-        local var16 = Responsive.useLastInput()
-        var15 = shouldShowScrollArrowsForInputType(var16)
+        local var17 = Responsive.useLastInput()
+        var16 = shouldShowScrollArrowsForInputType(var17)
     end
 
-    local var16 = nil
-    local var17
+    local var17 = nil
+    local var18
 
     if FFlagAXTabGroupScrollOnlyWhenClipped then
-        local var18 = React.useRef(nil)
-        var16 = var18
-        var17 = React.useCallback(function()
-            var18.current = nil
+        local var19 = React.useRef(nil)
+        var17 = var19
+        var18 = React.useCallback(function()
+            var19.current = nil
         end, {})
     else
-        var17 = nil
+        var18 = nil
     end
 
-    local var18, var19 = useAnimatedBinding(0, var17)
+    local var19, var20 = useAnimatedBinding(0, var18)
     local var2 = React.useRef(nil)
 
     local canvasPosition = React.useMemo(function()
-        return var18:map(getCanvasPosition)
+        return var19:map(getCanvasPosition)
     end, {})
 
-    local var22 = React.useMemo(function()
-        return React.joinBindings({ var5, var7, var9 }):map((makeGradientTransparency(var4, backgroundTransparency)))
-    end, FFlagAXTabGroupScrollOnlyWhenClipped and { var4, backgroundTransparency } or { var1, backgroundTransparency })
+    local var23 = React.useMemo(function()
+        return React.joinBindings({ var6, var8, var10 }):map((makeGradientTransparency(var5, backgroundTransparency)))
+    end, FFlagAXTabGroupScrollOnlyWhenClipped and { var5, backgroundTransparency } or { var1, backgroundTransparency })
 
     local groupTransparency = React.useMemo(function()
-        return React.joinBindings({ var7, var11 }):map(makeButtonTransparency)
+        return React.joinBindings({ var8, var12 }):map(makeButtonTransparency)
     end, {})
 
     local var3 = React.useMemo(function()
-        return React.joinBindings({ var5, var11 }):map(makeButtonTransparency)
-    end, {})
-
-    local var25 = React.useMemo(function()
-        return var3:map(isVisibleFromTransparency)
+        return React.joinBindings({ var6, var12 }):map(makeButtonTransparency)
     end, {})
 
     local var26 = React.useMemo(function()
+        return var3:map(isVisibleFromTransparency)
+    end, {})
+
+    local var27 = React.useMemo(function()
         return groupTransparency:map(isVisibleFromTransparency)
     end, {})
 
@@ -162,63 +164,63 @@ return React.forwardRef(function(tbl4, ref) -- name: ScrollingFrameWithIndicator
             return
         end
 
-        var19(ReactOtter.instant(current.CanvasPosition.X))
-        var19(makeOtterSpringValue(current.AbsoluteCanvasSize.X - current.AbsoluteSize.X, tbl1))
+        var20(ReactOtter.instant(current.CanvasPosition.X))
+        var20(makeOtterSpringValue(current.AbsoluteCanvasSize.X - current.AbsoluteSize.X, tbl1))
 
-        if FFlagAXTabGroupScrollOnlyWhenClipped and var16 then
-            var16.current = current.AbsoluteCanvasSize.X - current.AbsoluteSize.X
+        if FFlagAXTabGroupScrollOnlyWhenClipped and var17 then
+            var17.current = current.AbsoluteCanvasSize.X - current.AbsoluteSize.X
         end
     end, {})
 
-    local var20 = React.useCallback(function()
+    local var21 = React.useCallback(function()
         local current = var2.current
         if not current then
             return
         end
 
-        var19(ReactOtter.instant(current.CanvasPosition.X))
-        var19(makeOtterSpringValue(0, tbl1))
-        if FFlagAXTabGroupScrollOnlyWhenClipped and var16 then
-            var16.current = 0
+        var20(ReactOtter.instant(current.CanvasPosition.X))
+        var20(makeOtterSpringValue(0, tbl1))
+        if FFlagAXTabGroupScrollOnlyWhenClipped and var17 then
+            var17.current = 0
         end
     end, {})
 
     local function onMouseEnter()
-        if FFlagAXCategoryMenuVisualFixes and not var15 then
+        if FFlagAXCategoryMenuVisualFixes and not var16 then
             return
         end
-        var12(makeOtterSpringValue(1, tbl1))
-        var14(true)
+        var13(makeOtterSpringValue(1, tbl1))
+        var15(true)
     end
 
     local function onMouseLeave()
-        if FFlagAXCategoryMenuVisualFixes and not var15 then
+        if FFlagAXCategoryMenuVisualFixes and not var16 then
             return
         end
-        var12(makeOtterSpringValue(0, tbl1))
-        var14(false)
+        var13(makeOtterSpringValue(0, tbl1))
+        var15(false)
     end
 
     if FFlagAXCategoryMenuVisualFixes then
         React.useEffect(function()
-            if not var15 then
-                var12(ReactOtter.instant(0))
-                var14(false)
+            if not var16 then
+                var13(ReactOtter.instant(0))
+                var15(false)
             end
-        end, { var15 })
+        end, { var16 })
     end
 
     local function onCanvasChanged(arg1)
         local num1 = if scrollingFrameCanScrollLeft(arg1) then 1 else 0
 
-        var6(makeOtterSpringValue(num1, tbl1))
+        var7(makeOtterSpringValue(num1, tbl1))
         local num2 = if scrollingFrameCanScrollRight(arg1) then 1 else 0
 
-        var8(makeOtterSpringValue(num2, tbl1))
+        var9(makeOtterSpringValue(num2, tbl1))
     end
 
     local function onSizeChanged(arg1)
-        var10(arg1.AbsoluteSize.X)
+        var11(arg1.AbsoluteSize.X)
     end
 
     React.useEffect(function()
@@ -226,9 +228,9 @@ return React.forwardRef(function(tbl4, ref) -- name: ScrollingFrameWithIndicator
         if current then
             local num1 = if scrollingFrameCanScrollLeft(current) then 1 else 0
 
-            var6(ReactOtter.instant(num1))
+            var7(ReactOtter.instant(num1))
             local bool1 = not not scrollingFrameCanScrollRight(current)
-            var8(ReactOtter.instant(if bool1 then 1 else 0))
+            var9(ReactOtter.instant(if bool1 then 1 else 0))
         end
     end, {})
 
@@ -239,10 +241,10 @@ return React.forwardRef(function(tbl4, ref) -- name: ScrollingFrameWithIndicator
                 return
             end
 
-            var19(ReactOtter.instant(current2.CanvasPosition.X))
-            var19(makeOtterSpringValue(current, tbl1))
-            if FFlagAXTabGroupScrollOnlyWhenClipped and var16 then
-                var16.current = current
+            var20(ReactOtter.instant(current2.CanvasPosition.X))
+            var20(makeOtterSpringValue(current, tbl1))
+            if FFlagAXTabGroupScrollOnlyWhenClipped and var17 then
+                var17.current = current
             end
         end, {})
 
@@ -251,9 +253,9 @@ return React.forwardRef(function(tbl4, ref) -- name: ScrollingFrameWithIndicator
                 return
             end
 
-            var19(ReactOtter.instant(num1))
-            if FFlagAXTabGroupScrollOnlyWhenClipped and var16 then
-                var16.current = nil
+            var20(ReactOtter.instant(num1))
+            if FFlagAXTabGroupScrollOnlyWhenClipped and var17 then
+                var17.current = nil
             end
         end, {})
 
@@ -265,13 +267,13 @@ return React.forwardRef(function(tbl4, ref) -- name: ScrollingFrameWithIndicator
                     return var2.current
                 end,
                 getScrollTarget = function()
-                    return if var16 then var16.current else nil
+                    return if var17 then var17.current else nil
                 end,
                 getObscuredEdgeInset = function()
-                    return var4 * 2
+                    return var5 * 2
                 end
             }
-        end, FFlagAXTabGroupScrollOnlyWhenClipped and { scrollToOffset, setOffset, var4 } or { scrollToOffset, setOffset })
+        end, FFlagAXTabGroupScrollOnlyWhenClipped and { scrollToOffset, setOffset, var5 } or { scrollToOffset, setOffset })
     end
 
     local size1000 = var1.Size.Size_1000
@@ -341,7 +343,7 @@ return React.forwardRef(function(tbl4, ref) -- name: ScrollingFrameWithIndicator
         BackgroundColor3 = backgroundColor3
     }
     local tbl8 = {
-        Gradient = React.createElement("UIGradient", { Transparency = var22 }),
+        Gradient = React.createElement("UIGradient", { Transparency = var23 }),
         LeftButton = React.createElement(
             View,
             {
@@ -350,9 +352,9 @@ return React.forwardRef(function(tbl4, ref) -- name: ScrollingFrameWithIndicator
                 AutomaticSize = Enum.AutomaticSize.XY,
                 BackgroundTransparency = 1,
                 GroupTransparency = var3,
-                Visible = var25
+                Visible = var26
             },
-            React.createElement(IconButton, { isDisabled = not var13, size = InputSize.Small, icon = icon, onActivated = var20 })
+            React.createElement(IconButton, { isDisabled = not var14, size = InputSize.Small, icon = icon, onActivated = var21 })
         ),
         RightButton = React.createElement(
             View,
@@ -362,12 +364,12 @@ return React.forwardRef(function(tbl4, ref) -- name: ScrollingFrameWithIndicator
                 AutomaticSize = Enum.AutomaticSize.XY,
                 BackgroundTransparency = 1,
                 GroupTransparency = groupTransparency,
-                Visible = var26
+                Visible = var27
             },
             React.createElement(
                 IconButton,
                 {
-                    isDisabled = not var13,
+                    isDisabled = not var14,
                     size = InputSize.Small,
                     icon = tbl2,
                     onActivated = onActivated
