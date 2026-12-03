@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T00:21:20Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:21:33Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Home = script:FindFirstAncestor("Home")
@@ -41,18 +41,12 @@ local FriendRecommendations = require(HomeParent.DataHydration.FriendsRecommenda
 local SharedFlags = require(HomeParent.SharedFlags)
 local FFlagEnableHomePageSduiPrefetch = SharedFlags.FFlagEnableHomePageSduiPrefetch
 local FFlagUseSignalsForStartup = SharedFlags.FFlagUseSignalsForStartup
-local FFlagSduiAdvertiseRuntimeSupportSets = SharedFlags.FFlagSduiAdvertiseRuntimeSupportSets
 
 local FFlagHomePageSduiPrefetchExtendedClientCapabilities = SharedFlags.FFlagHomePageSduiPrefetchExtendedClientCapabilities
 local FFlagLuaAppSduiHomePageSupport = SharedFlags.FFlagLuaAppSduiHomePageSupport
 local FFlagLuaAppSduiHomeFeedStats = SharedFlags.FFlagLuaAppSduiHomeFeedStats
 local FFlagLuaAppAddHasOneByTwoFieldSdui = SharedFlags.FFlagLuaAppAddHasOneByTwoFieldSdui
-local FFlagSduiPerSectionPoolSizing = SharedFlags.FFlagSduiPerSectionPoolSizing
 local FFlagLuaAppEnableOneByTwoTileFunnelTelemetrySdui = SharedFlags.FFlagLuaAppEnableOneByTwoTileFunnelTelemetrySdui
-local FFlagLuaAppHomeMomentVideoFallback = SharedFlags.FFlagLuaAppHomeMomentVideoFallback
-local FFlagLuaAppSduiGameTileFooterTrailingComponent = SharedFlags.FFlagLuaAppSduiGameTileFooterTrailingComponent
-local FFlagSduiUniverseItemConnectionsPlayed = SharedFlags.FFlagSduiUniverseItemConnectionsPlayed
-local FFlagSduiActiveFriendsFooterTreatment = SharedFlags.FFlagSduiActiveFriendsFooterTreatment
 
 local function resolveRequestIntent(str1: string?, bool1: boolean?) -- Luacid: Inlined by compiler; 1 call site recovered
     if typeof(str1) == "string" and str1 ~= "" then
@@ -233,39 +227,22 @@ local function fetchHomePage(pageTimer, tbl1)
         end
     end
 
-    local serviceContractsProto = require(HomeParent.ServiceContractsProto)
-    local homePage = serviceContractsProto.apppageplatform.home.home_page
-    local clientCapabilities = serviceContractsProto.apppageplatform.shared.client_capabilities.ClientCapabilities
-    local var3, var4
+    local homePage = require(HomeParent.ServiceContractsProto).apppageplatform.home.home_page
 
-    if FFlagSduiAdvertiseRuntimeSupportSets then
-        var3 = SduiCapabilities.getEnabledCapabilityNumbersWithoutExtendedMarker()
-        var4 = SduiCapabilities.buildClientCapabilities()
-    else
-        var3 = SduiCapabilities.getEnabledCapabilityNumbers({
-            "CAPABILITY_SUPPORTS_HYDRATION_CLIENT_HINTS",
-            if FFlagSduiPerSectionPoolSizing then "CAPABILITY_SUPPORTS_MULTI_SIZE_POOL" else nil,
-            if FFlagLuaAppHomeMomentVideoFallback then "CAPABILITY_SUPPORTS_VIDEO_PLAYER_ACCESS_CONTEXT" else nil,
-            if FFlagSduiUniverseItemConnectionsPlayed then "CAPABILITY_SUPPORTS_UNIVERSE_ITEM_CONNECTIONS_PLAYED" else nil,
-            if FFlagLuaAppSduiGameTileFooterTrailingComponent then "CAPABILITY_SUPPORTS_GAME_TILE_FOOTER_TRAILING_COMPONENT" else nil,
-            if FFlagSduiActiveFriendsFooterTreatment then "CAPABILITY_SUPPORTS_GAME_TILE_ACTIVE_FRIENDS_TREATMENT" else nil
-        })
-
-        var4 = clientCapabilities.new({ enabled_capabilities = var3 })
-    end
-
+    local enabledCapabilityNumbersWithoutExtendedMarker = SduiCapabilities.getEnabledCapabilityNumbersWithoutExtendedMarker()
+    local clientCapabilities = SduiCapabilities.buildClientCapabilities()
     local collectionLayout = if FFlagEnableHomePageSduiPrefetch then measureHomeCollectionLayout() else nil
     local tbl2 = {
         pageTimer = pageTimer,
         homeApi = homePage,
         requestIntent = var1,
         contextualFeatures = contextualFeatures,
-        clientCapabilities = var4,
+        clientCapabilities = clientCapabilities,
         collectionLayout = collectionLayout
     }
-    local var6 = if focusedRefresh then HomePageFocusedFetchUtils.register(focusedRefresh) else nil
+    local var4 = if focusedRefresh then HomePageFocusedFetchUtils.register(focusedRefresh) else nil
 
-    if focusedRefresh and var6 == nil then
+    if focusedRefresh and var4 == nil then
         return Promise.resolve(false), configKey
     end
 
@@ -275,11 +252,11 @@ local function fetchHomePage(pageTimer, tbl1)
         topicIds = focusedRefresh and { focusedRefresh.topicId } or nil
     })
     homePageRequestConfig.mergeStrategy = SduiSharedUtilities.streamingFeedMergeStrategy
-    if var6 then
-        HomePageFocusedFetchUtils.applyToRequestConfig(homePageRequestConfig, var6)
+    if var4 then
+        HomePageFocusedFetchUtils.applyToRequestConfig(homePageRequestConfig, var4)
     end
 
-    if var6 == nil then
+    if var4 == nil then
         function homePageRequestConfig.onSuccess(arg1, arg2)
             if FFlagLuaAppSduiHomePageSupport then
                 FriendRecommendations.getStore().replaceFriendRecommendations((readFriendRecommendations(arg2)))
@@ -329,10 +306,10 @@ local function fetchHomePage(pageTimer, tbl1)
             end
 
             if FFlagHomePageSduiPrefetchExtendedClientCapabilities then
-                writeHomePageSduiPrefetchClientCapabilities(var4)
+                writeHomePageSduiPrefetchClientCapabilities(clientCapabilities)
                 return
             end
-            writeHomePageSduiPrefetchDescriptor(var3)
+            writeHomePageSduiPrefetchDescriptor(enabledCapabilityNumbersWithoutExtendedMarker)
         end
 
         homePageRequestConfig.recoverFromError = {
@@ -350,13 +327,13 @@ local function fetchHomePage(pageTimer, tbl1)
         end
     end
 
-    local var7 = sduiApiStore.fetchIfNeeded(homePageRequestConfig, if var6 then true else forceRefresh)
+    local var5 = sduiApiStore.fetchIfNeeded(homePageRequestConfig, if var4 then true else forceRefresh)
 
-    if var6 then
-        return HomePageFocusedFetchUtils.resolve(var7, var6), configKey
+    if var4 then
+        return HomePageFocusedFetchUtils.resolve(var5, var4), configKey
     end
 
-    return var7 and var7:catch(function(_)
+    return var5 and var5:catch(function(_)
         if not isServingCachedHomePage() then
             setHomePageDataStatuses(RetrievalStatus.Failed)
         end

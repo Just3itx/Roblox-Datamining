@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T01:20:44Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:22:05Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParentParent = script.Parent.Parent.Parent
@@ -41,6 +41,7 @@ local FFlagUnifiedPurchaseAddSkeleton = require(scriptParentParentParent.Parent.
 local FFlagEnableUnifiedPurchaseFlowForDevSubs = require(scriptParentParentParent.Parent.SharedFlags).FFlagEnableUnifiedPurchaseFlowForDevSubs
 
 local FFlagOffersOnlyAffordableLock = require(scriptParentParentParent.Parent.SharedFlags).FFlagOffersOnlyAffordableLock
+local FFlagLuaAppAddTestIdsForArrow = require(scriptParentParentParent.Parent.SharedFlags).FFlagLuaAppAddTestIdsForArrow
 
 local _cartPricingResponseLineItem = require(script.Parent.cartPricingResponseLineItem)
 
@@ -199,7 +200,8 @@ local function UnifiedProductPurchaseModalV2(tbl1)
         size = DialogSize.Medium,
         onClose = tbl1.buttons.cancelActivated,
         ref = ref,
-        disablePortal = false
+        disablePortal = false,
+        testId = if FFlagLuaAppAddTestIdsForArrow then "--iap-product-purchase" else nil
     }
     local tbl4 = {
         DialogTitle = React.createElement(Dialog.Title, { text = text }),

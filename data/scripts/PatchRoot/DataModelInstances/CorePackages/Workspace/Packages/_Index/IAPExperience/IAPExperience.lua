@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T00:51:14Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:21:45Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -31,6 +31,7 @@ return {
     ProductPurchaseRobuxUpsell = require(script.ProductPurchaseRobuxUpsell.ProductPurchaseRobuxUpsell),
     LeaveRobloxAlert = require(script.Generic.LeaveRobloxPrompt),
     PreparePaymentCheck = require(script.Generic.PreparePaymentCheck),
+    ManageRecommendationsInputOwner = require(script.Generic.ManageRecommendationsMenu.ManageRecommendationsInputOwner),
     Api = {
         PaymentsGateway = {
             GetUpsellSuggestions = require(script.Api.PaymentsGateway.GetUpsellSuggestions),
@@ -42,7 +43,9 @@ return {
         FFlagEnableRobuxUpsellPlusButtonExperiment = require(script.Flags.FFlagEnableRobuxUpsellPlusButtonExperiment),
         GetFStringMobilePopularItemBadgingLayer = require(script.Flags.GetFStringMobilePopularItemBadgingLayer),
         FFlagPopularFillIconEnabled = require(script.Flags.FFlagPopularFillIconEnabled),
-        GetFStringPopularFillIconLocation = require(script.Flags.GetFStringPopularFillIconLocation)
+        GetFStringPopularFillIconLocation = require(script.Flags.GetFStringPopularFillIconLocation),
+        FFlagPurchasePromptVLOPUpsellSettingsEntryPoint = require(script.Flags.FFlagPurchasePromptVLOPUpsellSettingsEntryPoint),
+        FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint = require(script.Flags.FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint)
     },
     GetEnableConsolePreparePaymentCheck = require(script.Flags.getEnableConsolePreparePaymentCheck),
     PurchaseFlow = {
@@ -50,8 +53,6 @@ return {
         BuyRobuxFlowState = require(script.PurchaseFlow.BuyRobux.BuyRobuxFlowState),
         RobuxUpsellFlow = require(script.PurchaseFlow.RobuxUpsell.RobuxUpsellFlow),
         RobuxUpsellFlowState = require(script.PurchaseFlow.RobuxUpsell.RobuxUpsellFlowState),
-        PremiumUpsellFlow = require(script.PurchaseFlow.PremiumUpsell.PremiumUpsellFlow),
-        PremiumUpsellFlowState = require(script.PurchaseFlow.PremiumUpsell.PremiumUpsellFlowState),
         PurchaseErrorType = require(script.Enums.PurchaseErrorType),
         U13ConfirmType = require(script.Generic.U13ConfirmType),
         SubscriptionPurchaseFlow = require(script.PurchaseFlow.Subscription.SubscriptionPurchaseFlow),

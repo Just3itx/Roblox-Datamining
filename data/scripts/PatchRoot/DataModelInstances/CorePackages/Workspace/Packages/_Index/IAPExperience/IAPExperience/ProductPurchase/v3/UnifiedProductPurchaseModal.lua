@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T01:11:29Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:22:03Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParentParent = script.Parent.Parent.Parent
@@ -43,6 +43,7 @@ local FFlagEnableUnifiedPurchaseFlowForDevSubs = require(scriptParentParentParen
 
 local FFlagUnifiedPurchaseFlowMarketplaceUIImprovements = require(scriptParentParentParent.Parent.SharedFlags).FFlagUnifiedPurchaseFlowMarketplaceUIImprovements
 local FFlagOffersOnlyAffordableLock = require(scriptParentParentParent.Parent.SharedFlags).FFlagOffersOnlyAffordableLock
+local FFlagLuaAppAddTestIdsForArrow = require(scriptParentParentParent.Parent.SharedFlags).FFlagLuaAppAddTestIdsForArrow
 
 local FFlagLuaAppsEnablePromptVIPServerPurchase = require(scriptParentParentParent.Parent.SharedFlags).FFlagLuaAppsEnablePromptVIPServerPurchase
 
@@ -252,7 +253,8 @@ local function UnifiedProductPurchaseModal(tbl1)
         ModalHeader = React.createElement(UnifiedPurchaseModalHeader, {
             titleText = titleText,
             robuxBalanceAmount = tbl1.robuxBalanceAmount,
-            hideUserRobuxBalance = if FFlagUnifiedPurchaseFlowMarketplaceUIImprovements then tbl1.hideUserRobuxBalance else nil
+            hideUserRobuxBalance = if FFlagUnifiedPurchaseFlowMarketplaceUIImprovements then tbl1.hideUserRobuxBalance else nil,
+            titleTestId = if FFlagLuaAppAddTestIdsForArrow then "--iap-product-purchase--title" else nil
         })
     }
     tbl4.Header = createElement3(header, tbl5, tbl6)

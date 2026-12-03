@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T01:11:14Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:22:02Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParent = script.Parent.Parent
@@ -35,14 +35,12 @@ local function UnifiedPurchaseModalHeader(tbl1)
                 Size = UDim2.new(0.5, 0, 1, 0)
             },
             {
-                RobuxAmount = React.createElement(
-                    FoundationText,
-                    {
-                        LayoutOrder = 1,
-                        Text = tbl1.titleText,
-                        tag = "auto-xy text-heading-small content-default text-align-x-left"
-                    }
-                )
+                RobuxAmount = React.createElement(FoundationText, {
+                    LayoutOrder = 1,
+                    Text = tbl1.titleText,
+                    tag = "auto-xy text-heading-small content-default text-align-x-left",
+                    testId = tbl1.titleTestId
+                })
             }
         ),
         RightSide = if FFlagUnifiedPurchaseFlowMarketplaceUIImprovements and tbl1.hideUserRobuxBalance then nil else React.createElement(

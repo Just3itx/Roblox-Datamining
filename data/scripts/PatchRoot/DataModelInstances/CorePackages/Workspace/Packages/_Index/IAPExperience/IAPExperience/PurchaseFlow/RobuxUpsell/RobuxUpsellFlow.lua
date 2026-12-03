@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T01:21:14Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:22:10Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local HttpService = game:GetService("HttpService")
@@ -81,6 +81,8 @@ local FIntLegacyPurchaseFPSTrackingTimeout = require(scriptParentParentParentPar
 local FIntTTIUnifiedPurchaseSamplingRate = require(scriptParentParentParentParent.SharedFlags).FIntTTIUnifiedPurchaseSamplingRate
 
 local FFlagAddCenterDialogForUnifiedPurchaseModal = require(scriptParentParentParentParent.SharedFlags).FFlagAddCenterDialogForUnifiedPurchaseModal
+
+local FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint = require(scriptParentParentParent.Flags.FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint)
 
 game:DefineFastFlag("DisableNonSchematizedInGameRobuxUpsellEvent", false)
 
@@ -213,6 +215,7 @@ function var1.constructRobuxUpsellPromptAnimatorObj(arg1)
                     purchaseModalType = props.unifiedProductPurchaseModalType,
                     onBuyItemButtonMounted = props.onBuyItemButtonMounted,
                     hideUserRobuxBalance = if FFlagUnifiedPurchaseFlowMarketplaceUIImprovements then props.hideUserRobuxBalance else nil,
+                    isMarketplacePurchase = if FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint then props.isMarketplacePurchase else nil,
                     cartPricingResponse = props.cartPricingResponse,
                     isCartPricingLoading = props.isCartPricingLoading,
                     onCartOfferAppliedChanged = props.onCartOfferAppliedChanged,
@@ -260,6 +263,7 @@ function var1.constructRobuxUpsellPromptAnimatorObj(arg1)
                 purchaseModalType = props.unifiedProductPurchaseModalType,
                 onBuyItemButtonMounted = props.onBuyItemButtonMounted,
                 hideUserRobuxBalance = if FFlagUnifiedPurchaseFlowMarketplaceUIImprovements then props.hideUserRobuxBalance else nil,
+                isMarketplacePurchase = if FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint then props.isMarketplacePurchase else nil,
                 cartPricingResponse = props.cartPricingResponse,
                 collectibleItemId = props.collectibleItemId,
                 isCartPricingLoading = props.isCartPricingLoading,

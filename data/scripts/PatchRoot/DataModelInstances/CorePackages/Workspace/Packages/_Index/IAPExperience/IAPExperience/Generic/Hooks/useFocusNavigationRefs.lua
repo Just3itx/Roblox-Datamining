@@ -1,7 +1,8 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T01:10:36Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:21:50Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
-local scriptParentParentParentParent = script.Parent.Parent.Parent.Parent
+local scriptParentParentParent = script.Parent.Parent.Parent
+local scriptParentParentParentParent = scriptParentParentParent.Parent
 
 local React = require(scriptParentParentParentParent.React)
 
@@ -11,6 +12,10 @@ local useFocusRoot = FocusNavigationUtils.useFocusRoot
 local FocusNavigableSurfaceIdentifierEnum = FocusNavigationUtils.FocusNavigableSurfaceIdentifierEnum
 local FocusNavigationEventNameEnum = FocusNavigationUtils.FocusNavigationEventNameEnum
 local useDefaultFocusBehavior = require(scriptParentParentParentParent.ReactFocusNavigation).useDefaultFocusBehavior
+
+local FFlagPurchasePromptVLOPUpsellSettingsEntryPoint = require(scriptParentParentParent.Flags.FFlagPurchasePromptVLOPUpsellSettingsEntryPoint)
+
+local FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint = require(scriptParentParentParent.Flags.FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint)
 
 local function mergeRefs(arg1, arg2) -- Luacid: Inlined by compiler; 2 call sites recovered
     return function(current)
@@ -28,41 +33,50 @@ local function mergeRefs(arg1, arg2) -- Luacid: Inlined by compiler; 2 call site
     end
 end
 
-local function useFocusNavigationRefs(arg1, callback)
+local function useFocusNavigationRefs(arg1, callback, isFocusable: boolean?)
     local var1, var2 = useDefaultFocusBehavior()
-    local var3 = useFocusRoot({
+    local var3 = useFocusRoot
+    local tbl1 = {
         surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.CentralOverlay,
         customEventHandlers = {
             [FocusNavigationEventNameEnum.NavigateBack] = {
                 handler = InputHandlers.onRelease(arg1)
             }
         },
-        isAutoFocusRoot = true
-    })
+        isAutoFocusRoot = true,
+        isFocusable = 0
+    }
 
-    local var4 = React.useMemo(function()
-        return mergeRefs(var3, var2)
-    end, { var3, var2 })
+    if not (FFlagPurchasePromptVLOPUpsellSettingsEntryPoint or FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint) then
+        isFocusable = nil
+    end
 
-    local var5 = React.useRef(nil)
-    local var6 = React.useMemo(function()
-        return mergeRefs(var5, var1)
+    tbl1.isFocusable = isFocusable
+    local var4 = var3(tbl1)
+
+    local var5 = React.useMemo(function()
+        return mergeRefs(var4, var2)
+    end, { var4, var2 })
+
+    local var6 = React.useRef(nil)
+    local var7 = React.useMemo(function()
+        return mergeRefs(var6, var1)
     end, { var1 })
 
-    local var7 = React.useRef(false)
+    local var8 = React.useRef(false)
     React.useEffect(function()
-        local current = var5.current
-        if not current or var7.current then
+        local current = var6.current
+        if not current or var8.current then
             return
         end
 
-        var7.current = true
+        var8.current = true
         if callback then
             callback(current)
         end
-    end, { var5.current, callback })
+    end, { var6.current, callback })
 
-    return var4, var6
+    return var5, var7
 end
 
 return useFocusNavigationRefs

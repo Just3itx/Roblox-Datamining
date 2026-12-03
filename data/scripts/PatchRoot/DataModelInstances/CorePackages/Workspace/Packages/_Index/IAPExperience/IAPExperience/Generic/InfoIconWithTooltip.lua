@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T01:10:43Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:21:51Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CoreGui = game:GetService("CoreGui")
@@ -6,6 +6,7 @@ local CoreGui = game:GetService("CoreGui")
 local scriptParentParentParent = script.Parent.Parent.Parent
 local UIBlox = require(scriptParentParentParent.UIBlox)
 local Roact = require(scriptParentParentParent.Roact)
+local FFlagKeepSideSheetOpenBesideMenu = require(scriptParentParentParent.SharedFlags).FFlagKeepSideSheetOpenBesideMenu
 
 local withHoverTooltip = UIBlox.App.Dialog.TooltipV2.withHoverTooltip
 local TooltipOrientation = UIBlox.App.Dialog.Enum.TooltipOrientation
@@ -16,12 +17,15 @@ local iconsActionsInfo = Images["icons/actions/info"]
 
 function InfoIconWithTooltip(tbl1)
     local uDim2 = UDim2.new(0, 18, 0, 18)
+
+    local displayOrder = if FFlagKeepSideSheetOpenBesideMenu then require(scriptParentParentParent.InExperienceSideSheetStore.Constants).PurchasePromptTooltipDisplayOrder else 10
+
     return withHoverTooltip({
         bodyText = tbl1.text
     }, {
         preferredOrientation = TooltipOrientation.Bottom,
         guiTarget = CoreGui,
-        DisplayOrder = 10,
+        DisplayOrder = displayOrder,
         delayTime = 0.2,
         triggerPointName = "BonusBannerInfoIcon"
     }, function(arg1, onStateChanged)

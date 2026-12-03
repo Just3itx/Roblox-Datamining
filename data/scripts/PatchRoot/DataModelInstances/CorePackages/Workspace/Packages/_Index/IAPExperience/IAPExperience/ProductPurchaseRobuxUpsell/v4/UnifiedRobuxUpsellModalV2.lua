@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T01:21:06Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:22:08Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParentParent = script.Parent.Parent.Parent
@@ -36,6 +36,10 @@ local useCartPricing = require(scriptParentParentParent.ProductPurchase.v4.useCa
 
 local useFocusNavigationRefs = require(scriptParentParentParent.Generic.Hooks.useFocusNavigationRefs)
 
+local useManageRecommendationsMenuViewModel = require(scriptParentParentParent.Generic.ManageRecommendationsMenu.useManageRecommendationsMenuViewModel)
+
+local _ManageRecommendationsMenuView = require(scriptParentParentParent.Generic.ManageRecommendationsMenu.ManageRecommendationsMenuView)
+
 local UnifiedPurchaseModalTypeEnum = require(scriptParentParentParent.Enums.UnifiedPurchaseModalTypeEnum)
 
 local _cartPricingResponseLineItem = require(scriptParentParentParent.ProductPurchase.v4.cartPricingResponseLineItem)
@@ -56,6 +60,8 @@ local FFlagShouldFixDevSubsFlashingTitle = require(scriptParentParentParent.Flag
 local GetFFlagIAPExperienceEnableMultiDisplayUpsell = require(scriptParentParentParent.Flags.GetFFlagIAPExperienceEnableMultiDisplayUpsell)
 
 local GetFFlagIAPExperienceUseUpsellBadgeHelper = require(scriptParentParentParent.Flags.GetFFlagIAPExperienceUseUpsellBadgeHelper)
+
+local FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint = require(scriptParentParentParent.Flags.FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint)
 
 local _GetUpsellSuggestionsTypes = require(scriptParentParentParent.Api.PaymentsGateway.GetUpsellSuggestionsTypes)
 local BadgeType = require(scriptParentParentParent.Enums.BadgeType)
@@ -222,6 +228,14 @@ local function UpsellProductDetails(tbl1)
     return UpsellProductDetailsLegacyImpl(tbl1, var1)
 end
 
+local function getFocusRootFocusable(arg1): boolean? -- Luacid: Inlined by compiler; 1 call site recovered
+    return if arg1 then not arg1.isActive else nil
+end
+
+local function getManageRecommendationsMenuProps(arg1) -- Luacid: Inlined by compiler; 1 call site recovered
+    return if arg1 then arg1.viewProps else nil
+end
+
 local function UnifiedRobuxUpsellModalV2(tbl1)
     local robloxPlusDiscountPercentage = if FFlagEnableRobuxUpsellPlusButtonExperiment and type(tbl1.robloxPlusDiscountPercentage) == "number" then tbl1.robloxPlusDiscountPercentage else nil
     local onRobloxPlusButtonActivated = if robloxPlusDiscountPercentage == nil then nil else tbl1.onRobloxPlusButtonActivated
@@ -314,7 +328,12 @@ local function UnifiedRobuxUpsellModalV2(tbl1)
         if FFlagAXMISWithBlackbird then var6.BuyRobuxOnly else nil
     })
 
-    local ref, var1 = useFocusNavigationRefs(tbl1.buttons.cancelPurchaseActivated, tbl1.onBuyItemButtonMounted)
+    local var9 = if FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint then useManageRecommendationsMenuViewModel(tbl1.isMarketplacePurchase) else nil
+    local ref, var1 = useFocusNavigationRefs(
+        tbl1.buttons.cancelPurchaseActivated,
+        tbl1.onBuyItemButtonMounted,
+        if FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint then getFocusRootFocusable(var9) else nil
+    )
 
     React.useEffect(function() end, { tbl1.upsellSuggestions })
 
@@ -328,10 +347,10 @@ local function UnifiedRobuxUpsellModalV2(tbl1)
         termsOfUse = "<u>" .. termsOfUse .. "</u>"
     end
 
-    local var11 = FFlagEnableUnifiedPurchaseFlowForDevSubs
+    local var12 = FFlagEnableUnifiedPurchaseFlowForDevSubs
         and tbl1.purchaseModalType == UnifiedPurchaseModalTypeEnum.DeveloperSubscription
-    local perMonth = if var11 then var6.PerMonth else nil
-    local var4 = if var11 then var6.Subscribe else var6.Buy
+    local perMonth = if var12 then var6.PerMonth else nil
+    local var4 = if var12 then var6.Subscribe else var6.Buy
     local isDisabled = tbl1.buttons.buyItemDisabled == true or tbl1.isCartPricingLoading == true
 
     local cartPricingOfferCheckboxes = buildCartPricingOfferCheckboxes({ cartPricing = cartPricing, isDisabled = isDisabled })
@@ -348,12 +367,12 @@ local function UnifiedRobuxUpsellModalV2(tbl1)
 
     local cartPricingOffersLen = cartPricing.showCartOfferUi and #cartPricing.cartPricingOffers or 0
 
-    local var13 = React.useMemo(function()
+    local var14 = React.useMemo(function()
         local result = ({})
         for value, value2 in var2 do
             local actionKey = value2.actionKey
             local createElement = React.createElement
-            local var13 = Checkbox
+            local var14 = Checkbox
             local tbl5 = {
                 LayoutOrder = cartPricingOffersLen + value,
                 size = "XSmall",
@@ -365,28 +384,28 @@ local function UnifiedRobuxUpsellModalV2(tbl1)
 
             function tbl5.onActivated()
                 var3(function(arg1)
-                    local var14 = table.clone(arg1)
-                    var14[value] = {
+                    local var15 = table.clone(arg1)
+                    var15[value] = {
                         label = value2.label,
                         isActionSelected = not value2.isActionSelected,
                         actionKey = value2.actionKey
                     }
-                    return var14
+                    return var15
                 end)
             end
 
-            result[actionKey] = createElement(var13, tbl5)
+            result[actionKey] = createElement(var14, tbl5)
         end
 
         return result
     end, { var2, isDisabled, cartPricingOffersLen })
 
-    local var14 = table.clone(cartPricingOfferCheckboxes)
-    for k, value in pairs(var13) do
-        var14[k] = value
+    local var15 = table.clone(cartPricingOfferCheckboxes)
+    for k, value in pairs(var14) do
+        var15[k] = value
     end
 
-    local postPurchaseActions = if next(var14) then React.createElement(View, { tag = "col gap-medium size-full-0 auto-y", LayoutOrder = 3 }, var14) else nil
+    local postPurchaseActions = if next(var15) then React.createElement(View, { tag = "col gap-medium size-full-0 auto-y", LayoutOrder = 3 }, var15) else nil
     local cartPricingSavingsSummary = cartPricing.cartPricingSavingsSummary
     if tbl1.product.itemPrice and tbl1.product.itemPrice.savingsSummaryOverride then
         cartPricingSavingsSummary = tbl1.product.itemPrice.savingsSummaryOverride
@@ -400,7 +419,8 @@ local function UnifiedRobuxUpsellModalV2(tbl1)
         priceSuffix = perMonth,
         hideProductDetails = tbl1.purchaseModalType == UnifiedPurchaseModalTypeEnum.MultiItem,
         hideDiscountSummary = tbl1.isCartPricingLoading,
-        savingsSummary = cartPricingSavingsSummary
+        savingsSummary = cartPricingSavingsSummary,
+        manageRecommendationsMenu = if FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint then getManageRecommendationsMenuProps(var9) else nil
     })
 
     local createElement = React.createElement
@@ -419,10 +439,10 @@ local function UnifiedRobuxUpsellModalV2(tbl1)
     }
     local createElement2 = React.createElement
     local content = Dialog.Content
-    local var15 = nil
+    local var16 = nil
     local tbl7 = { ContentView = 0 }
     local createElement3 = React.createElement
-    local var16 = View
+    local var17 = View
     local tbl8 = { tag = "col align-x-center align-y-top gap-medium size-full-0 auto-y" }
 
     local tbl9 = {
@@ -434,7 +454,7 @@ local function UnifiedRobuxUpsellModalV2(tbl1)
 
     if not element2 then
         local createElement4 = React.createElement
-        local var17 = View
+        local var18 = View
         local tbl10 = {
             tag = "col align-x-center align-y-center gap-medium size-full-0",
             LayoutOrder = 1
@@ -459,7 +479,7 @@ local function UnifiedRobuxUpsellModalV2(tbl1)
         end
 
         tbl11.ProductDetails = element3
-        element2 = createElement4(var17, tbl10, tbl11)
+        element2 = createElement4(var18, tbl10, tbl11)
     end
 
     tbl9.ProductDetailsContainer = element2
@@ -468,7 +488,7 @@ local function UnifiedRobuxUpsellModalV2(tbl1)
 
     tbl9.PostPurchaseActions = postPurchaseActions
     local createElement4 = React.createElement
-    local var17 = View
+    local var18 = View
     local tbl10 = {
         LayoutOrder = 3,
         tag = "col align-x-center align-y-center gap-medium size-full-0 auto-y padding-x-xsmall padding-bottom-xxlarge padding-top-small"
@@ -520,9 +540,9 @@ local function UnifiedRobuxUpsellModalV2(tbl1)
         }
     end
 
-    tbl9.UpsellSuggestions = createElement4(var17, tbl10, tbl11)
-    tbl7.ContentView = createElement3(var16, tbl8, tbl9)
-    tbl6.DialogContent = createElement2(content, var15, tbl7)
+    tbl9.UpsellSuggestions = createElement4(var18, tbl10, tbl11)
+    tbl7.ContentView = createElement3(var17, tbl8, tbl9)
+    tbl6.DialogContent = createElement2(content, var16, tbl7)
     local element3
 
     if onRobloxPlusButtonActivated then

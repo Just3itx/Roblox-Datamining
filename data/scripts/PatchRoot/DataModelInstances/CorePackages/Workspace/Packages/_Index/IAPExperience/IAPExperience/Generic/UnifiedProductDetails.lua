@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T01:11:09Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:22:01Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParent = script.Parent.Parent
@@ -34,6 +34,10 @@ local FFlagEnableUnifiedPurchaseFlowForDevSubs = require(scriptParentParent.Pare
 local GetFFlagDiscountInfoForSubscriptionPurchaseModalLua = require(scriptParentParent.Parent.SharedFlags).GetFFlagDiscountInfoForSubscriptionPurchaseModalLua
 
 local FFlagLuaAppsEnablePromptVIPServerPurchase = require(scriptParentParent.Parent.SharedFlags).FFlagLuaAppsEnablePromptVIPServerPurchase
+local FFlagLuaAppAddTestIdsForArrow = require(scriptParentParent.Parent.SharedFlags).FFlagLuaAppAddTestIdsForArrow
+local testId = if FFlagLuaAppAddTestIdsForArrow then "--iap-product-details-name" else nil
+local var1 = if FFlagLuaAppAddTestIdsForArrow then "--iap-product-details-price" else nil
+local var2 = if FFlagLuaAppAddTestIdsForArrow then "--iap-product-details-icon" else nil
 
 local default = require(scriptParentParentParent.LoggingProtocol).default
 local VirtualItemBadgeShownCounter = require(scriptParentParent.Generic.Events.VirtualItemBadgeCounter).VirtualItemBadgeShownCounter
@@ -47,17 +51,17 @@ local _PricingTypes = require(scriptParentParent.ProductPurchase.PricingTypes)
 return function(tbl1)
     local fFlagDiscountInfoForSubscriptionPurchaseModalLua = GetFFlagDiscountInfoForSubscriptionPurchaseModalLua()
     local itemPrice = tbl1.itemPrice
-    local var1 = if itemPrice then itemPrice.priceInRobux else tbl1.itemRobuxCost
-    local var2 = useLocalization({ Popular = "IAPExperience.RobuxUpsell.Text.PopularItem" })
+    local var4 = if itemPrice then itemPrice.priceInRobux else tbl1.itemRobuxCost
+    local var5 = useLocalization({ Popular = "IAPExperience.RobuxUpsell.Text.PopularItem" })
 
     local priceSuffix = tbl1.priceSuffix
 
-    local var3 = useTokens()
+    local var6 = useTokens()
     local num1 = if tbl1.isPortrait then 128 else 72
-    local var4 = if FFlagUnifiedPurchaseFlowMarketplaceUIImprovements then useRobuxText(var1) else nil
-    local var5 = useRobuxText(if itemPrice then itemPrice.basePriceInRobux else tbl1.itemRobuxCost)
-    local var6 = itemPrice and itemPrice.basePriceInRobux > itemPrice.priceInRobux
-    local var7 = if FFlagLuaAppsEnablePromptVIPServerPurchase and tbl1.includePriceSuffixOnOriginal ~= nil then tbl1.includePriceSuffixOnOriginal else fFlagDiscountInfoForSubscriptionPurchaseModalLua
+    local var7 = if FFlagUnifiedPurchaseFlowMarketplaceUIImprovements then useRobuxText(var4) else nil
+    local var8 = useRobuxText(if itemPrice then itemPrice.basePriceInRobux else tbl1.itemRobuxCost)
+    local var9 = itemPrice and itemPrice.basePriceInRobux > itemPrice.priceInRobux
+    local var10 = if FFlagLuaAppsEnablePromptVIPServerPurchase and tbl1.includePriceSuffixOnOriginal ~= nil then tbl1.includePriceSuffixOnOriginal else fFlagDiscountInfoForSubscriptionPurchaseModalLua
 
     if tbl1.isCompact then
         num1 *= 0.7
@@ -83,13 +87,14 @@ return function(tbl1)
             Size = UDim2.new(0, num1, 0, num1),
             ScaleType = Enum.ScaleType.Stretch,
             Image = if tbl1.itemIcon then tbl1.itemIcon else "icons/status/imageunavailable",
+            testId = var2,
             imageStyle = {
-                Transparency = if tbl1.itemIcon then nil else var3.Color.Content.Default.Transparency
+                Transparency = if tbl1.itemIcon then nil else var6.Color.Content.Default.Transparency
             }
         })
     end
 
-    local itemBadge = if tbl1.badgeType and tbl1.badgeType == VirtualItemBadgeType.Popular then React.createElement(YellowBadge, { LayoutOrder = 3, Text = var2.Popular, Icon = "icons/menu/fire_fill" }) else nil
+    local itemBadge = if tbl1.badgeType and tbl1.badgeType == VirtualItemBadgeType.Popular then React.createElement(YellowBadge, { LayoutOrder = 3, Text = var5.Popular, Icon = "icons/menu/fire_fill" }) else nil
 
     React.useEffect(function()
         if not itemBadge then
@@ -103,7 +108,7 @@ return function(tbl1)
     local str1 = if tbl1.isCompact then "auto-xy text-align-x-left text-wrap text-title-small content-emphasis" else "auto-xy text-align-x-left text-wrap text-title-medium content-emphasis"
 
     local createElement = React.createElement
-    local var8 = View
+    local var11 = View
     local tbl2 = {
         LayoutOrder = tbl1.layoutOrder,
         Size = UDim2.new(1, 0, 0, 0),
@@ -111,7 +116,7 @@ return function(tbl1)
     }
     local tbl3 = { ItemIcon = element, ItemDetailsFrame = 0 }
     local createElement2 = React.createElement
-    local var9 = View
+    local var12 = View
     local tbl4 = {
         LayoutOrder = 2,
         Size = UDim2.new(1, -num1 - 6, 0, 0),
@@ -137,7 +142,8 @@ return function(tbl1)
                 LayoutOrder = 1,
                 Size = UDim2.new(1, 0, 0, 0),
                 Text = withMaxLength(tbl1.itemName),
-                tag = tag
+                tag = tag,
+                testId = testId
             }
         )
     end
@@ -147,7 +153,7 @@ return function(tbl1)
     tbl5.ItemSubtitle = tbl1.subtitleView
     local element4
 
-    if FFlagUnifiedPurchaseAddSkeleton and tbl1.isLoading and var1 == nil then
+    if FFlagUnifiedPurchaseAddSkeleton and tbl1.isLoading and var4 == nil then
         element4 = React.createElement(
             Skeleton,
             {
@@ -158,37 +164,49 @@ return function(tbl1)
         )
     else
         local createElement3 = React.createElement
-        local var10 = View
+        local var13 = View
         local tbl6 = {
             LayoutOrder = if tbl1.subtitleView then 3 else 2,
-            tag = if tbl1.isPortrait then "auto-xy col gap-small align-y-center" else fFlagDiscountInfoForSubscriptionPurchaseModalLua and var6 and "row align-y-center gap-small auto-xy clip"
+            tag = if tbl1.isPortrait then "auto-xy col gap-small align-y-center" else fFlagDiscountInfoForSubscriptionPurchaseModalLua and var9 and "row align-y-center gap-small auto-xy clip"
                 or "auto-xy row gap-small align-y-center"
         }
         local tbl7 = { ItemCost = 0, OriginalPrice = 0, ItemBadge = 0 }
         local element5
 
         if FFlagLuaAppsEnablePromptVIPServerPurchase and tbl1.priceText then
-            element5 = React.createElement(FoundationText, { LayoutOrder = 1, Text = tbl1.priceText, tag = str1, RichText = true })
-        elseif var1 then
+            element5 = React.createElement(
+                FoundationText,
+                {
+                    LayoutOrder = 1,
+                    Text = tbl1.priceText,
+                    tag = str1,
+                    RichText = true,
+                    testId = var1
+                }
+            )
+        elseif var4 then
             if FFlagUnifiedPurchaseFlowMarketplaceUIImprovements then
                 element5 = React.createElement(FoundationText, {
                     LayoutOrder = 1,
-                    Text = var4 .. (if priceSuffix then if priceSuffix == "" then "" else "" .. priceSuffix else ""),
+                    Text = var7 .. (if priceSuffix then if priceSuffix == "" then "" else "" .. priceSuffix else ""),
                     tag = str1,
-                    RichText = true
+                    RichText = true,
+                    testId = var1
                 })
             else
                 element5 = React.createElement(FoundationText, {
                     LayoutOrder = 1,
-                    Text = utf8.char(57346) .. " " .. formatNumber(LocalizationService.RobloxLocaleId, var1) .. (if priceSuffix then if priceSuffix == "" then "" else "" .. priceSuffix else ""),
-                    tag = "auto-xy text-align-x-left text-wrap text-title-medium content-emphasis"
+                    Text = utf8.char(57346) .. " " .. formatNumber(LocalizationService.RobloxLocaleId, var4) .. (if priceSuffix then if priceSuffix == "" then "" else "" .. priceSuffix else ""),
+                    tag = "auto-xy text-align-x-left text-wrap text-title-medium content-emphasis",
+                    testId = var1
                 })
             end
         elseif FFlagEnableUnifiedPurchaseFlowForDevSubs and tbl1.itemDisplayPrice then
             element5 = React.createElement(FoundationText, {
                 LayoutOrder = 1,
                 Text = tbl1.itemDisplayPrice .. (if priceSuffix then if priceSuffix == "" then "" else "" .. priceSuffix else ""),
-                tag = str1
+                tag = str1,
+                testId = var1
             })
         else
             element5 = nil
@@ -196,18 +214,18 @@ return function(tbl1)
 
         tbl7.ItemCost = element5
 
-        tbl7.OriginalPrice = if var6 and var5 then React.createElement(FoundationText, {
+        tbl7.OriginalPrice = if var9 and var8 then React.createElement(FoundationText, {
             LayoutOrder = 2,
-            Text = "<s>" .. var5 .. (if var7 then if priceSuffix then if priceSuffix == "" then "" else priceSuffix else "" else "") .. "</s>",
+            Text = "<s>" .. var8 .. (if var10 then if priceSuffix then if priceSuffix == "" then "" else priceSuffix else "" else "") .. "</s>",
             tag = "auto-xy text-align-x-left text-wrap text-body-small content-default",
             RichText = true
         }) else nil
 
         tbl7.ItemBadge = itemBadge
-        element4 = createElement3(var10, tbl6, tbl7)
+        element4 = createElement3(var13, tbl6, tbl7)
     end
 
     tbl5.ItemDetails = element4
-    tbl3.ItemDetailsFrame = createElement2(var9, tbl4, tbl5)
-    return createElement(var8, tbl2, tbl3)
+    tbl3.ItemDetailsFrame = createElement2(var12, tbl4, tbl5)
+    return createElement(var11, tbl2, tbl3)
 end

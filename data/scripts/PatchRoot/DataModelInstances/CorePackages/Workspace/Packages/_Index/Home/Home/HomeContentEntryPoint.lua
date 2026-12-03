@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T00:30:39Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:21:35Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppLifecycleObserverService = game:GetService("AppLifecycleObserverService")
@@ -26,7 +26,6 @@ local useHomeStartupSnapshot = require(Home.useHomeStartupSnapshot)
 local HomeConstants = require(Home.HomeConstants)
 local HomePageSession = require(Home.HomePageSession)
 local FFlagLuaAppAddHomeExtraTopPadding = require(HomeParent.SharedFlags).FFlagLuaAppAddHomeExtraTopPadding
-local FFlagLuaAppSduiVideoThumbnail = require(HomeParent.SharedFlags).FFlagLuaAppSduiVideoThumbnail
 local FFlagLuaAppOneByTwoHoverIdleAutoplay = require(HomeParent.SharedFlags).FFlagLuaAppOneByTwoHoverIdleAutoplay
 
 local FFlagLuaAppSduiSuppressVideoDetectorDuringScroll = require(HomeParent.SharedFlags).FFlagLuaAppSduiSuppressVideoDetectorDuringScroll
@@ -87,16 +86,16 @@ return React.memo(function(tbl1) -- name: HomeContentEntryPoint
     end, {})
 
     useHomeCollectionLayoutSync()
+    local var3
 
-    local var3 = nil
     if FFlagLuaAppOneByTwoHoverIdleAutoplay then
         local var4 = Responsive.usePreferredInput()
         local bool1 = var4 == Responsive.Input.Pointer
 
         local playbackDetectionMethod = VideoUtils.getPlaybackDetectionMethod(var4, bool1)
 
-        var3 = VideoUtils.useFeedVideoPlaybackContext(nil, nil, nil, nil, playbackDetectionMethod)
-    elseif FFlagLuaAppSduiVideoThumbnail then
+        var3 = VideoUtils.useFeedVideoPlaybackContext(nil, nil, playbackDetectionMethod)
+    else
         local bool1 = Responsive.usePreferredInput() == Responsive.Input.Touch
 
         var3 = React.useMemo(function()
@@ -200,12 +199,7 @@ return React.memo(function(tbl1) -- name: HomeContentEntryPoint
     tbl2.feedTopMargin = feedTopMargin
     tbl2.stickyTopPadding = tbl1.feedTopMargin
     tbl2.scrollAway = tbl1.scrollAway
-    if not (FFlagLuaAppSduiVideoThumbnail or FFlagLuaAppOneByTwoHoverIdleAutoplay) then
-        var3 = nil
-    end
-
     tbl2.videoPlaybackContext = var3
-
     tbl2.handleBackButton = not FFlagAppPageShellScrollToTopFocus and nil
     tbl2.defaultFocusRef = if FFlagAppPageShellScrollToTopFocus then tbl1.defaultFocusRef else nil
     tbl2.backgroundStyle = if FFlagAppThemeHalloween2026HomeBackground then tbl1.backgroundStyle else nil

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T01:11:00Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:21:58Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParent = script.Parent.Parent
@@ -22,6 +22,9 @@ local VirtualItemBadgeType = require(scriptParentParent.Enums.VirtualItemBadgeTy
 
 local ModelViewport = require(scriptParentParent.Generic.ModelViewport)
 local YellowBadge = require(scriptParentParent.Generic.YellowBadge)
+
+local FFlagLuaAppAddTestIdsForArrow = require(scriptParentParentParent.SharedFlags).FFlagLuaAppAddTestIdsForArrow
+local getTestId = require(scriptParentParentParent.RoactUtils).getTestId
 
 local LocalizationService = game:GetService("LocalizationService")
 local useLocalization = require(scriptParentParentParent.Localization).Hooks.useLocalization
@@ -69,6 +72,7 @@ return function(tbl1)
             Position = UDim2.new(0, 5, 0, 5),
             Size = UDim2.new(0, num1, 0, num1),
             ScaleType = Enum.ScaleType.Stretch,
+            [React.Tag] = getTestId("iap-product-details-icon"),
             Image = if tbl1.itemIcon then tbl1.itemIcon else iconsStatusImageunavailable,
             ImageColor3 = if tbl1.itemIcon then nil else var2.Color.Content.Default.Color3,
             ImageTransparency = if tbl1.itemIcon then nil else var2.Color.Content.Default.Transparency
@@ -107,6 +111,7 @@ return function(tbl1)
             LayoutOrder = 1,
             Size = UDim2.new(0, xOffset, 0, 0),
             Text = withMaxLength(tbl1.itemName),
+            testId = if FFlagLuaAppAddTestIdsForArrow then "--iap-product-details-name" else nil,
             tag = "auto-y text-align-x-left text-wrap text-title-medium content-emphasis"
         }),
         ItemDetails = React.createElement(View, {
@@ -116,6 +121,7 @@ return function(tbl1)
             ItemCost = if tbl1.itemRobuxCost then React.createElement(FoundationText, {
                 LayoutOrder = 1,
                 Text = utf8.char(57346) .. " " .. formatNumber(LocalizationService.RobloxLocaleId, tbl1.itemRobuxCost),
+                testId = if FFlagLuaAppAddTestIdsForArrow then "--iap-product-details-price" else nil,
                 tag = "auto-xy text-align-x-left text-wrap text-title-medium content-emphasis"
             }) else nil,
             ItemBadge = itemBadge
