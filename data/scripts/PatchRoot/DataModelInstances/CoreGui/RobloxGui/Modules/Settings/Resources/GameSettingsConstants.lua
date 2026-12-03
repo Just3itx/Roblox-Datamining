@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T00:31:20Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:12:10Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -87,6 +87,9 @@ local SETTINGS_MENU_LAYOUT_ORDER = {
     UiToggleRowBillboards = var1(),
     UiToggleRowNameplates = var1(),
     FreecamToggleRow = var1(),
+    AccountDivider = var1(),
+    AccountHeader = var1(),
+    AccountManagementFrame = var1(),
     InformationFrame = var1()
 }
 if FFlagUIScaleEngineOptions then

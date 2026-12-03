@@ -1,7 +1,11 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T01:20:56Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:12:28Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
+local CorePackages = game:GetService("CorePackages")
+
+local FFlagSpatialUIRobloxGuiPanelTransparent = require(CorePackages.Workspace.Packages.SharedFlags).FFlagSpatialUIRobloxGuiPanelTransparent
+
 local SpatialUIType = {
     ScreenUI = "ScreenUI",
     SpatialUI = "SpatialUI",
@@ -44,7 +48,7 @@ COMPAT_PANEL_PROPS_MAP[PanelType.RobloxGui] = {
         faceCamera = true,
         lerp = true,
         partSize = var1,
-        transparency = 0.5
+        transparency = if FFlagSpatialUIRobloxGuiPanelTransparent then 1 else 0.5
     }
 }
 
@@ -52,16 +56,14 @@ local SPATIAL_PANEL_POSITION_PROPS_MAP = {
     [PanelType.Chat] = {
         uiGroup = SpatialUIGroupType.MainUIGroup,
         cameraFixedPanelProp = { uiGroupElementOffset = cFrame }
+    },
+    [PanelType.RobloxGui] = {
+        uiGroup = SpatialUIGroupType.MainUIGroup,
+        cameraFixedPanelProp = {
+            uiGroupElementOffset = CFrame.new(0, 0, 0)
+        }
     }
 }
-local tbl7 = {
-    uiGroup = SpatialUIGroupType.MainUIGroup,
-    cameraFixedPanelProp = {
-        uiGroupElementOffset = CFrame.new(0, 0, 0)
-    }
-}
-SPATIAL_PANEL_POSITION_PROPS_MAP[PanelType.RobloxGui] = tbl7
-
 local var3 = CFrame.new(0, -var1.Y * 0.5 - 0.075 - 1 / 30, 0) * CFrame.Angles(0, math.pi, 0)
 
 local var4 = CFrame.new(0.4, -0.36, 0) * CFrame.Angles(0, math.pi, 0)

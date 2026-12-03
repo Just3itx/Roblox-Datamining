@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T00:10:48Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:11:56Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CoreGui = game:GetService("CoreGui")
@@ -16,6 +16,8 @@ local engineFeature = game:GetEngineFeature("RbxAnalyticsServiceExposePlaySessio
 local isExitModalRemoved = require(RobloxGui.Modules.Settings.Flags.isExitModalRemoved)
 
 local var1 = require(CorePackages.Workspace.Packages.VoiceChatCore).Flags.GetFFlagVoiceVolumeControlsEnableVoiceVolumeImpressionsTelemetry()
+
+local FFlagLeaveGameButtonKeepsFocusWhileLeaving = require(RobloxGui.Modules.Settings.Flags.FFlagLeaveGameButtonKeepsFocusWhileLeaving)
 
 local PerfUtils = require(RobloxGui.Modules.Common.PerfUtils)
 local Cryo = require(CorePackages.Packages.Cryo)
@@ -50,7 +52,9 @@ return function(bool1: boolean, tbl1)
         var3:destroy()
     end
 
-    GuiService.SelectedCoreObject = nil
+    if not (FFlagLeaveGameButtonKeepsFocusWhileLeaving and tbl1 and tbl1.keepSelection) then
+        GuiService.SelectedCoreObject = nil
+    end
 
     local playsessionid = if engineFeature then RbxAnalyticsService:GetPlaySessionId() else ""
 

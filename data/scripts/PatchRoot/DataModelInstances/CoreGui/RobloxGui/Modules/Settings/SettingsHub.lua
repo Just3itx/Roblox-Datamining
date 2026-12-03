@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T00:31:27Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:12:11Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local RbxAnalyticsService = game:GetService("RbxAnalyticsService")
@@ -33,12 +33,15 @@ local PortalWithFoundationStylelink = require(script.Parent.Components.PortalWit
 local InExperienceMenuReact = require(script.Parent.InExperienceMenuReact)
 local InExperienceMenuReactPage = require(script.Parent.Pages.InExperienceMenuReactPage)
 local ReactPageSignal = require(script.Parent.ReactPageSignal)
+local isAppChatShownBesideSideSheet = require(script.Parent.isAppChatShownBesideSideSheet)
 local Utils = require(script.Parent.Integrations.Utils)
 local Utility = require(RobloxGui.Modules.Settings.Utility)
 local VRHub = require(CorePackages.Workspace.Packages.VrCommon).VRHub
 local CachedPolicyService = require(CorePackages.Workspace.Packages.CachedPolicyService)
 local PerfUtils = require(RobloxGui.Modules.Common.PerfUtils)
-local MouseIconOverrideService = require(CorePackages.Workspace.Packages.CoreScriptsCommon).MouseIconOverrideService
+local CoreScriptsCommon = require(CorePackages.Workspace.Packages.CoreScriptsCommon)
+local MouseIconOverrideService = CoreScriptsCommon.MouseIconOverrideService
+local InGameMenu = CoreScriptsCommon.Constants.InGameMenu
 local isSubjectToDesktopPolicies = require(CorePackages.Workspace.Packages.SharedFlags).isSubjectToDesktopPolicies
 local SwitchTabHint = require(RobloxGui.Modules.Settings.Components.TabHeader).SwitchTabHint
 local TraversalHistoryMenu = require(RobloxGui.Modules.Settings.Components.Traversal).TraversalHistoryMenu
@@ -99,6 +102,7 @@ local tbl1 = {
     FIntRelocateMobileMenuButtonsVariant = require(RobloxGui.Modules.Settings.Flags.FIntRelocateMobileMenuButtonsVariant),
     FFlagMenuButtonsMountWithIEM = require(RobloxGui.Modules.Settings.Flags.FFlagMenuButtonsMountWithIEM),
     FFlagSpatialUIFixMenuPanelChatExclusive = require(RobloxGui.Modules.Settings.Flags.FFlagSpatialUIFixMenuPanelChatExclusive),
+    FFlagAppChatLeaveMenuHandoffToSideSheet = require(RobloxGui.Modules.Settings.Flags.FFlagAppChatLeaveMenuHandoffToSideSheet),
     FFlagRemoveLoadingTimeout = require(RobloxGui.Modules.Flags.FFlagRemoveLoadingTimeout),
     FFlagAddNewPlayerListMobileFocusNav = PlayerList.Flags.FFlagAddNewPlayerListMobileFocusNav,
     ChromeEnabled = require(CorePackages.Workspace.Packages.Chrome).Enabled(),
@@ -121,6 +125,7 @@ local tbl1 = {
     FFlagEnableSettingsHubUIDelegateRollout = SharedFlags.FFlagEnableSettingsHubUIDelegateRollout,
     FFlagAddIEMProfilePage = SharedFlags.FFlagAddIEMProfilePage,
     FFlagFixSpatialUICaptures = SharedFlags.FFlagFixSpatialUICaptures,
+    FFlagUseUIOverlayForCloudPlay = SharedFlags.FFlagUseUIOverlayForCloudPlay,
     FFlagVoiceRewarmTelemetry = SharedFlags.FFlagVoiceRewarmTelemetry,
     FFlagAddTraversalBackButton = Traversal.Flags.FFlagAddTraversalBackButton,
     FFlagAddTraversalHistory = Traversal.Flags.FFlagAddTraversalHistory,
@@ -133,7 +138,8 @@ local tbl1 = {
     FFlagIntegrateTraversalHistoryInSideSheet = SharedFlags.FFlagIntegrateTraversalHistoryInSideSheet,
     FFlagShowSwitchServerButton = SharedFlags.FFlagShowSwitchServerButton,
     isExitModalRemoved = require(RobloxGui.Modules.Settings.Flags.isExitModalRemoved),
-    FFlagEnableExitModalExposure = game:DefineFastFlag("EnableExitModalExposure", false)
+    FFlagEnableExitModalExposure = game:DefineFastFlag("EnableExitModalExposure", false),
+    FFlagRemoveLeaveGameToHomePage = game:DefineFastFlag("RemoveLeaveGameToHomePage", false)
 }
 
 local RobloxReplicatedStorage = game:GetService("RobloxReplicatedStorage")
@@ -198,6 +204,7 @@ local GameInviteModalManager = GameInvite.GameInviteModalManager
 local GameInviteConstants = GameInvite.GameInviteConstants
 
 local CapturesApp = require(RobloxGui.Modules.Captures.CapturesApp)
+local getCloudClientService = require(CorePackages.Workspace.Packages.InExperienceCloudPlay).getCloudClientService
 
 local Constants = require(RobloxGui.Modules:WaitForChild("InGameMenu"):WaitForChild("Resources"):WaitForChild("Constants"))
 
@@ -219,13 +226,27 @@ local getHasRoomForPeoplePage = InExperienceSideSheet.getHasRoomForPeoplePage
 local getIsPeoplePageOpen = InExperienceSideSheet.getIsPeoplePageOpen
 local getSideSheetAnimationDuration = InExperienceSideSheet.getSideSheetAnimationDuration
 local getSideSheetDrawerWidth = InExperienceSideSheet.getSideSheetDrawerWidth
+local getBesideSideSheetWindowArea = InExperienceSideSheet.getBesideSideSheetWindowArea
 local getSideSheetMenuPageHeight = InExperienceSideSheet.getSideSheetMenuPageHeight
 local getSideSheetMenuPageWidth = InExperienceSideSheet.getSideSheetMenuPageWidth
 local toggleSideSheet = InExperienceSideSheet.toggleSideSheet
+local logSidesheetClosed = InExperienceSideSheet.logSidesheetClosed
+local shouldDismissPairedSideSheetAfterInvite = InExperienceSideSheet.shouldDismissPairedSideSheetAfterInvite
+local Source = InExperienceSideSheet.Analytics.Source
+local IntegrationIds = InExperienceSideSheet.Constants.IntegrationIds
 local getSideSheetVisibility = InExperienceSideSheet.getSideSheetVisibility
 local setupInGameMenuPeoplePageActions = InExperienceSideSheet.setupInGameMenuPeoplePageActions
+local setupMenuBesideSideSheet = InExperienceSideSheet.setupMenuBesideSideSheet
 local setupPeoplePageOpenTracking = InExperienceSideSheet.setupPeoplePageOpenTracking
+local doesMenuPageCloseSideSheet = InExperienceSideSheet.doesMenuPageCloseSideSheet
+local doesMenuStayOpenAloneOnSideSheetRelease = InExperienceSideSheet.doesMenuStayOpenAloneOnSideSheetRelease
+local getIsMenuShownBesideSideSheet = InExperienceSideSheet.getIsMenuShownBesideSideSheet
+local setIsMenuShownBesideSideSheet = InExperienceSideSheet.setIsMenuShownBesideSideSheet
+local getWindowShownBesideSideSheet = InExperienceSideSheet.getWindowShownBesideSideSheet
+local setDidSideSheetOpenWithPeoplePage = InExperienceSideSheet.setDidSideSheetOpenWithPeoplePage
+local setWindowShownBesideSideSheet = InExperienceSideSheet.setWindowShownBesideSideSheet
 local closePeoplePageWhenNoRoomBesideSideSheet = InExperienceSideSheet.closePeoplePageWhenNoRoomBesideSideSheet
+local FFlagKeepSideSheetOpenBesideMenu = InExperienceSideSheet.Flags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagSideSheetOpenPeoplePage = InExperienceSideSheet.Flags.FFlagSideSheetOpenPeoplePage
 
 local FFlagClosePeoplePageWhenNoRoomBesideSideSheet = InExperienceSideSheet.Flags.FFlagClosePeoplePageWhenNoRoomBesideSideSheet
@@ -386,6 +407,11 @@ local function CreateSettingsHub()
 
     module.ReactPage = nil
     module.ReactPage = createReactPage()
+
+    local function getCurrentPageName() -- Luacid: Inlined by compiler; 7 call sites recovered
+        local currentPage = module.Pages.CurrentPage
+        return if currentPage then currentPage.Page.Name else nil
+    end
 
     local function shouldShowHubBar(arg1): boolean -- Luacid: Inlined by compiler; 6 call sites recovered
         arg1 = arg1 or module.Pages.CurrentPage
@@ -1623,7 +1649,7 @@ local function CreateSettingsHub()
             module.HubBar.Size = UDim2.new(0, 1200, 0, 100)
             module.HubBar.Position = UDim2.new(0.5, 0, 0.1, 0)
         else
-            module.HubBar.Size = UDim2.new(0, 800, 0, 60)
+            module.HubBar.Size = UDim2.new(0, InGameMenu.HubBarWidth, 0, InGameMenu.HubBarHeight)
             module.HubBar.Position = UDim2.new(0.5, 0, 0.1, 0)
         end
 
@@ -1675,7 +1701,7 @@ local function CreateSettingsHub()
                 module.VoiceRecordingText.Size = UDim2.new(1, 0, 0, 60)
                 module.VoiceRecordingText.Position = UDim2.new(0, 0, 0.1, 0)
             else
-                module.VoiceRecordingText.Size = UDim2.new(0, 800, 0, 60)
+                module.VoiceRecordingText.Size = UDim2.new(0, InGameMenu.HubBarWidth, 0, InGameMenu.HubBarHeight)
                 module.VoiceRecordingText.Position = UDim2.new(0.5, 0, 0.1, 0)
             end
         end
@@ -1889,9 +1915,25 @@ local function CreateSettingsHub()
             Parent = module.BottomButtonFrame
         })
 
+        local function recordShieldCloseSourceBesideSideSheet() -- Luacid: Inlined by compiler; 2 call sites recovered
+            if not (FFlagKeepSideSheetOpenBesideMenu and module.Visible and getSideSheetVisibility() and getHasRoomForPeoplePage()) then
+                return
+            end
+
+            local currentPageName = getCurrentPageName()
+
+            if doesMenuPageCloseSideSheet(currentPageName) then
+                return
+            end
+
+            module._sideSheetCloseSource = Source.Shield
+        end
+
         if tbl1.FFlagEnableSystemScrimInSettingsHub then
             local var22 = require(CorePackages.Workspace.Packages.SystemScrim).SystemScrimSignalStore(false)
             var22.backgroundScrimActivated.Event:Connect(function()
+                recordShieldCloseSourceBesideSideSheet()
+
                 if tbl1.FFlagRelocateMobileMenuButtons and tbl1.FIntRelocateMobileMenuButtonsVariant ~= 0 then
                     module:GetExperienceControlStore().onResume(Constants.AnalyticsResumeShieldSource)
                     return
@@ -1907,6 +1949,8 @@ local function CreateSettingsHub()
         end
 
         module.Shield.Activated:Connect(function()
+            recordShieldCloseSourceBesideSideSheet()
+
             if tbl1.FFlagRelocateMobileMenuButtons and tbl1.FIntRelocateMobileMenuButtonsVariant ~= 0 then
                 module:GetExperienceControlStore().onResume(Constants.AnalyticsResumeShieldSource)
                 return
@@ -1916,15 +1960,31 @@ local function CreateSettingsHub()
 
         if tbl1.FFlagSettingsHubIndependentBackgroundVisibility then
             module.DarkenBackground.Activated:Connect(function()
+                if not (FFlagKeepSideSheetOpenBesideMenu and module._isDarkenBackgroundHeldForSideSheet) then
+                    if tbl1.FFlagRelocateMobileMenuButtons and tbl1.FIntRelocateMobileMenuButtonsVariant ~= 0 then
+                        module:GetExperienceControlStore().onResume(Constants.AnalyticsResumeShieldSource)
+                    else
+                        func1(Constants.AnalyticsResumeShieldSource)
+                    end
+                    InExperienceAppChatModal.default:setVisible(false)
+                    return
+                end
+
+                if not module.Visible then
+                    toggleSideSheet(false)
+                    logSidesheetClosed(Source.Shield)
+
+                    return
+                end
+
+                module._sideSheetCloseSource = Source.Shield
                 if tbl1.FFlagRelocateMobileMenuButtons and tbl1.FIntRelocateMobileMenuButtonsVariant ~= 0 then
                     module:GetExperienceControlStore().onResume(Constants.AnalyticsResumeShieldSource)
-                else
-                    func1(Constants.AnalyticsResumeShieldSource)
+                    return
                 end
-                InExperienceAppChatModal.default:setVisible(false)
+                func1(Constants.AnalyticsResumeShieldSource)
             end)
         end
-
         if not tbl1.FFlagRelocateMobileMenuButtons or tbl1.FIntRelocateMobileMenuButtonsVariant == 0 then
             local function func2()
                 if tbl1.FFlagPreventHiddenSwitchPage and module:GetVisibility() == false then
@@ -2123,20 +2183,45 @@ local function CreateSettingsHub()
         end
     end
 
-    local function isSideSheetPairedWithPeoplePage() -- Luacid: Inlined by compiler; 31 call sites recovered
+    local function isSideSheetPairedWithPeoplePage() -- Luacid: Inlined by compiler; 38 call sites recovered
         return FFlagSideSheetOpenPeoplePage and getDidSideSheetOpenWithPeoplePage()
     end
 
     local function shouldAndroidBackUseSideSheet() -- Luacid: Inlined by compiler; 1 call site recovered
-        return FFlagSideSheetOpenPeoplePage and (getSideSheetVisibility() or getHasRoomForPeoplePage())
+        return if FFlagSideSheetOpenPeoplePage and (getSideSheetVisibility() or getHasRoomForPeoplePage()) then true else FFlagKeepSideSheetOpenBesideMenu and getSideSheetVisibility()
     end
 
-    local function shouldUseSideSheetPeoplePageLayout() -- Luacid: Inlined by compiler; 20 call sites recovered
+    local function shouldUseSideSheetPeoplePageLayout() -- Luacid: Inlined by compiler; 24 call sites recovered
         return isSideSheetPairedWithPeoplePage() and getSideSheetVisibility() and getIsPeoplePageOpen()
     end
 
-    local function shouldShowSettingsHubModal(): boolean -- Luacid: Inlined by compiler; 2 call sites recovered
+    local function shouldInsetMenuForSideSheet(): boolean
+        if shouldUseSideSheetPeoplePageLayout() then
+            return true
+        end
+        if not (FFlagKeepSideSheetOpenBesideMenu and isSideSheetEnabled) then
+            return false
+        end
+        if not (getSideSheetVisibility() and module.Visible and getHasRoomForPeoplePage()) then
+            return false
+        end
+
+        local currentPageName = getCurrentPageName()
+        return not doesMenuPageCloseSideSheet(currentPageName)
+    end
+
+    local function shouldShowSettingsHubModal() -- Luacid: Inlined by compiler; 2 call sites recovered
+        if FFlagKeepSideSheetOpenBesideMenu then
+            return module.Visible and not shouldInsetMenuForSideSheet()
+        end
+
         return module.Visible and not shouldUseSideSheetPeoplePageLayout()
+    end
+
+    local function publishIsMenuShownBesideSideSheet() -- Luacid: Inlined by compiler; 2 call sites recovered
+        local var18 = setIsMenuShownBesideSideSheet
+        local bool8 = shouldInsetMenuForSideSheet() and not shouldUseSideSheetPeoplePageLayout()
+        var18(bool8)
     end
 
     local function getShieldOpenTweenTime(num3: number) -- Luacid: Inlined by compiler; 2 call sites recovered
@@ -2147,7 +2232,7 @@ local function CreateSettingsHub()
         return getSideSheetAnimationDuration()
     end
 
-    local function shouldCloseShieldWithSideSheet(bool8: boolean?) -- Luacid: Inlined by compiler; 9 call sites recovered
+    local function shouldCloseShieldWithSideSheet(bool8: boolean?) -- Luacid: Inlined by compiler; 6 call sites recovered
         if bool8 ~= nil then
             return bool8
         end
@@ -2163,8 +2248,8 @@ local function CreateSettingsHub()
         return getSideSheetAnimationDuration()
     end
 
-    local function getSideSheetMenuInset() -- Luacid: Inlined by compiler; 8 call sites recovered
-        if not shouldCloseShieldWithSideSheet(nil) then
+    local function getSideSheetMenuInset() -- Luacid: Inlined by compiler; 9 call sites recovered
+        if not (if FFlagKeepSideSheetOpenBesideMenu then shouldInsetMenuForSideSheet() else shouldUseSideSheetPeoplePageLayout()) then
             return 0
         end
 
@@ -2196,7 +2281,7 @@ local function CreateSettingsHub()
         return num3 + var18.PaddingTop.Offset + var18.PaddingBottom.Offset + num4
     end
 
-    local function applySideSheetLayoutToMenuContainer(uDim2_3: UDim2, vector2_2: Vector2): (UDim2 | UDim2, Vector2 | Vector2) -- Luacid: Inlined by compiler; 2 call sites recovered
+    local function applySideSheetLayoutToMenuContainer(uDim2_3: UDim2, vector2_2: Vector2): (UDim2 | UDim2, Vector2 | Vector2) -- Luacid: Inlined by compiler; 3 call sites recovered
         local sideSheetMenuInset = getSideSheetMenuInset()
 
         if sideSheetMenuInset <= 0 then
@@ -2208,12 +2293,44 @@ local function CreateSettingsHub()
         return UDim2.new(uDim2_3.X.Scale, uDim2_3.X.Offset + var18, 0.5, 0), Vector2.new(vector2_2.X, 0.5)
     end
 
-    local function onScreenSizeChanged()
+    local function applySharedMenuContainer(arg1)
+        local besideSideSheetWindowArea = if FFlagKeepSideSheetOpenBesideMenu and shouldInsetMenuForSideSheet() then getBesideSideSheetWindowArea() else nil
+
+        if besideSideSheetWindowArea ~= nil then
+            local var18 = module.ClippingShield.AbsolutePosition - GuiService:GetInsetArea(Enum.ScreenInsets.DeviceSafeInsets).Min
+            module.MenuContainer.AutomaticSize = Enum.AutomaticSize.None
+            return UDim2.fromOffset(besideSideSheetWindowArea.position.X - var18.X, besideSideSheetWindowArea.position.Y - var18.Y), Vector2.zero, UDim2.fromOffset(besideSideSheetWindowArea.size.X, besideSideSheetWindowArea.size.Y)
+        end
+
+        if FFlagKeepSideSheetOpenBesideMenu then
+            module.MenuContainer.AutomaticSize = arg1.AutomaticSize
+        end
+        local var18, var19 = applySideSheetLayoutToMenuContainer(arg1.Position, arg1.AnchorPoint)
+        return var18, var19, arg1.Size
+    end
+
+    local function onScreenSizeChanged(bool8: boolean?)
         if FFlagClosePeoplePageWhenNoRoomBesideSideSheet
             and shouldCloseShieldWithSideSheet(nil)
             and closePeoplePageWhenNoRoomBesideSideSheet(RobloxGui.AbsoluteSize.X)
         then
             return
+        end
+
+        if FFlagKeepSideSheetOpenBesideMenu
+            and bool8
+            and getSideSheetVisibility()
+            and module.Visible
+            and not getHasRoomForPeoplePage(false, RobloxGui.AbsoluteSize.X)
+        then
+            local currentPageName = getCurrentPageName()
+
+            if not (doesMenuPageCloseSideSheet(currentPageName) or shouldCloseShieldWithSideSheet(nil)) then
+                setIsMenuShownBesideSideSheet(false)
+                toggleSideSheet(false)
+                logSidesheetClosed(Source.NoRoom)
+                return
+            end
         end
 
         local function getBackBarVisible() -- Luacid: Inlined by compiler; 2 call sites recovered
@@ -2243,36 +2360,43 @@ local function CreateSettingsHub()
         end
 
         local var18 = Theme.MenuContainerPosition(module.SettingsUIDelegate)
-        local num3 = 600
+        local pageMaxHeight = InGameMenu.PageMaxHeight
         local var19 = if tbl1.isInExperienceUIVREnabled then module.SettingsUIDelegate:getFullScreenSize() else RobloxGui.AbsoluteSize.y
         local yOffset2 = 0.050000000000000044 * var19
         local isPortrait = Utility:IsPortrait()
 
         if var1 then
             yOffset2 = 0.07 * var19
-            num3 = 800
+            pageMaxHeight = 800
         elseif Utility:IsSmallTouchScreen() then
             yOffset2 = math.min(10, 0.010000000000000009 * var19)
         elseif tbl1.isInExperienceUIVREnabled and VRService.VREnabled then
             yOffset2 = 0
         end
 
-        local var20, anchorPoint = applySideSheetLayoutToMenuContainer(var18.Position, var18.AnchorPoint)
-        module.MenuContainer.Size = var18.Size
+        local var20, var21, size
+
+        if FFlagKeepSideSheetOpenBesideMenu then
+            var20, var21, size = applySharedMenuContainer(var18)
+        else
+            var20, var21 = applySideSheetLayoutToMenuContainer(var18.Position, var18.AnchorPoint)
+            size = var18.Size
+        end
+        module.MenuContainer.Size = size
         module.MenuContainer.Position = var20
-        module.MenuContainer.AnchorPoint = anchorPoint
+        module.MenuContainer.AnchorPoint = var21
 
         local offset = module.HubBar.Size.Y.Offset
         local _ = yOffset2 * 2 + offset * 2
 
-        local num4 = 0
+        local num3 = 0
         if not tbl1.FFlagAddTraversalBackButton then
             if getBackBarVisible() and module.BackBarRef:getValue() then
-                num4 = module.BackBarRef:getValue().Size.Y.Offset
+                num3 = module.BackBarRef:getValue().Size.Y.Offset
             end
 
             if tbl1.EngineFeatureTeleportHistoryButtons and getFrontBarVisible() and module.FrontBarRef:getValue() then
-                num4 += module.FrontBarRef:getValue().Size.Y.Offset
+                num3 += module.FrontBarRef:getValue().Size.Y.Offset
             end
         end
 
@@ -2286,17 +2410,34 @@ local function CreateSettingsHub()
         elseif tbl1.isInExperienceUIVREnabled then
             module.HubBar.Size = UDim2.new(0, constrainMenuWidthForSideSheet((module.SettingsUIDelegate:getHubBarSize())), 0, 60)
         else
-            module.HubBar.Size = UDim2.new(0, constrainMenuWidthForSideSheet(800), 0, 60)
+            module.HubBar.Size = UDim2.new(0, constrainMenuWidthForSideSheet(InGameMenu.HubBarWidth), 0, InGameMenu.HubBarHeight)
         end
 
         local var22 = if isSideSheetEnabled or not Theme.AlwaysShowBottomBar() then module.HubBar.Size.Y.Offset else module.HubBar.Size.Y.Offset + module.BottomButtonFrame.Size.Y.Offset
         local var23 = yOffset2 * 2 + (if tbl1.FFlagFixDisableTopPaddingError and module.Pages.CurrentPage == nil then var22 elseif module.Pages.CurrentPage.DisableTopPadding then 0 else var22)
         if not tbl1.FFlagAddTraversalBackButton then
-            num4 = if getBackBarVisible() then if module.BackBarRef:getValue() then module.BackBarRef:getValue().Size.Y.Offset else 0 else 0
+            num3 = if getBackBarVisible() then if module.BackBarRef:getValue() then module.BackBarRef:getValue().Size.Y.Offset else 0 else 0
 
             if tbl1.EngineFeatureTeleportHistoryButtons and getFrontBarVisible() and module.FrontBarRef:getValue() then
-                num4 += module.FrontBarRef:getValue().Size.Y.Offset
+                num3 += module.FrontBarRef:getValue().Size.Y.Offset
             end
+        end
+
+        local besideSideSheetWindowArea = if FFlagKeepSideSheetOpenBesideMenu and shouldInsetMenuForSideSheet() then getBesideSideSheetWindowArea() else nil
+
+        if besideSideSheetWindowArea then
+            local menuContainerPadding = module.MenuContainerPadding
+            local hubBar = module.HubBar
+            hubBar.Size = UDim2.new(
+                0,
+                math.max(
+                    0,
+                    besideSideSheetWindowArea.size.X - menuContainerPadding.PaddingLeft.Offset - menuContainerPadding.PaddingRight.Offset
+                ),
+                0,
+                module.HubBar.Size.Y.Offset
+            )
+            var22 = module.HubBar.Size.Y.Offset
         end
 
         RunService.Heartbeat:wait()
@@ -2312,7 +2453,7 @@ local function CreateSettingsHub()
             var23 += module.SettingsUIDelegate:getMenuContainerExtraSpace()
         end
 
-        local yOffset3 = var19 - var23 - num4
+        local yOffset3 = var19 - var23 - num3
 
         if tbl1.FFlagRelocateMobileMenuButtons
             and (tbl1.FIntRelocateMobileMenuButtonsVariant == 1 or tbl1.FIntRelocateMobileMenuButtonsVariant == 3)
@@ -2321,24 +2462,29 @@ local function CreateSettingsHub()
             yOffset3 -= Theme.ExtraHubBottomPaddingMobile
         end
 
-        if shouldCloseShieldWithSideSheet(nil) then
-            yOffset3 = getSideSheetMenuPageHeight(module.Shield.AbsoluteSize.Y, (getSideSheetMenuReservedHeight(var22, num4)))
+        if if FFlagKeepSideSheetOpenBesideMenu then shouldInsetMenuForSideSheet() else shouldUseSideSheetPeoplePageLayout() then
+            yOffset3 = getSideSheetMenuPageHeight(module.Shield.AbsoluteSize.Y, (getSideSheetMenuReservedHeight(var22, num3)))
         end
 
-        if FFlagSideSheetOpenPeoplePage then
+        if FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu then
+            local var24 = if FFlagKeepSideSheetOpenBesideMenu then shouldInsetMenuForSideSheet() else shouldUseSideSheetPeoplePageLayout()
             local pageView = module.PageView
-            pageView.VerticalScrollBarInset = if shouldCloseShieldWithSideSheet(nil) then Enum.ScrollBarInset.Always else Enum.ScrollBarInset.ScrollBar
+            pageView.VerticalScrollBarInset = if var24 then Enum.ScrollBarInset.Always else Enum.ScrollBarInset.ScrollBar
         end
 
         if not isPortrait then
-            if num3 < yOffset3 then
-                module.HubBar.Position = UDim2.new(module.HubBar.Position.X.Scale, module.HubBar.Position.X.Offset, 0.5, -num3 / 2 - module.HubBar.Size.Y.Offset)
-
+            if pageMaxHeight < yOffset3 then
+                module.HubBar.Position = UDim2.new(
+                    module.HubBar.Position.X.Scale,
+                    module.HubBar.Position.X.Offset,
+                    0.5,
+                    -pageMaxHeight / 2 - module.HubBar.Size.Y.Offset
+                )
                 if module.BottomButtonFrame then
-                    module.BottomButtonFrame.Position = UDim2.new(module.BottomButtonFrame.Position.X.Scale, module.BottomButtonFrame.Position.X.Offset, 0.5, num3 / 2)
-                    yOffset3 = num3
+                    module.BottomButtonFrame.Position = UDim2.new(module.BottomButtonFrame.Position.X.Scale, module.BottomButtonFrame.Position.X.Offset, 0.5, pageMaxHeight / 2)
+                    yOffset3 = pageMaxHeight
                 else
-                    yOffset3 = num3
+                    yOffset3 = pageMaxHeight
                 end
             elseif yOffset3 < 150 then
                 yOffset3 = 150
@@ -2356,9 +2502,17 @@ local function CreateSettingsHub()
             end
         end
 
+        if besideSideSheetWindowArea then
+            local menuContainerPadding = module.MenuContainerPadding
+            yOffset3 = math.max(
+                150,
+                besideSideSheetWindowArea.size.Y - var22 - menuContainerPadding.PaddingTop.Offset - menuContainerPadding.PaddingBottom.Offset - num3
+            )
+        end
+
         local var24
 
-        if var1 then
+        if besideSideSheetWindowArea or var1 then
             var24 = UDim2.new(0, module.HubBar.AbsoluteSize.X, 0, yOffset3)
         elseif Utility:IsSmallTouchScreen() then
             if tbl1.FFlagRelocateMobileMenuButtons
@@ -2380,6 +2534,9 @@ local function CreateSettingsHub()
         local var26 = var25.PaddingLeft.Offset + var25.PaddingRight.Offset
         local var27 = var25.PaddingTop.Offset + var25.PaddingBottom.Offset
         module.ReactPage.Size = UDim2.new(0, module.HubBar.AbsoluteSize.X + var26, 0, yOffset3 + var22 + var27)
+        if besideSideSheetWindowArea then
+            module.ReactPage.Size = UDim2.fromOffset(besideSideSheetWindowArea.size.X, besideSideSheetWindowArea.size.Y)
+        end
 
         module.PageViewClipper.Size = var24
         if not isPortrait then
@@ -2390,17 +2547,26 @@ local function CreateSettingsHub()
         module.PageViewClipper.Position = UDim2.new(0.5, 0, 0, module.HubBar.Position.Y.Offset + module.HubBar.AbsoluteSize.Y)
     end
 
-    if FFlagSideSheetOpenPeoplePage then
+    if FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu then
         local function scheduleSideSheetPeoplePageLayoutRefresh()
-            if isSideSheetPairedWithPeoplePage() and not getSideSheetVisibility() and getIsPeoplePageOpen() then
+            local currentPageName = getCurrentPageName()
+
+            if not (doesMenuPageCloseSideSheet(currentPageName) or getSideSheetVisibility())
+                and (isSideSheetPairedWithPeoplePage() and getIsPeoplePageOpen()
+                    or FFlagKeepSideSheetOpenBesideMenu and getIsMenuShownBesideSideSheet(false))
+            then
                 return
             end
 
-            local selectionBehavior = if shouldCloseShieldWithSideSheet(nil) then Enum.SelectionBehavior.Escape else Enum.SelectionBehavior.Stop
+            local selectionBehavior = if if FFlagKeepSideSheetOpenBesideMenu then shouldInsetMenuForSideSheet() else shouldUseSideSheetPeoplePageLayout() then Enum.SelectionBehavior.Escape else Enum.SelectionBehavior.Stop
 
             if module.Modal then
                 module.Modal.Visible = shouldShowSettingsHubModal()
             end
+            if FFlagKeepSideSheetOpenBesideMenu then
+                publishIsMenuShownBesideSideSheet()
+            end
+
             if module.Page then
                 module.Page.SelectionBehaviorLeft = selectionBehavior
             end
@@ -2420,6 +2586,7 @@ local function CreateSettingsHub()
             end)
         end
 
+        module._scheduleSideSheetLayoutRefresh = scheduleSideSheetPeoplePageLayoutRefresh
         module._sideSheetLayoutEffectDispose = Signals.createEffect(function(arg1)
             getSideSheetVisibility(arg1)
             getSideSheetDrawerWidth(arg1)
@@ -2745,6 +2912,9 @@ local function CreateSettingsHub()
         module.Pages.CurrentPage = currentPage
         module.Pages.CurrentPage.Active = true
         module.CurrentPageSignal:fire(if module.Pages.CurrentPage then module.Pages.CurrentPage.Page.Name or nil else nil)
+        if FFlagKeepSideSheetOpenBesideMenu and module._scheduleSideSheetLayoutRefresh then
+            module._scheduleSideSheetLayoutRefresh()
+        end
 
         if isSideSheetEnabled then
             updatePageTitleHeader(module.Pages.CurrentPage)
@@ -2800,11 +2970,17 @@ local function CreateSettingsHub()
         module.MenuContainerPadding.PaddingTop = var19.PaddingTop + uDim
 
         local var20 = Theme.MenuContainerPosition(module.SettingsUIDelegate)
+        local var21, var22, size
 
-        local var21, anchorPoint = applySideSheetLayoutToMenuContainer(var20.Position, var20.AnchorPoint)
+        if FFlagKeepSideSheetOpenBesideMenu then
+            var21, var22, size = applySharedMenuContainer(var20)
+        else
+            var21, var22 = applySideSheetLayoutToMenuContainer(var20.Position, var20.AnchorPoint)
+            size = var20.Size
+        end
         module.MenuContainer.Position = var21
-        module.MenuContainer.Size = var20.Size
-        module.MenuContainer.AnchorPoint = anchorPoint
+        module.MenuContainer.Size = size
+        module.MenuContainer.AnchorPoint = var22
 
         if arg2 == nil
             and module.Pages.CurrentPage
@@ -2816,6 +2992,10 @@ local function CreateSettingsHub()
         end
 
         local var23 = if arg2 == nil then 1 else arg2
+
+        if FFlagKeepSideSheetOpenBesideMenu and isSideSheetEnabled and shouldInsetMenuForSideSheet() then
+            arg3 = true
+        end
 
         if module.Pages.CurrentPage and connection2 ~= nil then
             connection2:disconnect()
@@ -2857,6 +3037,9 @@ local function CreateSettingsHub()
         module.Pages.CurrentPage:Display(module.PageViewInnerFrame, arg3)
         module.Pages.CurrentPage.Active = true
         module.CurrentPageSignal:fire(if module.Pages.CurrentPage then module.Pages.CurrentPage.Page.Name or nil else nil)
+        if FFlagKeepSideSheetOpenBesideMenu and module._scheduleSideSheetLayoutRefresh then
+            module._scheduleSideSheetLayoutRefresh()
+        end
 
         if isSideSheetEnabled then
             updatePageTitleHeader(module.Pages.CurrentPage)
@@ -2878,14 +3061,14 @@ local function CreateSettingsHub()
         else
             module.PageView.ScrollBarThickness = Theme.DefaultScrollBarThickness
             module.PageView.ScrollingEnabled = true
-            local size = module.Pages.CurrentPage:GetSize()
-            module.PageView.CanvasSize = UDim2.new(0, 0, 0, size.Y)
+            local size2 = module.Pages.CurrentPage:GetSize()
+            module.PageView.CanvasSize = UDim2.new(0, 0, 0, size2.Y)
         end
 
         connection2 = module.Pages.CurrentPage.Page.Changed:connect(function(arg5)
             if arg5 == "AbsoluteSize" and not shouldDisableDefaultScroll(nil) then
-                local size = module.Pages.CurrentPage:GetSize()
-                module.PageView.CanvasSize = UDim2.new(0, 0, 0, size.Y)
+                local size2 = module.Pages.CurrentPage:GetSize()
+                module.PageView.CanvasSize = UDim2.new(0, 0, 0, size2.Y)
             end
         end)
 
@@ -3015,30 +3198,85 @@ local function CreateSettingsHub()
         end
     end
 
+    local function getDarkenBackgroundGoalTransparency() -- Luacid: Inlined by compiler; 2 call sites recovered
+        if tbl1.isInExperienceUIVREnabled then
+            return module.SettingsUIDelegate:getDarkBackgroundTheme().Transparency
+        end
+
+        return (Theme.transparency("DarkenBackground"))
+    end
+
+    local function fadeDarkenBackgroundWithSideSheet(bool9: boolean)
+        local darkenBackground = module.DarkenBackground
+        if not darkenBackground then
+            return
+        end
+
+        if module.DarkenBackgroundTween then
+            module.DarkenBackgroundTween:Cancel()
+        end
+        module._isFadingOutSideSheetDarkenBackground = not bool9
+        if bool9 then
+            if not darkenBackground.Visible then
+                darkenBackground.BackgroundTransparency = 1
+            end
+            darkenBackground.Visible = true
+        end
+
+        local tween = TweenService:Create(
+            darkenBackground,
+            TweenInfo.new(getSideSheetAnimationDuration(), Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+            {
+                BackgroundTransparency = if bool9 then getDarkenBackgroundGoalTransparency() else 1
+            }
+        )
+        module.DarkenBackgroundTween = tween
+        tween.Completed:Connect(function(playbackState: Enum.PlaybackState)
+            if playbackState ~= Enum.PlaybackState.Completed or module.DarkenBackgroundTween ~= tween then
+                return
+            end
+
+            module.DarkenBackgroundTween = nil
+            module._isFadingOutSideSheetDarkenBackground = false
+            if not bool9 and tbl1.FFlagSettingsHubIndependentBackgroundVisibility then
+                darkenBackground.Visible = false
+            end
+        end)
+
+        tween:Play()
+    end
+
     local var18 = nil
     var18 = tbl1.FFlagSettingsHubIndependentBackgroundVisibility and function(visible, arg1, arg2)
-        if not module.DarkenBackground
-            or not visible and module.DarkenBackground.Visible and (InExperienceAppChatModal:getVisible() or module.Visible)
-        then
+        if not module.DarkenBackground then
+            return
+        end
+
+        if FFlagKeepSideSheetOpenBesideMenu then
+            if module._isDarkenBackgroundHeldForSideSheet then
+                return
+            end
+            if not visible and module._isFadingOutSideSheetDarkenBackground then
+                return
+            end
+            module._isFadingOutSideSheetDarkenBackground = false
+        end
+
+        if not visible and module.DarkenBackground.Visible and (InExperienceAppChatModal:getVisible() or module.Visible) then
             return
         end
 
         local quart = Enum.EasingStyle.Quart
 
         local shieldCloseTweenTime = getShieldCloseTweenTime(if Constants then Constants.ShieldCloseAnimationTweenTime else 0.4, arg2)
-        local darkBackgroundThemeTransparency
+        local darkenBackgroundGoalTransparency
 
         if visible then
-            if tbl1.isInExperienceUIVREnabled then
-                darkBackgroundThemeTransparency = module.SettingsUIDelegate:getDarkBackgroundTheme().Transparency
-            else
-                darkBackgroundThemeTransparency = Theme.transparency("DarkenBackground")
-            end
-
+            darkenBackgroundGoalTransparency = getDarkenBackgroundGoalTransparency()
             quart = Enum.EasingStyle.Quad
             shieldCloseTweenTime = getShieldOpenTweenTime(if Constants then Constants.ShieldOpenAnimationTweenTime else 0.5)
         else
-            darkBackgroundThemeTransparency = 1
+            darkenBackgroundGoalTransparency = 1
         end
 
         if arg1 then
@@ -3046,14 +3284,14 @@ local function CreateSettingsHub()
                 module.DarkenBackgroundTween:Cancel()
                 module.DarkenBackgroundTween = nil
             end
-            module.DarkenBackground.BackgroundTransparency = darkBackgroundThemeTransparency
+            module.DarkenBackground.BackgroundTransparency = darkenBackgroundGoalTransparency
         else
             local tweenInfo = TweenInfo.new(shieldCloseTweenTime, quart, Enum.EasingDirection.Out)
 
             if module.DarkenBackgroundTween then
                 module.DarkenBackgroundTween:Cancel()
             end
-            module.DarkenBackgroundTween = TweenService:Create(module.DarkenBackground, tweenInfo, { BackgroundTransparency = darkBackgroundThemeTransparency })
+            module.DarkenBackgroundTween = TweenService:Create(module.DarkenBackground, tweenInfo, { BackgroundTransparency = darkenBackgroundGoalTransparency })
             module.DarkenBackgroundTween:Play()
         end
 
@@ -3062,9 +3300,40 @@ local function CreateSettingsHub()
 
     setVisibilityInternal = function(moduleVisible, arg1, arg2, _, source)
         local var19 = shouldUseSideSheetPeoplePageLayout()
+        local var20 = FFlagKeepSideSheetOpenBesideMenu and shouldInsetMenuForSideSheet()
+        local bool9, bool10
 
-        if isSideSheetPairedWithPeoplePage() and not moduleVisible and module.Visible then
+        if FFlagKeepSideSheetOpenBesideMenu then
+            bool9 = module._keepSideSheetOpenForMenuReplacement == true
+            module._keepSideSheetOpenForMenuReplacement = false
+            bool10 = module._animateCloseWithSideSheet == true
+            module._animateCloseWithSideSheet = false
+        else
+            bool9 = false
+            bool10 = false
+        end
+        local bool11 = not moduleVisible and module.Visible and not (bool9 or bool10) and (isSideSheetPairedWithPeoplePage() or var20)
+        local _sideSheetCloseSource = if FFlagKeepSideSheetOpenBesideMenu then module._sideSheetCloseSource else nil
+
+        if FFlagKeepSideSheetOpenBesideMenu then
+            module._sideSheetCloseSource = nil
+        end
+
+        if bool11 then
+            local sideSheetVisibility = FFlagKeepSideSheetOpenBesideMenu and getSideSheetVisibility()
             toggleSideSheet(false)
+            if sideSheetVisibility then
+                local var21 = logSidesheetClosed
+                if _sideSheetCloseSource == nil then
+                    _sideSheetCloseSource = Source.MenuClosed
+                end
+
+                var21(_sideSheetCloseSource)
+            end
+        end
+
+        if FFlagKeepSideSheetOpenBesideMenu and (bool11 or bool10) then
+            var19 = true
         end
 
         if tbl1.isInExperienceUIVREnabled then
@@ -3073,10 +3342,10 @@ local function CreateSettingsHub()
 
         module.OpenStateChangedCount += 1
 
-        local bool9 = moduleVisible ~= module.Visible
+        local bool12 = moduleVisible ~= module.Visible
         module.Visible = moduleVisible
 
-        if tbl1.FFlagEnableInGameMenuDurationLogger and bool9 and not moduleVisible then
+        if tbl1.FFlagEnableInGameMenuDurationLogger and bool12 and not moduleVisible then
             PerfUtils.menuClose()
         end
 
@@ -3101,7 +3370,11 @@ local function CreateSettingsHub()
         end
 
         local modal = module.Modal
-        modal.Visible = if FFlagSideSheetOpenPeoplePage then shouldShowSettingsHubModal() else module.Visible
+        modal.Visible = if FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu then shouldShowSettingsHubModal() else module.Visible
+
+        if FFlagKeepSideSheetOpenBesideMenu then
+            publishIsMenuShownBesideSideSheet()
+        end
 
         if module.TabConnection then
             module.TabConnection:disconnect()
@@ -3117,7 +3390,7 @@ local function CreateSettingsHub()
         if module.Visible then
             module.ResizedConnection = RobloxGui.Changed:connect(function(arg3)
                 if arg3 == "AbsoluteSize" then
-                    onScreenSizeChanged()
+                    onScreenSizeChanged(if FFlagKeepSideSheetOpenBesideMenu then true else nil)
                 end
             end)
 
@@ -3506,7 +3779,7 @@ local function CreateSettingsHub()
             universeid = tostring(game.GameId)
         }
 
-        if not bool9 then
+        if not bool12 then
             return
         end
 
@@ -3539,9 +3812,11 @@ local function CreateSettingsHub()
     end
 
     function module.SetBackgroundVisibility(_, visible, arg1)
-        if module.DarkenBackground.Visible == visible then
+        local _isFadingOutSideSheetDarkenBackground = FFlagKeepSideSheetOpenBesideMenu and visible and module._isFadingOutSideSheetDarkenBackground
+        if module.DarkenBackground.Visible == visible and not _isFadingOutSideSheetDarkenBackground then
             return
         end
+
         var18(visible, arg1)
     end
 
@@ -3553,6 +3828,48 @@ local function CreateSettingsHub()
         setVisibilityInternal(not module.Visible, nil, nil, arg1, arg2)
     end
 
+    function module.ReplaceWithWindowBesideSideSheet(_)
+        module._keepSideSheetOpenForMenuReplacement = true
+        setVisibilityInternal(false, true)
+    end
+
+    function module.CloseForSideSheet(_)
+        module._animateCloseWithSideSheet = true
+        setVisibilityInternal(false)
+    end
+
+    if FFlagKeepSideSheetOpenBesideMenu then
+        module._sideSheetDimEffectDispose = Signals.createEffect(function(arg1)
+            if getSideSheetVisibility(arg1) and getHasRoomForPeoplePage(arg1) then
+                if not module._isDarkenBackgroundHeldForSideSheet then
+                    module._isDarkenBackgroundHeldForSideSheet = true
+                    module._isFadingOutSideSheetDarkenBackground = false
+                    if module.DarkenBackground and module.DarkenBackground:IsA("GuiButton") then
+                        module.DarkenBackground.Modal = true
+                    end
+                    fadeDarkenBackgroundWithSideSheet(true)
+                end
+
+                return
+            end
+            if not module._isDarkenBackgroundHeldForSideSheet then
+                return
+            end
+
+            module._isDarkenBackgroundHeldForSideSheet = false
+            if module.DarkenBackground and module.DarkenBackground:IsA("GuiButton") then
+                module.DarkenBackground.Modal = false
+            end
+
+            local currentPageName = getCurrentPageName()
+            local var19 = doesMenuStayOpenAloneOnSideSheetRelease(module.Visible, currentPageName, RobloxGui.AbsoluteSize.X)
+            local var20 = InExperienceAppChatModal:getVisible() and getWindowShownBesideSideSheet(false) ~= IntegrationIds.ConnectDropdown
+            if not (var19 or var20) then
+                fadeDarkenBackgroundWithSideSheet(false)
+            end
+        end)
+    end
+
     function module.AddToMenuStack(_, arg1)
         if module.MenuStack[#module.MenuStack] ~= arg1 then
             module.MenuStack[#module.MenuStack + 1] = arg1
@@ -3560,13 +3877,40 @@ local function CreateSettingsHub()
     end
 
     function module.InviteToGame(_)
+        local var19 = FFlagKeepSideSheetOpenBesideMenu and getWindowShownBesideSideSheet(false) == IntegrationIds.InviteFriends
+        local var20 = FFlagKeepSideSheetOpenBesideMenu and not var19 and module.Visible and shouldInsetMenuForSideSheet()
+        local bool9 = false
+        local function releaseUnpositionableInviteClaim() -- Luacid: Inlined by compiler; 2 call sites recovered
+            if var19 then
+                setWindowShownBesideSideSheet(nil)
+            end
+        end
+
         if game:GetEngineFeature("PlatformFriendsService")
             and PlatformFriendsService
             and PlatformFriendsService:IsInviteFriendsEnabled()
         then
+            if FFlagKeepSideSheetOpenBesideMenu then
+                releaseUnpositionableInviteClaim()
+            end
+
             PlatformFriendsService:ShowInviteFriendsUI()
-        elseif UserInputService:GetPlatform() ~= Enum.Platform.XBoxOne then
-            if not tbl1.FFlagAddInviteFriendsIntegration or module.Visible then
+        elseif UserInputService:GetPlatform() == Enum.Platform.XBoxOne then
+            if FFlagKeepSideSheetOpenBesideMenu then
+                releaseUnpositionableInviteClaim()
+            end
+
+            if PlatformService then
+                PlatformService:PopupGameInviteUI()
+            end
+        else
+            if var20 then
+                setDidSideSheetOpenWithPeoplePage(false)
+                setWindowShownBesideSideSheet(IntegrationIds.InviteFriends)
+                module:ReplaceWithWindowBesideSideSheet()
+                module:SetVisibility(false)
+                bool9 = true
+            elseif not var19 and (not tbl1.FFlagAddInviteFriendsIntegration or module.Visible) then
                 module:ToggleVisibility()
             end
             GameInviteModalManager:openModal({ trigger = GameInviteConstants.Triggers.GameMenu })
@@ -3574,11 +3918,13 @@ local function CreateSettingsHub()
             if tbl1.FFlagEnableConsoleExpControls and tbl1.ChromeEnabled then
                 require(RobloxGui.Modules.Chrome.Service):setShortcutBar(nil)
             end
-        elseif PlatformService then
-            PlatformService:PopupGameInviteUI()
         end
 
-        if isSideSheetPairedWithPeoplePage() then
+        if FFlagKeepSideSheetOpenBesideMenu then
+            if shouldDismissPairedSideSheetAfterInvite(isSideSheetPairedWithPeoplePage(), var19, bool9) then
+                toggleSideSheet(false)
+            end
+        elseif isSideSheetPairedWithPeoplePage() then
             toggleSideSheet(false)
         end
     end
@@ -3824,7 +4170,7 @@ local function CreateSettingsHub()
         module.ExitModalPage:SetHub(module)
     end
 
-    if isSubjectToDesktopPolicies() and InExperienceCapabilities.canNavigateHome then
+    if not tbl1.FFlagRemoveLeaveGameToHomePage and isSubjectToDesktopPolicies() and InExperienceCapabilities.canNavigateHome then
         module.LeaveGameToHomePage = require(RobloxGui.Modules.Settings.Pages.LeaveGameToHome)
         module.LeaveGameToHomePage:SetHub(module)
     end
@@ -3832,8 +4178,13 @@ local function CreateSettingsHub()
     local var20 = CapturesPolicy.PolicyImplementation.read()
     local var21 = if var20 then CapturesPolicy.Mapper(var20).eligibleForCapturesFeature() else false
     local fFlagFixSpatialUiCaptures = tbl1.isInExperienceUIVREnabled and tbl1.FFlagFixSpatialUICaptures
+    local cloudClientService = if tbl1.FFlagUseUIOverlayForCloudPlay then getCloudClientService() else nil
 
-    if var21 and not (fFlagFixSpatialUiCaptures and isSpatial()) then
+    if cloudClientService and cloudClientService.IsCloudClient and not (fFlagFixSpatialUiCaptures and isSpatial()) then
+        local capturesPageWrapper = require(RobloxGui.Modules.Settings.Pages.CapturesPageWrapper)
+        capturesPageWrapper:ShowUnavailable(module, module.PageViewClipper)
+        module.CapturesPage = capturesPageWrapper
+    elseif var21 and not (fFlagFixSpatialUiCaptures and isSpatial()) then
         local capturesPageWrapper = require(RobloxGui.Modules.Settings.Pages.CapturesPageWrapper)
 
         module.CapturesApp = CapturesApp
@@ -3886,7 +4237,7 @@ local function CreateSettingsHub()
         module:AddPage(module.ExitModalPage)
     end
 
-    if module.LeaveGameToHomePage then
+    if not tbl1.FFlagRemoveLeaveGameToHomePage and module.LeaveGameToHomePage then
         module:AddPage(module.LeaveGameToHomePage)
     end
 
@@ -3916,7 +4267,9 @@ local function CreateSettingsHub()
             end
 
             if getSideSheetVisibility() then
-                if isSideSheetPairedWithPeoplePage() and getIsPeoplePageOpen() then
+                if isSideSheetPairedWithPeoplePage() and getIsPeoplePageOpen()
+                    or FFlagKeepSideSheetOpenBesideMenu and shouldInsetMenuForSideSheet()
+                then
                     module:SetVisibility(false)
                     return
                 end
@@ -3955,7 +4308,9 @@ local function CreateSettingsHub()
         end
 
         if getSideSheetVisibility() then
-            if isSideSheetPairedWithPeoplePage() and getIsPeoplePageOpen() then
+            if isSideSheetPairedWithPeoplePage() and getIsPeoplePageOpen()
+                or FFlagKeepSideSheetOpenBesideMenu and shouldInsetMenuForSideSheet()
+            then
                 module:SetVisibility(false)
                 return
             end
@@ -4059,20 +4414,23 @@ local function CreateSettingsHub()
         local connection6 = nil
 
         module.SettingsShowSignal:connect(function(arg1)
-            if arg1 then
-                connection6 = InExperienceAppChatModal.default.visibilitySignal.Event:Connect(function(arg2)
-                    if arg2 and module.Visible then
-                        module:SetVisibility(false, true)
-                    end
-                end)
+            if not arg1 then
+                if connection6 then
+                    connection6:Disconnect()
+                    connection6 = nil
+                end
 
                 return
             end
 
-            if connection6 then
-                connection6:Disconnect()
-                connection6 = nil
-            end
+            connection6 = InExperienceAppChatModal.default.visibilitySignal.Event:Connect(function(arg2)
+                if tbl1.FFlagAppChatLeaveMenuHandoffToSideSheet and isAppChatShownBesideSideSheet() then
+                    return
+                end
+                if arg2 and module.Visible then
+                    module:SetVisibility(false, true)
+                end
+            end)
         end)
     end
 
@@ -4163,9 +4521,14 @@ end)
 
 local settingsHub = CreateSettingsHub()
 
-if FFlagSideSheetOpenPeoplePage then
+if FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu then
     setupPeoplePageOpenTracking(settingsHub)
+end
+if FFlagSideSheetOpenPeoplePage then
     setupInGameMenuPeoplePageActions(settingsHub)
+end
+if FFlagKeepSideSheetOpenBesideMenu then
+    setupMenuBesideSideSheet(settingsHub)
 end
 
 function module.GetExperienceControlStore(_)
@@ -4184,7 +4547,11 @@ function module.ToggleVisibility(_, arg1, arg2)
     settingsHub:ToggleVisibility(arg1, arg2)
 end
 
-function module.SwitchToPage(_, arg1, arg2)
+function module.SwitchToPage(_, arg1, arg2, arg3, arg4)
+    if FFlagKeepSideSheetOpenBesideMenu then
+        settingsHub:SwitchToPage(arg1, arg2, if arg3 == nil then 1 else arg3, arg4)
+        return
+    end
     settingsHub:SwitchToPage(arg1, arg2, 1)
 end
 

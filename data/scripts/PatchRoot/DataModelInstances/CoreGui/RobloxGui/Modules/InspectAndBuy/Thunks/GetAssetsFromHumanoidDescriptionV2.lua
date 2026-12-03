@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T22:30:46Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:11:34Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParent = script.Parent.Parent
@@ -15,6 +15,7 @@ local AvatarExperienceFlags = require(CorePackages.Workspace.Packages.AvatarExpe
 local AvatarBackground = require(CorePackages.Workspace.Packages.DataHydration.AvatarBackground)
 local FFlagAXInspectAndBuyMakeupSupport = AvatarExperienceFlags.FFlagAXInspectAndBuyMakeupSupport
 local FFlagAXInspectAndBuyAvatarBackground = AvatarExperienceFlags.FFlagAXInspectAndBuyAvatarBackground
+local FFlagAXInspectAndBuySpawnEffects = AvatarExperienceFlags.FFlagAXInspectAndBuySpawnEffects
 
 local tbl1 = {}
 
@@ -68,6 +69,14 @@ local function getAssetIds(arg1)
     if FFlagAXInspectAndBuyMakeupSupport then
         for _, child in arg1:GetChildren() do
             if child:IsA("MakeupDescription") and child.AssetId > 0 then
+                assetIds[#assetIds + 1] = AssetInfo.fromHumanoidDescription(child.AssetId)
+            end
+        end
+    end
+
+    if FFlagAXInspectAndBuySpawnEffects then
+        for _, child in arg1:GetChildren() do
+            if child:IsA("AvatarEffectDescription") and child.AssetId > 0 then
                 assetIds[#assetIds + 1] = AssetInfo.fromHumanoidDescription(child.AssetId)
             end
         end

@@ -1,17 +1,25 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T00:10:52Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:11:59Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CoreGui = game:GetService("CoreGui")
 local CorePackages = game:GetService("CorePackages")
+local LocalizationService = game:GetService("LocalizationService")
 
 local Modules = CoreGui:WaitForChild("RobloxGui").Modules
 
 local RobloxTranslator = require(CorePackages.Workspace.Packages.RobloxTranslator)
+local Localization = require(CorePackages.Workspace.Packages.InExperienceLocales).Localization
+local LocalizationProvider = require(CorePackages.Workspace.Packages.Localization).LocalizationProvider
 local SettingsPageFactory = require(Modules.Settings.SettingsPageFactory)
 local var1 = require(CorePackages.Workspace.Packages.Chrome).Enabled()
 local BuilderIcons = require(CorePackages.Packages.BuilderIcons)
 local uiblox = BuilderIcons.Migration.uiblox
 local Foundation = require(CorePackages.Packages.Foundation)
+local React = require(CorePackages.Packages.React)
+local ReactRoblox = require(CorePackages.Packages.ReactRoblox)
+local Utils = require(Modules.Settings.Integrations.Utils)
+local GalleryUnavailable = require(Modules.Settings.Components.GalleryUnavailable)
+local CloudPlayTelemetry = require(CorePackages.Workspace.Packages.InExperienceCloudPlay).CloudPlayTelemetry
 
 local GetFFlagFixIGMTabTransitions = require(script.Parent.Parent.Flags.GetFFlagFixIGMTabTransitions)
 local FFlagIGMChangeCapturesToGallery = require(script.Parent.Parent.Flags.FFlagIGMChangeCapturesToGallery)
@@ -45,6 +53,39 @@ var2.Page.Size = UDim2.fromScale(1, 0)
 local uiPadding = var2.Page:FindFirstChildWhichIsA("UIPadding")
 if uiPadding then
     uiPadding:Destroy()
+end
+
+function var2.ShowUnavailable(_, arg1, arg2)
+    var2:SetHub(arg1)
+
+    local yOffset = arg2.AbsoluteSize.Y - 20
+    var2.Page.Size = UDim2.new(1, 0, 0, yOffset)
+    arg2:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+        yOffset = arg2.AbsoluteSize.Y - 20
+        var2.Page.Size = UDim2.new(1, 0, 0, yOffset)
+    end)
+
+    ReactRoblox.createRoot(var2.Page):render(
+        React.createElement(LocalizationProvider, {
+            localization = Localization.new(LocalizationService.RobloxLocaleId)
+        }, {
+            Foundation = React.createElement(
+                Foundation.FoundationProvider,
+                {
+                    colorMode = Foundation.Enums.ColorMode.Dark,
+                    device = Utils.getDeviceType()
+                },
+                {
+                    GalleryUnavailable = React.createElement(GalleryUnavailable)
+                }
+            )
+        })
+    )
+    local display = var2.Display
+    function var2.Display(_, ...)
+        CloudPlayTelemetry.logUnsupportedFeatureShown("gallery")
+        display(var2, ...)
+    end
 end
 
 function var2.ConnectHubToApp(_, arg1, arg2, arg3)

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T00:40:35Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:12:17Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Theme = require(script.Parent.Theme)
@@ -27,6 +27,9 @@ local UserGameSettings = UserSettings():GetService("UserGameSettings")
 
 local FFlagRefactorMenuConfirmationButtons = require(RobloxGui.Modules.Settings.Flags.FFlagRefactorMenuConfirmationButtons)
 local bool1 = game:DefineFastFlag("RepositionDropDownScrim", false)
+
+local FFlagEnablePioneerIGMAccountSection = require(RobloxGui.Modules.Settings.Flags.FFlagEnablePioneerIGMAccountSection)
+local FFlagAddFromUserToIndexChanged = require(RobloxGui.Modules.Settings.Flags.FFlagAddFromUserToIndexChanged)
 local FFlagUIScaleEngineOptions = require(CorePackages.Workspace.Packages.SharedFlags).FFlagUIScaleEngineOptions
 local FFlagUIScaleSliderImprovements = require(RobloxGui.Modules.Settings.Flags.FFlagUIScaleSliderImprovements)
 
@@ -1113,6 +1116,8 @@ local function CreateSelector(arg1, arg2)
     local tbl3 = ({})
     local tbl4 = ({})
 
+    local setSelection = nil
+
     local var12 = Create("ImageButton")({
         Name = "AutoSelectButton",
         BackgroundTransparency = 1,
@@ -1131,7 +1136,11 @@ local function CreateSelector(arg1, arg2)
         local var13 = module.CurrentIndex + 1
         local var14 = if #module.Selections < var13 then 1 else var13
 
-        module:SetSelectionIndex(var14)
+        if FFlagAddFromUserToIndexChanged then
+            setSelection(var14, 1, true)
+        else
+            module:SetSelectionIndex(var14)
+        end
 
         if usesSelectedObject() then
             GuiService.SelectedCoreObject = module.SelectorFrame
@@ -1139,22 +1148,22 @@ local function CreateSelector(arg1, arg2)
     end)
     tbl4[var12] = true
 
-    local function setSelection(arg3, num2: number)
+    setSelection = function(num2: number, num3: number, bool4: boolean?)
         for currentIndex, Selection in pairs(module.Selections) do
-            local bool4 = currentIndex == arg3
+            local bool5 = currentIndex == num2
 
             local uDim2 = UDim2.new(0, var8.Size.X.Offset, 0, 0)
-            local uDim2_2 = UDim2.new(0, var8.Size.X.Offset * num2 * 3, 0, 0)
+            local uDim2_2 = UDim2.new(0, var8.Size.X.Offset * num3 * 3, 0, 0)
 
             if tbl3[Selection] then
-                uDim2_2 = UDim2.new(0, var8.Size.X.Offset * -num2 * 3, 0, 0)
+                uDim2_2 = UDim2.new(0, var8.Size.X.Offset * -num3 * 3, 0, 0)
             end
 
             if uDim2_2.X.Offset < 0 then
                 uDim2_2 = UDim2.new(0, uDim2_2.X.Offset + Selection.AbsoluteSize.X / 4, 0, 0)
             end
 
-            if bool4 then
+            if bool5 then
                 tbl3[Selection] = true
                 Selection.Position = uDim2_2
                 Selection.Visible = true
@@ -1165,7 +1174,11 @@ local function CreateSelector(arg1, arg2)
                     Selection.Position = uDim2
                 end
                 module.CurrentIndex = currentIndex
-                indexChanged:Fire(arg3)
+                if FFlagAddFromUserToIndexChanged then
+                    indexChanged:Fire(num2, bool4 == true)
+                else
+                    indexChanged:Fire(num2)
+                end
             elseif tbl3[Selection] then
                 tbl3[Selection] = false
                 PropertyTweener(Selection, "TextTransparency", 0, 1, 0.165, EaseOutQuad)
@@ -1201,6 +1214,10 @@ local function CreateSelector(arg1, arg2)
 
         local var14 = if #module.Selections < var13 then 1 else var13 < 1 and #module.Selections or var13
 
+        if FFlagAddFromUserToIndexChanged then
+            setSelection(var14, num3, true)
+            return
+        end
         setSelection(var14, num3)
     end
 
@@ -2818,7 +2835,7 @@ local function AddNewRow(arg1, text, arg2, arg3, arg4, arg5, text2, arg6, arg7, 
     return var8, var9, var11
 end
 
-local function AddNewRowObject(arg1, text, arg2, arg3, arg4)
+local function AddNewRowObject(arg1, text, arg2, arg3, arg4, text2)
     local yOffset2 = if tbl3[arg1] then tbl3[arg1] else 0
 
     local selectedCoreObject = Create("ImageButton")({
@@ -2850,31 +2867,93 @@ local function AddNewRowObject(arg1, text, arg2, arg3, arg4)
     end)
 
     Create("UICorner")({ CornerRadius = Theme.DefaultCornerRadius, Parent = selectedCoreObject })
+    local var9
 
-    local var9 = Create("TextLabel")({
-        Name = text .. "Label",
-        Text = text,
-        Font = Theme.font(Enum.Font.SourceSansBold, "UtilityRow"),
-        TextSize = Theme.textSize(16, "UtilityRow"),
-        TextColor3 = Color3.fromRGB(255, 255, 255),
-        TextXAlignment = Enum.TextXAlignment.Left,
-        TextWrapped = true,
-        BackgroundTransparency = 1,
-        AutomaticSize = Enum.AutomaticSize.Y,
-        Size = UDim2.new(0.4, -20, 1, 0),
-        Position = UDim2.new(0, 10, 0, 0),
-        ZIndex = 2,
-        Parent = selectedCoreObject
-    })
+    if FFlagEnablePioneerIGMAccountSection and text2 then
+        local var10 = Create("Frame")({
+            Name = text .. "RowLabelAndDescriptionFrame",
+            BackgroundTransparency = 1,
+            Position = UDim2.new(0, 10, 0, 0),
+            Size = UDim2.new(0.4, -20, 0, 50),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            Parent = selectedCoreObject
+        })
 
-    Create("UIPadding")(
-        {
-            Name = text .. "UIPadding",
-            PaddingBottom = UDim.new(0, 10),
-            PaddingTop = UDim.new(0, 10),
-            Parent = var9
-        }
-    )
+        var9 = Create("TextLabel")({
+            Name = text .. "Label",
+            Text = text,
+            Font = Theme.font(Enum.Font.SourceSansBold, "UtilityRow"),
+            TextSize = Theme.textSize(16, "UtilityRow"),
+            TextColor3 = Color3.fromRGB(255, 255, 255),
+            TextXAlignment = Enum.TextXAlignment.Left,
+            BackgroundTransparency = 1,
+            Size = UDim2.fromScale(1, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            TextWrapped = true,
+            ZIndex = 2,
+            Parent = var10,
+            LayoutOrder = 1
+        })
+
+        Create("TextLabel")({
+            Name = text .. "Description",
+            Text = text2,
+            Font = Theme.font(Enum.Font.SourceSans, "UtilityRow"),
+            TextSize = Theme.textSize(18, "UtilityRow"),
+            TextColor3 = Color3.fromRGB(255, 255, 255),
+            TextTransparency = 0.25,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextWrapped = true,
+            BackgroundTransparency = 1,
+            Size = UDim2.fromScale(1, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            ZIndex = 2,
+            Parent = var10,
+            LayoutOrder = 2
+        })
+
+        Create("UIListLayout")({
+            Name = text .. "UIListLayout",
+            VerticalAlignment = Enum.VerticalAlignment.Center,
+            SortOrder = Enum.SortOrder.LayoutOrder,
+            Padding = UDim.new(0, 8),
+            Parent = var10
+        })
+
+        Create("UIPadding")(
+            {
+                Name = text .. "UIPadding",
+                PaddingBottom = UDim.new(0, 10),
+                PaddingTop = UDim.new(0, 10),
+                Parent = var10
+            }
+        )
+    else
+        var9 = Create("TextLabel")({
+            Name = text .. "Label",
+            Text = text,
+            Font = Theme.font(Enum.Font.SourceSansBold, "UtilityRow"),
+            TextSize = Theme.textSize(16, "UtilityRow"),
+            TextColor3 = Color3.fromRGB(255, 255, 255),
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextWrapped = true,
+            BackgroundTransparency = 1,
+            AutomaticSize = Enum.AutomaticSize.Y,
+            Size = UDim2.new(0.4, -20, 1, 0),
+            Position = UDim2.new(0, 10, 0, 0),
+            ZIndex = 2,
+            Parent = selectedCoreObject
+        })
+
+        Create("UIPadding")(
+            {
+                Name = text .. "UIPadding",
+                PaddingBottom = UDim.new(0, 10),
+                PaddingTop = UDim.new(0, 10),
+                Parent = var9
+            }
+        )
+    end
     addOnResizedCallback(selectedCoreObject, function(_, arg5) -- name: onResized
         if arg4 then
             UDim2.new(0, 200, 1, 0)
@@ -2962,8 +3041,8 @@ function module.AddNewRow(_, arg1, text, arg2, arg3, arg4, arg5, text2, arg6, ar
     return AddNewRow(arg1, text, arg2, arg3, arg4, arg5, text2, arg6, arg7, interactable)
 end
 
-function module.AddNewRowObject(_, arg1, text, arg2, arg3, arg4)
-    return (AddNewRowObject(arg1, text, arg2, arg3, arg4))
+function module.AddNewRowObject(_, arg1, text, arg2, arg3, arg4, text2)
+    return (AddNewRowObject(arg1, text, arg2, arg3, arg4, text2))
 end
 
 function module.ShowAlert(_, text, arg1, arg2, callback, arg3)

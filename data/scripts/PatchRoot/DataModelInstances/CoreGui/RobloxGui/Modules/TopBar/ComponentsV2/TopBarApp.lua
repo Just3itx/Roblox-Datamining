@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T01:10:49Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:12:26Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local _CoreGui = game:GetService("CoreGui")
@@ -326,7 +326,7 @@ local function TopBarApp(_)
     )
     tbl2.ShopGlobalIcon = element
 
-    tbl2.RestyleTimer = if FFlagEnableRestyleTopBar and FFlagUseUIOverlayForCloudPlay then React.createElement(RestyleTimer, { buttonSize = yOffset2, layoutOrder = 4 }) else nil
+    tbl2.RestyleTimer = if FFlagEnableRestyleTopBar and FFlagUseUIOverlayForCloudPlay then React.createElement(RestyleTimer, { buttonSize = yOffset2, layoutOrder = 4, showTopBar = showTopBar }) else nil
     local element2 = createElement(var23, tbl1, tbl2)
 
     local createElement2 = React.createElement

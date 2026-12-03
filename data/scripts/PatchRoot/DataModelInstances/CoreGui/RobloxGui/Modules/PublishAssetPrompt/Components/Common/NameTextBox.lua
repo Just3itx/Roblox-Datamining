@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T23:11:03Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:11:39Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CorePackages = game:GetService("CorePackages")
@@ -18,6 +18,8 @@ local CursorKind = UIBlox.App.SelectionImage.CursorKind
 
 local var1 = Roact.PureComponent:extend("NameTextBox")
 local bool1 = game:DefineFastFlag("RemoveNameRegex", false)
+
+local FFlagPublishAssetPromptHandleInvalidUtf8 = require(script.Parent.Parent.Parent.Flags.FFlagPublishAssetPromptHandleInvalidUtf8)
 
 var1.validateProps = t.strictInterface({
     Size = t.optional(t.UDim2),
@@ -63,14 +65,16 @@ function var1.init(arg1)
     function arg1.onTextChanged(arg2)
         local text = arg2.Text
 
+        local bool2 = not FFlagPublishAssetPromptHandleInvalidUtf8 or utf8.len(text) ~= nil
+
         local maxLength = arg1.props.maxLength
 
-        if isNameTooLong(text, maxLength) then
+        if bool2 and isNameTooLong(text, maxLength) then
             text = string.sub(text, 1, utf8.offset(text, maxLength + 1) - 1)
             arg2.Text = text
         end
 
-        local isNameValid = arg1:checkIsNameValid(text)
+        local isNameValid = bool2 and arg1:checkIsNameValid(text)
 
         local lastValidName = arg1.state.lastValidName
         if isNameValid then

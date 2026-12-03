@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T00:40:52Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:12:19Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CorePackages = game:GetService("CorePackages")
@@ -7,8 +7,6 @@ local Modules = game:GetService("CoreGui").RobloxGui.Modules
 local React = require(CorePackages.Packages.React)
 local UIBlox = require(CorePackages.Packages.UIBlox)
 local normalizeFontFace = require(CorePackages.Packages.Foundation).Utility.normalizeFontFace
-
-local bool1 = game:DefineFastFlag("FontFaceConsoleOverscan", false)
 
 local ButtonStack = UIBlox.App.Button.ButtonStack
 local ButtonType = UIBlox.App.Button.Enum.ButtonType
@@ -41,16 +39,12 @@ local function Overscan(tbl1)
 
     local ref = React.useRef(nil)
 
-    local createElement = React.createElement
-    local str1 = "Frame"
-    local tbl2 = {
+    return React.createElement("Frame", {
         Size = UDim2.new(1, 0, 1, 0),
         BorderSizePixel = 1,
         BackgroundTransparency = tbl1.BackgroundTransparency,
         BackgroundColor3 = Color3.new(1 / 85, 1 / 85, 1 / 85)
-    }
-
-    local tbl3 = {
+    }, {
         React.createElement("ImageLabel", {
             Size = UDim2.new(1, 0, 1, 0),
             BackgroundTransparency = 1,
@@ -62,8 +56,7 @@ local function Overscan(tbl1)
         Title = React.createElement("TextLabel", {
             Position = UDim2.new(0, 230, 0, 205),
             BackgroundTransparency = 1,
-            Font = if bool1 then nil else GlobalSettings.LightFont,
-            FontFace = if bool1 then normalizeFontFace(GlobalSettings.LightFont) else nil,
+            FontFace = normalizeFontFace(GlobalSettings.LightFont),
             FontSize = GlobalSettings.HeaderSize,
             TextColor3 = GlobalSettings.WhiteTextColor,
             TextXAlignment = Enum.TextXAlignment.Left,
@@ -72,8 +65,7 @@ local function Overscan(tbl1)
         Prompt = React.createElement("TextLabel", {
             Position = UDim2.new(0, 230, 0, 243),
             BackgroundTransparency = 1,
-            Font = if bool1 then nil else GlobalSettings.RegularFont,
-            FontFace = if bool1 then normalizeFontFace(GlobalSettings.RegularFont) else nil,
+            FontFace = normalizeFontFace(GlobalSettings.RegularFont),
             FontSize = GlobalSettings.ButtonSize,
             TextColor3 = GlobalSettings.WhiteTextColor,
             TextXAlignment = Enum.TextXAlignment.Left,
@@ -118,9 +110,7 @@ local function Overscan(tbl1)
             }
         ),
         EdgeSelector = React.createElement(Edges, { onSetEdges = var2, ref = ref })
-    }
-
-    return createElement(str1, tbl2, tbl3)
+    })
 end
 
 return Overscan

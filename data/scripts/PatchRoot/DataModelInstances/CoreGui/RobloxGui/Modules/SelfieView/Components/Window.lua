@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T23:21:14Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:11:41Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CorePackages = game:GetService("CorePackages")
@@ -43,6 +43,9 @@ local UnibarStyle = require(CorePackages.Workspace.Packages.Chrome).UnibarStyle
 
 local FFlagTokenizeUnibarConstantsWithStyleProvider = require(Chrome.ChromeShared.Flags).FFlagTokenizeUnibarConstantsWithStyleProvider
 
+local FFlagAlignSideSheetWindowCloseRight = require(CorePackages.Workspace.Packages.SharedFlags).FFlagAlignSideSheetWindowCloseRight
+local getWindowCloseButtonLayout = require(script.Parent.Parent.getWindowCloseButtonLayout)
+
 local FFlagTopBarSignalizeScreenSize = require(CorePackages.Workspace.Packages.CoreGuiCommon).Flags.FFlagTopBarSignalizeScreenSize
 local bool1 = game:DefineFastFlag("ReactDevtoolsFixTopbar", true)
 
@@ -59,6 +62,7 @@ local function Window(tbl1)
 
     local theme = var2.Theme
     local font = var2.Font
+    local windowCloseButtonLayout = if FFlagAlignSideSheetWindowCloseRight then getWindowCloseButtonLayout() else nil
     local closeButtonFrame = if FFlagTokenizeUnibarConstantsWithStyleProvider then UnibarStyle.use().CLOSE_BUTTON_FRAME else Constants.CLOSE_BUTTON_FRAME
 
     local var3 = useAppPolicy(function(arg1)
@@ -223,7 +227,13 @@ local function Window(tbl1)
     if var16 then
         local createElement2 = React.createElement
         local str2 = "Frame"
-        local tbl5 = { ZIndex = 2, BackgroundTransparency = 1, Size = closeButtonFrame }
+        local tbl5 = {
+            ZIndex = 2,
+            BackgroundTransparency = 1,
+            Size = closeButtonFrame,
+            AnchorPoint = if windowCloseButtonLayout then windowCloseButtonLayout.close.anchorPoint else nil,
+            Position = if windowCloseButtonLayout then windowCloseButtonLayout.close.position else nil
+        }
         local tbl6 = {
             CloseButtonLayout = React.createElement("UIListLayout", {
                 FillDirection = Enum.FillDirection.Horizontal,
@@ -291,8 +301,8 @@ local function Window(tbl1)
             ZIndex = 2,
             BackgroundTransparency = 1,
             Size = closeButtonFrame,
-            AnchorPoint = Vector2.new(1, 0),
-            Position = UDim2.new(1, 0, 0, 0)
+            AnchorPoint = if windowCloseButtonLayout then windowCloseButtonLayout.expand.anchorPoint else Vector2.new(1, 0),
+            Position = if windowCloseButtonLayout then windowCloseButtonLayout.expand.position else UDim2.new(1, 0, 0, 0)
         }
         local tbl6 = {
             ExpandButtonLayout = React.createElement("UIListLayout", {

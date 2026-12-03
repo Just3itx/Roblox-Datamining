@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T00:11:12Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:12:08Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CoreGui = game:GetService("CoreGui")
@@ -29,6 +29,7 @@ local BlockingModalScreen = require(Modules.Settings.Components.Blocking.Blockin
 local uiblox = BuilderIcons.Migration.uiblox
 local PeopleService = require(CorePackages.Workspace.Packages.PeopleService)
 local InExperienceSideSheet = require(CorePackages.Workspace.Packages.InExperienceSideSheet)
+local FFlagKeepSideSheetOpenBesideMenu = InExperienceSideSheet.Flags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagSideSheetOpenPeoplePage = InExperienceSideSheet.Flags.FFlagSideSheetOpenPeoplePage
 
 local FocusNavigationUtils = require(CorePackages.Workspace.Packages.FocusNavigationUtils)
@@ -105,17 +106,19 @@ local function createPeoplePage()
 
         local function PeopleConditionalView()
             local var7 = SignalsReact.useSignalState(var2)
-            local var8 = if FFlagSideSheetOpenPeoplePage then SignalsReact.useSignalState(InExperienceSideSheet.getSideSheetVisibility) else false
+            local var8 = if FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu then SignalsReact.useSignalState(InExperienceSideSheet.getSideSheetVisibility) else false
             local var9 = if FFlagSideSheetOpenPeoplePage then SignalsReact.useSignalState(InExperienceSideSheet.getDidSideSheetOpenWithPeoplePage) else false
+            local var10 = if FFlagKeepSideSheetOpenBesideMenu then SignalsReact.useSignalState(InExperienceSideSheet.getIsMenuShownBesideSideSheet) else false
+            local value = var8 and (var9 or var10)
             local element
 
             if var7 then
                 local createElement = React.createElement
-                local var10 = CoreScriptsRootProvider
+                local var12 = CoreScriptsRootProvider
                 local tbl1 = {}
                 local tbl2 = { LocalizationProvider = 0 }
                 local createElement2 = React.createElement
-                local var11 = LocalizationProvider
+                local var13 = LocalizationProvider
                 local tbl3 = { localization = localization }
                 local tbl4 = { FocusRoot = 0 }
                 local createElement3 = React.createElement
@@ -134,18 +137,18 @@ local function createPeoplePage()
                         chromeEnabled = chromeEnabled,
                         getUniversesExposedTo = if GetFFlagAddPeoplePageCardLayout() and LocalStore then LocalStore.getUniversesExposedTo else nil,
                         addUniverseToExposureList = if GetFFlagAddPeoplePageCardLayout() and LocalStore then LocalStore.addUniverseToExposureList else nil,
-                        minimumCardWidth = if FFlagSideSheetOpenPeoplePage and var8 and var9 then Constants.PEOPLEPAGE.PEOPLE_CARDS.SIDE_SHEET_MINIMUM_CARD_WIDTH else nil
+                        minimumCardWidth = if (FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu) and value then Constants.PEOPLEPAGE.PEOPLE_CARDS.SIDE_SHEET_MINIMUM_CARD_WIDTH else nil
                     })
                 }
                 tbl4.FocusRoot = createElement3(func1, tbl5, tbl6)
-                tbl2.LocalizationProvider = createElement2(var11, tbl3, tbl4)
-                element = createElement(var10, tbl1, tbl2)
+                tbl2.LocalizationProvider = createElement2(var13, tbl3, tbl4)
+                element = createElement(var12, tbl1, tbl2)
             else
                 element = nil
             end
 
-            if FFlagSideSheetOpenPeoplePage then
-                element = element and React.createElement(sideSheetFocusContext.Provider, { value = var8 and var9 }, { People = element })
+            if FFlagSideSheetOpenPeoplePage or FFlagKeepSideSheetOpenBesideMenu then
+                element = element and React.createElement(sideSheetFocusContext.Provider, { value = value }, { People = element })
             end
 
             return element

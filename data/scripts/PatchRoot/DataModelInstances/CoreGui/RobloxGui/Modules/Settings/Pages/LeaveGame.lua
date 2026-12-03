@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T00:11:08Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:12:07Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CoreGui = game:GetService("CoreGui")
@@ -50,6 +50,8 @@ local FFlagRefactorMenuConfirmationButtons = require(RobloxGui.Modules.Settings.
 
 local FFlagConfirmationButtonsUseGreyButtons = require(RobloxGui.Modules.Settings.Flags.FFlagConfirmationButtonsUseGreyButtons)
 
+local FFlagLeaveGameButtonKeepsFocusWhileLeaving = require(RobloxGui.Modules.Settings.Flags.FFlagLeaveGameButtonKeepsFocusWhileLeaving)
+
 local Constants2 = require(RobloxGui.Modules:WaitForChild("InGameMenu"):WaitForChild("Resources"):WaitForChild("Constants"))
 
 local InExperienceSideSheet = require(CorePackages.Workspace.Packages.InExperienceSideSheet)
@@ -71,34 +73,76 @@ local RobloxTranslator = require(CorePackages.Workspace.Packages.RobloxTranslato
 
 local function LeaveButtonsContainer(tbl1)
     local ref = React.useRef(nil)
+    local var4 = nil
+    local var5 = nil
+    if FFlagLeaveGameButtonKeepsFocusWhileLeaving then
+        local var6
+        var4, var6 = React.useState(false)
+        var5 = var6
+    end
 
-    local var4 = useLastInput()
-    local var5 = useFocusGuiObject()
+    local var6 = useLastInput()
+    local var7 = useFocusGuiObject()
 
-    local var6 = useLocalization({
+    local var8 = useLocalization({
         ConfirmLeaveGame = if isPioneerLaunch() and not FFlagPioneerLeaveLogsOut then LocalizationKeys.QuitConfirmation elseif FFlagPioneerLogoutButtonLabel and isPioneerLaunch() and FFlagPioneerLeaveLogsOut then LocalizationKeys.LogoutConfirmation else Constants2.ConfirmLeaveGameLocalizedKey,
         LeaveGame = if isPioneerLaunch() and not FFlagPioneerLeaveLogsOut then LocalizationKeys.QuitButton elseif FFlagPioneerLogoutButtonLabel and isPioneerLaunch() and FFlagPioneerLeaveLogsOut then LocalizationKeys.LogoutButton else Constants2.LeaveGameLocalizedKey,
         DontLeaveGame = if isPioneerLaunch() and not FFlagPioneerLeaveLogsOut then LocalizationKeys.Resume else Constants2.DontLeaveGameLocalizedKey
     })
 
-    local confirmLeaveGame = var6.ConfirmLeaveGame
-    local leaveGame2 = var6.LeaveGame
+    local confirmLeaveGame = var8.ConfirmLeaveGame
+    local leaveGame2 = var8.LeaveGame
 
     React.useEffect(function()
-        if var4 ~= Input.Touch then
-            var5(ref.current)
+        if var6 ~= Input.Touch then
+            var7(ref.current)
             return
         end
-        var5(nil)
-    end, { var4, var5 })
+        var7(nil)
+    end, { var6, var7 })
+
+    if FFlagLeaveGameButtonKeepsFocusWhileLeaving then
+        local setShowLeaving = tbl1.setShowLeaving
+        React.useEffect(function()
+            if not setShowLeaving then
+                return nil
+            end
+            setShowLeaving(function(bool1: boolean)
+                var5(bool1)
+                if bool1 then
+                    var7(ref.current)
+                end
+            end)
+            return function()
+                setShowLeaving(nil)
+            end
+        end, { setShowLeaving, var7 })
+    end
 
     local onActivated = React.useCallback(function()
+        if FFlagLeaveGameButtonKeepsFocusWhileLeaving then
+            var5(true)
+        end
         if FFlagPioneerLeaveLogsOut and isPioneerLaunch() then
-            leaveGame(false, { leaveReason = PioneerLeaveReason.Logout, inhibitAppRating = true })
+            leaveGame(false, {
+                leaveReason = PioneerLeaveReason.Logout,
+                inhibitAppRating = true,
+                keepSelection = if FFlagLeaveGameButtonKeepsFocusWhileLeaving then true else nil
+            })
         elseif isPioneerLaunch() then
-            leaveGame(false, { shouldNativeExit = true })
+            leaveGame(
+                false,
+                {
+                    shouldNativeExit = true,
+                    keepSelection = if FFlagLeaveGameButtonKeepsFocusWhileLeaving then true else nil
+                }
+            )
         else
-            leaveGame(true)
+            leaveGame(true, FFlagLeaveGameButtonKeepsFocusWhileLeaving and { keepSelection = true } or nil)
+        end
+
+        if FFlagLeaveGameButtonKeepsFocusWhileLeaving and isPioneerLaunch() then
+            var5(false)
         end
     end, { leaveGame })
 
@@ -107,7 +151,7 @@ local function LeaveButtonsContainer(tbl1)
     end, { Utility, tbl1.dontLeaveFromButton })
 
     local createElement = React.createElement
-    local var9 = View
+    local var11 = View
     local tbl2 = {
         Position = UDim2.new(0, 0, 0, if var2 then 100 else 0),
         tag = "size-full-0 auto-y col"
@@ -128,32 +172,43 @@ local function LeaveButtonsContainer(tbl1)
     }
 
     local createElement2 = React.createElement
-    local var10 = View
+    local var12 = View
     local tbl4 = { LayoutOrder = 2, tag = "size-full-0 auto-y row align-x-center gap-xlarge wrap" }
 
-    local tbl5 = {
-        LeaveGameButton = React.createElement(Button, {
-            text = leaveGame2,
-            size = InputSize.Large,
-            variant = if FFlagConfirmationButtonsUseGreyButtons then ButtonVariant.Standard else ButtonVariant.SoftEmphasis,
-            width = UDim.new(0, if var2 then 300 else 200),
-            LayoutOrder = 1,
-            ref = ref,
-            onActivated = onActivated,
-            testId = if FFlagPioneerLogoutButtonLabel then "--leave-game-page-button-leave" else nil
-        }),
-        DontLeaveGameButton = React.createElement(Button, {
-            text = var6.DontLeaveGame,
-            size = InputSize.Large,
-            variant = ButtonVariant.Subtle,
-            width = UDim.new(0, if var2 then 300 else 200),
-            LayoutOrder = 2,
-            onActivated = var3,
-            testId = if FFlagPioneerLogoutButtonLabel then "--leave-game-page-button-dont-leave" else nil
-        })
+    local tbl5 = { LeaveGameButton = 0, DontLeaveGameButton = 0 }
+    local createElement3 = React.createElement
+    local var13 = Button
+    local tbl6 = {
+        text = leaveGame2,
+        size = InputSize.Large,
+        variant = if FFlagConfirmationButtonsUseGreyButtons then ButtonVariant.Standard else ButtonVariant.SoftEmphasis,
+        width = UDim.new(0, if var2 then 300 else 200),
+        LayoutOrder = 1,
+        ref = ref,
+        onActivated = onActivated,
+        isLoading = 0,
+        testId = 0
     }
-    tbl3.LeaveButtonsContainer = createElement2(var10, tbl4, tbl5)
-    return createElement(var9, tbl2, tbl3)
+
+    if not FFlagLeaveGameButtonKeepsFocusWhileLeaving then
+        var4 = nil
+    end
+
+    tbl6.isLoading = var4
+    tbl6.testId = if FFlagPioneerLogoutButtonLabel then "--leave-game-page-button-leave" else nil
+    tbl5.LeaveGameButton = createElement3(var13, tbl6)
+
+    tbl5.DontLeaveGameButton = React.createElement(Button, {
+        text = var8.DontLeaveGame,
+        size = InputSize.Large,
+        variant = ButtonVariant.Subtle,
+        width = UDim.new(0, if var2 then 300 else 200),
+        LayoutOrder = 2,
+        onActivated = var3,
+        testId = if FFlagPioneerLogoutButtonLabel then "--leave-game-page-button-dont-leave" else nil
+    })
+    tbl3.LeaveButtonsContainer = createElement2(var12, tbl4, tbl5)
+    return createElement(var11, tbl2, tbl3)
 end
 
 local function LeaveGameContainer(tbl1)
@@ -213,6 +268,11 @@ local function Initialize()
         var3.DontLeaveFunc(arg1)
     end
 
+    var3.ShowLeaving = nil
+    function var3.SetShowLeaving(showLeaving: ((...any) -> (...any))?)
+        var3.ShowLeaving = showLeaving
+    end
+
     var3.TabHeader = nil
 
     var3.Page.Name = "LeaveGamePage"
@@ -222,9 +282,13 @@ local function Initialize()
     if FFlagRefactorMenuConfirmationButtons then
         function var3.RenderPage()
             var3.PageRoot = ReactRoblox.createRoot(var3.Page)
-            var3.PageRoot:render(React.createElement(LeaveGameContainer, { dontLeaveFromButton = var3.DontLeaveFromButton }))
+            var3.PageRoot:render(
+                React.createElement(LeaveGameContainer, {
+                    dontLeaveFromButton = var3.DontLeaveFromButton,
+                    setShowLeaving = if FFlagLeaveGameButtonKeepsFocusWhileLeaving then var3.SetShowLeaving else nil
+                })
+            )
         end
-
         function var3.UnmountPage()
             if var3.PageRoot then
                 var3.PageRoot:unmount()

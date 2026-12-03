@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T23:10:56Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:11:37Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CorePackages = game:GetService("CorePackages")
@@ -20,6 +20,8 @@ local CursorKind = UIBlox.App.SelectionImage.CursorKind
 
 local Images = UIBlox.App.ImageSet.Images
 local ImageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
+
+local FFlagPublishAssetPromptHandleInvalidUtf8 = require(script.Parent.Parent.Flags.FFlagPublishAssetPromptHandleInvalidUtf8)
 
 local component_assetsCircle_17_stroke_1 = Images["component_assets/circle_17_stroke_1"]
 local rect = Rect.new(8, 8, 8, 8)
@@ -47,7 +49,7 @@ end
 
 function var1.init(arg1)
     arg1:setState({
-        lastValidDescription = "",
+        lastValidDescription = FFlagPublishAssetPromptHandleInvalidUtf8 and arg1.props.defaultDescription or "",
         assetDescription = arg1.props.defaultDescription or "",
         descriptionLength = 0,
         scrollingFrameHeight = 100,
@@ -92,30 +94,34 @@ end
 function var1.onTextChanged(tbl1, arg1, arg2, tbl2)
     local text = arg1.Text
 
-    local lastValidDescription = tbl1.state.lastValidDescription
+    local var2 = FFlagPublishAssetPromptHandleInvalidUtf8 and utf8.len(text) == nil
 
-    if getStringLength(text) > 1000 then
+    local lastValidDescription = tbl1.state.lastValidDescription
+    local text2
+
+    if var2 or getStringLength(text) > 1000 then
         arg1.Text = lastValidDescription
-        text = lastValidDescription
+        text2 = lastValidDescription
     else
-        lastValidDescription = arg1.Text
+        text2 = arg1.Text
+        lastValidDescription = text
     end
 
-    local descriptionLength = getStringLength(text)
-    local var2 = tbl2.RelativeSize * arg2.Font.BaseSize
+    local descriptionLength = getStringLength(lastValidDescription)
+    local var3 = tbl2.RelativeSize * arg2.Font.BaseSize
     local vector2 = Vector2.new(tbl1.state.textBoxWidth, 10000)
     local tbl3 = {
-        lastValidDescription = lastValidDescription,
-        assetDescription = text,
+        lastValidDescription = text2,
+        assetDescription = lastValidDescription,
         descriptionLength = descriptionLength,
         canvasHeight = math.max(
             100,
-            GetTextSize(text, var2, arg2.Tokens.Typography.BodySmall.Font, vector2, { addTemporaryPadding = false }).Y
+            GetTextSize(lastValidDescription, var3, arg2.Tokens.Typography.BodySmall.Font, vector2, { addTemporaryPadding = false }).Y
         )
     }
     tbl1:setState(tbl3)
 
-    tbl1.props.onAssetDescriptionUpdated(text)
+    tbl1.props.onAssetDescriptionUpdated(lastValidDescription)
 end
 
 function var1.renderWithProviders(arg1, arg2, arg3)

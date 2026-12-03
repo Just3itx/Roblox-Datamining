@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T00:11:05Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:12:06Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -25,6 +25,7 @@ local Signals = require(CorePackages.Packages.Signals)
 local SignalsReact = require(CorePackages.Packages.SignalsReact)
 
 local FFlagRefactorHelpPage = HelpPage.Flags.FFlagRefactorHelpPage
+local FFlagHelpPageGamepadScroll = HelpPage.Flags.FFlagHelpPageGamepadScroll
 local FFlagRenameHelpToControls = require(CorePackages.Workspace.Packages.SharedFlags).FFlagRenameHelpToControls
 
 local Constants = nil
@@ -37,7 +38,7 @@ end
 local root = nil
 local var2, var3 = Signals.createSignal(false)
 
-local function func1()
+local function func1(tbl1)
     if not SignalsReact.useSignalState(var2) then
         return nil
     end
@@ -49,25 +50,21 @@ local function func1()
             device = Utils.getDeviceType()
         },
         {
-            Child = React.createElement(
-                LocalizationProvider,
-                { localization = localization },
-                {
-                    Root = React.createElement(HelpReactView)
-                }
-            )
+            Child = React.createElement(LocalizationProvider, { localization = localization }, {
+                Root = React.createElement(HelpReactView, FFlagHelpPageGamepadScroll and { scrollingFrame = tbl1.scrollingFrame } or nil)
+            })
         }
     ))
 end
 
-local function createReactTree(page) -- Luacid: Inlined by compiler; 1 call site recovered
+local function createReactTree(page, scrollingFrame: ScrollingFrame?) -- Luacid: Inlined by compiler; 1 call site recovered
     if root then
         return
     end
 
     root = ReactRoblox.createRoot(page)
     if root then
-        root:render(React.createElement(func1))
+        root:render(React.createElement(func1, { scrollingFrame = scrollingFrame }))
     end
 end
 
@@ -89,7 +86,9 @@ local function createHelpPage()
     var4.Page:ClearAllChildren()
 
     var4.Displayed.Event:Connect(function()
-        createReactTree(var4.Page)
+        local page = var4.Page
+        local scrollingFrame = if FFlagHelpPageGamepadScroll then var4.Page:FindFirstAncestorWhichIsA("ScrollingFrame") else nil
+        createReactTree(page, scrollingFrame)
         var3(true)
 
         if var4.HubRef.VersionContainer then

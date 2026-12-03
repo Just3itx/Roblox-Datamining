@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T00:31:36Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:12:15Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CorePackages = game:GetService("CorePackages")
@@ -15,6 +15,7 @@ local getIconSize = UIBlox.App.ImageSet.getIconSize
 local IconSize = UIBlox.App.ImageSet.Enum.IconSize
 
 local getUIScale = require(CorePackages.Workspace.Packages.Display).GetDisplayStore(false).getUIScale
+local InGameMenu = require(CorePackages.Workspace.Packages.CoreScriptsCommon).Constants.InGameMenu
 
 local bool1 = game:DefineFastFlag("IncreaseUtilityRowTextSizeConsole", false)
 
@@ -235,9 +236,9 @@ end
 
 local tbl5 = {
     PaddingTop = UDim.new(0, 0),
-    PaddingLeft = UDim.new(0, 20),
-    PaddingRight = UDim.new(0, 20),
-    PaddingBottom = UDim.new(0, 14)
+    PaddingLeft = UDim.new(0, InGameMenu.HubPaddingX),
+    PaddingRight = UDim.new(0, InGameMenu.HubPaddingX),
+    PaddingBottom = UDim.new(0, InGameMenu.HubPaddingBottom)
 }
 
 local tbl6 = {

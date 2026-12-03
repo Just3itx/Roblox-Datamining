@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T22:11:26Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:11:31Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CorePackages = game:GetService("CorePackages")
@@ -6,6 +6,8 @@ local Cryo = require(CorePackages.Packages.Cryo)
 local Dash = require(CorePackages.Packages.Dash)
 
 local FFlagAXMarketplaceLicensing = require(CorePackages.Workspace.Packages.AvatarExperienceFlags).FFlagAXMarketplaceLicensing
+
+local FFlagAXIaBPlusExclusiveUpsell = require(CorePackages.Workspace.Packages.AvatarExperienceFlags).FFlagAXIaBPlusExclusiveUpsell
 
 local scriptParentParent = script.Parent.Parent
 
@@ -101,6 +103,9 @@ function module.fromAvatarPreviewItem(arg1)
     module2.meta = arg1.meta
     if FFlagAXMarketplaceLicensing then
         module2.itemLicensingInfo = parseItemLicensing(getRawItemLicensingInfo(arg1))
+    end
+    if FFlagAXIaBPlusExclusiveUpsell then
+        module2.isPlusExclusive = arg1.isPlusExclusive
     end
 
     if arg1.itemRestrictions then

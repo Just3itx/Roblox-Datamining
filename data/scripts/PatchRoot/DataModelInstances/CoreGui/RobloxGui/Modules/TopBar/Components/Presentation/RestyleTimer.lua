@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T01:01:31Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:12:25Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CoreGui = game:GetService("CoreGui")
@@ -35,7 +35,8 @@ local function TopBarRestyleTimer(arg1)
         layoutOrder = arg1.layoutOrder,
         onAreaChanged = arg1.onAreaChanged,
         onAreaRemoved = arg1.onAreaRemoved,
-        isHidden = 0
+        isHidden = 0,
+        isTopBarVisible = 0
     }
 
     if FFlagTopBarRefactor then
@@ -47,6 +48,8 @@ local function TopBarRestyleTimer(arg1)
     end
 
     tbl1.isHidden = var4
+
+    tbl1.isTopBarVisible = if FFlagTopBarRefactor then var3 ~= false else nil
     return createElement(var5, tbl1)
 end
 

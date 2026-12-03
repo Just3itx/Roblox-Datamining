@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T00:31:31Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:12:14Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local RobloxGui = game:GetService("CoreGui"):WaitForChild("RobloxGui")
@@ -9,6 +9,7 @@ local PanelType = VrSpatialUi.Constants.PanelType
 local UIManager = VrSpatialUi.UIManager
 local Theme = require(script.Parent.Theme)
 local Create = require(CorePackages.Workspace.Packages.AppCommonLib).Create
+local InGameMenu = require(CorePackages.Workspace.Packages.CoreScriptsCommon).Constants.InGameMenu
 local _UIBlox = require(CorePackages.Packages.UIBlox)
 local GetStyleTokens = require(RobloxGui.Modules.Chrome.ChromeShared.Utility.GetStyleTokens)
 
@@ -21,6 +22,11 @@ local num2 = game:DefineFastInt("SpatialUIVersionTextSizeScaled", 1400)
 local InExperienceUIVRIXP = require(CorePackages.Workspace.Packages.SharedExperimentDefinition).InExperienceUIVRIXP
 local FFlagSpatialUIFixMenuPanelChatExclusive = require(RobloxGui.Modules.Settings.Flags.FFlagSpatialUIFixMenuPanelChatExclusive)
 local bool1 = game:DefineFastFlag("SpatialUIFixGameInviteChatExclusive", false)
+
+local tbl1 = {
+    HUB_BAR_WIDTH = InGameMenu.HubBarWidth,
+    ASPECT_RATIO = InGameMenu.HubBarWidth / InGameMenu.PageMaxHeight
+}
 
 local var1 = nil
 local function func1() -- Luacid: Inlined by compiler; 1 call site recovered
@@ -47,7 +53,7 @@ local module = {}
 module.__index = module
 
 function module.new(_settingsHub)
-    local tbl1 = {
+    local tbl2 = {
         _settingsHub = _settingsHub,
         _originalShieldConfig = nil,
         _backgroundUICorner = nil,
@@ -60,12 +66,12 @@ function module.new(_settingsHub)
         _openVRMenuHandler = nil,
         _originalVersionTextSizes = {}
     }
-    setmetatable(tbl1, module)
-    return tbl1
+    setmetatable(tbl2, module)
+    return tbl2
 end
 
 function module:enableVR()
-    local tbl1 = {
+    local tbl2 = {
         panelType = PanelType.MoreMenu,
         screenGuiProps = {
             Name = "MoreMenu",
@@ -74,7 +80,7 @@ function module:enableVR()
             ZIndexBehavior = Enum.ZIndexBehavior.Sibling
         }
     }
-    local var2 = UIManager.getInstance():createUI(tbl1)
+    local var2 = UIManager.getInstance():createUI(tbl2)
     if var2 == nil then
         return
     end
@@ -156,7 +162,7 @@ end
 
 function module:getAspectRatio()
     if not self._vrEnabled then
-        return 4 / 3
+        return tbl1.ASPECT_RATIO
     end
 
     local panelSizeInPixel = UIManager.getInstance():getPanelSizeInPixel(PanelType.MoreMenu)
@@ -165,7 +171,7 @@ end
 
 function module:getHubBarSize()
     if not self._vrEnabled then
-        return 800
+        return tbl1.HUB_BAR_WIDTH
     end
 
     local var2 = Theme.HubPadding()
