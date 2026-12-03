@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T08:11:02Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:11:36Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CollectionViews = script:FindFirstAncestor("CollectionViews")
@@ -24,6 +24,8 @@ local FFlagLuaAppRfyRevealRows = SharedFlags.FFlagLuaAppRfyRevealRows
 local FFlagLuaAppSortHeaderAnchorTag = SharedFlags.FFlagLuaAppSortHeaderAnchorTag
 local FFlagSduiCollectionGridRevealRows = SharedFlags.FFlagSduiCollectionGridRevealRows
 local FFlagSduiComponentsUseFoundationTokens = SharedFlags.FFlagSduiComponentsUseFoundationTokens
+
+local FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint = SharedFlags.FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint
 
 local var1 = t.strictInterface({
     testId = t.optional(t.string),
@@ -57,6 +59,7 @@ local var1 = t.strictInterface({
     bufferRowsAboveScreen = t.optional(t.number),
     disableRelativeGap = t.optional(t.boolean),
     headerComponent = t.optional(t.table),
+    headerMenuItems = if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then t.optional(t.table) else nil,
     thresholdRowsFromBottom = t.optional(t.number),
     onReachedThresholdFromEnd = t.optional(t.union(t.table, t.callback))
 })
@@ -148,7 +151,8 @@ return (React.memo(function(tbl2) -- name: CollectionGrid
             hideButton = #var2.items < 1 or var2.hideHeaderButton or not var10,
             onActivate = var2.onActivateHeader,
             buttonText = var2.headerButtonText,
-            headerTag = if FFlagLuaAppSortHeaderAnchorTag then var2.headerTag else nil
+            headerTag = if FFlagLuaAppSortHeaderAnchorTag then var2.headerTag else nil,
+            menuItems = if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then var2.headerMenuItems else nil
         })
     end
 

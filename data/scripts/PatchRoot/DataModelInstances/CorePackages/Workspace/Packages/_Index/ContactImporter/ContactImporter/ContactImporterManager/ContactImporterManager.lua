@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T08:20:56Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:11:48Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParent = script.Parent.Parent
@@ -44,8 +44,6 @@ local FIntFriendsCarouselInitialFetchSize = require(scriptParentParentParent.Sha
 local FFlagRegisterQRCodeKeyInEngine = require(scriptParentParentParent.SharedFlags).FFlagRegisterQRCodeKeyInEngine
 
 local FFlagAddFriendsPageHighlightUnseenTrustedRequests = require(scriptParentParentParent.SharedFlags).FFlagAddFriendsPageHighlightUnseenTrustedRequests
-
-local FFlagSocialCarouselMigrateRecommendations = require(scriptParentParentParent.SharedFlags).FFlagSocialCarouselMigrateRecommendations
 
 local FFlagFriendSortedByPresenceSignalsImplementation = require(scriptParentParentParent.SharedFlags).FFlagFriendSortedByPresenceSignalsImplementation
 
@@ -146,13 +144,12 @@ end)(function(tbl2) -- name: Container
         end, { userId, friends })
     end
 
-    if FFlagSocialCarouselMigrateRecommendations then
-        React.useEffect(function()
-            if getAppFeaturePolicies().getSocialGraphSyncEnabled() then
-                FriendsRecommendationsStore.get().getFriendsRecommendations(DataSource.HomepageFriendsCarousel)
-            end
-        end, { userId })
-    end
+    React.useEffect(function()
+        if getAppFeaturePolicies().getSocialGraphSyncEnabled() then
+            FriendsRecommendationsStore.get().getFriendsRecommendations(DataSource.HomepageFriendsCarousel)
+        end
+    end, { userId })
+
     useAutoSyncContacts(policyIsEnabled)
 
     React.useEffect(function()
