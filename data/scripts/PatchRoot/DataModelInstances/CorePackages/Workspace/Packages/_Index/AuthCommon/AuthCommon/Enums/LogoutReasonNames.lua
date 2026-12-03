@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T00:21:21Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:32:03Z
 -- Luau bytecode version: 14 | Luau type version: 3
 return {
     Unknown = "LuaLogout-Unknown",
@@ -21,5 +21,6 @@ return {
     VngUserAgreement = "LuaLogout-VNG-User-Agreement",
     AccountLock = "LuaLogout-Account-Lock",
     ManageAccountsRemoveCurrentUser = "LuaLogout-Manage-Accounts-Remove-Current-User",
-    PioneerLeaveExperience = "LuaLogout-Pioneer-Leave-Experience"
+    PioneerLeaveExperience = "LuaLogout-Pioneer-Leave-Experience",
+    PioneerBlockedLogOut = "LuaLogout-Pioneer-Blocked-Log-Out"
 }

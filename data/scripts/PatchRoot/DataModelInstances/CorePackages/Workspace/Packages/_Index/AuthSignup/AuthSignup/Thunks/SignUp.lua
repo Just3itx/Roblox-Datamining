@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T01:21:17Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:32:21Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AuthSignup = script:FindFirstAncestor("AuthSignup")
@@ -35,7 +35,7 @@ local function signUpRequest(arg1, arg2) -- Luacid: Inlined by compiler; 1 call 
     return SignUpRequests.signUpV2(arg1, arg2, {})
 end
 
-return function(arg1, _, arg2, _, _, arg3, arg4, _, _)
+return function(arg1, _, arg2, _, _, arg3, arg4, _, _: string?)
     return signUpRequest(arg1, arg3):andThen(function(arg5)
         arg2:BroadcastNotification("", NotificationType.DID_SIGN_UP)
 

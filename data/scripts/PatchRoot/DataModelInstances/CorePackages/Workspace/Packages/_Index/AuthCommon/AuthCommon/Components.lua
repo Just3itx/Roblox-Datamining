@@ -1,5 +1,7 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T00:11:17Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:31:50Z
 -- Luau bytecode version: 14 | Luau type version: 3
+--!optimize 0
+-- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
 return {
     AccountLinkingAlert = require(script.AccountLinkingAlert),
     AuthBackgroundContainer = require(script.AuthBackgroundContainer),
@@ -16,6 +18,8 @@ return {
     Logger = require(script.Logger),
     PasswordBox = require(script.PasswordBox),
     PhoneNumberTextBox = require(script.PhoneNumberTextBox),
+    ScrollablePartialPageModal = require(script.ScrollablePartialPageModal).ScrollablePartialPageModal,
+    getPartialPageModalMaxMiddleHeight = require(script.ScrollablePartialPageModal).getMaxMiddleHeight,
     ScrollingPicker = require(script.ScrollingPicker),
     SearchBar = require(script.SearchBar),
     TextBoxStateWrapper = require(script.TextBoxStateWrapper),

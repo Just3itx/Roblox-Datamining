@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T00:49:57Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:32:10Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AuthCommon = script:FindFirstAncestor("AuthCommon")
@@ -33,7 +33,6 @@ local bool1 = game:DefineFastFlag("EnablePasskeyOnlyUserErrorMessage", false)
 local FFlagEnableRecordLogin = require(AuthCommonParent.SharedFlags).FFlagEnableRecordLogin
 
 local bool2 = game:DefineFastFlag("EnableIllegalChildAccountLinkingErrorMessageOnLoginByUsername", false)
-local bool3 = game:DefineFastFlag("EnableLoginNetworkingErrorToast", false)
 local SetNetworkingErrorToast = require(AuthCommonParent.RobloxAppToastsRodux).Thunks.SetNetworkingErrorToast
 
 local function loginRequest(arg1, cvalue, arg2, arg3, arg4) -- Luacid: Inlined by compiler; 1 call site recovered
@@ -75,7 +74,7 @@ local function loginByUsername(arg1, cvalue, arg2, captchaCallback, arg3, securi
 
             return jsonData
         end, function(arg6)
-            if bool3 and arg6.Body == nil and arg6.HttpError ~= nil and arg6.HttpError ~= Enum.HttpError.OK then
+            if arg6.Body == nil and arg6.HttpError ~= nil and arg6.HttpError ~= Enum.HttpError.OK then
                 arg5:dispatch(SetNetworkingErrorToast(arg6))
                 return Promise.reject({ errorKey = nil, errorCode = nil })
             end

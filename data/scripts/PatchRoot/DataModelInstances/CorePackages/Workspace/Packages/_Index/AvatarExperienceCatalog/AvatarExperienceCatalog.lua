@@ -1,7 +1,6 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T01:40:41Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:32:26Z
 -- Luau bytecode version: 14 | Luau type version: 3
---!optimize 0
--- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
+--!optimize 1
 local getWidgetListInfo = require(script.Api.GetWidgetListInfo.getWidgetListInfo)
 local getWidgetListInfoSearch = require(script.Api.GetWidgetListInfo.getWidgetListInfoSearch)
 local getLooksFromWidgetListInfo = require(script.Api.GetWidgetListInfo.getLooksFromWidgetListInfo)
@@ -37,6 +36,17 @@ local GetFaeFeatureAccessStore = require(script.Stores.GetFaeFeatureAccessStore)
 local WidgetConstants = require(script.WidgetConstants)
 
 local _Stores = require(script.Stores)
+
+local _Types = require(script.Components.AnimationAutoplay.Types)
+
+local function loadAnimationAutoplay()
+    return {
+        AnimationAutoplayRules = require(script.Components.AnimationAutoplay.AnimationAutoplayRules),
+        AnimationAutoplayTuning = require(script.Components.AnimationAutoplay.AnimationAutoplayTuning),
+        AutoplayStage = require(script.Components.AnimationAutoplay.AutoplayStage),
+        measureAnimationTiles = require(script.Components.AnimationAutoplay.measureAnimationTiles)
+    }
+end
 
 local tbl1 = {}
 local Api = {
@@ -96,7 +106,8 @@ tbl1.Components = {
         ItemReplacedOnAvatarPrompt = require(script.Components.Prompts.ItemReplacedOnAvatarPrompt),
         ItemsUnavailablePrompt = require(script.Components.Prompts.ItemsUnavailablePrompt),
         TimeoutStatusPrompt = require(script.Components.Prompts.TimeoutStatusPrompt)
-    }
+    },
+    loadAnimationAutoplay = loadAnimationAutoplay
 }
 tbl1.Constants = require(script.Constants)
 tbl1.WidgetConstants = WidgetConstants

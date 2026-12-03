@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T01:20:49Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:32:18Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AuthSignup = script:FindFirstAncestor("AuthSignup")
@@ -33,6 +33,7 @@ local SharedFlags = require(AuthSignupParent.SharedFlags)
 
 local GetFFlagEnableMultiPageSignupV2Updates = SharedFlags.GetFFlagEnableMultiPageSignupV2Updates
 local GetFFlagEnableLuafiedRecoveryFlow = SharedFlags.GetFFlagEnableLuafiedRecoveryFlow
+local FFlagAuthStrictNilGuards = SharedFlags.FFlagAuthStrictNilGuards
 
 local function AuthTextInputValidator(tbl1)
     local var1 = useDesignTokens()
@@ -134,9 +135,14 @@ local function AuthTextInputValidator(tbl1)
         end
 
         local textBoxRef = tbl1.textBoxRef
-        if textBoxRef.current and textBoxRef.current.focus then
+        if FFlagAuthStrictNilGuards then
+            if textBoxRef and typeof(textBoxRef) == "table" and textBoxRef.current then
+                textBoxRef.current.focus()
+            end
+        elseif textBoxRef.current and textBoxRef.current.focus then
             textBoxRef.current.focus()
         end
+
         var19(false)
     end, { var18 })
 
@@ -238,10 +244,10 @@ local function AuthTextInputValidator(tbl1)
             text = tbl1.initialText or "",
             placeholder = tbl1.placeholder,
             onChanged = onChanged,
-            iconTrailing = if GetFFlagEnableLuafiedRecoveryFlow() and tbl1.hideIconButton then nil else name and {
+            iconTrailing = if GetFFlagEnableLuafiedRecoveryFlow() and tbl1.hideIconButton then nil elseif name then onActivated and {
                 name = name,
                 onActivated = onActivated
-            } or nil,
+            } or nil else nil,
             label = "",
             hasError = var14 == InputValidity.Invalid and #var6 > 0,
             textBoxRef = tbl1.textBoxRef,

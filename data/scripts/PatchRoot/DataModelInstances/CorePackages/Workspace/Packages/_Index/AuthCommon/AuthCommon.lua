@@ -1,8 +1,9 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T00:10:54Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:31:49Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
 local Enums = require(script.Enums)
+local Experiments = require(script.Experiments)
 
 return {
     ["jest.config"] = script["jest.config"],
@@ -20,7 +21,7 @@ return {
     RoduxKey = require(script.Common.Constants).RODUX_KEY,
     Hooks = require(script.Hooks),
     EventReceivers = require(script.EventReceivers),
-    Experiments = require(script.Experiments),
+    Experiments = Experiments,
     Stores = require(script.Stores),
     DesignTokenMappers = require(script.DesignTokenMappers),
     Flags = {

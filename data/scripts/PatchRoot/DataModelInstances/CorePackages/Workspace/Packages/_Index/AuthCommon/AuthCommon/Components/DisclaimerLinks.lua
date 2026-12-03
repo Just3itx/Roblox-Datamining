@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T00:11:27Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T21:31:52Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AuthCommon = script:FindFirstAncestor("AuthCommon")
@@ -29,6 +29,7 @@ local DisclaimerLinksVariant = require(AuthCommon.Enums.DisclaimerLinksVariant)
 local FitChildren = require(AuthCommon.Components.FitChildren)
 local NavigateDown = require(AuthCommonParent.NavigationRodux).Thunks.NavigateDown
 local FFlagSignalsNavP3Dispatch = require(AuthCommonParent.SharedFlags).FFlagSignalsNavP3Dispatch
+local FFlagLuaAppAddTestIdsForArrow = require(AuthCommonParent.SharedFlags).FFlagLuaAppAddTestIdsForArrow
 local NavigationCommands = if FFlagSignalsNavP3Dispatch then require(AuthCommonParent.RobloxAppNavigation).NavigationCommands else nil
 local AppPage = require(AuthCommonParent.RobloxAppEnums).AppPage
 
@@ -58,35 +59,32 @@ local stateLayer = {
     affordance = Foundation.Enums.StateLayerAffordance.None
 }
 
-local function createFoundationLink(text, onActivated, layoutOrder: number, underlineLinks, underlinedLinkTextTag)
+local function createFoundationLink(text, onActivated, layoutOrder: number, underlineLinks, underlinedLinkTextTag, testId: string?)
     if not underlineLinks then
         return Roact.createElement(Foundation.Button, {
             text = text,
             variant = Foundation.Enums.ButtonVariant.Utility,
             size = Foundation.Enums.ButtonSize.Small,
             onActivated = onActivated,
-            LayoutOrder = layoutOrder
+            LayoutOrder = layoutOrder,
+            testId = testId
         })
     end
 
-    return Roact.createElement(
-        Foundation.View,
-        {
-            tag = "auto-xy padding-small",
-            onActivated = onActivated,
-            stateLayer = stateLayer,
-            LayoutOrder = layoutOrder
-        },
-        {
-            Label = Roact.createElement(Foundation.Text, {
-                Text = `<u>{text}</u>`,
-                RichText = true,
-                tag = `auto-xy content-emphasis {underlinedLinkTextTag or "text-caption-small"}`
-            })
-        }
-    )
+    return Roact.createElement(Foundation.View, {
+        tag = "auto-xy padding-small",
+        onActivated = onActivated,
+        stateLayer = stateLayer,
+        LayoutOrder = layoutOrder,
+        testId = testId
+    }, {
+        Label = Roact.createElement(Foundation.Text, {
+            Text = `<u>{text}</u>`,
+            RichText = true,
+            tag = `auto-xy content-emphasis {underlinedLinkTextTag or "text-caption-small"}`
+        })
+    })
 end
-
 local var1 = Roact.PureComponent:extend("DisclaimerLinks")
 
 function var1.init(arg1)
@@ -323,14 +321,16 @@ function var1.render(arg1)
                                 arg1.openTermsLink,
                                 1,
                                 arg1.props.underlineLinks,
-                                arg1.props.underlinedLinkTextTag
+                                arg1.props.underlinedLinkTextTag,
+                                if FFlagLuaAppAddTestIdsForArrow then "--auth-disclaimer-link-terms" else nil
                             ),
                             PrivacyPolicy = createFoundationLink(
                                 arg2.privacyPolicyText,
                                 arg1.openPrivacyLink,
                                 2,
                                 arg1.props.underlineLinks,
-                                arg1.props.underlinedLinkTextTag
+                                arg1.props.underlinedLinkTextTag,
+                                if FFlagLuaAppAddTestIdsForArrow then "--auth-disclaimer-link-privacy" else nil
                             )
                         }, (func2()))
                     )
