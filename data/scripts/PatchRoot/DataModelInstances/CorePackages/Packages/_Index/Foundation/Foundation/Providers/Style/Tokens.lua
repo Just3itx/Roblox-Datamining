@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T06:50:54Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:42:00Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -14,7 +14,7 @@ local TokenProcessingUtilities = require(script.TokenProcessingUtilities)
 local _Types = require(Foundation.Components.Types)
 local themeGenerators = require(script.themeGenerators)
 
-local function getPlatformScale(console, num1: number?) -- Luacid: Inlined by compiler; 2 call sites recovered
+local function getPlatformScale(console, num1: number?) -- Luacid: Inlined by compiler; 1 call site recovered
     if Flags.FoundationDisableTokenScaling then
         return 1
     end
@@ -72,16 +72,28 @@ local function buildTokens(generator: (...any) -> (...any), platformScale: numbe
     return tbl2
 end
 
-local Dark = ColorMode.Dark
-local platformScale = getPlatformScale(Device.Desktop or Device.Desktop, nil)
+local tbl1 = ({})
 
-return {
-    getTokens = function(arg1, arg2, num1: number?, tbl1, arg3)
-        local platformScale2 = getPlatformScale(arg2 or Device.Desktop, num1)
+local function getTokens(arg1, arg2, num1: number?, tbl2, arg3)
+    local platformScale = getPlatformScale(arg2 or Device.Desktop, num1)
 
+    if not Flags.FoundationShareTokenSets or tbl2 ~= nil then
         local generator = themeGenerators.getGenerator(arg3 or ThemeName.Default, arg1)
 
-        return (buildTokens(generator, platformScale2, tbl1))
-    end,
-    defaultTokens = buildTokens(themeGenerators.getGenerator(ThemeName.Default, Dark), platformScale, nil)
+        return (buildTokens(generator, platformScale, tbl2))
+    end
+
+    local var1 = arg3 or ThemeName.Default
+    local str1 = `{var1}|{arg1}|{platformScale}`
+    local var2 = tbl1[str1]
+    if var2 == nil then
+        var2 = buildTokens(themeGenerators.getGenerator(var1, arg1), platformScale, nil)
+        tbl1[str1] = var2
+    end
+    return var2
+end
+
+return {
+    getTokens = getTokens,
+    defaultTokens = getTokens(ColorMode.Dark, Device.Desktop)
 }

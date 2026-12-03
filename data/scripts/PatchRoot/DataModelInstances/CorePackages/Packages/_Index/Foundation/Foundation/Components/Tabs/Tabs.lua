@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:50:35Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:41:48Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -18,8 +18,6 @@ local withCommonProps = require(Foundation.Utility.withCommonProps)
 local withDefaults = require(Foundation.Utility.withDefaults)
 
 local useAnimatedHighlight = require(Foundation.Utility.useAnimatedHighlight)
-
-local OverflowScrollContainer2 = require(script.Parent.OverflowScrollContainer)
 
 local tbl1 = {
     fillBehavior = FillBehavior.Fill,
@@ -49,20 +47,10 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: Tabs
 
     local var8 = React.useRef(nil)
 
-    local var9 = nil
-    local var10 = nil
-    local var11
-
-    if Flags.FoundationUnifiedScrimScrolling then
-        local var12
-        var9, var12 = React.useBinding(0)
-        var10 = var12
-        var11 = React.useCallback(function(arg2)
-            var10(arg2.AbsoluteSize.X)
-        end, {})
-    else
-        var11 = nil
-    end
+    local var9, var10 = React.useBinding(0)
+    local onAbsoluteSizeChanged = React.useCallback(function(arg2)
+        var10(arg2.AbsoluteSize.X)
+    end, {})
 
     local var12 = React.useRef({})
     local var13 = React.useMemo(function()
@@ -86,70 +74,56 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: Tabs
     local size = var2.size
     local createElement = React.createElement
     local var15 = View
-    local var16 = withCommonProps
-
-    local tbl2 = {
-        tag = if Flags.FoundationUnifiedScrimScrolling then "auto-y no-clip" else "auto-y clip",
+    local var16 = withCommonProps(var2, {
+        tag = "auto-y no-clip",
         Size = UDim2.fromScale(1, 0),
-        sizeConstraint = if Flags.FoundationUnifiedScrimScrolling then not bool1 and {
+        sizeConstraint = not bool1 and {
             MaxSize = var9:map(function(x: number): Vector2
                 return Vector2.new(x, math.huge)
             end)
-        } or nil else nil
-    }
+        } or nil
+    })
 
-    local var17 = var16(var2, tbl2)
-
-    local tbl3 = { Tabs = 0, AnimatedBorder = 0 }
+    local tbl2 = { Tabs = 0, AnimatedBorder = 0 }
     local createElement2 = React.createElement
-    local var18 = View
-    local tbl4 = {
+    local var17 = View
+    local tbl3 = {
         ref = ref or var8,
         tag = "col auto-y",
         Size = UDim2.fromScale(1, 0)
     }
-    local tbl5 = { Wrapper = 0, Content = 0 }
+    local tbl4 = { Wrapper = 0, Content = 0 }
     local createElement3 = React.createElement
-    local var19 = View
-    local tbl6 = {
+    local var18 = View
+    local tbl5 = {
         LayoutOrder = 1,
         tag = "auto-y",
         Size = UDim2.fromScale(1, 0),
         testId = `{var2.testId}--wrapper`
     }
-    local tbl7 = { ScrollContainer = 0, Border = 0 }
+    local tbl6 = { ScrollContainer = 0, Border = 0 }
     local createElement4 = React.createElement
-    local var20 = if Flags.FoundationUnifiedScrimScrolling then OverflowScrollContainer else OverflowScrollContainer2
-    local var21 = Flags.FoundationUnifiedScrimScrolling
-        and {
-            LayoutOrder = 1,
-            size = var2.size,
-            scrimBottomInset = var1.Stroke.Thick,
-            testId = `{var2.testId}--scroll-container`
-        }
-        or {
-            LayoutOrder = 1,
-            size = var2.size,
-            testId = `{var2.testId}--scroll-container`
-        }
+    local var19 = OverflowScrollContainer
+    local tbl7 = {
+        LayoutOrder = 1,
+        size = var2.size,
+        scrimBottomInset = var1.Stroke.Thick,
+        testId = `{var2.testId}--scroll-container`
+    }
     local tbl8 = { TabList = 0 }
     local createElement5 = React.createElement
-    local var22 = View
-    local tbl9 = { onAbsoluteSizeChanged = 0, tag = 0, Size = 0, testId = 0 }
-    if not Flags.FoundationUnifiedScrimScrolling then
-        var11 = nil
-    end
-
-    tbl9.onAbsoluteSizeChanged = var11
-
-    tbl9.tag = if Flags.FoundationFixTabsFitGap then "row flex-y-fill auto-xy" else {
-        ["row flex-y-fill auto-xy"] = true,
-        ["gap-large"] = not bool1 and (size == InputSize.Small or size == InputSize.XSmall)
+    local var20 = View
+    local tbl9 = {
+        onAbsoluteSizeChanged = onAbsoluteSizeChanged,
+        tag = if Flags.FoundationFixTabsFitGap then "row flex-y-fill auto-xy" else {
+            ["row flex-y-fill auto-xy"] = true,
+            ["gap-large"] = not bool1 and (size == InputSize.Small or size == InputSize.XSmall)
+        },
+        Size = if bool1 then UDim2.fromScale(1, 0) else nil,
+        testId = `{var2.testId}--list`
     }
-    tbl9.Size = if bool1 then UDim2.fromScale(1, 0) else nil
-    tbl9.testId = `{var2.testId}--list`
 
-    tbl8.TabList = createElement5(var22, tbl9, Dash.map(var2.tabs, function(arg2, layoutOrder)
+    tbl8.TabList = createElement5(var20, tbl9, Dash.map(var2.tabs, function(arg2, layoutOrder)
         return React.createElement(TabItem, {
             id = arg2.id,
             text = arg2.text,
@@ -169,9 +143,9 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: Tabs
         })
     end))
 
-    tbl7.ScrollContainer = createElement4(var20, var21, tbl8)
+    tbl6.ScrollContainer = createElement4(var19, tbl7, tbl8)
 
-    tbl7.Border = React.createElement(View, {
+    tbl6.Border = React.createElement(View, {
         LayoutOrder = 2,
         AnchorPoint = Vector2.new(0, 1),
         Size = UDim2.new(1, 0, 0, var1.Stroke.Thick),
@@ -179,9 +153,9 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: Tabs
         backgroundStyle = var1.Color.Stroke.Default,
         testId = `{var2.testId}--border`
     })
-    tbl5.Wrapper = createElement3(var19, tbl6, tbl7)
+    tbl4.Wrapper = createElement3(var18, tbl5, tbl6)
 
-    tbl5.Content = if var7 and var7.content then React.createElement(
+    tbl4.Content = if var7 and var7.content then React.createElement(
         View,
         {
             LayoutOrder = 2,
@@ -191,9 +165,9 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: Tabs
         },
         var7.content
     ) else nil
-    tbl3.Tabs = createElement2(var18, tbl4, tbl5)
+    tbl2.Tabs = createElement2(var17, tbl3, tbl4)
 
-    tbl3.AnimatedBorder = React.createElement(View, {
+    tbl2.AnimatedBorder = React.createElement(View, {
         LayoutOrder = 0,
         ZIndex = var2.ZIndex + 1,
         Size = highlightWidth:map(function(xOffset: number): UDim2
@@ -209,5 +183,5 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: Tabs
         testId = `{var2.testId}--animated-border`
     })
 
-    return createElement(var15, var17, tbl3)
+    return createElement(var15, var16, tbl2)
 end))

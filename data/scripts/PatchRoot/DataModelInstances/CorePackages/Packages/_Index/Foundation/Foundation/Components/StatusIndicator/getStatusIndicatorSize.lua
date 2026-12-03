@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:41:09Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:41:44Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -22,6 +22,10 @@ local function getStatusIndicatorSize(arg1, arg2, bool1: boolean)
 
     if arg2 == StatusIndicatorSize.Small then
         return arg1.Size.Size_200
+    end
+
+    if arg2 == StatusIndicatorSize.XXSmall then
+        return arg1.Size.Size_100
     end
 
     return arg1.Size.Size_150

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:41:10Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:41:45Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -8,7 +8,6 @@ local Dash = require(FoundationParent.Dash)
 local React = require(FoundationParent.React)
 local ReactIs = require(FoundationParent.ReactIs)
 
-local Flags = require(Foundation.Utility.Flags)
 local Text = require(Foundation.Components.Text)
 local _Types = require(Foundation.Components.Types)
 local View = require(Foundation.Components.View)
@@ -78,17 +77,11 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: StatusIndicator
         element = React.createElement(Text, {
             Text = if ReactIs.isBinding(var1.value) then var1.value:map(var5) else var5(var1.value),
             textStyle = var4.content.style,
-            fontStyle = Flags.FoundationStatusIndicatorDesignUpdate
-                and {
-                    Font = var4.content.font,
-                    FontSize = var4.content.typography.FontSize,
-                    LineHeight = var4.content.typography.LineHeight
-                }
-                or {
-                    Font = var4.content.font,
-                    FontSize = var3.Typography.LabelSmall.FontSize,
-                    LineHeight = var3.Typography.LabelSmall.LineHeight
-                },
+            fontStyle = {
+                Font = var4.content.font,
+                FontSize = var4.content.typography.FontSize,
+                LineHeight = var4.content.typography.LineHeight
+            },
             tag = var4.content.tag,
             testId = `{var1.testId}--text`
         })

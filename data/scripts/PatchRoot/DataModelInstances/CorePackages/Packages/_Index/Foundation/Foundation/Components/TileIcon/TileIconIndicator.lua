@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:50:58Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:41:49Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -6,7 +6,6 @@ local FoundationParent = Foundation.Parent
 
 local React = require(FoundationParent.React)
 
-local Flags = require(Foundation.Utility.Flags)
 local StatusIndicator = require(Foundation.Components.StatusIndicator)
 local StatusIndicatorSize = require(Foundation.Enums.StatusIndicatorSize)
 local StatusIndicatorVariant = require(Foundation.Enums.StatusIndicatorVariant)
@@ -22,13 +21,12 @@ return React.memo(function(tbl1) -- name: TileIconIndicator
     local indicator = tbl1.indicator
     local bool1 = indicator.value ~= nil
     local size = if bool1 then if tbl1.isCompact then StatusIndicatorSize.Medium else StatusIndicatorSize.Large else StatusIndicatorSize.Small
-    local var3 = if bool1 and not Flags.FoundationStatusIndicatorDesignUpdate then StatusIndicatorSize.Medium else size
-    local statusIndicatorSize = getStatusIndicatorSize(var1, var3, bool1)
+    local statusIndicatorSize = getStatusIndicatorSize(var1, size, bool1)
     local mask = indicator.mask or var1.Color.Surface.Surface_0
     local testId = `{tbl1.testId}--status-indicator`
 
     local createElement = React.createElement
-    local var5 = View
+    local var4 = View
     local tbl2 = {
         tag = "auto-x",
         Size = UDim2.fromOffset(0, statusIndicatorSize),
@@ -61,5 +59,5 @@ return React.memo(function(tbl1) -- name: TileIconIndicator
     end
 
     tbl3.Indicator = element
-    return createElement(var5, tbl2, tbl3)
+    return createElement(var4, tbl2, tbl3)
 end)

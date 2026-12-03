@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:40:58Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:41:39Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -8,14 +8,14 @@ local React = require(FoundationParent.React)
 
 local Services = require(Foundation.Utility.Wrappers.Services)
 
-local SliderStepDirection = require(script.Parent.SliderStepDirection)
+local SliderStepDirection = require(Foundation.Components.InternalSlider.SliderStepDirection)
 
-local SliderStepSize = require(script.Parent.SliderStepSize)
+local SliderStepSize = require(Foundation.Components.InternalSlider.SliderStepSize)
 
 local Flags = require(Foundation.Utility.Flags)
-local calculateAdjacentStepValue = require(script.Parent.calculateAdjacentStepValue)
+local calculateAdjacentStepValue = require(Foundation.Components.InternalSlider.calculateAdjacentStepValue)
 local calculateDirectionalStepValue = require(script.Parent.calculateDirectionalStepValue)
-local constants = require(script.Parent.constants)
+local constants = require(Foundation.Components.InternalSlider.constants)
 
 local function getStepForKeyCode(keyCode: Enum.KeyCode, bool1: boolean)
     if not Flags.FoundationSliderCapture then

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T07:01:19Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:42:03Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -24,6 +24,14 @@ local tbl1 = {
 }
 
 local tbl2 = {
+    [ThemeName.Christmas2026] = {
+        Dark = function()
+            return require(Foundation.Generated.StyleRules.Christmas2026.DarkAttribute)
+        end,
+        Light = function()
+            return require(Foundation.Generated.StyleRules.Christmas2026.LightAttribute)
+        end
+    },
     [ThemeName.CircuitRush] = {
         Dark = function()
             return require(Foundation.Generated.StyleRules.CircuitRush.DarkAttribute)

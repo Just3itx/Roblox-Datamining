@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:40:52Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:41:37Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -18,12 +18,12 @@ local useLastInputMode = require(Foundation.Utility.Input.useLastInputMode)
 local withCommonProps = require(Foundation.Utility.withCommonProps)
 local withDefaults = require(Foundation.Utility.withDefaults)
 
-local calculateSliderFraction = require(script.Parent.calculateSliderFraction)
-local calculateSliderStepValue = require(script.Parent.calculateSliderStepValue)
-local calculateSliderValueFraction = require(script.Parent.calculateSliderValueFraction)
-local getGuiInputPosition = require(script.Parent.getGuiInputPosition)
-local getSelectionEntryDirection = require(script.Parent.getSelectionEntryDirection)
-local useSliderCaptureKeys = require(script.Parent.useSliderCaptureKeys)
+local calculateSliderFraction = require(Foundation.Components.InternalSlider.calculateSliderFraction)
+local calculateSliderStepValue = require(Foundation.Components.InternalSlider.calculateSliderStepValue)
+local calculateSliderValueFraction = require(Foundation.Components.InternalSlider.calculateSliderValueFraction)
+local getGuiInputPosition = require(Foundation.Components.InternalSlider.getGuiInputPosition)
+local getSelectionEntryDirection = require(Foundation.Components.InternalSlider.getSelectionEntryDirection)
+local useSliderCaptureKeys = require(Foundation.Components.InternalSlider.useSliderCaptureKeys)
 local useSliderDirectionalInput = require(script.Parent.useSliderDirectionalInput)
 
 local InputSize = require(Foundation.Enums.InputSize)
@@ -40,8 +40,12 @@ local ColorNamespace = require(Foundation.Enums.ColorNamespace)
 local ControlState = require(Foundation.Enums.ControlState)
 local CursorType = require(Foundation.Enums.CursorType)
 local InternalSlider = require(Foundation.Components.InternalSlider)
-local SliderThumb = require(script.Parent.SliderThumb)
+local SizeAnchor = require(Foundation.Components.InternalSlider.SizeAnchor)
+local SliderKnob = require(Foundation.Components.InternalSlider.SliderKnob)
+local SliderThumb = require(Foundation.Components.InternalSlider.SliderThumb)
+local SliderTrack = require(Foundation.Components.InternalSlider.SliderTrack)
 local StateLayerAffordance = require(Foundation.Enums.StateLayerAffordance)
+local useSliderValue = require(Foundation.Components.InternalSlider.useSliderValue)
 
 local CursorComponent = require(Foundation.Providers.Cursor.CursorComponent)
 local Flags = require(Foundation.Utility.Flags)
@@ -50,7 +54,7 @@ local PresentationContext = require(Foundation.Providers.Style.PresentationConte
 local blendTransparencies = require(Foundation.Utility.blendTransparencies)
 local getKnobSize = require(Foundation.Components.Knob.getKnobSize)
 local usePresentationContext = PresentationContext.usePresentationContext
-local useSliderVariants = require(Foundation.Components.Slider.useSliderVariants)
+local useSliderVariants = require(Foundation.Components.InternalSlider.useSliderVariants)
 local useTokens = require(Foundation.Providers.Style.useTokens)
 
 local tbl1 = {
@@ -92,17 +96,93 @@ local selectionGroup = {
 return React.forwardRef(function(arg1, ref) -- name: Slider
     if Flags.FoundationSliderRebuild then
         local var1 = withDefaults(arg1, tbl1)
-        local bool1 = var1.orientation == Orientation.Vertical
-        local bool2 = arg1.type == SliderType.Range
+        local isVertical = var1.orientation == Orientation.Vertical
+        local isRange = arg1.type == SliderType.Range
         local var2 = useTokens()
-        local var3 = useSliderVariants(var2, var1.size, var1.variant, bool1)
+        local var3 = useSliderVariants(var2, var1.size, var1.variant, isVertical)
+
+        if Flags.FoundationSliderSharedPieces then
+            local var4 = useSliderValue(arg1, var1.range, var1.testId)
+
+            local renderThumb = React.useCallback(function(num1: number, arg2)
+                if var1.knob then
+                    if isRange then
+                        return var1.knob
+                    end
+                    return React.createElement(
+                        View,
+                        {
+                            tag = "size-0-0 auto-xy",
+                            Visible = arg2.isVisible,
+                            testId = `{var1.testId}--custom-knob`
+                        },
+                        var1.knob
+                    )
+                end
+                return React.createElement(SliderKnob, {
+                    size = var1.size,
+                    variant = var3.knob,
+                    isVisible = arg2.isVisible,
+                    isDragging = arg2.isDragging,
+                    testId = if isRange then `{var4.thumbs[num1].testId}--knob` else `{var1.testId}--knob`
+                })
+            end, {
+                var1.knob,
+                var1.size,
+                var1.testId,
+                isRange,
+                var3,
+                var4.thumbs
+            })
+
+            local renderTrack = React.useCallback(function(thumbSpan)
+                return React.createElement(SliderTrack, {
+                    bar = var3.bar,
+                    fill = var3.fill,
+                    isRange = isRange,
+                    thumbSpan = thumbSpan,
+                    singleValue = var4.singleValue,
+                    range = var1.range,
+                    isVertical = isVertical,
+                    testId = var1.testId
+                })
+            end, {
+                var1.range,
+                var1.testId,
+                isRange,
+                isVertical,
+                var4.singleValue,
+                var3
+            })
+
+            return React.createElement(
+                InternalSlider,
+                withCommonProps(var1, {
+                    thumbs = var4.thumbs,
+                    onValueChanged = var4.onValueChanged,
+                    renderThumb = renderThumb,
+                    renderTrack = renderTrack,
+                    range = var1.range,
+                    step = var1.step,
+                    size = var1.size,
+                    width = var1.width,
+                    orientation = var1.orientation,
+                    isDisabled = var1.isDisabled,
+                    isContained = var1.isContained,
+                    knobVisibility = var1.knobVisibility,
+                    onDragStarted = var1.onDragStarted,
+                    onDragEnded = var1.onDragEnded,
+                    ref = ref
+                })
+            )
+        end
 
         local var4 = useBindable(if arg1.type == SliderType.Range then 0 else arg1.value)
 
         local var5 = useBindable(if arg1.type == SliderType.Range then arg1.value else NumberRange.new(0))
 
         local thumbs = React.useMemo(function()
-            if not bool2 then
+            if not isRange then
                 return {{
                     value = var4:map(function(num1: number): number
                         return math.clamp(num1, var1.range.Min, var1.range.Max)
@@ -126,7 +206,7 @@ return React.forwardRef(function(arg1, ref) -- name: Slider
                 }
             }
         end, {
-            bool2,
+            isRange,
             var5,
             var4,
             var1.range.Min,
@@ -146,7 +226,7 @@ return React.forwardRef(function(arg1, ref) -- name: Slider
 
         local renderThumb = React.useCallback(function(num1: number, arg2)
             if var1.knob then
-                if bool2 then
+                if isRange then
                     return var1.knob
                 end
                 return React.createElement(
@@ -193,23 +273,26 @@ return React.forwardRef(function(arg1, ref) -- name: Slider
             tbl8.stroke = tbl9
 
             tbl8.hasShadow = var3.knob.hasShadow
-            tbl8.testId = if bool2 then `{thumbs[num1].testId}--knob` else `{var1.testId}--knob`
+            tbl8.testId = if isRange then `{thumbs[num1].testId}--knob` else `{var1.testId}--knob`
             tbl7.Knob = createElement2(var8, tbl8)
             return createElement(provider, tbl6, tbl7)
         end, {
             var1.knob,
             var1.size,
             var1.testId,
-            bool2,
+            isRange,
             var3,
             thumbs
         })
 
         local renderTrack = React.useCallback(function(arg2)
-            local element
+            local var9
 
-            if bool2 then
-                element = React.createElement(View, {
+            if isRange then
+                local createElement = React.createElement
+                local var10 = View
+
+                local tbl6 = {
                     tag = var3.fill.tag,
                     Position = arg2:map(function(arg3)
                         return arg3.Position
@@ -218,18 +301,26 @@ return React.forwardRef(function(arg1, ref) -- name: Slider
                         return arg3.Size
                     end),
                     testId = `{var1.testId}--fill`
-                })
+                }
+
+                var9 = createElement(
+                    var10,
+                    tbl6,
+                    {
+                        SizeAnchor = if Flags.FoundationSliderAutoSizeFix then React.createElement(SizeAnchor) else nil
+                    }
+                )
             else
                 local createElement = React.createElement
-                local var9 = View
+                local var10 = View
 
                 local tbl6 = {
                     tag = var3.fill.tag,
-                    AnchorPoint = if bool1 then Vector2.new(0, 1) else nil,
-                    Position = if bool1 then UDim2.fromScale(0, 1) else nil,
+                    AnchorPoint = if isVertical then Vector2.new(0, 1) else nil,
+                    Position = if isVertical then UDim2.fromScale(0, 1) else nil,
                     Size = var4:map(function(num1: number): UDim2
                         local sliderValueFraction = calculateSliderValueFraction(num1, var1.range)
-                        if bool1 then
+                        if isVertical then
                             return UDim2.fromScale(1, sliderValueFraction)
                         end
 
@@ -238,19 +329,25 @@ return React.forwardRef(function(arg1, ref) -- name: Slider
                     testId = `{var1.testId}--fill`
                 }
 
-                element = createElement(var9, tbl6)
+                var9 = createElement(
+                    var10,
+                    tbl6,
+                    {
+                        SizeAnchor = if Flags.FoundationSliderAutoSizeFix then React.createElement(SizeAnchor) else nil
+                    }
+                )
             end
 
             return React.createElement(View, {
                 tag = var3.bar.tag,
-                Size = if bool1 then UDim2.new(0, var3.bar.height, 1, 0) else UDim2.new(1, 0, 0, var3.bar.height),
+                Size = if isVertical then UDim2.new(0, var3.bar.height, 1, 0) else UDim2.new(1, 0, 0, var3.bar.height),
                 testId = `{var1.testId}--bar`
-            }, { Fill = element })
+            }, { Fill = var9 })
         end, {
             var1.range,
             var1.testId,
-            bool2,
-            bool1,
+            isRange,
+            isVertical,
             var4,
             var3
         })

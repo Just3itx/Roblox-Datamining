@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T07:31:06Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:42:13Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -1999,6 +1999,16 @@ function make_assets_1x()
             ImageRectOffset = Vector2.new(308, 340),
             ImageRectSize = Vector2.new(30, 30),
             ImageSet = "img_set_1x_3"
+        },
+        ["themes/classic_top_bar_wordmark"] = {
+            ImageRectOffset = Vector2.new(0, 446),
+            ImageRectSize = Vector2.new(228, 60),
+            ImageSet = "img_set_1x_2"
+        },
+        ["themes/default_top_bar_wordmark"] = {
+            ImageRectOffset = Vector2.new(0, 456),
+            ImageRectSize = Vector2.new(188, 36),
+            ImageSet = "img_set_1x_1"
         },
         ["truncate_arrows/actions_truncationCollapse"] = {
             ImageRectOffset = Vector2.new(322, 38),
@@ -4012,6 +4022,16 @@ function make_assets_2x()
             ImageRectSize = Vector2.new(60, 60),
             ImageSet = "img_set_2x_2"
         },
+        ["themes/classic_top_bar_wordmark"] = {
+            ImageRectOffset = Vector2.new(0, 106),
+            ImageRectSize = Vector2.new(456, 120),
+            ImageSet = "img_set_2x_2"
+        },
+        ["themes/default_top_bar_wordmark"] = {
+            ImageRectOffset = Vector2.new(0, 402),
+            ImageRectSize = Vector2.new(376, 72),
+            ImageSet = "img_set_2x_3"
+        },
         ["truncate_arrows/actions_truncationCollapse"] = {
             ImageRectOffset = Vector2.new(0, 386),
             ImageRectSize = Vector2.new(72, 72),
@@ -6022,6 +6042,16 @@ function make_assets_3x()
         ["squircles/hollowBold"] = {
             ImageRectOffset = Vector2.new(686, 786),
             ImageRectSize = Vector2.new(90, 90),
+            ImageSet = "img_set_3x_3"
+        },
+        ["themes/classic_top_bar_wordmark"] = {
+            ImageRectOffset = Vector2.new(0, 700),
+            ImageRectSize = Vector2.new(684, 180),
+            ImageSet = "img_set_3x_3"
+        },
+        ["themes/default_top_bar_wordmark"] = {
+            ImageRectOffset = Vector2.new(0, 882),
+            ImageRectSize = Vector2.new(564, 108),
             ImageSet = "img_set_3x_3"
         },
         ["truncate_arrows/actions_truncationCollapse"] = {
