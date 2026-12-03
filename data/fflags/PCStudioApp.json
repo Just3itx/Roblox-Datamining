@@ -11854,6 +11854,7 @@
   "FFlagDMCTMigrateWorkspaceAuthorityForced": "True",
   "FFlagDMCTPlaceFilterFix": "True",
   "FFlagDMCTPlaceFilterFix_IXP": "1;DataModelChangeTracking.ClientRecording;DataModelChangeTracking.ClientRecordingPerformanceEvaluation.V6;1843423907;flagbank",
+  "FFlagDMCTTeardown_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;true;306651451;2026-12-03T18:00:22",
   "FFlagDMCTTrackSharedSetterSources2": "True",
   "FFlagDMCTUniverseDCFilterFix": "True",
   "FFlagDMCTUniverseDCFilterFix_IXP": "1;DataModelChangeTracking.ClientRecording;DataModelChangeTracking.ClientRecordingPerformanceEvaluation.V5;678507908;flagbank",
