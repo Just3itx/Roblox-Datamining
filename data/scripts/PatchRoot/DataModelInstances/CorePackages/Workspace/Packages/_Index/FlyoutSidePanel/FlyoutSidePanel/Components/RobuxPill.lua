@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T13:40:54Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:32:06Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local FlyoutSidePanelParent = script:FindFirstAncestor("FlyoutSidePanel").Parent
@@ -21,6 +21,7 @@ local FlyoutContentSettings = require(script.Parent.Parent.Config.FlyoutContentS
 local SharedFlags = require(FlyoutSidePanelParent.SharedFlags)
 local FFlagEnableFlyoutMenuRobuxCardRefactor = SharedFlags.FFlagEnableFlyoutMenuRobuxCardRefactor
 local FFlagEnableSharedFlyoutRobuxPill = SharedFlags.FFlagEnableSharedFlyoutRobuxPill
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 local RobuxPill = if FFlagEnableSharedFlyoutRobuxPill then require(FlyoutSidePanelParent.RobuxPill).RobuxPill else nil
 
 local function numWithCommas(robuxBalance: number) -- Luacid: Inlined by compiler; 1 call site recovered
@@ -52,7 +53,8 @@ return React.memo(function(tbl1) -- name: RobuxPill
             robuxBalance = tbl1.robuxBalance,
             buyButtonText = var3.buyRobux,
             onBuyActivated = var4,
-            showBorder = not FFlagEnableFlyoutMenuRobuxCardRefactor
+            showBorder = not FFlagEnableFlyoutMenuRobuxCardRefactor,
+            buyButtonTestId = if FFlagLuaAppAddTestIdsForArrow then "--core-ui-flyout-button-buy-robux" else nil
         })
     end
 

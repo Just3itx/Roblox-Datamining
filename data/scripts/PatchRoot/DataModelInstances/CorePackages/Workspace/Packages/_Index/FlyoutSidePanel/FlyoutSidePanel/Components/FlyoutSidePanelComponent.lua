@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T13:40:44Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:32:04Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local FlyoutSidePanelParent = script:FindFirstAncestor("FlyoutSidePanel").Parent
@@ -230,7 +230,7 @@ return React.memo(function(tbl1, _)
 
         tbl3.isRobloxSubscriber = var11
         tbl3.onProfileActivated = onProfileActivated
-        tbl3.onSwitchAccountActivated = if FlyoutAccountSwitcherIXP.isUsernameAccountSwitcherEnabled() then var21.onActivated else nil
+        tbl3.onSwitchAccountActivated = if FlyoutAccountSwitcherIXP.isUsernameAccountSwitcherEnabled() then var21.onProfileActivated else nil
 
         tbl3.switchAccountAnchorRef = if FlyoutAccountSwitcherIXP.isUsernameAccountSwitcherEnabled() then var21.anchorRef else nil
 
@@ -332,7 +332,7 @@ return React.memo(function(tbl1, _)
         FlyoutSwitchAccountButton,
         {
             layoutOrder = nextOrder(),
-            onSwitchAccountActivated = if FlyoutAccountSwitcherIXP.isUsernameAccountSwitcherEnabled() then var21.onActivated else tbl1.onSwitchAccountActivated,
+            onSwitchAccountActivated = if FlyoutAccountSwitcherIXP.isUsernameAccountSwitcherEnabled() then var21.onBottomButtonActivated else tbl1.onSwitchAccountActivated,
             closeDrawer = if FlyoutAccountSwitcherIXP.isUsernameAccountSwitcherEnabled() then nil else closeDrawer
         }
     ) else nil

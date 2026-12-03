@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T13:50:38Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:32:11Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local FlyoutSidePanel = script:FindFirstAncestor("FlyoutSidePanel")
@@ -15,12 +15,16 @@ local FFlagFlyoutTradesEntryExposureLogging = require(FlyoutSidePanel.Flags.FFla
 local FFlagFlyoutProfileEntryExposureLogging = require(FlyoutSidePanel.Flags.FFlagFlyoutProfileEntryExposureLogging)
 local FFlagFlyoutTradesEntryImpressionLogging = require(FlyoutSidePanel.Flags.FFlagFlyoutTradesEntryImpressionLogging)
 local FFlagFlyoutSidePanelIxpEnabled = require(FlyoutSidePanel.Flags.FFlagFlyoutSidePanelIxpEnabled)
-
+local FFlagEnableFlyoutSessionTracking = require(FlyoutSidePanel.Flags.FFlagEnableFlyoutSessionTracking)
+local useFlyoutSessionTracking = if FFlagEnableFlyoutSessionTracking then require(FlyoutSidePanel.Hooks.useFlyoutSessionTracking) else nil
 local SharedFlags = require(FlyoutSidePanelParent.SharedFlags)
 local FFlagEnableMeTabProfile = SharedFlags.FFlagEnableMeTabProfile
 local FFlagCTAChangeMorePageFlyoutButtonTextIxpEnabled = SharedFlags.FFlagCTAChangeMorePageFlyoutButtonTextIxpEnabled
 
 local function useFlyoutSidePanelLogging(tbl1)
+    if FFlagEnableFlyoutSessionTracking then
+        useFlyoutSessionTracking()
+    end
     if FFlagFlyoutTradesEntryExposureLogging then
         useFlyoutTradesEntryExposureLogging()
     end

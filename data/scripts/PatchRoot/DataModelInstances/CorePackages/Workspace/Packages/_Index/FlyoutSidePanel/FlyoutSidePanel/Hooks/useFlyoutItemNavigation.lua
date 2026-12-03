@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T13:41:25Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:32:09Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local FlyoutSidePanel = script:FindFirstAncestor("FlyoutSidePanel")
@@ -14,7 +14,6 @@ local NavigateDown = require(FlyoutSidePanelParent.NavigationRodux).Thunks.Navig
 local SharedFlags = require(FlyoutSidePanelParent.SharedFlags)
 local FFlagSignalsNavP3Dispatch = SharedFlags.FFlagSignalsNavP3Dispatch
 local FFlagEnableArgus = SharedFlags.FFlagEnableArgus
-local FFlagEnableArgusImmersiveNav = SharedFlags.FFlagEnableArgusImmersiveNav
 local FFlagFlyoutFilterWebViewsAndBrowserLinks = SharedFlags.FFlagFlyoutFilterWebViewsAndBrowserLinks
 local FFlagFlyoutResolveItemContextOnActivation = require(FlyoutSidePanel.Flags.FFlagFlyoutResolveItemContextOnActivation)
 local NavigationCommands = if FFlagSignalsNavP3Dispatch then require(FlyoutSidePanelParent.RobloxAppNavigation).NavigationCommands else nil
@@ -58,7 +57,7 @@ local function useFlyoutItemNavigation(arg1, callback: (...any) -> (...any), fun
                 local appPage = context.appPage
                 if FFlagCreateConnectionsHub and appPage == AppPage.CoHubMyConnections then
                     var2.navigate(appPage)
-                elseif FFlagEnableArgus and FFlagEnableArgusImmersiveNav and appPage == AppPage.Moments then
+                elseif FFlagEnableArgus and appPage == AppPage.Moments then
                     local tbl1 = {
                         name = AppPage.MomentsImmersive,
                         source = "flyout_menu"
