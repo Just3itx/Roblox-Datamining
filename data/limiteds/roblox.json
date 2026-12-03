@@ -33,7 +33,7 @@
     "price": 350,
     "remaining": 0,
     "totalQuantity": 142654,
-    "lowestResale": 800
+    "lowestResale": 815
   },
   "1114768": {
     "id": 1114768,
@@ -311,18 +311,6 @@
     "totalQuantity": 3907,
     "lowestResale": 8245
   },
-  "152980639": {
-    "id": 152980639,
-    "name": "Egg of Verticality",
-    "type": "Hat",
-    "created": "2014-04-11T04:58:06.267Z",
-    "kind": "Limited",
-    "onSale": false,
-    "price": 0,
-    "remaining": 0,
-    "totalQuantity": 68210,
-    "lowestResale": 329
-  },
   "152980734": {
     "id": 152980734,
     "name": "Poached Egg",
@@ -585,7 +573,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 30790,
-    "lowestResale": 318
+    "lowestResale": 317
   },
   "153563851": {
     "id": 153563851,
@@ -3561,7 +3549,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 2351,
-    "lowestResale": 20999
+    "lowestResale": 20950
   },
   "292969932": {
     "id": 292969932,
@@ -4845,7 +4833,7 @@
     "price": 400,
     "remaining": 1,
     "totalQuantity": 72346,
-    "lowestResale": 12997
+    "lowestResale": 12900
   },
   "402302006": {
     "id": 402302006,
@@ -7317,7 +7305,7 @@
     "price": 300,
     "remaining": 0,
     "totalQuantity": 518280,
-    "lowestResale": 1500
+    "lowestResale": 1549
   },
   "1645055518": {
     "id": 1645055518,
@@ -7797,7 +7785,7 @@
     "price": 13000,
     "remaining": 0,
     "totalQuantity": 12693,
-    "lowestResale": 29500
+    "lowestResale": 29450
   },
   "2470988022": {
     "id": 2470988022,
@@ -7809,7 +7797,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1263781,
-    "lowestResale": 278
+    "lowestResale": 250
   },
   "2470988571": {
     "id": 2470988571,
@@ -8301,7 +8289,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3142552,
-    "lowestResale": 360
+    "lowestResale": 374
   },
   "3798248888": {
     "id": 3798248888,
@@ -8313,7 +8301,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4395927,
-    "lowestResale": 260
+    "lowestResale": 299
   },
   "3798251754": {
     "id": 3798251754,
@@ -8865,7 +8853,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 73124,
-    "lowestResale": 10750
+    "lowestResale": 10800
   },
   "11123556756": {
     "id": 11123556756,
@@ -9379,7 +9367,7 @@
     "kind": "Collectible",
     "onSale": true,
     "price": 105,
-    "remaining": 9468109,
+    "remaining": 9468107,
     "totalQuantity": 10000000,
     "lowestResale": 105
   },
@@ -9670,6 +9658,18 @@
     "remaining": 0,
     "totalQuantity": 2507,
     "lowestResale": 15700
+  },
+  "15381472359": {
+    "id": 15381472359,
+    "name": "Solar System Aura",
+    "type": "Hat",
+    "created": "2023-11-17T20:25:22.253Z",
+    "kind": "LimitedUnique",
+    "onSale": false,
+    "price": 0,
+    "remaining": 0,
+    "totalQuantity": 1591273,
+    "lowestResale": 830
   },
   "157682378774406": {
     "id": 157682378774406,
@@ -9969,7 +9969,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1526149,
-    "lowestResale": 1798
+    "lowestResale": 1649
   },
   "17756304457": {
     "id": 17756304457,
@@ -10389,7 +10389,7 @@
     "price": 50,
     "remaining": 0,
     "totalQuantity": 5003,
-    "lowestResale": 4848
+    "lowestResale": 4849
   },
   "27697993551041": {
     "id": 27697993551041,
