@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:41:19Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:01:40Z
 -- Luau bytecode version: 14 | Luau type version: 3
 local CorePackages = game:GetService("CorePackages")
 
@@ -19,10 +19,16 @@ local isPioneerLaunch = require(CorePackages.Workspace.Packages.PioneerUtils).is
 local FFlagEnableSideSheetRobuxWidget = require(script.Parent.Flags.FFlagEnableSideSheetRobuxWidget)
 local bool1 = game:DefineFastFlag("SideSheetCloseOtherWindows", false)
 
+local FFlagKeepSideSheetOpenBesideMenu = require(CorePackages.Workspace.Packages.InExperienceSideSheet).Flags.FFlagKeepSideSheetOpenBesideMenu
+
 local FFlagAddTraversalHistory = require(CorePackages.Workspace.Packages.CoreScriptsRoactCommon).Traversal.Flags.FFlagAddTraversalHistory
 
-if bool1 then
+if bool1 or FFlagKeepSideSheetOpenBesideMenu then
     require(script.closeShopAndAvatarSwitcherOnSideSheet)()
+end
+
+if FFlagKeepSideSheetOpenBesideMenu then
+    require(script.registerCloseWindowBesideSideSheet)()
 end
 
 return {

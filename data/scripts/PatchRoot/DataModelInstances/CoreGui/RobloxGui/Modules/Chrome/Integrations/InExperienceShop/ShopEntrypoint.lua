@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:51:01Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:01:59Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Chrome = script:FindFirstAncestor("Chrome")
@@ -19,8 +19,10 @@ local CommonIcon = require(Chrome.Integrations.CommonIcon)
 local initializeShopMenuController = require(Chrome.Integrations.InExperienceShop.initializeShopMenuController)
 local ShopChromeWrapper = require(Chrome.Integrations.InExperienceShop.ShopChromeWrapper)
 local ShopWindowLayout = require(Chrome.Integrations.InExperienceShop.ShopWindowLayout)
+local FFlagLogFreeTrialDotAndMenuItemClick = require(Chrome.Flags.FFlagLogFreeTrialDotAndMenuItemClick)
 local ChromeUtils = require(Chrome.ChromeShared.Service.ChromeUtils)
 local MappedSignal = ChromeUtils.MappedSignal
+local SideSheetOpenBehavior = Chrome2.Enums.SideSheetOpenBehavior
 local SideSheetPlacement = Chrome2.Enums.SideSheetPlacement
 
 local InExperienceShop = require(CorePackages.Workspace.Packages.InExperienceShop)
@@ -31,6 +33,7 @@ local FFlagCenterInExperienceShopWindow = InExperienceShop.FFlagCenterInExperien
 local FFlagFixInExperienceShopCursorLock = InExperienceShop.FFlagFixInExperienceShopCursorLock
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagEnableMenuTrailingBadge = SharedFlags.FFlagEnableMenuTrailingBadge
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagShowOfferBadge = SharedFlags.FFlagShowOfferBadge
 local FFlagExperienceShopNewIconography = InExperienceShop.FFlagExperienceShopNewIconography
 
@@ -58,6 +61,9 @@ local var1 = game:DefineFastFlag("EnableNewBadgeInExperienceShop", false) and FF
 local var2 = nil
 local offerBadgeTextSignal = nil
 local dismiss = nil
+local var3 = nil
+local var4 = nil
+local reportActivated = nil
 if FFlagShowOfferBadge then
     local inExperienceOffers = require(CorePackages.Workspace.Packages.InExperienceOffers)
 
@@ -67,33 +73,36 @@ end
 
 if FFlagEnableFreeTrialShopMenuBadge then
     local submitFreeTrialMenuBadge = require(CorePackages.Workspace.Packages.InExperienceShop.submitFreeTrialMenuBadge)
-    local var3 = submitFreeTrialMenuBadge()
+    local var5 = submitFreeTrialMenuBadge()
 
+    var3 = var5
+    var4 = offerBadgeTextSignal
+    reportActivated = submitFreeTrialMenuBadge.reportActivated
     var2 = FFlagMenuBadgePreferFreeTrialOverOffer and offerBadgeTextSignal ~= nil and function(arg1)
-        local var4 = var3(arg1)
-        if var4 ~= nil then
-            return var4
+        local var6 = var5(arg1)
+        if var6 ~= nil then
+            return var6
         end
         return offerBadgeTextSignal(arg1)
     end or offerBadgeTextSignal ~= nil and function(arg1)
-        local var4 = offerBadgeTextSignal(arg1)
-        if var4 ~= nil then
-            return var4
+        local var6 = offerBadgeTextSignal(arg1)
+        if var6 ~= nil then
+            return var6
         end
-        return var3(arg1)
-    end or var3
+        return var5(arg1)
+    end or var5
 
     dismiss = submitFreeTrialMenuBadge.dismiss
 
     local bool1 = false
     local function reportTrialBadgeSeen()
-        if bool1 or var3(false) == nil then
+        if bool1 or var5(false) == nil then
             return
         end
 
         if not FFlagMenuBadgePreferFreeTrialOverOffer then
-            local var4 = offerBadgeTextSignal
-            if var4 ~= nil and var4(false) ~= nil then
+            local var6 = offerBadgeTextSignal
+            if var6 ~= nil and var6(false) ~= nil then
                 return
             end
         end
@@ -114,11 +123,11 @@ if FFlagEnableFreeTrialShopMenuBadge then
     end)
 
     Signals.createEffect(function(arg1)
-        var3(arg1)
+        var5(arg1)
         if not FFlagMenuBadgePreferFreeTrialOverOffer then
-            local var4 = offerBadgeTextSignal
-            if var4 ~= nil then
-                var4(arg1)
+            local var6 = offerBadgeTextSignal
+            if var6 ~= nil then
+                var6(arg1)
             end
         end
         reportTrialBadgeSeen()
@@ -160,43 +169,91 @@ local function toggleShopWindow() -- Luacid: Inlined by compiler; 2 call sites r
     Service:toggleWindow(Constants.IN_EXPERIENCE_SHOP_ID)
 end
 
+local function isTrialMenuBadgeVisible() -- Luacid: Inlined by compiler; 1 call site recovered
+    local var6 = var3
+    if var6 == nil or var6(false) == nil then
+        return false
+    end
+    if not FFlagMenuBadgePreferFreeTrialOverOffer then
+        local var7 = var4
+        if var7 ~= nil and var7(false) ~= nil then
+            return false
+        end
+    end
+    return true
+end
+
+local function reportShopOpenedFromMenuRow()
+    if isTrialMenuBadgeVisible() then
+        local var6 = reportActivated
+        if var6 ~= nil then
+            var6()
+        end
+    elseif FFlagEnableFreeTrialBlueDot then
+        local submitFreeTrialBlueDot = require(CorePackages.Workspace.Packages.InExperienceShop.submitFreeTrialBlueDot)
+        if submitFreeTrialBlueDot.isHamburgerBlueDotShowing(false) then
+            submitFreeTrialBlueDot.reportActivated()
+        end
+    end
+end
+
 local function dismissTrialBadgeIfShopIsClosed() -- Luacid: Inlined by compiler; 2 call sites recovered
     if dismiss ~= nil and not Service:isWindowOpen(Constants.IN_EXPERIENCE_SHOP_ID) then
         dismiss()
     end
 end
 
-local var4 = Service:register({
+local tbl1 = {
     initialAvailability = getInitialAvailability(),
     id = Constants.IN_EXPERIENCE_SHOP_ID,
     sideSheetPlacement = SideSheetPlacement.AboveFold,
+    sideSheetOpenBehavior = if FFlagKeepSideSheetOpenBesideMenu then SideSheetOpenBehavior.WindowBesideSheet else nil,
     label = "Feature.Avatar.Action.Shop",
     cachePosition = true,
     draggable = true,
     windowSize = windowSizeSignal,
     startingWindowPosition = ShopWindowLayout.getStartingWindowPosition(),
-    activated = function(_)
-        dismissTrialBadgeIfShopIsClosed()
-        toggleShopWindow()
-    end,
-    menuTrailingBadgeConfig = menuTrailingBadgeConfig,
-    isActivated = mappedSignal,
-    components = {
-        Icon = function()
-            return CommonIcon(if FFlagExperienceShopNewIconography then "ShoppingBasket" else "BuildingStore", nil, mappedSignal)
-        end,
-        Window = function()
-            return React.createElement(
-                ShopChromeWrapper,
-                {
-                    windowSize = windowSizeSignal,
-                    maxWindowWidth = MAX_WINDOW_WIDTH,
-                    maxWindowHeight = MAX_WINDOW_HEIGHT
-                }
-            )
+    activated = 0,
+    menuTrailingBadgeConfig = 0,
+    isActivated = 0,
+    components = 0
+}
+
+function tbl1.activated(_)
+    if FFlagLogFreeTrialDotAndMenuItemClick then
+        local trialIndicatorShopOpen = require(Chrome.Integrations.InExperienceShop.trialIndicatorShopOpen)
+        if not Service:isWindowOpen(Constants.IN_EXPERIENCE_SHOP_ID)
+            and not trialIndicatorShopOpen.isOutsideTrialIndicator()
+            and Service:withinCurrentSubmenu(Constants.IN_EXPERIENCE_SHOP_ID)
+        then
+            reportShopOpenedFromMenuRow()
         end
-    }
-})
+    end
+
+    dismissTrialBadgeIfShopIsClosed()
+    toggleShopWindow()
+end
+
+tbl1.menuTrailingBadgeConfig = menuTrailingBadgeConfig
+tbl1.isActivated = mappedSignal
+tbl1.components = {
+    Icon = function()
+        return CommonIcon(if FFlagExperienceShopNewIconography then "ShoppingBasket" else "BuildingStore", nil, mappedSignal)
+    end,
+    Window = function()
+        return React.createElement(
+            ShopChromeWrapper,
+            {
+                windowSize = windowSizeSignal,
+                maxWindowWidth = MAX_WINDOW_WIDTH,
+                maxWindowHeight = MAX_WINDOW_HEIGHT
+            }
+        )
+    end
+}
+
+local var6 = Service:register(tbl1)
+
 if FFlagFixInExperienceShopCursorLock then
     initializeShopMenuController(GuiService, mappedSignal)
 end
@@ -211,7 +268,7 @@ if FFlagEnableShopPrefetch then
 
             bool2 = true
             if bool1 then
-                var4.availability:available()
+                var6.availability:available()
             end
         end)
     else
@@ -246,19 +303,19 @@ end
 if engineFeature then
     local function updateShopAvailability() -- Luacid: Inlined by compiler; 1 call site recovered
         if bool1 and (not FFlagHideShopMenuOnFailure or bool2) then
-            var4.availability:available()
+            var6.availability:available()
             return
         end
         if Service:isWindowOpen(Constants.IN_EXPERIENCE_SHOP_ID) then
             Service:toggleWindow(Constants.IN_EXPERIENCE_SHOP_ID)
         end
-        var4.availability:unavailable()
+        var6.availability:unavailable()
     end
 
-    ChromeUtils.setCoreGuiAvailability(var4, Enum.CoreGuiType.ExperienceShop, function(arg1)
+    ChromeUtils.setCoreGuiAvailability(var6, Enum.CoreGuiType.ExperienceShop, function(arg1)
         bool1 = arg1
         updateShopAvailability()
     end)
 end
 
-return var4
+return var6

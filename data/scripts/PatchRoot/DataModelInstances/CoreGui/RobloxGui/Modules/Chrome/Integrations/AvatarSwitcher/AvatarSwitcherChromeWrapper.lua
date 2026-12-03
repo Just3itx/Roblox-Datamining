@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:41:23Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:01:42Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Chrome = script:FindFirstAncestor("Chrome")
@@ -9,12 +9,18 @@ local GuiService = game:GetService("GuiService")
 local RobloxGui = CoreGui:WaitForChild("RobloxGui")
 
 local React = require(CorePackages.Packages.React)
-local useEventConnection = require(CorePackages.Packages.ReactUtils).useEventConnection
+local ReactUtils = require(CorePackages.Packages.ReactUtils)
+local Signals = require(CorePackages.Packages.Signals)
+local useEventConnection = ReactUtils.useEventConnection
 local Foundation = require(CorePackages.Packages.Foundation)
 local Service = require(Chrome.Service)
 local ViewportUtil = require(Chrome.ChromeShared.Service.ViewportUtil)
+local closeWindowBesideSideSheet = require(Chrome.Integrations.closeWindowBesideSideSheet)
 local _WindowSizeSignal = require(Chrome.ChromeShared.Service.WindowSizeSignal)
 local Constants = require(Chrome.ChromeShared.Unibar.Constants)
+
+local InExperienceSideSheet = require(CorePackages.Workspace.Packages.InExperienceSideSheet)
+local FFlagKeepSideSheetOpenBesideMenu = InExperienceSideSheet.Flags.FFlagKeepSideSheetOpenBesideMenu
 
 local AvatarSwitcherContainer = require(CorePackages.Workspace.Packages.AvatarSwitcher).Components.AvatarSwitcherContainer
 
@@ -34,6 +40,14 @@ local function AvatarSwitcherChromeWrapper(tbl1)
 
     local var5 = React.useCallback(function(vector2: Vector2)
         local maxY = GuiService.TopbarInset.Max.Y
+        if FFlagKeepSideSheetOpenBesideMenu then
+            local besideSideSheetWindowArea = InExperienceSideSheet.getBesideSideSheetWindowArea()
+            if besideSideSheetWindowArea then
+                windowSize:requestSize(besideSideSheetWindowArea.size.X, besideSideSheetWindowArea.size.Y, true)
+                var4(false)
+                return
+            end
+        end
         local bool1 = vector2.X < tbl1.maxWindowWidth or vector2.Y - maxY < tbl1.maxWindowHeight
         if bool1 then
             windowSize:requestSize(vector2.X, vector2.Y - maxY)
@@ -61,10 +75,21 @@ local function AvatarSwitcherChromeWrapper(tbl1)
         local connection2 = windowSize:connect(function(uDim2)
             var2(not not shouldUseVerticalLayout(uDim2))
         end)
-        var5(ViewportUtil.screenSize:get())
+        local effect = nil
+        if FFlagKeepSideSheetOpenBesideMenu then
+            effect = Signals.createEffect(function(arg1)
+                InExperienceSideSheet.getBesideSideSheetWindowArea(arg1)
+                var5(ViewportUtil.screenSize:get())
+            end)
+        else
+            var5(ViewportUtil.screenSize:get())
+        end
         return function()
             connection:disconnect()
             connection2:disconnect()
+            if FFlagKeepSideSheetOpenBesideMenu and effect then
+                effect()
+            end
         end
     end, { var5 })
 
@@ -81,12 +106,17 @@ local function AvatarSwitcherChromeWrapper(tbl1)
                 AvatarWorkshopWindow = React.createElement(AvatarWorkshopWindow, {
                     verticalLayout = verticalLayout,
                     onClose = function()
+                        if FFlagKeepSideSheetOpenBesideMenu then
+                            closeWindowBesideSideSheet(Constants.AVATAR_SWITCHER_ID)
+                            return
+                        end
                         Service:toggleWindow(Constants.AVATAR_SWITCHER_ID)
                     end
                 })
             }
         )
     end
+
     return React.createElement(
         Foundation.View,
         {
@@ -97,6 +127,10 @@ local function AvatarSwitcherChromeWrapper(tbl1)
                 getRespawnBehaviour = settingsHub.GetRespawnBehaviour,
                 respawnBehaviorChangedEvent = settingsHub.RespawnBehaviourChangedEvent,
                 toggleWindow = function()
+                    if FFlagKeepSideSheetOpenBesideMenu then
+                        closeWindowBesideSideSheet(Constants.AVATAR_SWITCHER_ID)
+                        return
+                    end
                     Service:toggleWindow(Constants.AVATAR_SWITCHER_ID)
                 end,
                 verticalLayout = verticalLayout

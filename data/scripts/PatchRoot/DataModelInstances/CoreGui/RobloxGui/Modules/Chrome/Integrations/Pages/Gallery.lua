@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:51:18Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:02:11Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Chrome = script:FindFirstAncestor("Chrome")
@@ -8,13 +8,15 @@ local Service = require(Chrome.Service)
 local CommonIcon = require(Chrome.Integrations.CommonIcon)
 
 local CapturesPolicy = require(CorePackages.Workspace.Packages.CapturesInExperience).CapturesPolicy
-local SideSheetPlacement = require(CorePackages.Workspace.Packages.Chrome).Enums.SideSheetPlacement
+local Chrome2 = require(CorePackages.Workspace.Packages.Chrome)
+local SideSheetOpenBehavior = Chrome2.Enums.SideSheetOpenBehavior
+local SideSheetPlacement = Chrome2.Enums.SideSheetPlacement
 local isSpatial = require(CorePackages.Workspace.Packages.AppCommonLib).isSpatial
 
 local isInExperienceUIVREnabled = require(CorePackages.Workspace.Packages.SharedExperimentDefinition).isInExperienceUIVREnabled
-local FFlagFixSpatialUICaptures = require(CorePackages.Workspace.Packages.SharedFlags).FFlagFixSpatialUICaptures
-
-local bool1 = game:DefineFastFlag("UpdateGalleryIcon", false)
+local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagFixSpatialUICaptures = SharedFlags.FFlagFixSpatialUICaptures
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 
 local InGameMenuIntegrationUtils = require(script.Parent.InGameMenuIntegrationUtils)
 
@@ -34,6 +36,7 @@ local tbl1 = {
     id = "gallery",
     label = "Feature.Captures.Title.Gallery",
     sideSheetPlacement = SideSheetPlacement.BelowFold,
+    sideSheetOpenBehavior = if FFlagKeepSideSheetOpenBesideMenu then SideSheetOpenBehavior.MenuBesideSheet else nil,
     activated = 0,
     isActivated = 0,
     components = 0
@@ -45,10 +48,7 @@ end
 tbl1.isActivated = isActivated
 tbl1.components = {
     Icon = function(_)
-        if bool1 then
-            return CommonIcon("Image", nil, isActivated)
-        end
-        return CommonIcon("icons/controls/cameraOff", "icons/controls/cameraOn", isActivated)
+        return CommonIcon("Image", nil, isActivated)
     end
 }
 

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T19:00:22Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:02:39Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Chrome = script:FindFirstAncestor("Chrome")
@@ -18,8 +18,10 @@ local default = require(RobloxGui.Modules.VoiceChat.VoiceChatServiceManager).def
 local VoiceIndicatorFunc = require(RobloxGui.Modules.VoiceChat.Components.VoiceIndicatorFunc)
 local showVoiceRestrictionEndedSnackbar = require(RobloxGui.Modules.VoiceChat.Helpers.showVoiceRestrictionEndedSnackbar)
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagProactiveVoiceRestrictionsUFR = SharedFlags.FFlagProactiveVoiceRestrictionsUFR
 local FFlagReactiveVoiceRestrictionsUFR = SharedFlags.FFlagReactiveVoiceRestrictionsUFR
+local FFlagMicIndicatorRequiresVoiceDevice = SharedFlags.FFlagMicIndicatorRequiresVoiceDevice
 local VoiceAnalytics = require(RobloxGui.Modules.Settings.Analytics.VoiceAnalytics)
 local GetFFlagEnableVoiceMuteAnalytics = require(RobloxGui.Modules.Flags.GetFFlagEnableVoiceMuteAnalytics)
 local engineFeature = game:GetEngineFeature("AudioFocusManagement")
@@ -28,7 +30,9 @@ local bool2 = engineFeature and bool1
 
 local bool3 = game:DefineFastFlag("MicConsumerRegistry", false)
 
-local SideSheetPlacement = require(CorePackages.Workspace.Packages.Chrome).Enums.SideSheetPlacement
+local Chrome2 = require(CorePackages.Workspace.Packages.Chrome)
+local SideSheetOpenBehavior = Chrome2.Enums.SideSheetOpenBehavior
+local SideSheetPlacement = Chrome2.Enums.SideSheetPlacement
 
 local FFlagTokenizeUnibarConstantsWithStyleProvider = require(Chrome.ChromeShared.Flags).FFlagTokenizeUnibarConstantsWithStyleProvider
 local Service = require(Chrome.Service)
@@ -121,10 +125,11 @@ local function func2(_)
     default:ShowVoiceChatLoadingMessage()
 end
 
-local var3 = Service:register({
+local tbl1 = {
     id = "toggle_mic_mute",
     label = if require(Chrome.Flags.FFlagChangeToggleMicText) then "CoreScripts.TopBar.Mic" else "CoreScripts.TopBar.ToggleMic",
     sideSheetPlacement = SideSheetPlacement.Unibar,
+    sideSheetOpenBehavior = if FFlagKeepSideSheetOpenBesideMenu then SideSheetOpenBehavior.CloseSheet else nil,
     activated = activated,
     isActivated = isActivated,
     components = {
@@ -226,13 +231,15 @@ local var3 = Service:register({
                 }), (React.createElement(RedVoiceDot, { position = UDim2.new(1, -7, 1, -7) })) })
         end
     }
-})
+}
+
+local var3 = Service:register(tbl1)
 
 local function updateMicActivated(voiceRestrictionState: string) -- Luacid: Inlined by compiler; 2 call sites recovered
     isActivated:set(voiceRestrictionState == "normal" and default.localMuted == false)
 end
 
-local function applyRestrictionState(): boolean -- Luacid: Inlined by compiler; 6 call sites recovered
+local function applyRestrictionState(): boolean -- Luacid: Inlined by compiler; 4 call sites recovered
     if default:GetVoiceRestrictionState(false) == "normal" then
         return false
     end
@@ -273,12 +280,30 @@ local function observeMicPresentation()
     end
 end
 
-local function applyVoiceUIVisibility() -- Luacid: Inlined by compiler; 2 call sites recovered
+local function hasNonVoiceMicConsumer(): boolean -- Luacid: Inlined by compiler; 5 call sites recovered
+    local micManager = default:GetMicManager()
+    return if bool3 and micManager then (if micManager:HasConsumer("voice_chat") then 1 else 0) < micManager:GetConsumerCount() else false
+end
+
+local function pinVoiceMicWhenDeviceReady() -- Luacid: Inlined by compiler; 3 call sites recovered
+    if default:HasLocalVoiceDevice() or hasNonVoiceMicConsumer() then
+        var3.availability:pinned()
+        return
+    end
+    var3.availability:unavailable()
+end
+
+local function applyVoiceUIVisibility()
     if FFlagProactiveVoiceRestrictionsUFR and applyRestrictionState() then
         return
     end
 
-    if default.voiceUIVisible then
+    if FFlagMicIndicatorRequiresVoiceDevice and default.voiceUIVisible then
+        pinVoiceMicWhenDeviceReady()
+        return
+    end
+
+    if FFlagMicIndicatorRequiresVoiceDevice and hasNonVoiceMicConsumer() or default.voiceUIVisible then
         var3.availability:pinned()
     else
         var3.availability:unavailable()
@@ -306,6 +331,8 @@ local function updateVoiceState(_, voiceChatState)
     if voiceChatState ~= Enum.VoiceChatState.Ended then
         if bool2 then
             applyVoiceUIVisibility()
+        elseif FFlagMicIndicatorRequiresVoiceDevice then
+            pinVoiceMicWhenDeviceReady()
         else
             var3.availability:pinned()
         end
@@ -340,6 +367,11 @@ if isVoiceChatSupported() then
 
         service.StateChanged:Connect(updateVoiceState)
         default:SetupParticipantListeners()
+        if FFlagMicIndicatorRequiresVoiceDevice then
+            default:SubscribeToLocalAudioDeviceChanges(function()
+                updateVoiceState(nil, service.VoiceChatState)
+            end)
+        end
         if bool2 then
             default.showVoiceUI.Event:Connect(applyVoiceUIVisibility)
             default.hideVoiceUI.Event:Connect(applyVoiceUIVisibility)
@@ -347,9 +379,16 @@ if isVoiceChatSupported() then
             return
         end
 
-        if not (FFlagProactiveVoiceRestrictionsUFR and applyRestrictionState()) then
-            var3.availability:pinned()
+        if FFlagProactiveVoiceRestrictionsUFR and applyRestrictionState() then
+            return
         end
+
+        if FFlagMicIndicatorRequiresVoiceDevice then
+            pinVoiceMicWhenDeviceReady()
+            return
+        end
+
+        var3.availability:pinned()
     end):catch(function() end)
 end
 

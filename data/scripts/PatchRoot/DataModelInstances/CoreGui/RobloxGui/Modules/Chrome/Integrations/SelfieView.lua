@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T19:00:19Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:02:35Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Chrome = script:FindFirstAncestor("Chrome")
@@ -23,11 +23,18 @@ local var1 = Constants.ApplyDisplayScale(Constants.TopBarHeight)
 local SelfieView = Chrome.Parent.SelfieView
 local GetFFlagChromeSelfViewIgnoreCoreGui = require(Chrome.Flags.GetFFlagChromeSelfViewIgnoreCoreGui)
 
-local SideSheetPlacement = require(CorePackages.Workspace.Packages.Chrome).Enums.SideSheetPlacement
+local Chrome2 = require(CorePackages.Workspace.Packages.Chrome)
+local SideSheetOpenBehavior = Chrome2.Enums.SideSheetOpenBehavior
+local SideSheetPlacement = Chrome2.Enums.SideSheetPlacement
 
 local FFlagTokenizeUnibarConstantsWithStyleProvider = require(Chrome.ChromeShared.Flags).FFlagTokenizeUnibarConstantsWithStyleProvider
 
-local FFlagEnableConsoleExpControls = require(CorePackages.Workspace.Packages.SharedFlags).FFlagEnableConsoleExpControls
+local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagEnableConsoleExpControls = SharedFlags.FFlagEnableConsoleExpControls
+local FFlagUseUIOverlayForCloudPlay = SharedFlags.FFlagUseUIOverlayForCloudPlay
+local FFlagAllowGrayUnsupportedFeatures = SharedFlags.FFlagAllowGrayUnsupportedFeatures
+local InExperienceCloudPlay = require(CorePackages.Workspace.Packages.InExperienceCloudPlay)
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 
 local var2 = require(SelfieView)
 local FaceChatUtils = require(SelfieView.Utils.FaceChatUtils)
@@ -45,6 +52,12 @@ local Constants2 = require(Chrome.ChromeShared.Unibar.Constants)
 local var3 = require(RobloxGui.Modules.SelfView.Analytics).new()
 
 local SELFIE_VIEW_ID = Constants2.SELFIE_VIEW_ID
+local cloudClientService = if FFlagUseUIOverlayForCloudPlay and FFlagAllowGrayUnsupportedFeatures then InExperienceCloudPlay.getCloudClientService() else nil
+local IsCloudClient = not (cloudClientService == nil) and cloudClientService.IsCloudClient
+
+local function showUnsupportedSnackbar()
+    InExperienceCloudPlay.showUnsupportedFeatureSnackbar("SelfView")
+end
 
 local mappedSignal = MappedSignal.new(Service:onIntegrationStatusChanged(), function()
     return Service:isWindowOpen(SELFIE_VIEW_ID)
@@ -53,45 +66,61 @@ end)
 local var4 = nil
 local var5 = nil
 
-local var6 = Service:register({
+local tbl1 = {
     id = SELFIE_VIEW_ID,
     label = "CoreScripts.TopBar.SelfViewLabel",
     sideSheetPlacement = SideSheetPlacement.BelowFold,
+    sideSheetOpenBehavior = if FFlagKeepSideSheetOpenBesideMenu then SideSheetOpenBehavior.CloseSheet else nil,
     windowSize = windowSizeSignal,
     windowDefaultOpen = false,
     initialAvailability = AvailabilitySignalState.Unavailable,
-    persistWindowState = true,
-    activated = function()
-        Service:toggleWindow(SELFIE_VIEW_ID)
-    end,
-    isActivated = mappedSignal,
+    persistWindowState = not IsCloudClient,
+    activated = 0,
+    disabledActivated = 0,
+    isActivated = 0,
+    isDisabled = 0,
     draggable = true,
     cachePosition = true,
-    components = {
-        Icon = function(_)
-            local iconSize = if FFlagTokenizeUnibarConstantsWithStyleProvider then UnibarStyle.use().ICON_SIZE else Constants2.ICON_SIZE
-            return React.createElement("Frame", {
-                Size = UDim2.new(0, iconSize, 0, iconSize),
-                BackgroundTransparency = 1
-            }, {
-                CommonIcon("icons/controls/selfieOff", "icons/controls/selfie", mappedSignal),
-                CameraStatusDot = if var2.useCameraOn() and not Service:isWindowOpen(SELFIE_VIEW_ID) then React.createElement(var2.CameraStatusDot, { Position = UDim2.fromScale(0.8, 0.7), ZIndex = 2 }) else nil
-            }, {})
-        end,
-        Window = function(_)
-            local var6 = Service:dragConnection(SELFIE_VIEW_ID)
-            return React.createElement(
-                var2.Window,
-                {
-                    id = SELFIE_VIEW_ID,
-                    windowSize = windowSizeSignal,
-                    isDraggedOut = not (var6 == nil) and var6.connection ~= nil
-                },
-                {}
-            )
-        end
-    }
-})
+    components = 0
+}
+
+function tbl1.activated()
+    Service:toggleWindow(SELFIE_VIEW_ID)
+end
+if not IsCloudClient then
+    showUnsupportedSnackbar = nil
+end
+
+tbl1.disabledActivated = showUnsupportedSnackbar
+tbl1.isActivated = mappedSignal
+tbl1.isDisabled = if IsCloudClient then true else nil
+
+tbl1.components = {
+    Icon = function(_)
+        local iconSize = if FFlagTokenizeUnibarConstantsWithStyleProvider then UnibarStyle.use().ICON_SIZE else Constants2.ICON_SIZE
+        return React.createElement("Frame", {
+            Size = UDim2.new(0, iconSize, 0, iconSize),
+            BackgroundTransparency = 1
+        }, {
+            CommonIcon("icons/controls/selfieOff", "icons/controls/selfie", mappedSignal),
+            CameraStatusDot = if var2.useCameraOn() and not Service:isWindowOpen(SELFIE_VIEW_ID) then React.createElement(var2.CameraStatusDot, { Position = UDim2.fromScale(0.8, 0.7), ZIndex = 2 }) else nil
+        }, {})
+    end,
+    Window = function(_)
+        local var6 = Service:dragConnection(SELFIE_VIEW_ID)
+        return React.createElement(
+            var2.Window,
+            {
+                id = SELFIE_VIEW_ID,
+                windowSize = windowSizeSignal,
+                isDraggedOut = not (var6 == nil) and var6.connection ~= nil
+            },
+            {}
+        )
+    end
+}
+
+local var6 = Service:register(tbl1)
 
 ViewportUtil.screenSize:connect(function(arg1)
     if not Service:isWindowOpen(SELFIE_VIEW_ID) then
@@ -107,6 +136,11 @@ local function func1()
             FaceChatUtils.toggleVideoAnimation()
         end
         var6.availability:unavailable()
+        return
+    end
+
+    if IsCloudClient then
+        var6.availability:available()
         return
     end
 
@@ -128,7 +162,7 @@ local function func2() -- Luacid: Inlined by compiler; 1 call site recovered
     var3:reportUserAccountSettings(permissions.userCamEnabled, permissions.userMicEnabled)
 end
 
-if FFlagEnableConsoleExpControls then
+if FFlagEnableConsoleExpControls and not IsCloudClient then
     local var7 = SelfieViewPolicy.PolicyImplementation.read()
 
     if not (var7 and SelfieViewPolicy.Mapper(var7).eligibleForSelfieViewFeature()) then
@@ -158,6 +192,9 @@ if game:GetEngineFeature("EnableSelfViewToggleApi") then
     end
 
     local _connection = SocialService.SelfViewVisible:Connect(function(selfViewPosition: Enum.SelfViewPosition)
+        if IsCloudClient then
+            return
+        end
         local xOffset = Constants.ApplyDisplayScale(Constants.ScreenSideOffset)
 
         if Service:isWindowOpen(SELFIE_VIEW_ID) then

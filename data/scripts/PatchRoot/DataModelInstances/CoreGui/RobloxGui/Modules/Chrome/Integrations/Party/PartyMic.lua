@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T19:00:07Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:02:28Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Chrome = script:FindFirstAncestor("Chrome")
@@ -8,7 +8,11 @@ local Players = game:GetService("Players")
 local CrossExperienceVoice = require(CorePackages.Workspace.Packages.CrossExperienceVoice)
 local GetFFlagEnableCrossExpVoice = require(CorePackages.Workspace.Packages.SharedFlags).GetFFlagEnableCrossExpVoice
 
-local SideSheetPlacement = require(CorePackages.Workspace.Packages.Chrome).Enums.SideSheetPlacement
+local FFlagKeepSideSheetOpenBesideMenu = require(CorePackages.Workspace.Packages.SharedFlags).FFlagKeepSideSheetOpenBesideMenu
+
+local Chrome2 = require(CorePackages.Workspace.Packages.Chrome)
+local SideSheetOpenBehavior = Chrome2.Enums.SideSheetOpenBehavior
+local SideSheetPlacement = Chrome2.Enums.SideSheetPlacement
 
 local Service = require(Chrome.Service)
 local ChromeUtils = require(Chrome.ChromeShared.Service.ChromeUtils)
@@ -38,13 +42,21 @@ local mappedSignal = MappedSignal.new(signal, function()
 end)
 
 local FFlagChangeToggleMicText = require(Chrome.Flags.FFlagChangeToggleMicText)
+local var2
 
-return if GetFFlagEnableCrossExpVoice() then Service:register({
-    id = Constants.TOGGLE_MIC_INTEGRATION_ID,
-    label = if FFlagChangeToggleMicText then "CoreScripts.TopBar.Mic" else "CoreScripts.TopBar.ToggleMic",
-    sideSheetPlacement = SideSheetPlacement.Unibar,
-    isActivated = mappedSignal,
-    activated = function()
+if GetFFlagEnableCrossExpVoice() then
+    local tbl1 = {
+        id = Constants.TOGGLE_MIC_INTEGRATION_ID,
+        label = if FFlagChangeToggleMicText then "CoreScripts.TopBar.Mic" else "CoreScripts.TopBar.ToggleMic",
+        sideSheetPlacement = SideSheetPlacement.Unibar,
+        sideSheetOpenBehavior = if FFlagKeepSideSheetOpenBesideMenu then SideSheetOpenBehavior.CloseSheet else nil,
+        isActivated = mappedSignal,
+        activated = 0,
+        components = 0,
+        initialAvailability = 0
+    }
+
+    function tbl1.activated()
         local userId = Players and Players.LocalPlayer and Players.LocalPlayer.UserId or -1
         if userId == -1 or not bool1 or var1 == nil then
             return
@@ -55,11 +67,18 @@ return if GetFFlagEnableCrossExpVoice() then Service:register({
             return
         end
         default:muteVoiceParticipant(userId)
-    end,
-    components = {
+    end
+
+    tbl1.components = {
         Icon = function()
             return PartyMicIcon({ isLocalPlayerMutedSignal = signal, isVoiceConnectedSignal = signal2 })
         end
-    },
-    initialAvailability = Service.AvailabilitySignal.Unavailable
-}) else nil
+    }
+
+    tbl1.initialAvailability = Service.AvailabilitySignal.Unavailable
+    var2 = Service:register(tbl1)
+else
+    var2 = nil
+end
+
+return var2

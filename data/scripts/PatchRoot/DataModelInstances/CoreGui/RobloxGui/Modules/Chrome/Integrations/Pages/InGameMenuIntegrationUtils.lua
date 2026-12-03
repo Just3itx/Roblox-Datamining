@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:51:20Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:02:14Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Chrome = script:FindFirstAncestor("Chrome")
@@ -12,6 +12,8 @@ local GameInviteModalManager = require(CorePackages.Workspace.Packages.GameInvit
 local Signal = require(CorePackages.Workspace.Packages.AppCommonLib).Signal
 
 local MappedSignal = require(Chrome.ChromeShared.Service.ChromeUtils).MappedSignal
+local InExperienceSideSheet = require(CorePackages.Workspace.Packages.InExperienceSideSheet)
+local FFlagKeepSideSheetOpenBesideMenu = InExperienceSideSheet.Flags.FFlagKeepSideSheetOpenBesideMenu
 
 local module = {}
 
@@ -37,17 +39,28 @@ end
 function module.toggleIGMPage(str1: string, bool1: boolean)
     local settingsHub = require(RobloxGui.Modules.Settings.SettingsHub)
     local var1 = settingsHub.Instance[str1]
+
+    local var2 = FFlagKeepSideSheetOpenBesideMenu
+        and InExperienceSideSheet.getSideSheetVisibility(false)
+        and InExperienceSideSheet.getHasRoomForPeoplePage()
+        and not InExperienceSideSheet.doesMenuPageCloseSideSheet(var1.Page.Name)
     if not settingsHub:GetVisibility() then
-        settingsHub:SetVisibility(true, false, var1)
+        settingsHub:SetVisibility(true, var2, var1)
 
         return
     end
 
     if bool1 then
+        if var2 then
+            InExperienceSideSheet.registerInGameMenuPeoplePageActions.closeMenuShownBesideSideSheet()
+            return
+        end
         settingsHub:SetVisibility(false)
-        return
+    elseif var2 then
+        settingsHub:SwitchToPage(var1, true, nil, true)
+    else
+        settingsHub:SwitchToPage(var1, true)
     end
-    settingsHub:SwitchToPage(var1, true)
 end
 
 function module.toggleInviteFriendsPage()

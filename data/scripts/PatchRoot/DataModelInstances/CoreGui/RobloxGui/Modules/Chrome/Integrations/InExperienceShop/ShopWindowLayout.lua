@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:51:03Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:02:01Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Chrome = script:FindFirstAncestor("Chrome")
@@ -11,6 +11,7 @@ local ViewportUtil = require(Chrome.ChromeShared.Service.ViewportUtil)
 local Constants = require(Chrome.ChromeShared.Unibar.Constants)
 
 local FFlagCenterInExperienceShopWindow = require(CorePackages.Workspace.Packages.InExperienceShop.FFlagCenterInExperienceShopWindow)
+local FFlagLogFreeTrialDotAndMenuItemClick = require(Chrome.Flags.FFlagLogFreeTrialDotAndMenuItemClick)
 
 local bool1 = false
 
@@ -59,10 +60,17 @@ return {
             return
         end
 
-        if Service:isIntegrationValid(inExperienceShopId) then
-            Service:activate(inExperienceShopId)
-        else
+        if not Service:isIntegrationValid(inExperienceShopId) then
             toggleInExperienceShopWindow()
+            return
+        end
+
+        if FFlagLogFreeTrialDotAndMenuItemClick then
+            require(script.Parent.trialIndicatorShopOpen).beginOutsideTrialIndicator()
+        end
+        Service:activate(inExperienceShopId)
+        if FFlagLogFreeTrialDotAndMenuItemClick then
+            require(script.Parent.trialIndicatorShopOpen).finishOutsideTrialIndicator()
         end
     end
 }

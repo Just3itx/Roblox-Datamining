@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:51:11Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:02:05Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Chrome = script:FindFirstAncestor("Chrome")
@@ -24,6 +24,8 @@ local CONTEXT_ID = require(CorePackages.Workspace.Packages.CrossExperience).Cons
 
 local GetFFlagIntegratePhoneUpsellJoinVoice = require(CorePackages.Workspace.Packages.SharedFlags).GetFFlagIntegratePhoneUpsellJoinVoice
 
+local FFlagKeepSideSheetOpenBesideMenu = require(CorePackages.Workspace.Packages.SharedFlags).FFlagKeepSideSheetOpenBesideMenu
+
 local GetFFlagFixSeamlessVoiceIntegrationWithPrivateVoice = require(CorePackages.Workspace.Packages.SharedFlags).GetFFlagFixSeamlessVoiceIntegrationWithPrivateVoice
 
 local FFlagProactiveVoiceRestrictionsUFR = require(CorePackages.Workspace.Packages.SharedFlags).FFlagProactiveVoiceRestrictionsUFR
@@ -40,7 +42,9 @@ local bool3 = game:DefineFastFlag("EnableChromeJoinVoiceTooltip", false)
 local Service = require(Chrome.Service)
 local UnibarStyle = require(CorePackages.Workspace.Packages.Chrome).UnibarStyle
 
-local SideSheetPlacement = require(CorePackages.Workspace.Packages.Chrome).Enums.SideSheetPlacement
+local Chrome2 = require(CorePackages.Workspace.Packages.Chrome)
+local SideSheetOpenBehavior = Chrome2.Enums.SideSheetOpenBehavior
+local SideSheetPlacement = Chrome2.Enums.SideSheetPlacement
 
 local bool4 = false
 local bool5 = false
@@ -53,53 +57,59 @@ function getShouldShowJoinVoiceTooltip()
     return showJoinVoiceUpsellTooltip
 end
 
-local var1 = Service:register({
+local tbl1 = {
     initialAvailability = Service.AvailabilitySignal.Unavailable,
     id = "join_voice",
     label = "CoreScripts.TopBar.JoinVoice",
     sideSheetPlacement = SideSheetPlacement.Unibar,
-    activated = function()
-        if FFlagProactiveVoiceRestrictionsUFR and default:GetVoiceRestrictionState(false) ~= "normal" then
-            return
+    sideSheetOpenBehavior = if FFlagKeepSideSheetOpenBesideMenu then SideSheetOpenBehavior.CloseSheet else nil,
+    activated = 0,
+    components = 0
+}
+
+function tbl1.activated()
+    if FFlagProactiveVoiceRestrictionsUFR and default:GetVoiceRestrictionState(false) ~= "normal" then
+        return
+    end
+
+    local settingsHub = if GetFFlagIntegratePhoneUpsellJoinVoice() then require(RobloxGui.Modules.Settings.SettingsHub) else nil
+    default.pendingConnectionSource = Constants.VOICE_CONNECTION_SOURCE.IN_EXPERIENCE
+    default:JoinVoice(settingsHub)
+end
+tbl1.components = {
+    Icon = function()
+        local iconSize = if FFlagTokenizeUnibarConstantsWithStyleProvider then UnibarStyle.use().ICON_SIZE else Constants2.ICON_SIZE
+        local var1 = if bool2 then GetIcon("Muted", "MicLight") else "icons/controls/publicAudioJoin"
+
+        if not bool3 then
+            return (CommonIcon(var1))
         end
 
-        local settingsHub = if GetFFlagIntegratePhoneUpsellJoinVoice() then require(RobloxGui.Modules.Settings.SettingsHub) else nil
-        default.pendingConnectionSource = Constants.VOICE_CONNECTION_SOURCE.IN_EXPERIENCE
-        default:JoinVoice(settingsHub)
-    end,
-    components = {
-        Icon = function()
-            local iconSize = if FFlagTokenizeUnibarConstantsWithStyleProvider then UnibarStyle.use().ICON_SIZE else Constants2.ICON_SIZE
-            local var1 = if bool2 then GetIcon("Muted", "MicLight") else "icons/controls/publicAudioJoin"
-
-            if not bool3 then
-                return (CommonIcon(var1))
-            end
-
-            local isIconVisible = getShouldShowJoinVoiceTooltip()
-            return React.createElement(Foundation.View, {
-                Size = UDim2.new(0, iconSize, 0, iconSize)
-            }, {
-                Icon = CommonIcon(var1),
-                Tooltip = CommonFtuxTooltip({
-                    id = "JOIN_VOICE",
-                    priority = priority,
-                    isIconVisible = isIconVisible,
-                    dismissOnOutsideInput = true,
-                    headerKey = "CoreScripts.FTUX.Heading.JoinVoice",
-                    bodyKey = "CoreScripts.FTUX.Label.JoinVoiceDescription",
-                    showDelay = showDelay,
-                    dismissDelay = dismissDelay,
-                    onDismissed = function()
-                        pcall(function()
-                            default:RecordUserSeenModal(Constants.MODAL_IDS.IN_EXP_JOIN_VOICE_UPSELL)
-                        end)
-                    end
-                })
+        local isIconVisible = getShouldShowJoinVoiceTooltip()
+        return React.createElement(Foundation.View, {
+            Size = UDim2.new(0, iconSize, 0, iconSize)
+        }, {
+            Icon = CommonIcon(var1),
+            Tooltip = CommonFtuxTooltip({
+                id = "JOIN_VOICE",
+                priority = priority,
+                isIconVisible = isIconVisible,
+                dismissOnOutsideInput = true,
+                headerKey = "CoreScripts.FTUX.Heading.JoinVoice",
+                bodyKey = "CoreScripts.FTUX.Label.JoinVoiceDescription",
+                showDelay = showDelay,
+                dismissDelay = dismissDelay,
+                onDismissed = function()
+                    pcall(function()
+                        default:RecordUserSeenModal(Constants.MODAL_IDS.IN_EXP_JOIN_VOICE_UPSELL)
+                    end)
+                end
             })
-        end
-    }
-})
+        })
+    end
+}
+
+local var1 = Service:register(tbl1)
 
 if GetFFlagFixSeamlessVoiceIntegrationWithPrivateVoice() then
     return var1

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:50:58Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:01:55Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -26,6 +26,7 @@ if FFlagOfferNotifyOnGlobalIcon then
 end
 
 local Service = require(Chrome.Service)
+local FFlagLogFreeTrialDotAndMenuItemClick = require(Chrome.Flags.FFlagLogFreeTrialDotAndMenuItemClick)
 local Constants = require(Chrome.ChromeShared.Unibar.Constants)
 local TooltipContext = require(Chrome.ChromeShared.Unibar.Tooltips.TooltipContext)
 local useIsTooltipTurn = require(Chrome.ChromeShared.Unibar.Tooltips.useIsTooltipTurn)
@@ -85,10 +86,20 @@ local function MenuOfferTooltipContent(tbl1)
             return
         end
 
-        if Service:isIntegrationValid(inExperienceShopId) then
-            Service:activate(inExperienceShopId)
-        elseif toggleInExperienceShopWindow and getOffersStore(false).getIsInExperienceShopGlobalIconAvailable(false) then
-            toggleInExperienceShopWindow()
+        if not Service:isIntegrationValid(inExperienceShopId) then
+            if toggleInExperienceShopWindow and getOffersStore(false).getIsInExperienceShopGlobalIconAvailable(false) then
+                toggleInExperienceShopWindow()
+            end
+
+            return
+        end
+
+        if FFlagLogFreeTrialDotAndMenuItemClick then
+            require(Chrome.Integrations.InExperienceShop.trialIndicatorShopOpen).beginOutsideTrialIndicator()
+        end
+        Service:activate(inExperienceShopId)
+        if FFlagLogFreeTrialDotAndMenuItemClick then
+            require(Chrome.Integrations.InExperienceShop.trialIndicatorShopOpen).finishOutsideTrialIndicator()
         end
     end, { var8 })
 

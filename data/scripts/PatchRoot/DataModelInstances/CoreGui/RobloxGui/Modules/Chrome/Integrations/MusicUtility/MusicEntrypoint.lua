@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:51:15Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:02:07Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Chrome = script:FindFirstAncestor("Chrome")
@@ -7,6 +7,9 @@ local CorePackages = game:GetService("CorePackages")
 local GuiService = game:GetService("GuiService")
 
 local Chrome2 = require(CorePackages.Workspace.Packages.Chrome)
+
+local FFlagKeepSideSheetOpenBesideMenu = require(CorePackages.Workspace.Packages.SharedFlags).FFlagKeepSideSheetOpenBesideMenu
+local SideSheetOpenBehavior = Chrome2.Enums.SideSheetOpenBehavior
 local SideSheetPlacement = Chrome2.Enums.SideSheetPlacement
 local Foundation = require(CorePackages.Packages.Foundation)
 local React = require(CorePackages.Packages.React)
@@ -43,48 +46,54 @@ local function unfocusMusicWindow() -- Luacid: Inlined by compiler; 1 call site 
     GuiService:SetMenuIsOpen(false, "music_entrypoint")
 end
 
-return Service:register({
+local tbl1 = {
     initialAvailability = Service.AvailabilitySignal.Available,
     id = "music_entrypoint",
     sideSheetPlacement = SideSheetPlacement.BelowFold,
+    sideSheetOpenBehavior = if FFlagKeepSideSheetOpenBesideMenu then SideSheetOpenBehavior.CloseSheet else nil,
     draggable = true,
     cachePosition = true,
     windowSize = windowSizeSignal,
     label = "CoreScripts.TopBar.Music",
-    activated = function()
-        if Responsive.GetInputModeStore(false).getLastInputType(false) == Responsive.Input.Directional then
-            Chrome2.FocusUtils.FocusOffChrome(focusMusicWindow)
+    activated = 0,
+    isActivated = 0,
+    components = 0
+}
+function tbl1.activated()
+    if Responsive.GetInputModeStore(false).getLastInputType(false) == Responsive.Input.Directional then
+        Chrome2.FocusUtils.FocusOffChrome(focusMusicWindow)
 
-            if not mappedSignal:get() then
-                Service:toggleWindow("music_entrypoint")
-            end
-        else
+        if not mappedSignal:get() then
             Service:toggleWindow("music_entrypoint")
         end
+    else
+        Service:toggleWindow("music_entrypoint")
+    end
+end
+tbl1.isActivated = mappedSignal
+tbl1.components = {
+    Icon = function(_)
+        return CommonIcon("icons/common/music", "icons/common/musicFilled_medium", mappedSignal)
     end,
-    isActivated = mappedSignal,
-    components = {
-        Icon = function(_)
-            return CommonIcon("icons/common/music", "icons/common/musicFilled_medium", mappedSignal)
-        end,
-        Window = function()
-            local isFocused = useSignalState(var1)
+    Window = function()
+        local isFocused = useSignalState(var1)
 
-            return React.createElement(Foundation.View, {
-                tag = "auto-xy",
-                onAbsoluteSizeChanged = function(arg1)
-                    windowSizeSignal:requestSize(arg1.AbsoluteSize.X, arg1.AbsoluteSize.Y)
-                end
-            }, {
-                ChromeWindowWrapper = React.createElement(Songbird.ChromeWindowWrapper, {
-                    isFocused = isFocused,
-                    onClose = function()
-                        unfocusMusicWindow()
-                        Service:toggleWindow("music_entrypoint")
-                    end,
-                    onUnfocus = unfocusMusicWindow
-                })
+        return React.createElement(Foundation.View, {
+            tag = "auto-xy",
+            onAbsoluteSizeChanged = function(arg1)
+                windowSizeSignal:requestSize(arg1.AbsoluteSize.X, arg1.AbsoluteSize.Y)
+            end
+        }, {
+            ChromeWindowWrapper = React.createElement(Songbird.ChromeWindowWrapper, {
+                isFocused = isFocused,
+                onClose = function()
+                    unfocusMusicWindow()
+                    Service:toggleWindow("music_entrypoint")
+                end,
+                onUnfocus = unfocusMusicWindow
             })
-        end
-    }
-})
+        })
+    end
+}
+
+return Service:register(tbl1)

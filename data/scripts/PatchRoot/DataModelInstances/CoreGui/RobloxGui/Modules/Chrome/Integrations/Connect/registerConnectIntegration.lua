@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:50:45Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:01:52Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Chrome = script:FindFirstAncestor("Chrome")
@@ -11,6 +11,7 @@ local ChromeUtils = require(Chrome.ChromeShared.Service.ChromeUtils)
 local ConnectIcon = require(script.Parent.ConnectIcon)
 local Responsive = require(CorePackages.Workspace.Packages.Responsive)
 local InExperienceAppChatModal = require(CorePackages.Workspace.Packages.AppChat.InExperienceAppChatModal)
+local InExperienceSideSheet = require(CorePackages.Workspace.Packages.InExperienceSideSheet)
 local ChromeIntegrationUtils = require(Chrome.Integrations.ChromeIntegrationUtils)
 local LocalStore = require(Chrome.ChromeShared.Service.LocalStore)
 
@@ -24,13 +25,16 @@ local Symbol = require(CorePackages.Workspace.Packages.AppCommonLib).Symbol
 local FocusUtils = require(CorePackages.Workspace.Packages.Chrome).FocusUtils
 local UniversalAppPolicy = require(CorePackages.Workspace.Packages.UniversalAppPolicy)
 
-local SideSheetPlacement = require(CorePackages.Workspace.Packages.Chrome).Enums.SideSheetPlacement
+local Chrome2 = require(CorePackages.Workspace.Packages.Chrome)
+local SideSheetOpenBehavior = Chrome2.Enums.SideSheetOpenBehavior
+local SideSheetPlacement = Chrome2.Enums.SideSheetPlacement
 
 local bool1 = game:DefineFastFlag("AppChatInExpUseUnibarNotification", false)
 
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local GetFFlagIsSquadEnabled = SharedFlags.GetFFlagIsSquadEnabled
 local FFlagAppChatDistinctUnibarEntryPoint = SharedFlags.FFlagAppChatDistinctUnibarEntryPoint
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 
 local ChatEntryPointNames = require(CorePackages.Workspace.Packages.SocialCommon).Enums.ChatEntryPointNames
 
@@ -45,6 +49,7 @@ return function(str1: string, initialAvailability: number)
     local tbl1 = {
         id = str1,
         sideSheetPlacement = if str1 == "connect_unibar" then SideSheetPlacement.Unibar else SideSheetPlacement.BelowFold,
+        sideSheetOpenBehavior = if FFlagKeepSideSheetOpenBesideMenu then SideSheetOpenBehavior.WindowBesideSheet else nil,
         label = if UniversalAppPolicy.getAppFeaturePolicies().getCanSeeChatTerminology() then "Feature.Chat.Title.FriendsChat" else "Feature.Squads.Label.Party",
         activated = 0,
         isActivated = 0,
@@ -53,15 +58,26 @@ return function(str1: string, initialAvailability: number)
     }
 
     function tbl1.activated()
+        local var2 = FFlagKeepSideSheetOpenBesideMenu
+            and InExperienceSideSheet.getWindowShownBesideSideSheet(false) == InExperienceSideSheet.Constants.IntegrationIds.ConnectDropdown
+
         if InExperienceAppChatModal:getVisible() then
-            InExperienceAppChatModal.default:setVisible(false)
+            if not var2 then
+                InExperienceAppChatModal.default:setVisible(false)
+            end
         else
-            ChromeIntegrationUtils.dismissRobloxMenuAndRun(function()
+            local function openFriendsChat() -- Luacid: Inlined by compiler; 1 call site recovered
                 if Responsive.GetInputModeStore(false).getLastInputType(false) == Responsive.Input.Directional then
                     FocusUtils.FocusOffChrome()
                 end
                 InExperienceAppChatModal.default:setVisible(true, chromeUnibar)
-            end)
+            end
+
+            if var2 then
+                openFriendsChat()
+            else
+                ChromeIntegrationUtils.dismissRobloxMenuAndRun(openFriendsChat)
+            end
         end
         LocalStore.storeForLocalPlayer(GetFStringConnectTooltipLocalStorageKey(), true)
     end

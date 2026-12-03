@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:41:24Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:01:44Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Chrome = script:FindFirstAncestor("Chrome")
@@ -18,9 +18,12 @@ local AvatarSwitcherChromeWrapper = require(Chrome.Integrations.AvatarSwitcher.A
 local AvatarSwitcherIcon = require(Chrome.Integrations.AvatarSwitcher.AvatarSwitcherIcon)
 local Url = require(CorePackages.Workspace.Packages.Http).Url
 
-local SideSheetPlacement = require(CorePackages.Workspace.Packages.Chrome).Enums.SideSheetPlacement
+local Chrome2 = require(CorePackages.Workspace.Packages.Chrome)
+local SideSheetOpenBehavior = Chrome2.Enums.SideSheetOpenBehavior
+local SideSheetPlacement = Chrome2.Enums.SideSheetPlacement
 
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagChromeWindowSignalConstraintsToggle = SharedFlags.FFlagChromeWindowSignalConstraintsToggle
 local FFlagRemoveAvatarSwitcherIfUnsupported = SharedFlags.FFlagRemoveAvatarSwitcherIfUnsupported
 local FFlagAvatarWorkshopReplacesAvatarSwitcher = SharedFlags.FFlagAvatarWorkshopReplacesAvatarSwitcher
@@ -37,30 +40,39 @@ local function getInitialAvailability() -- Luacid: Inlined by compiler; 1 call s
     return if coreGuiEnabled and not FFlagRemoveAvatarSwitcherIfUnsupported then Service.AvailabilitySignal.Available else Service.AvailabilitySignal.Unavailable
 end
 
-local var1 = Service:register({
+local tbl1 = {
     initialAvailability = getInitialAvailability(),
     id = Constants.AVATAR_SWITCHER_ID,
     label = if FFlagAvatarWorkshopReplacesAvatarSwitcher then "CommonUI.Features.Label.Avatar" else "Feature.AvatarSwitcher.Heading.SwitchAvatar",
     sideSheetPlacement = SideSheetPlacement.AboveFold,
-    activated = function(_)
-        Service:toggleWindow(Constants.AVATAR_SWITCHER_ID)
-    end,
-    isActivated = mappedSignal,
+    sideSheetOpenBehavior = if FFlagKeepSideSheetOpenBesideMenu then SideSheetOpenBehavior.WindowBesideSheet else nil,
+    activated = 0,
+    isActivated = 0,
     cachePosition = true,
     draggable = true,
-    windowSize = windowSizeSignal,
-    components = {
-        Icon = function()
-            return React.createElement(AvatarSwitcherIcon, { isActive = mappedSignal })
-        end,
-        Window = function()
-            return React.createElement(
-                AvatarSwitcherChromeWrapper,
-                { windowSize = windowSizeSignal, maxWindowWidth = 844, maxWindowHeight = 754 }
-            )
-        end
-    }
-})
+    windowSize = 0,
+    components = 0
+}
+
+function tbl1.activated(_)
+    Service:toggleWindow(Constants.AVATAR_SWITCHER_ID)
+end
+tbl1.isActivated = mappedSignal
+
+tbl1.windowSize = windowSizeSignal
+tbl1.components = {
+    Icon = function()
+        return React.createElement(AvatarSwitcherIcon, { isActive = mappedSignal })
+    end,
+    Window = function()
+        return React.createElement(
+            AvatarSwitcherChromeWrapper,
+            { windowSize = windowSizeSignal, maxWindowWidth = 844, maxWindowHeight = 754 }
+        )
+    end
+}
+
+local var1 = Service:register(tbl1)
 
 local bool1 = not FFlagRemoveAvatarSwitcherIfUnsupported
 

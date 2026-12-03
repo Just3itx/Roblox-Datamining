@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:31:25Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:01:27Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Chrome = script:FindFirstAncestor("Chrome")
@@ -7,6 +7,7 @@ local CorePackages = game:GetService("CorePackages")
 
 local Constants = require(script.Parent.Constants)
 local InExperienceSideSheet = require(CorePackages.Workspace.Packages.InExperienceSideSheet)
+local IntegrationIds = InExperienceSideSheet.Constants.IntegrationIds
 
 local isConnectDropdownEnabled = require(Chrome.Integrations.Connect.isConnectDropdownEnabled)
 local isSpatial = require(CorePackages.Workspace.Packages.AppCommonLib).isSpatial
@@ -36,7 +37,7 @@ local function reorder(tbl1, str1: string, num1: number) -- Luacid: Inlined by c
 end
 
 local function removePioneerEntries(tbl1) -- Luacid: Inlined by compiler; 2 call sites recovered
-    tbl1.connect_dropdown = nil
+    tbl1[IntegrationIds.ConnectDropdown] = nil
     tbl1[Constants.AVATAR_SWITCHER_ID] = nil
     tbl1.emotes = nil
     tbl1.traversal_history = nil
@@ -53,11 +54,11 @@ local function buildMenuOrder()
 
     local tbl1 = {
         RobuxWidget = if FFlagEnableSideSheetRobuxWidget then if isSideSheetEnabled then 5 else nil else nil,
-        invite_friends = if FFlagAddInviteFriendsIntegration then 10 else nil,
-        people = 20,
+        [IntegrationIds.InviteFriends] = if FFlagAddInviteFriendsIntegration then 10 else nil,
+        [IntegrationIds.People] = 20,
         settings = 30,
         trust_and_safety = 40,
-        connect_dropdown = if var1 then 50 else nil,
+        [IntegrationIds.ConnectDropdown] = if var1 then 50 else nil,
         [Constants.AVATAR_SWITCHER_ID] = if FFlagEnableInExperienceAvatarSwitcher then 60 else nil,
         [Constants.SWITCH_SERVER_ID] = if FFlagShowSwitchServerButton then 65 elseif isPioneerLaunch() then 65 else nil,
         [Constants.IN_EXPERIENCE_SHOP_ID] = if FFlagEnableInExperienceShop then 70 else nil,
@@ -81,9 +82,9 @@ local function buildMenuOrder()
             reorder(tbl1, "AccountUpsell", 185)
         end
 
-        reorder(tbl1, "people", 20)
-        reorder(tbl1, "connect_dropdown", 30)
-        reorder(tbl1, "invite_friends", 40)
+        reorder(tbl1, IntegrationIds.People, 20)
+        reorder(tbl1, IntegrationIds.ConnectDropdown, 30)
+        reorder(tbl1, IntegrationIds.InviteFriends, 40)
         reorder(tbl1, "settings", 50)
         reorder(tbl1, "leaderboard", 60)
         reorder(tbl1, "emotes", 70)
@@ -104,7 +105,7 @@ local function buildMenuOrder()
         removePioneerEntries(tbl1)
         reorder(tbl1, Constants.SWITCH_SERVER_ID, 200)
     elseif not isSideSheetEnabled then
-        reorder(tbl1, "connect_dropdown", 10)
+        reorder(tbl1, IntegrationIds.ConnectDropdown, 10)
         reorder(tbl1, Constants.IN_EXPERIENCE_SHOP_ID, 20)
         reorder(tbl1, "selfie_view", 30)
         reorder(tbl1, Constants.AVATAR_SWITCHER_ID, 40)
@@ -113,8 +114,8 @@ local function buildMenuOrder()
         reorder(tbl1, "trust_and_safety", 70)
         tbl1.respawn = 110
 
-        tbl1.invite_friends = nil
-        tbl1.people = nil
+        tbl1[IntegrationIds.InviteFriends] = nil
+        tbl1[IntegrationIds.People] = nil
         tbl1.settings = nil
         tbl1.traversal_history = nil
         tbl1.help = nil

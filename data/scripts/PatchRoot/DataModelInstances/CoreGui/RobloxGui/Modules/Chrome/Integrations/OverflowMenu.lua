@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:51:16Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:02:09Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Chrome = script:FindFirstAncestor("Chrome")
@@ -14,6 +14,7 @@ local MappedSignal = ChromeUtils.MappedSignal
 local UnibarStyle = require(CorePackages.Workspace.Packages.Chrome).UnibarStyle
 
 local Chrome2 = require(CorePackages.Workspace.Packages.Chrome)
+local SideSheetOpenBehavior = Chrome2.Enums.SideSheetOpenBehavior
 local SideSheetPlacement = Chrome2.Enums.SideSheetPlacement
 
 local CommonIcon = require(Chrome.Integrations.CommonIcon)
@@ -59,6 +60,7 @@ local Flags = require(Chrome.ChromeShared.Flags)
 local FFlagTokenizeUnibarConstantsWithStyleProvider = Flags.FFlagTokenizeUnibarConstantsWithStyleProvider
 
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagShowGameAgeRating = SharedFlags.FFlagShowGameAgeRating
 
 local FFlagExperienceAgeRatingBadge = require(CorePackages.Workspace.Packages.InExperienceTopBar).Flags.FFlagExperienceAgeRatingBadge
@@ -123,57 +125,74 @@ local mappedSignal = MappedSignal.new(PlayerListManager:GetSetVisibleChangedEven
     return PlayerListManager:GetSetVisible()
 end)
 
-local var2 = Service:register({
+local tbl1 = {
     id = "leaderboard",
     label = "CoreScripts.TopBar.Leaderboard",
     sideSheetPlacement = SideSheetPlacement.BelowFold,
-    activated = function(_)
-        if not isInExperienceUIVREnabled and VRService.VREnabled then
-            require(RobloxGui.Modules.InGameMenu).openPlayersPage()
-        elseif PlayerListManager:GetSetVisible()
-            or isInExperienceUIVREnabled and isSpatial() and not InExperienceUIVRIXP:isMovePanelToCenter()
-        then
+    sideSheetOpenBehavior = if FFlagKeepSideSheetOpenBesideMenu then SideSheetOpenBehavior.CloseSheet else nil,
+    activated = 0,
+    isActivated = 0,
+    components = 0
+}
+
+function tbl1.activated(_)
+    if not isInExperienceUIVREnabled and VRService.VREnabled then
+        require(RobloxGui.Modules.InGameMenu).openPlayersPage()
+    elseif PlayerListManager:GetSetVisible()
+        or isInExperienceUIVREnabled and isSpatial() and not InExperienceUIVRIXP:isMovePanelToCenter()
+    then
+        PlayerListManager:SetVisibility(not PlayerListManager:GetSetVisible())
+    else
+        ChromeIntegrationUtils.dismissRobloxMenuAndRun(function()
             PlayerListManager:SetVisibility(not PlayerListManager:GetSetVisible())
-        else
-            ChromeIntegrationUtils.dismissRobloxMenuAndRun(function()
-                PlayerListManager:SetVisibility(not PlayerListManager:GetSetVisible())
-            end)
-        end
-    end,
-    isActivated = mappedSignal,
-    components = {
-        Icon = function(_)
-            return CommonIcon("icons/controls/leaderboardOff", "icons/controls/leaderboardOn", mappedSignal)
-        end
-    }
-})
+        end)
+    end
+end
+
+tbl1.isActivated = mappedSignal
+tbl1.components = {
+    Icon = function(_)
+        return CommonIcon("icons/controls/leaderboardOff", "icons/controls/leaderboardOn", mappedSignal)
+    end
+}
+
+local var2 = Service:register(tbl1)
+
 ChromeUtils.setCoreGuiAvailability(var2, Enum.CoreGuiType.PlayerList)
 
 local mappedSignal2 = MappedSignal.new(EmotesMenuMaster.EmotesMenuToggled.Event, function()
     return EmotesMenuMaster:isOpen()
 end)
-local var3 = Service:register({
+local tbl2 = {
     id = "emotes",
     label = "CoreScripts.TopBar.Emotes",
     sideSheetPlacement = SideSheetPlacement.BelowFold,
-    activated = function(_)
-        if EmotesMenuMaster:isOpen() then
-            EmotesMenuMaster:close()
-        elseif isInExperienceUIVREnabled and isSpatial() and not InExperienceUIVRIXP:isMovePanelToCenter() then
+    sideSheetOpenBehavior = if FFlagKeepSideSheetOpenBesideMenu then SideSheetOpenBehavior.CloseSheet else nil,
+    activated = 0,
+    isActivated = 0,
+    components = 0
+}
+
+function tbl2.activated(_)
+    if EmotesMenuMaster:isOpen() then
+        EmotesMenuMaster:close()
+    elseif isInExperienceUIVREnabled and isSpatial() and not InExperienceUIVRIXP:isMovePanelToCenter() then
+        EmotesMenuMaster:open()
+    else
+        ChromeIntegrationUtils.dismissRobloxMenuAndRun(function()
             EmotesMenuMaster:open()
-        else
-            ChromeIntegrationUtils.dismissRobloxMenuAndRun(function()
-                EmotesMenuMaster:open()
-            end)
-        end
-    end,
-    isActivated = mappedSignal2,
-    components = {
-        Icon = function(_)
-            return CommonIcon("icons/controls/emoteOff", "icons/controls/emoteOn", mappedSignal2)
-        end
-    }
-})
+        end)
+    end
+end
+
+tbl2.isActivated = mappedSignal2
+tbl2.components = {
+    Icon = function(_)
+        return CommonIcon("icons/controls/emoteOff", "icons/controls/emoteOn", mappedSignal2)
+    end
+}
+
+local var3 = Service:register(tbl2)
 
 local bool4 = false
 local MenuIsVisible = EmotesMenuMaster.MenuIsVisible
@@ -221,53 +240,68 @@ if isSideSheetEnabled and FFlagSideSheetFocusNav and FFlagEnableConsoleExpContro
     end)
 end
 
-local var5 = Service:register({
+local tbl3 = {
     id = "backpack",
     label = "CoreScripts.TopBar.Inventory",
     sideSheetPlacement = SideSheetPlacement.BelowFold,
-    activated = function(_)
-        if FFlagEnableNewBackpack then
-            if Features.getVisibility(Features.FeatureName.Backpack)
-                or isInExperienceUIVREnabled and isSpatial() and not InExperienceUIVRIXP:isMovePanelToCenter()
-            then
-                Features.toggleVisibility(Features.FeatureName.Backpack)
-            else
-                ChromeIntegrationUtils.dismissRobloxMenuAndRun(function()
-                    Features.toggleVisibility(Features.FeatureName.Backpack)
-                end)
-            end
-        elseif BackpackScript.IsOpen or isInExperienceUIVREnabled and isSpatial() and not InExperienceUIVRIXP:isMovePanelToCenter() then
-            BackpackScript:OpenClose()
+    sideSheetOpenBehavior = if FFlagKeepSideSheetOpenBesideMenu then SideSheetOpenBehavior.CloseSheet else nil,
+    activated = 0,
+    isActivated = 0,
+    components = 0
+}
+
+function tbl3.activated(_)
+    if FFlagEnableNewBackpack then
+        if Features.getVisibility(Features.FeatureName.Backpack)
+            or isInExperienceUIVREnabled and isSpatial() and not InExperienceUIVRIXP:isMovePanelToCenter()
+        then
+            Features.toggleVisibility(Features.FeatureName.Backpack)
         else
             ChromeIntegrationUtils.dismissRobloxMenuAndRun(function()
-                BackpackScript:OpenClose()
+                Features.toggleVisibility(Features.FeatureName.Backpack)
             end)
         end
-    end,
-    isActivated = var4,
-    components = {
-        Icon = function(_)
-            return CommonIcon("icons/menu/inventoryOff", if bool1 then "icons/menu/inventoryOn" else "icons/menu/inventory", mappedSignal3)
-        end
-    }
-})
+    elseif BackpackScript.IsOpen or isInExperienceUIVREnabled and isSpatial() and not InExperienceUIVRIXP:isMovePanelToCenter() then
+        BackpackScript:OpenClose()
+    else
+        ChromeIntegrationUtils.dismissRobloxMenuAndRun(function()
+            BackpackScript:OpenClose()
+        end)
+    end
+end
+
+tbl3.isActivated = var4
+tbl3.components = {
+    Icon = function(_)
+        return CommonIcon("icons/menu/inventoryOff", if bool1 then "icons/menu/inventoryOn" else "icons/menu/inventory", mappedSignal3)
+    end
+}
+
+local var5 = Service:register(tbl3)
 
 ChromeUtils.setCoreGuiAvailability(var5, Enum.CoreGuiType.Backpack)
 
-local var6 = Service:register({
+local tbl4 = {
     id = "respawn",
     label = "CoreScripts.InGameMenu.QuickActions.Respawn",
     sideSheetPlacement = SideSheetPlacement.BelowFold,
-    activated = function(_)
-        RespawnUtils.respawnPage()
-    end,
-    isActivated = RespawnUtils.respawnPageOpenSignal,
-    components = {
-        Icon = function(_)
-            return CommonIcon("icons/actions/respawn")
-        end
-    }
-})
+    sideSheetOpenBehavior = if FFlagKeepSideSheetOpenBesideMenu then SideSheetOpenBehavior.CloseSheet else nil,
+    activated = 0,
+    isActivated = 0,
+    components = 0
+}
+
+function tbl4.activated(_)
+    RespawnUtils.respawnPage()
+end
+tbl4.isActivated = RespawnUtils.respawnPageOpenSignal
+tbl4.components = {
+    Icon = function(_)
+        return CommonIcon("icons/actions/respawn")
+    end
+}
+
+local var6 = Service:register(tbl4)
 
 function updateRespawn(arg1)
     if arg1 then
@@ -352,7 +386,7 @@ function HamburgerButton(arg1)
     local createElement = React.createElement
     local str1 = "Frame"
 
-    local tbl1 = {
+    local tbl5 = {
         Size = UDim2.new(0, iconSize, 0, iconSize),
         BorderSizePixel = 0,
         ref = if RunService:IsStudio() and not FFlagEnableAnyFreeTrialToolTip then nil else anchorRef,
@@ -406,7 +440,7 @@ function HamburgerButton(arg1)
         end)
     })
 
-    return createElement(str1, tbl1, {
+    return createElement(str1, tbl5, {
         element,
         element2,
         element3,

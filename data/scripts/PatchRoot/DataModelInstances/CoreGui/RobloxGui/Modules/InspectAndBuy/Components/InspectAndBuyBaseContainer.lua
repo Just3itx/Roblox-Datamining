@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T22:10:44Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:02:44Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CorePackages = game:GetService("CorePackages")
@@ -27,6 +27,7 @@ local CreateFavoriteForBundle = require(scriptParentParent.Thunks.CreateFavorite
 local DeleteFavoriteForBundle = require(scriptParentParent.Thunks.DeleteFavoriteForBundle)
 local PromptPurchase = require(scriptParentParent.Thunks.PromptPurchase)
 local GetItemDetails = require(scriptParentParent.Thunks.GetItemDetails)
+local GetPlusExclusiveItemDetails = require(scriptParentParent.Thunks.GetPlusExclusiveItemDetails)
 local RoactUtils = require(CorePackages.Workspace.Packages.RoactUtils)
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
@@ -55,6 +56,8 @@ local cameraFieldOfView = game:DefineFastInt("AXViewportCameraFieldOfView", 68)
 local FFlagAXEnableBatchItemDetailsFetchV2 = AvatarExperienceFlags.FFlagAXEnableBatchItemDetailsFetchV2
 local FFlagAXEnableInspectAndBuyFocusNavigation = AvatarExperienceFlags.FFlagAXEnableInspectAndBuyFocusNavigation
 local FFlagAXInspectAndBuyAvatarBackground = AvatarExperienceFlags.FFlagAXInspectAndBuyAvatarBackground
+local FFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags.FFlagAXIaBPlusExclusiveUpsell
+local RobloxSubscriptionPurchaseApp = require(CorePackages.Workspace.Packages.RobloxSubscriptionPurchaseApp)
 local ItemSelectionStoreContext = AvatarExperienceInspectAndBuy.Contexts.ItemSelectionStoreContext
 local Provider = ItemSelectionStoreContext.Provider
 local useItemSelectionStore = ItemSelectionStoreContext.useItemSelectionStore
@@ -88,6 +91,28 @@ local function useAvatarBackgroundImageUrl(playerId: number?)
     return useSignalState(var1)
 end
 
+local function useRefetchPlusExclusiveItemsOnSubscriptionChange<T>(tbl1, callback: (...any) -> (...any))
+    local current = useSignalState(RobloxSubscriptionPurchaseApp.RobloxSubscriptionSignals.get().getHasRobloxSubscription)
+
+    local var2 = React.useRef(current)
+
+    React.useEffect(function()
+        if var2.current == current or tbl1 == nil then
+            return
+        end
+        local tbl2 = {}
+        for value, value2 in tbl1 do
+            if value2.isPlusExclusive then
+                table.insert(tbl2, value)
+            end
+        end
+        var2.current = current
+        if #tbl2 > 0 then
+            callback(GetPlusExclusiveItemDetails(tbl2))
+        end
+    end, { current, tbl1, callback })
+end
+
 local function InspectAndBuyBaseContainer(arg1)
     local var1 = useViewBreakpoints(Constants.TopBarHeight)
     local var2 = useTokens()
@@ -100,6 +125,10 @@ local function InspectAndBuyBaseContainer(arg1)
     local collectibleResellableInstances = useSelector(func2, tutils.deepEqual)
     local bundlesMap = useSelector(func3, tutils.deepEqual)
     local avatarBackgroundImageUrl = if FFlagAXInspectAndBuyAvatarBackground then useAvatarBackgroundImageUrl(arg1.playerId) else nil
+
+    if FFlagAXIaBPlusExclusiveUpsell then
+        useRefetchPlusExclusiveItemsOnSubscriptionChange(assetsMap, var3)
+    end
 
     local onInspectMenuClosed = React.useCallback(function()
         GuiService:CloseInspectMenu()

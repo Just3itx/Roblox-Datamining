@@ -2870,7 +2870,7 @@
   "DFFlagRVideoResetLastFrameSentInternal": "True",
   "DFFlagRaisePropertyChangedTransitionToObject": "True",
   "DFFlagRakNetBanOnNetworkMisbehavior_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;15;Promote;2026-12-03T19:20:35",
-  "DFFlagRakNetBannedConnectionTelemetry_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;15;Promote;2026-12-03T18:47:45",
+  "DFFlagRakNetBannedConnectionTelemetry": "True",
   "DFFlagRakNetCapSplitPacketAllocationV2": "True",
   "DFFlagRakNetCrashEarlyWhenFailedToStopUpdateLoopGracefully": "False",
   "DFFlagRakNetDecoupleRecvAndUpdateLoopShutdown": "True",

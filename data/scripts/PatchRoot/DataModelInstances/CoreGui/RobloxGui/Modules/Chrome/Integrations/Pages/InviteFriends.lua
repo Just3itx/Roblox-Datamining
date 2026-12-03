@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:51:22Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:02:16Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Chrome = script:FindFirstAncestor("Chrome")
@@ -17,10 +17,15 @@ local AppCommonLib = require(CorePackages.Workspace.Packages.AppCommonLib)
 local Service = require(Chrome.Service)
 local CommonIcon = require(Chrome.Integrations.CommonIcon)
 local MappedSignal = require(Chrome.ChromeShared.Service.ChromeUtils).MappedSignal
+local SideSheetOpenBehavior = Chrome2.Enums.SideSheetOpenBehavior
 local SideSheetPlacement = Chrome2.Enums.SideSheetPlacement
+
+local FFlagKeepSideSheetOpenBesideMenu = require(CorePackages.Workspace.Packages.SharedFlags).FFlagKeepSideSheetOpenBesideMenu
 local Signal = AppCommonLib.Signal
 
 local InGameMenuIntegrationUtils = require(script.Parent.InGameMenuIntegrationUtils)
+
+local IntegrationIds = require(CorePackages.Workspace.Packages.InExperienceSideSheet).Constants.IntegrationIds
 
 local signal = Signal.new()
 local mappedSignal = MappedSignal.new(signal, function()
@@ -37,9 +42,10 @@ end
 
 local tbl1 = {
     initialAvailability = if shouldShowInviteFriends() then Service.AvailabilitySignal.Available else Service.AvailabilitySignal.Unavailable,
-    id = "invite_friends",
+    id = IntegrationIds.InviteFriends,
     label = if FFlagGameInviteInExpJoinOrInviteLabel then if isPlatformInviteUIEnabled() then "CoreScripts.InGameMenu.PageTitle.InviteFriends" else "CoreScripts.InGameMenu.PageTitle.JoinOrInvite" else "CoreScripts.InGameMenu.PageTitle.InviteFriends",
     sideSheetPlacement = SideSheetPlacement.AboveFold,
+    sideSheetOpenBehavior = if FFlagKeepSideSheetOpenBesideMenu then SideSheetOpenBehavior.WindowBesideSheet else nil,
     activated = InGameMenuIntegrationUtils.toggleInviteFriendsPage,
     isActivated = mappedSignal,
     components = {

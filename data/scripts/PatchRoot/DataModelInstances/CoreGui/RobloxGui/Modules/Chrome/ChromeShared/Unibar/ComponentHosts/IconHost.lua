@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:31:28Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:01:28Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ChromeShared = script:FindFirstAncestor("ChromeShared")
@@ -11,6 +11,7 @@ local React = require(CorePackages.Packages.React)
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagEnableConsoleExpControls = SharedFlags.FFlagEnableConsoleExpControls
 local FFlagEnableWhatsNew = SharedFlags.FFlagEnableWhatsNew
+local FFlagAllowGrayUnsupportedFeatures = SharedFlags.FFlagAllowGrayUnsupportedFeatures
 local WhatsNewAnchor = if FFlagEnableWhatsNew then require(CorePackages.Workspace.Packages.WhatsNew).WhatsNewAnchor else nil
 local Flags = require(script.Parent.Parent.Parent.Parent.Flags)
 local FFlagUnibarMenuOpenHamburger = Flags.FFlagUnibarMenuOpenHamburger
@@ -525,13 +526,16 @@ function IconHost(iconHostProps)
         return id == iconHostProps.integration.id
     end)
 
+    local var7 = FFlagAllowGrayUnsupportedFeatures and iconHostProps.integration.integration.isDisabled == true
+
     local tbl2 = {
-        React.createElement("Frame", {
+        React.createElement(if FFlagAllowGrayUnsupportedFeatures and var7 then "CanvasGroup" else "Frame", {
             Name = "IntegrationIconFrame",
             Size = UDim2.new(1, 0, 1, 0),
             BorderSizePixel = 0,
             BackgroundTransparency = 1,
-            Visible = var4
+            Visible = var4,
+            GroupTransparency = if FFlagAllowGrayUnsupportedFeatures and var7 then 0.5 else nil
         }, {
             IntegrationIcon = if iconHostProps.integration and iconHostProps.integration.component then iconHostProps.integration.component(iconHostProps) or nil else nil,
             UIListLayout = React.createElement("UIListLayout", {

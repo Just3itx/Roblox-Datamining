@@ -1,8 +1,9 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-19T18:40:35Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:01:33Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ChromeShared = script:FindFirstAncestor("ChromeShared")
 
+local CoreGui = game:GetService("CoreGui")
 local CorePackages = game:GetService("CorePackages")
 local GuiService = game:GetService("GuiService")
 local UserGameSettings = UserSettings():GetService("UserGameSettings")
@@ -10,6 +11,7 @@ local UserGameSettings = UserSettings():GetService("UserGameSettings")
 local SharedFlags = require(CorePackages.Workspace.Packages.SharedFlags)
 local FFlagEnableConsoleExpControls = SharedFlags.FFlagEnableConsoleExpControls
 local FFlagEnableMenuTrailingBadge = SharedFlags.FFlagEnableMenuTrailingBadge
+local FFlagAllowGrayUnsupportedFeatures = SharedFlags.FFlagAllowGrayUnsupportedFeatures
 local bool1 = game:DefineFastFlag("AvatarSwitcherHamburgerExposure", false)
 local str1 = game:DefineFastString("AvatarSwitcherIXPLayer", "UIEcosystem.User.Migration")
 
@@ -62,12 +64,24 @@ local RoundedSlot = Foundation.Enums.CursorType.RoundedSlot
 
 local vector2 = Vector2.new(0, 0)
 
-local tbl1 = {}
+local tbl1 = ({})
+
+local function isOverDisabledRow(vector2_2: Vector2)
+    for _, value in CoreGui:GetGuiObjectsAtPosition(vector2_2.X, vector2_2.Y) do
+        for value2 in tbl1 do
+            if value == value2 or value:IsDescendantOf(value2) then
+                return true
+            end
+        end
+    end
+    return false
+end
+local tbl2 = {}
 local var1 = nil
 
 function MenuRow(integration)
     local theme = useStyle().Theme
-    local tbl2 = {
+    local tbl3 = {
         Color = Color3.new(0, 0, 0),
         Transparency = 1
     }
@@ -94,7 +108,7 @@ function MenuRow(integration)
 
     local var2 = React.useContext(SubMenuContext)
     local var3 = if FFlagEnableConsoleExpControls then React.useContext(MenuIconContext) else nil
-    local var4, var5 = React.useBinding(tbl2)
+    local var4, var5 = React.useBinding(tbl3)
 
     local onStateChanged = React.useCallback(function(_, arg1)
         if arg1 == ControlState.Pressed then
@@ -102,16 +116,46 @@ function MenuRow(integration)
         elseif arg1 == ControlState.Hover then
             var5(theme.BackgroundOnHover)
         else
-            var5(tbl2)
+            var5(tbl3)
         end
     end)
 
     local menuTrailingBadgeConfig = if FFlagEnableMenuTrailingBadge then integration.integration.menuTrailingBadgeConfig else nil
+    local var7 = FFlagAllowGrayUnsupportedFeatures and integration.integration.isDisabled == true
+    local var8 = if FFlagAllowGrayUnsupportedFeatures then React.useRef(nil) else nil
 
-    local var7 = React.useCallback(function()
+    if FFlagAllowGrayUnsupportedFeatures then
+        React.useEffect(function()
+            local current = if var8 then var8.current else nil
+
+            if not (var7 and current) then
+                return nil
+            end
+            tbl1[current] = true
+            return function()
+                tbl1[current] = nil
+            end
+        end, { var7 })
+    end
+
+    local tbl4 = FFlagAllowGrayUnsupportedFeatures and {
+        integration.id,
+        integration.activated,
+        integration.integration,
+        var7
+    }
+        or { integration.id }
+    local var9 = React.useCallback(function()
+        if FFlagAllowGrayUnsupportedFeatures and var7 then
+            if integration.integration.disabledActivated then
+                integration.integration.disabledActivated(integration.integration)
+            end
+
+            return
+        end
+
         if not FFlagEnableConsoleExpControls then
             integration.activated()
-
             return
         end
 
@@ -120,7 +164,7 @@ function MenuRow(integration)
         Service:setShortcutBar(nil)
         Service:selectedItem():set(nil)
         integration.activated()
-    end, { integration.id })
+    end, tbl4)
 
     local element = React.createElement(StyledTextLabel, {
         size = if FFlagEnableMenuTrailingBadge then UDim2.fromScale(1, 1) else UDim2.new(1, -iconSize - submenuPaddingLeft - submenuPaddingRight, 1, 0),
@@ -128,10 +172,16 @@ function MenuRow(integration)
         fontStyle = submenuRowLabelFont,
         colorStyle = var2 and {
             Color = theme.TextEmphasis.Color,
-            Transparency = var2:map(function(arg1): number
-                return 1 - arg1
+            Transparency = var2:map(function(num1: number): number
+                return if FFlagAllowGrayUnsupportedFeatures and var7 then 1 - num1 * 0.5 else 1 - num1
             end)
-        } or theme.TextEmphasis,
+        } or FFlagAllowGrayUnsupportedFeatures
+            and var7
+            and {
+                Color = theme.TextEmphasis.Color,
+                Transparency = 1 - (1 - theme.TextEmphasis.Transparency) * 0.5
+            }
+            or theme.TextEmphasis,
         text = integration.integration.label,
         textTruncate = Enum.TextTruncate.AtEnd,
         textXAlignment = Enum.TextXAlignment.Left,
@@ -172,13 +222,13 @@ function MenuRow(integration)
         TrailingBadge = if FFlagEnableMenuTrailingBadge and menuTrailingBadgeConfig then React.createElement(MenuTrailingBadge, { integrationId = integration.integration.id, config = menuTrailingBadgeConfig }) else nil
     })
 
-    local var8 = if not isInExperienceUIVREnabled or InExperienceUIVRIXP:isSpatialUIScalingFixEnabled() then 1 else UIManager.getInstance():getAdditionalCameraScaleIfNeeded()
+    local var10 = if not isInExperienceUIVREnabled or InExperienceUIVRIXP:isSpatialUIScalingFixEnabled() then 1 else UIManager.getInstance():getAdditionalCameraScaleIfNeeded()
 
     local createElement = React.createElement
-    local var9 = Interactable
+    local var11 = Interactable
 
-    local tbl3 = {
-        Size = UDim2.new(1, 0, 0, subMenuRowHeight * var8),
+    local tbl5 = {
+        Size = UDim2.new(1, 0, 0, subMenuRowHeight * var10),
         BorderSizePixel = 0,
         BackgroundTransparency = var4:map(function(arg1)
             return arg1.Transparency
@@ -187,13 +237,14 @@ function MenuRow(integration)
             return arg1.Color
         end),
         SelectionImageObject = useCursor(RoundedSlot),
-        [React.Event.Activated] = var7,
+        [React.Event.Activated] = var9,
+        ref = if FFlagAllowGrayUnsupportedFeatures then var8 else nil,
         LayoutOrder = integration.order,
         onStateChanged = onStateChanged,
         NextSelectionLeft = if FFlagEnableConsoleExpControls then var3.menuIconRef else nil
     }
 
-    local tbl4 = {
+    local tbl6 = {
         UICorner = React.createElement("UICorner", { CornerRadius = UDim.new(0, submenuRowCornerRadius) }),
         RowLabel = 0
     }
@@ -206,19 +257,19 @@ function MenuRow(integration)
                 BackgroundTransparency = 1,
                 LayoutOrder = integration.order
             },
-            { element2 }
+            { RowContent = element2 }
         )
     end
 
-    tbl4.RowLabel = element2
-    return createElement(var9, tbl3, tbl4)
+    tbl6.RowLabel = element2
+    return createElement(var11, tbl5, tbl6)
 end
 
 function isLeft(horizontalAlignment): boolean
     return horizontalAlignment == Enum.HorizontalAlignment.Left
 end
 
-function SubMenu(tbl2)
+function SubMenu(tbl3)
     local var2 = useStyle()
 
     local theme = var2.Theme
@@ -296,9 +347,9 @@ function SubMenu(tbl2)
     end
 
     local var7 = var5 + iconCellWidth
-    local var8 = if tbl2 and tbl2.items then subMenuRowHeight * #tbl2.items else 0
+    local var8 = if tbl3 and tbl3.items then subMenuRowHeight * #tbl3.items else 0
     local var9 = var8 * (if not isInExperienceUIVREnabled or InExperienceUIVRIXP:isSpatialUIScalingFixEnabled() then 1 else UIManager.getInstance():getAdditionalCameraScaleIfNeeded())
-    local vector2_2 = if tbl2.panelSize then tbl2.panelSize.Y else var9
+    local vector2_2 = if tbl3.panelSize then tbl3.panelSize.Y else var9
     local var10 = isInExperienceUIVREnabled and isSpatial()
     local y = if var10 then math.min(var9, vector2_2) else math.min(var4.Y - var7, var8)
 
@@ -311,7 +362,7 @@ function SubMenu(tbl2)
         end
     end
 
-    local tbl3 = {
+    local tbl4 = {
         UIListLayout = React.createElement("UIListLayout", {
             FillDirection = Enum.FillDirection.Vertical,
             HorizontalAlignment = Enum.HorizontalAlignment.Left,
@@ -319,7 +370,7 @@ function SubMenu(tbl2)
             SortOrder = Enum.SortOrder.LayoutOrder
         }),
         UISizeConstraint = React.createElement("UISizeConstraint", {
-            MinSize = if not UserGameSettings.ReducedMotion and tbl2.menuTransition then tbl2.menuTransition:map(function(arg1): Vector2
+            MinSize = if not UserGameSettings.ReducedMotion and tbl3.menuTransition then tbl3.menuTransition:map(function(arg1): Vector2
                 return Vector2.new(0, y * arg1)
             end) else Vector2.new(0, y)
         }),
@@ -333,8 +384,8 @@ function SubMenu(tbl2)
         )
     }
 
-    for _, item in tbl2.items do
-        tbl3[item.id] = React.createElement(MenuRow, item)
+    for _, item in tbl3.items do
+        tbl4[item.id] = React.createElement(MenuRow, item)
     end
 
     local var11 = useMappedObservableValue(Service:orderAlignment(), isLeft)
@@ -344,12 +395,12 @@ function SubMenu(tbl2)
     local createElement = React.createElement
     local str2 = "Frame"
 
-    local tbl4 = {
+    local tbl5 = {
         Size = if var10 then UDim2.new(1, 0, 0, if var10 then math.min(var9, vector2_2) else var9) else UDim2.new(0, iconCellWidth * 4 + unibarLeftMargin + unibarEndPadding * 2, 0, 0),
         AnchorPoint = vector2_3,
         Position = if var10 then UDim2.new(0, 0, 1, 0) else UDim2.new(0, -var5 - 2 + unibarLeftMargin, 0, 0),
         BackgroundColor3 = theme.BackgroundUIContrast.Color,
-        BackgroundTransparency = if tbl2.menuTransition then tbl2.menuTransition:map(function(arg1): number
+        BackgroundTransparency = if tbl3.menuTransition then tbl3.menuTransition:map(function(arg1): number
             return var12 + (1 - var12) * (1 - arg1)
         end) else var12,
         AutomaticSize = if var10 then nil else Enum.AutomaticSize.Y,
@@ -358,13 +409,13 @@ function SubMenu(tbl2)
         SelectionBehaviorDown = if FFlagEnableConsoleExpControls then Enum.SelectionBehavior.Stop else nil
     }
 
-    local tbl5 = {
+    local tbl6 = {
         UICorner = React.createElement("UICorner", { CornerRadius = UDim.new(0, submenuCornerRadius) }),
         ScrollingFrame = 0
     }
     local createElement2 = React.createElement
     local var14 = VerticalScrollView
-    local tbl6 = {
+    local tbl7 = {
         size = UDim2.new(1, 0, 1, 0),
         canvasSizeY = 0,
         selectable = false,
@@ -377,15 +428,15 @@ function SubMenu(tbl2)
         var8 = var9
     end
 
-    tbl6.canvasSizeY = new(num1, var8)
+    tbl7.canvasSizeY = new(num1, var8)
 
-    tbl6.scrollBarType = ScrollBarType.Compact
-    tbl5.ScrollingFrame = createElement2(var14, tbl6, tbl3)
-    return createElement(str2, tbl4, tbl5)
+    tbl7.scrollBarType = ScrollBarType.Compact
+    tbl6.ScrollingFrame = createElement2(var14, tbl7, tbl4)
+    return createElement(str2, tbl5, tbl6)
 end
 
-return function(tbl2)
-    local tbl3 = ({})
+return function(tbl3)
+    local tbl4 = ({})
 
     local var2 = React.useRef(nil)
     local var3 = React.useRef(nil)
@@ -395,14 +446,14 @@ return function(tbl2)
     local _, var6 = React.useState(0)
 
     local var7 = useChromeMenuItems()
-    local tbl4 = {}
+    local tbl5 = {}
 
     local var8, var9 = ReactOtter.useAnimatedBinding(0, function(arg1)
         var6(arg1)
     end)
 
     React.useEffect(function()
-        tbl1 = tbl4
+        tbl2 = tbl5
         var1 = var5
 
         if var5 then
@@ -414,7 +465,9 @@ return function(tbl2)
             end)
 
             var3.current = UserInputService.TouchTap:Connect(function(touchPositions: {Vector2})
-                if touchPositions[1] - vector2 ~= Vector2.zero then
+                if touchPositions[1] - vector2 ~= Vector2.zero
+                    or FFlagAllowGrayUnsupportedFeatures and isOverDisabledRow(touchPositions[1])
+                then
                     return
                 end
 
@@ -430,6 +483,10 @@ return function(tbl2)
                 end
 
                 local bool3 = input.UserInputType == Enum.UserInputType.MouseButton1
+
+                if FFlagAllowGrayUnsupportedFeatures and bool3 and isOverDisabledRow(Vector2.new(input.Position.X, input.Position.Y)) then
+                    return
+                end
 
                 local var10 = Service:currentSubMenu():get()
                 if var10 and bool3 then
@@ -460,16 +517,16 @@ return function(tbl2)
     if var5 and var7 then
         for _, value in var7 do
             if var5 == value.id then
-                tbl4 = value.children
+                tbl5 = value.children
                 break
             end
         end
     end
 
-    if #tbl4 > 0 then
-        tbl3[var5] = React.createElement(SubMenu, { items = tbl4, menuTransition = var8, panelSize = tbl2.panelSize })
-    elseif #tbl1 > 0 then
-        tbl3[var1] = React.createElement(SubMenu, { items = tbl1, menuTransition = var8, panelSize = tbl2.panelSize })
+    if #tbl5 > 0 then
+        tbl4[var5] = React.createElement(SubMenu, { items = tbl5, menuTransition = var8, panelSize = tbl3.panelSize })
+    elseif #tbl2 > 0 then
+        tbl4[var1] = React.createElement(SubMenu, { items = tbl2, menuTransition = var8, panelSize = tbl3.panelSize })
     end
 
     return React.createElement("Frame", {
@@ -477,6 +534,6 @@ return function(tbl2)
         Size = if isInExperienceUIVREnabled and isSpatial() then UDim2.new(1, 0, 1, 0) else UDim2.new(0, 0, 1, 0),
         BorderSizePixel = 0,
         BackgroundTransparency = 1,
-        ref = if FFlagUnibarMenuOpenSubmenu then tbl2.subMenuHostRef else nil
-    }, React.createElement(SubMenuContext.Provider, { value = var8 }, tbl3))
+        ref = if FFlagUnibarMenuOpenSubmenu then tbl3.subMenuHostRef else nil
+    }, React.createElement(SubMenuContext.Provider, { value = var8 }, tbl4))
 end
