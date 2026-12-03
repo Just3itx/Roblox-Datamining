@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:31:04Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:32:11Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -84,24 +84,24 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: CenterSheet
     end)
 
     local var13, var14 = useAnimatedBinding(size800, function()
+        if Flags.FoundationCenterSheetOverlayShadow and var10.current then
+            return
+        end
         var9(false)
     end)
 
     local hasActionsDivider, setHasActionsDivider = React.useBinding(false)
     local hasHeader, setHasHeader = React.useBinding(false)
-
     local hasFullBleed = childrenHasFullBleed(var1.children)
-    local var20, var21 = React.useBinding(0)
-    local fullBleedHeight = var20
-    local setFullBleedHeight = var21
+    local fullBleedHeight, setFullBleedHeight = React.useBinding(0)
 
     local innerScrollY, setInnerScrollY = React.useBinding(0)
-    local var26, var27 = React.useBinding(0)
+    local var24, var25 = React.useBinding(0)
 
-    local var28 = React.useRef(nil)
-    local var29, setContentStartRef = React.useState(nil)
+    local var26 = React.useRef(nil)
+    local var27, setContentStartRef = React.useState(nil)
 
-    local var31 = React.useMemo(function(): Frame
+    local var29 = React.useMemo(function(): Frame
         local frame = Instance.new("Frame")
         frame.BackgroundTransparency = 1
         frame.BorderSizePixel = 0
@@ -110,17 +110,17 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: CenterSheet
     end, {})
     React.useEffect(function()
         return function()
-            var31:Destroy()
+            var29:Destroy()
         end
     end, {})
 
     local var4 = React.useCallback(function(arg2)
         if arg2 then
-            var31.Parent = arg2
+            var29.Parent = arg2
             return
         end
 
-        var31.Parent = nil
+        var29.Parent = nil
     end, {})
 
     React.useEffect(function()
@@ -134,7 +134,7 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: CenterSheet
         var12(Otter.ease(0, { duration = var3.Time.Time_100 }))
     end, {})
 
-    local var33 = React.useCallback(function()
+    local var31 = React.useCallback(function()
         if var10.current then
             return
         end
@@ -154,7 +154,7 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: CenterSheet
     end, { size800, reducedMotion })
 
     React.useImperativeHandle(var1.sheetRef, function()
-        return { close = var33 }
+        return { close = var31 }
     end, {})
 
     local value = React.useMemo(function()
@@ -177,25 +177,25 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: CenterSheet
             hasFullBleed = hasFullBleed,
             fullBleedHeight = fullBleedHeight,
             setFullBleedHeight = setFullBleedHeight,
-            closeSheet = var33,
+            closeSheet = var31,
             hasRadius = true,
             sheetType = SheetType.Center,
             testId = var1.testId,
-            closeAffordanceRef = var28,
-            contentStartRef = var29,
+            closeAffordanceRef = var26,
+            contentStartRef = var27,
             setContentStartRef = setContentStartRef
         }
     end, {
         var1.testId,
-        var33,
-        var29,
-        var28,
+        var31,
+        var27,
+        var26,
         sheetContentHeight,
         hasFullBleed
     })
 
     local createElement = React.createElement
-    local var35 = View
+    local var33 = View
 
     local tbl2 = {
         ClipsDescendants = true,
@@ -225,7 +225,7 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: CenterSheet
     }
 
     function tbl2.onAbsoluteSizeChanged(arg2)
-        var27(arg2.AbsoluteSize.Y)
+        var25(arg2.AbsoluteSize.Y)
     end
     tbl2.ref = ref
     tbl2.selection = Types.nonSelectable
@@ -237,7 +237,7 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: CenterSheet
     tbl2.testId = var1.testId
     local tbl3 = { Content = 0, CloseAffordance = 0 }
     local createElement2 = React.createElement
-    local var36 = View
+    local var34 = View
     local tbl4 = {
         Size = if var1.centerSheetHeight and sheetContentHeight then sheetContentHeight:map(function(yOffset: number?)
             if yOffset then
@@ -250,7 +250,7 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: CenterSheet
     }
 
     tbl3.Content = createElement2(
-        var36,
+        var34,
         tbl4,
         React.createElement(
             SheetContext.Provider,
@@ -260,9 +260,9 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: CenterSheet
     )
 
     tbl3.CloseAffordance = React.createElement(CloseAffordance, {
-        onActivated = var33,
-        ref = var28,
-        NextSelectionDown = var29,
+        onActivated = var31,
+        ref = var26,
+        NextSelectionDown = var27,
         variant = if hasFullBleed then CloseAffordanceVariant.OverMedia else CloseAffordanceVariant.Utility,
         Position = UDim2.new(1, -var3.Margin.Small, 0, var3.Margin.Small),
         AnchorPoint = Vector2.new(1, 0),
@@ -272,13 +272,13 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: CenterSheet
         testId = `{var1.testId}--close-affordance`
     })
 
-    local sheet = createElement(var35, tbl2, tbl3)
+    local sheet = createElement(var33, tbl2, tbl3)
     local element2
 
     if Flags.FoundationCenterSheetOverlayShadow then
         element2 = React.createElement(View, {
             tag = "shadow-overlay-300 radius-large",
-            Size = var26:map(function(yOffset: number): UDim2
+            Size = var24:map(function(yOffset: number): UDim2
                 return UDim2.new(1, 0, 0, yOffset)
             end),
             ZIndex = 1,
@@ -287,7 +287,7 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: CenterSheet
     else
         element2 = React.createElement(Image, {
             Image = SHADOW_IMAGE,
-            Size = var26:map(function(num1: number): UDim2
+            Size = var24:map(function(num1: number): UDim2
                 return UDim2.new(1, SHADOW_SIZE * 2, 0, num1 + SHADOW_SIZE * 2)
             end),
             Position = UDim2.new(0, -SHADOW_SIZE, 0.5, 0),
@@ -304,46 +304,54 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: CenterSheet
     if var2 then
         local createElement3 = React.createElement
         local fragment = React.Fragment
-        local var37 = nil
+        local var35 = nil
         local tbl5 = { OverlayPortal = 0, SheetContent = 0 }
         local createPortal = ReactRoblox.createPortal
         local createElement4 = React.createElement
-        local var38 = View
+        local var36 = View
         local tbl6 = {
             ZIndex = owner.zIndex,
             tag = "size-full",
             testId = `{var1.testId}--surface`
         }
         local tbl7 = { ShadowHost = 0, SheetContainer = 0, Backdrop = 0 }
-        local var39
+        local var37
 
         if Flags.FoundationCenterSheetOverlayShadow then
             local createElement5 = React.createElement
-            local var40 = View
+            local var38 = View
             local tbl8 = {
                 ZIndex = 2,
                 sizeConstraint = 0,
                 Position = 0,
                 tag = "anchor-center-center size-full",
-                GroupTransparency = 0
+                testId = 0,
+                GroupTransparency = 0,
+                Visible = 0
             }
             local sizeConstraint = { MaxSize = 0 }
             local new = Vector2.new
-            local var41 = x + math.max(0, var3.Size.Size_1400 - var3.Padding.Medium) * 2
+            local var39 = x + math.max(0, var3.Size.Size_1400 - var3.Padding.Medium) * 2
 
-            local var42 = var3.Size.Size_1400 - var3.Padding.Medium
-            sizeConstraint.MaxSize = new(var41, y + math.max(0, var42) + math.max(0, var3.Size.Size_1400 + var3.Size.Size_1200 - var3.Padding.Medium))
+            local var40 = var3.Size.Size_1400 - var3.Padding.Medium
+            sizeConstraint.MaxSize = new(var39, y + math.max(0, var40) + math.max(0, var3.Size.Size_1400 + var3.Size.Size_1200 - var3.Padding.Medium))
             tbl8.sizeConstraint = sizeConstraint
 
             tbl8.Position = var13:map(function(yOffset: number): UDim2
                 return UDim2.new(0.5, 0, 0.5, yOffset)
             end)
 
-            tbl8.GroupTransparency = var13:map(function(num1: number)
+            tbl8.testId = `{var1.testId}--shadow-host`
+
+            tbl8.GroupTransparency = if var8 then var13:map(function(num1: number)
                 return num1 / size800
+            end) else nil
+
+            tbl8.Visible = var13:map(function(num1: number): boolean
+                return not (var10.current and size800 <= num1)
             end)
 
-            var39 = createElement5(var40, tbl8, {
+            var37 = createElement5(var38, tbl8, {
                 SheetContainer = React.createElement(View, {
                     ref = var4,
                     ZIndex = 2,
@@ -354,23 +362,23 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: CenterSheet
                     tag = "col align-y-center anchor-center-center size-full padding-medium",
                     testId = `{var1.testId}--center-sheet-container`,
                     onAbsoluteSizeChanged = function(arg2)
-                        local var43 = var3.Margin.Medium * 2
-                        var6(math.min(arg2.AbsoluteSize.Y - var43, y))
+                        local var41 = var3.Margin.Medium * 2
+                        var6(math.min(arg2.AbsoluteSize.Y - var41, y))
                     end
                 }, nil)
             })
         else
-            var39 = nil
+            var37 = nil
         end
 
-        tbl7.ShadowHost = var39
-        local var40
+        tbl7.ShadowHost = var37
+        local var38
 
         if Flags.FoundationCenterSheetOverlayShadow then
-            var40 = nil
+            var38 = nil
         else
             local createElement5 = React.createElement
-            local var41 = View
+            local var39 = View
 
             local tbl8 = {
                 ref = var4,
@@ -390,14 +398,14 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: CenterSheet
             }
 
             function tbl8.onAbsoluteSizeChanged(arg2)
-                local var42 = var3.Margin.Medium * 2
-                var6(math.min(arg2.AbsoluteSize.Y - var42, y))
+                local var40 = var3.Margin.Medium * 2
+                var6(math.min(arg2.AbsoluteSize.Y - var40, y))
             end
 
-            var40 = createElement5(var41, tbl8, nil)
+            var38 = createElement5(var39, tbl8, nil)
         end
 
-        tbl7.SheetContainer = var40
+        tbl7.SheetContainer = var38
         local element3
 
         if Flags.FoundationCenterSheetInternalBackdrop then
@@ -405,7 +413,7 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: CenterSheet
                 Backdrop,
                 {
                     transparency = transparency,
-                    onActivated = var33,
+                    onActivated = var31,
                     ZIndex = 1,
                     testId = `{var1.testId}--backdrop`
                 }
@@ -424,16 +432,16 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: CenterSheet
                         Transparency = math.lerp(var3.Color.Common.Backdrop.Transparency, 1, num1)
                     }
                 end),
-                onActivated = var33,
+                onActivated = var31,
                 testId = `{var1.testId}--backdrop`
             })
         end
 
         tbl7.Backdrop = element3
-        tbl5.OverlayPortal = createPortal(createElement4(var38, tbl6, tbl7), var2)
+        tbl5.OverlayPortal = createPortal(createElement4(var36, tbl6, tbl7), var2)
 
-        tbl5.SheetContent = ReactRoblox.createPortal({ Sheet = sheet, Shadow = element2 }, var31)
-        var2 = createElement3(fragment, var37, tbl5)
+        tbl5.SheetContent = ReactRoblox.createPortal({ Sheet = sheet, Shadow = element2 }, var29)
+        var2 = createElement3(fragment, var35, tbl5)
     end
 
     return var2

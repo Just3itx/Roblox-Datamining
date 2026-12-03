@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:30:55Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:32:08Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -65,32 +65,30 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: SegmentedControl
         return current
     end, { var1.segments })
 
-    local var7 = useAnimatedHighlight(
-        var1.value,
-        ref or var4,
-        var6,
-        if Flags.FoundationSegmentedControlBeta then var1.size else nil,
-        if Flags.FoundationSegmentedControlBeta then fillBehavior else nil
-    )
+    local var7 = useAnimatedHighlight
+    local value = var1.value
+    local var8 = ref or var4
+    local size = if Flags.FoundationSegmentedControlBeta then var1.size else nil
+    local var9 = if Flags.FoundationSegmentedControlBeta then fillBehavior else nil
+    local var10 = var7(value, var8, var6, size, var9)
 
-    local activeItemHeight = var7.activeItemHeight
-    local highlightPosition = var7.highlightPosition
-    local highlightWidth = var7.highlightWidth
-    local var8, var9 = React.useBinding(Vector2.new(0, 0))
-    local var10 = var9
+    local activeItemHeight = var10.activeItemHeight
+    local highlightPosition = var10.highlightPosition
+    local highlightWidth = var10.highlightWidth
+    local var11, var12 = React.useBinding(Vector2.new(0, 0))
 
-    local var11 = React.useCallback(function(arg2)
-        var10(arg2.AbsoluteSize)
+    local var13 = React.useCallback(function(arg2)
+        var12(arg2.AbsoluteSize)
     end, { var3.container.tag })
 
     local onAbsoluteSizeChanged = React.useCallback(function(arg2)
         if var1.onAbsoluteSizeChanged then
             var1.onAbsoluteSizeChanged(arg2)
         end
-        var11(arg2)
-    end, { var1.onAbsoluteSizeChanged, var11 })
+        var13(arg2)
+    end, { var1.onAbsoluteSizeChanged, var13 })
 
-    local var13 = React.useCallback(function(tbl2)
+    local var15 = React.useCallback(function(tbl2)
         local num1 = 0
         if tbl2.current then
             local current = var6[var1.value].current
@@ -102,24 +100,24 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: SegmentedControl
     end, { var1.value })
 
     local createElement = React.createElement
-    local var14 = View
-    local var15 = withCommonProps
+    local var16 = View
+    local var17 = withCommonProps
 
     local tbl2 = {
         tag = if Flags.FoundationSegmentedControlBeta then if bool1 then "size-full-0 auto-y" else nil else nil,
-        Size = if Flags.FoundationSegmentedControlBeta then if bool1 then nil else var8:map(function(vector2: Vector2): UDim2
+        Size = if Flags.FoundationSegmentedControlBeta then if bool1 then nil else var11:map(function(vector2: Vector2): UDim2
             return UDim2.fromOffset(vector2.X, vector2.Y)
-        end) else var8:map(function(vector2: Vector2): UDim2
+        end) else var11:map(function(vector2: Vector2): UDim2
             return UDim2.fromOffset(vector2.X, vector2.Y)
         end)
     }
 
-    local var16 = var15(var1, tbl2)
+    local var18 = var17(var1, tbl2)
 
     local tbl3 = { SegmentsContainer = 0, Overlay = 0 }
     local createElement2 = React.createElement
-    local var17 = View
-    local var18 = withDefaults
+    local var19 = View
+    local var20 = withDefaults
     local tbl4 = {
         tag = var3.container.tag,
         stroke = if Flags.FoundationSegmentedControlBeta then var3.container.stroke else nil,
@@ -128,8 +126,8 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: SegmentedControl
     }
 
     tbl3.SegmentsContainer = createElement2(
-        var17,
-        var18(tbl4, { onAbsoluteSizeChanged = onAbsoluteSizeChanged }),
+        var19,
+        var20(tbl4, { onAbsoluteSizeChanged = onAbsoluteSizeChanged }),
         Dash.map(var1.segments, function(arg2, num1: number)
             local layoutOrder = (num1 - 1) * 2 + 1
             local createElement3 = React.createElement
@@ -164,12 +162,12 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: SegmentedControl
             return UDim2.fromOffset(tbl5[1], tbl5[2])
         end),
         Position = highlightPosition:map(function(xOffset: number): UDim2
-            local yOffset = var13(ref or var4)
+            local yOffset = var15(ref or var4)
             return UDim2.fromOffset(xOffset, yOffset)
         end),
         ZIndex = var1.ZIndex + 1,
         testId = `{var1.testId}--animated-overlay`
     })
 
-    return createElement(var14, var16, tbl3)
+    return createElement(var16, var18, tbl3)
 end))

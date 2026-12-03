@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:31:09Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:32:12Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -54,38 +54,27 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: SheetContent
             and testId,
         "SheetContent must be used within a Sheet"
     )
-    local bool1 = if Flags.FoundationSheetReversedContent then arg1.isReversed == true else false
+
+    local bool1 = arg1.isReversed == true
     local contentRevealOffset = if bool1 then var2.contentRevealOffset else nil
-
-    if Flags.FoundationSheetReversedContent then
-        devAssert(
-            not (bool1 and hasFullBleed),
-            "Sheet.Content with isReversed=true is unsupported when used with Sheet.FullBleed"
-        )
-    end
-
-    if Flags.FoundationSheetReversedContent then
-        local setIsContentReversed = var2.setIsContentReversed
-        React.useLayoutEffect(function()
-            if not (bool1 and setIsContentReversed) then
-                return nil
-            end
-            setIsContentReversed(true)
-            return function()
-                setIsContentReversed(false)
-            end
-        end, { bool1, setIsContentReversed })
-    end
+    devAssert(
+        not (bool1 and hasFullBleed),
+        "Sheet.Content with isReversed=true is unsupported when used with Sheet.FullBleed"
+    )
+    local setIsContentReversed = var2.setIsContentReversed
+    React.useLayoutEffect(function()
+        if not (bool1 and setIsContentReversed) then
+            return nil
+        end
+        setIsContentReversed(true)
+        return function()
+            setIsContentReversed(false)
+        end
+    end, { bool1, setIsContentReversed })
 
     local var3, var4 = React.useBinding(false)
-    local var5 = if Flags.FoundationSheetReversedContent then React.useRef(true) else nil
-    local var6 = nil
-    local var7 = nil
-    if Flags.FoundationSheetReversedContent then
-        local var8
-        var6, var8 = React.useBinding(0)
-        var7 = var8
-    end
+    local var5 = React.useRef(true)
+    local windowSizeY, var7 = React.useBinding(0)
 
     local var8 = React.useCallback(function(arg2)
         if bool1 and var5.current then
@@ -113,9 +102,9 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: SheetContent
         return UDim2.fromOffset(0, yOffset)
     end) else nil
 
-    local var13 = if contentRevealOffset then React.joinBindings({ windowSizeY = var6, revealOffset = contentRevealOffset }):map(function(tbl1)
+    local var13 = if contentRevealOffset then React.joinBindings({ windowSizeY = windowSizeY, revealOffset = contentRevealOffset }):map(function(tbl1)
         return UDim2.new(1, 0, 0, math.max(0, tbl1.windowSizeY - tbl1.revealOffset))
-    end) elseif bool1 then var6:map(function(yOffset: number): UDim2
+    end) elseif bool1 then windowSizeY:map(function(yOffset: number): UDim2
         return UDim2.new(1, 0, 0, yOffset)
     end) else nil
 

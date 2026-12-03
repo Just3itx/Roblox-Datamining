@@ -1,13 +1,12 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:01:08Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:31:30Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
-local Foundation = script:FindFirstAncestor("Foundation")
-local FoundationParent = Foundation.Parent
+local FoundationParent = script:FindFirstAncestor("Foundation").Parent
 
 local React = require(FoundationParent.React)
 
-local calculateSliderStepValue = require(Foundation.Components.Slider.calculateSliderStepValue)
-local calculateSliderValueFraction = require(Foundation.Components.Slider.calculateSliderValueFraction)
+local calculateSliderStepValue = require(script.Parent.calculateSliderStepValue)
+local calculateSliderValueFraction = require(script.Parent.calculateSliderValueFraction)
 local getThumbOffset = require(script.Parent.ThumbLayout.getThumbOffset)
 local toThumbFraction = require(script.Parent.ThumbLayout.toThumbFraction)
 local toThumbTrackFraction = require(script.Parent.ThumbLayout.toThumbTrackFraction)

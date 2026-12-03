@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:01:06Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:31:28Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -11,8 +11,8 @@ local getInputMode = require(Foundation.Utility.Input.getInputMode)
 
 local UserInputService = require(Foundation.Utility.Wrappers.Services).UserInputService
 
-local calculateSliderFraction = require(Foundation.Components.Slider.calculateSliderFraction)
-local getGuiInputPosition = require(Foundation.Components.Slider.getGuiInputPosition)
+local calculateSliderFraction = require(script.Parent.calculateSliderFraction)
+local getGuiInputPosition = require(script.Parent.getGuiInputPosition)
 
 local _useSliderThumbs = require(script.Parent.useSliderThumbs)
 

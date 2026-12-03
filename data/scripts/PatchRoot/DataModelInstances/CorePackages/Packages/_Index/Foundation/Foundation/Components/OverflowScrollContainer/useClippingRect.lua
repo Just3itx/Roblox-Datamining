@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:11:36Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:32:01Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -6,7 +6,6 @@ local FoundationParent = Foundation.Parent
 
 local React = require(FoundationParent.React)
 
-local Flags = require(Foundation.Utility.Flags)
 local Wrappers = require(Foundation.Utility.Wrappers)
 local Connection = Wrappers.Connection
 local Instance = Wrappers.Instance
@@ -33,19 +32,9 @@ local function useClippingRect(tbl1)
 
             currentParent = currentParent.Parent
         end
+        var4(var5 ~= nil)
 
-        if Flags.FoundationUnifiedScrimScrolling then
-            var4(var5 ~= nil)
-        end
-
-        if not var5 then
-            if Flags.FoundationUnifiedScrimScrolling then
-                var5 = current
-            else
-                local layerCollector = current:FindFirstAncestorWhichIsA("LayerCollector")
-                var5 = layerCollector and layerCollector:IsA("GuiBase2d") and layerCollector or var5
-            end
-        end
+        var5 = var5 or current
 
         local function update() -- Luacid: Inlined by compiler; 1 call site recovered
             if var5 then

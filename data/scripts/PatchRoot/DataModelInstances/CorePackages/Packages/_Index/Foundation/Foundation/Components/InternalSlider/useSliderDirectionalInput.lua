@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:01:05Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:31:27Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -8,10 +8,10 @@ local React = require(FoundationParent.React)
 
 local Services = require(Foundation.Utility.Wrappers.Services)
 
-local SliderStepDirection = require(Foundation.Components.Slider.SliderStepDirection)
+local SliderStepDirection = require(script.Parent.SliderStepDirection)
 
-local calculateAdjacentStepValue = require(Foundation.Components.Slider.calculateAdjacentStepValue)
-local constants = require(Foundation.Components.Slider.constants)
+local calculateAdjacentStepValue = require(script.Parent.calculateAdjacentStepValue)
+local constants = require(script.Parent.constants)
 
 local function getStepSignForKeyCode(keyCode: Enum.KeyCode, bool1: boolean) -- Luacid: Inlined by compiler; 1 call site recovered
     local str1 = if bool1 then "vertical" else "horizontal"

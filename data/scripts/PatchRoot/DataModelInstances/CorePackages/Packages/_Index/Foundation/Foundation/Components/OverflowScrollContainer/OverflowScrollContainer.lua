@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:11:33Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:32:00Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -118,14 +118,10 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: OverflowScrollCo
         end
     end, {})
 
-    local createElement = React.createElement
-    local var29 = View
-    local var30 = withCommonProps(var1, { ref = ref, tag = "size-full-0 auto-y" })
-
-    local tbl2 = {
+    return React.createElement(View, withCommonProps(var1, { ref = ref, tag = "size-full-0 auto-y" }), {
         Scroll = React.createElement(ScrollView, {
             tag = "size-full-0 auto-y",
-            ClipsDescendants = if Flags.FoundationUnifiedScrimScrolling then not var18 else false,
+            ClipsDescendants = not var18,
             onStateChanged = onStateChanged,
             stateLayer = {
                 affordance = StateLayerAffordance.None
@@ -149,11 +145,16 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: OverflowScrollCo
         }, var1.children),
         ScrimLayer = React.createElement(View, {
             tag = "row flex-between",
-            Position = var17:map(function(rect: Rect): UDim2
-                return UDim2.fromOffset(rect.Min.X, 0)
+            Position = var17:map(function(rect: Rect)
+                local fromOffset = UDim2.fromOffset
+                local minX = if Flags.FoundationScrimLayerPixelSnap then math.floor(rect.Min.X) else rect.Min.X
+                return fromOffset(minX, 0)
             end),
-            Size = var17:map(function(rect: Rect): UDim2
-                return UDim2.new(0, rect.Max.X - rect.Min.X, 1, -var1.scrimBottomInset)
+            Size = var17:map(function(rect: Rect)
+                local new = UDim2.new
+                local num1 = 0
+                local var29 = if Flags.FoundationScrimLayerPixelSnap then math.ceil(rect.Max.X) - math.floor(rect.Min.X) else rect.Max.X - rect.Min.X
+                return new(num1, var29, 1, -var1.scrimBottomInset)
             end),
             ZIndex = 2,
             testId = `{var1.testId}--scrim-layer`
@@ -183,7 +184,5 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: OverflowScrollCo
                 testId = `{var1.testId}--scrim-end`
             })
         })
-    }
-
-    return createElement(var29, var30, tbl2)
+    })
 end))

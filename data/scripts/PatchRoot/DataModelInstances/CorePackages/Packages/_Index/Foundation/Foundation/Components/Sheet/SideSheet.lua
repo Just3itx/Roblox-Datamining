@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:31:21Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:32:14Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -201,16 +201,13 @@ end or function(arg1, ref) -- name: SideSheet
 
     local hasActionsDivider, setHasActionsDivider = React.useBinding(false)
     local hasHeader, setHasHeader = React.useBinding(false)
-
     local hasFullBleed = childrenHasFullBleed(var1.children)
-    local var18, var19 = React.useBinding(0)
-    local fullBleedHeight = var18
-    local setFullBleedHeight = var19
+    local fullBleedHeight, setFullBleedHeight = React.useBinding(0)
 
     local innerScrollY, setInnerScrollY = React.useBinding(0)
 
-    local var24 = React.useRef(nil)
-    local var25, setContentStartRef = React.useState(nil)
+    local var22 = React.useRef(nil)
+    local var23, setContentStartRef = React.useState(nil)
 
     React.useEffect(function()
         if reducedMotion then
@@ -223,7 +220,7 @@ end or function(arg1, ref) -- name: SideSheet
         var9(Otter.ease(0, { duration = var3.Time.Time_100 }))
     end, { num1, reducedMotion })
 
-    local var27 = React.useCallback(function()
+    local var25 = React.useCallback(function()
         if var7.current then
             return
         end
@@ -242,12 +239,12 @@ end or function(arg1, ref) -- name: SideSheet
     end, { var10, reducedMotion })
 
     React.useImperativeHandle(var1.sheetRef, function()
-        return { close = var27 }
+        return { close = var25 }
     end, {})
 
     local uDim2 = UDim2.new(0, num1 + (if bool1 then right else 0), 1, if bool1 then 0 else -medium * 2)
 
-    local var28 = var11:map(function(num2: number)
+    local var26 = var11:map(function(num2: number)
         return UDim2.new(1, if bool1 then -num2 else -(num2 + medium), 0, if bool1 then 0 else medium)
     end)
 
@@ -269,19 +266,19 @@ end or function(arg1, ref) -- name: SideSheet
             hasFullBleed = hasFullBleed,
             fullBleedHeight = fullBleedHeight,
             setFullBleedHeight = setFullBleedHeight,
-            closeSheet = var27,
+            closeSheet = var25,
             hasRadius = not bool1,
             sheetType = SheetType.Side,
             testId = var1.testId,
-            closeAffordanceRef = var24,
-            contentStartRef = var25,
+            closeAffordanceRef = var22,
+            contentStartRef = var23,
             setContentStartRef = setContentStartRef
         }
     end, {
         var1.testId,
-        var27,
         var25,
-        var24,
+        var23,
+        var22,
         hasFullBleed,
         bool1
     })
@@ -289,7 +286,7 @@ end or function(arg1, ref) -- name: SideSheet
     if var2 then
         local createPortal = ReactRoblox.createPortal
         local createElement = React.createElement
-        local var30 = View
+        local var28 = View
         local tbl3 = {
             ZIndex = owner.zIndex,
             tag = "size-full",
@@ -297,10 +294,10 @@ end or function(arg1, ref) -- name: SideSheet
         }
         local tbl4 = { Sheet = 0, Shadow = 0, Backdrop = 0 }
         local createElement2 = React.createElement
-        local var31 = View
+        local var29 = View
         local tbl5 = {
             Size = uDim2,
-            Position = var28,
+            Position = var26,
             ClipsDescendants = true,
             ZIndex = 3,
             padding = bool1 and right > 0 and {
@@ -331,9 +328,9 @@ end or function(arg1, ref) -- name: SideSheet
                 )
             ),
             CloseAffordance = React.createElement(CloseAffordance, {
-                onActivated = var27,
-                ref = var24,
-                NextSelectionDown = var25,
+                onActivated = var25,
+                ref = var22,
+                NextSelectionDown = var23,
                 variant = if hasFullBleed then CloseAffordanceVariant.OverMedia else CloseAffordanceVariant.Utility,
                 Position = UDim2.new(1, -var3.Margin.Small, 0, var3.Margin.Small),
                 AnchorPoint = Vector2.new(1, 0),
@@ -344,12 +341,12 @@ end or function(arg1, ref) -- name: SideSheet
             })
         }
 
-        tbl4.Sheet = createElement2(var31, tbl5, tbl6)
+        tbl4.Sheet = createElement2(var29, tbl5, tbl6)
 
         tbl4.Shadow = React.createElement(Image, {
             Image = SHADOW_IMAGE,
             Size = uDim2 + UDim2.fromOffset(SHADOW_SIZE * 2, SHADOW_SIZE * 2),
-            Position = var28:map(function(uDim2_2: UDim2)
+            Position = var26:map(function(uDim2_2: UDim2)
                 return uDim2_2 + UDim2.fromOffset(-SHADOW_SIZE, -SHADOW_SIZE)
             end),
             ZIndex = 2,
@@ -367,7 +364,7 @@ end or function(arg1, ref) -- name: SideSheet
                 Backdrop,
                 {
                     transparency = transparency,
-                    onActivated = var27,
+                    onActivated = var25,
                     ZIndex = 1,
                     testId = `{var1.testId}--backdrop`
                 }
@@ -386,13 +383,13 @@ end or function(arg1, ref) -- name: SideSheet
                         Transparency = math.lerp(var3.Color.Common.Backdrop.Transparency, 1, num2)
                     }
                 end),
-                onActivated = var27,
+                onActivated = var25,
                 testId = `{var1.testId}--backdrop`
             })
         end
 
         tbl4.Backdrop = element
-        var2 = createPortal(createElement(var30, tbl3, tbl4), var2)
+        var2 = createPortal(createElement(var28, tbl3, tbl4), var2)
     end
 
     return var2

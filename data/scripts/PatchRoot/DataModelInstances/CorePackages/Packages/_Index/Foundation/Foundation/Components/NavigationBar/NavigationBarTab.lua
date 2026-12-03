@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:11:09Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:31:39Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -73,11 +73,19 @@ return React.memo(React.forwardRef(function(tbl1, ref) -- name: NavigationBarTab
     local createElement2 = React.createElement
     local var3 = View
     local tbl4 = {
-        tag = "col align-x-center gap-xxsmall size-full-0 auto-y",
-        padding = {
-            top = UDim.new(0, var1.Padding.XXSmall + var1.Padding.Small),
-            bottom = UDim.new(0, var1.Padding.XXSmall + var1.Padding.Small)
+        tag = {
+            ["col align-x-center"] = true,
+            ["gap-xxsmall size-full-0 auto-y"] = not tbl1.isCapsule,
+            ["align-y-center"] = tbl1.isCapsule,
+            ["gap-xsmall size-full-1400"] = tbl1.isCapsule and tbl1.hasLabel,
+            ["size-full-1200"] = tbl1.isCapsule and not tbl1.hasLabel
         },
+        padding = not tbl1.isCapsule
+            and {
+                top = UDim.new(0, var1.Padding.XXSmall + var1.Padding.Small),
+                bottom = UDim.new(0, var1.Padding.XXSmall + var1.Padding.Small)
+            }
+            or nil,
         testId = `{tbl1.testId}--content`
     }
     local tbl5 = { Media = 0, Label = 0 }
@@ -86,46 +94,51 @@ return React.memo(React.forwardRef(function(tbl1, ref) -- name: NavigationBarTab
     local tbl6 = { LayoutOrder = 1, tag = "size-600" }
 
     local tbl7 = { Icon = element, Status = 0 }
-    local element2
+    local var5
 
     if item.indicator then
-        element2 = React.createElement(
-            StatusIndicator,
-            item.indicator.value == nil
-                and {
-                    variant = StatusIndicatorVariant.Emphasis,
-                    size = StatusIndicatorSize.Small,
-                    mask = var1.Color.Common.NavigationBar,
-                    AnchorPoint = Vector2.new(0.5, 0.5),
-                    Position = UDim2.new(1, -var1.Size.Size_50, 0, var1.Size.Size_50),
-                    ZIndex = 2,
-                    testId = `{tbl1.testId}--status`
-                }
-                or {
-                    value = item.indicator.value,
-                    max = item.indicator.max or 99,
-                    variant = StatusIndicatorVariant.Emphasis,
-                    size = StatusIndicatorSize.Small,
-                    mask = var1.Color.Common.NavigationBar,
-                    AnchorPoint = Vector2.new(0, 0.5),
-                    Position = UDim2.new(1, -var1.Size.Size_150, 0, var1.Size.Size_50),
-                    ZIndex = 2,
-                    testId = `{tbl1.testId}--status`
-                }
-        )
+        local createElement4 = React.createElement
+        local var6 = StatusIndicator
+        local tbl8
+
+        if item.indicator.value ~= nil then
+            tbl8 = {
+                value = item.indicator.value,
+                max = item.indicator.max or 99,
+                variant = StatusIndicatorVariant.Emphasis,
+                size = StatusIndicatorSize.Small,
+                mask = if tbl1.isCapsule then nil else var1.Color.Common.NavigationBar,
+                AnchorPoint = Vector2.new(0, 0.5),
+                Position = if tbl1.isCapsule then UDim2.new(1, -var1.Size.Size_100, 0, 0) else UDim2.new(1, -var1.Size.Size_150, 0, var1.Size.Size_50),
+                ZIndex = 2,
+                testId = `{tbl1.testId}--status`
+            }
+        else
+            tbl8 = {
+                variant = StatusIndicatorVariant.Emphasis,
+                size = StatusIndicatorSize.Small,
+                mask = if tbl1.isCapsule then nil else var1.Color.Common.NavigationBar,
+                AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = if tbl1.isCapsule then UDim2.fromScale(1, 0) else UDim2.new(1, -var1.Size.Size_50, 0, var1.Size.Size_50),
+                ZIndex = 2,
+                testId = `{tbl1.testId}--status`
+            }
+        end
+
+        var5 = createElement4(var6, tbl8)
     else
-        element2 = nil
+        var5 = nil
     end
 
-    tbl7.Status = element2
+    tbl7.Status = var5
     tbl5.Media = createElement3(var4, tbl6, tbl7)
 
-    tbl5.Label = React.createElement(Text, {
+    tbl5.Label = if tbl1.hasLabel then React.createElement(Text, {
         LayoutOrder = 2,
         Text = item.text,
         tag = "size-full-0 auto-y text-caption-small text-align-x-center text-truncate-end content-emphasis",
         testId = `{tbl1.testId}--label`
-    })
+    }) else nil
     tbl3.Content = createElement2(var3, tbl4, tbl5)
     return createElement(var2, tbl2, tbl3)
 end))

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:01:04Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:31:23Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -14,8 +14,8 @@ local ControlState = require(Foundation.Enums.ControlState)
 
 local InputMode = require(Foundation.Utility.Input.InputMode)
 
-local getSelectionEntryDirection = require(Foundation.Components.Slider.getSelectionEntryDirection)
-local useSliderCaptureKeys = require(Foundation.Components.Slider.useSliderCaptureKeys)
+local getSelectionEntryDirection = require(script.Parent.getSelectionEntryDirection)
+local useSliderCaptureKeys = require(script.Parent.useSliderCaptureKeys)
 
 local useSliderDirectionalInput = require(script.Parent.useSliderDirectionalInput)
 local _useSliderThumbs = require(script.Parent.useSliderThumbs)

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:31:03Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:32:09Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -82,17 +82,13 @@ return React.memo(React.forwardRef(function(arg1, arg2) -- name: BottomSheet
             num1 = var13
         end
 
-        if Flags.FoundationSheetReversedContent then
-            huge = math.min(huge, var13)
-        end
+        huge = math.min(huge, var13)
     end
     local num2 = math.min(num1, var5)
     if var6 > 0 then
         num2 = math.min(num2, var6)
     end
-    if Flags.FoundationSheetReversedContent then
-        huge = math.min(huge, num2)
-    end
+    local num3 = math.min(huge, num2)
 
     local bottom = useHardwareInsets(var2).bottom
 
@@ -111,168 +107,165 @@ return React.memo(React.forwardRef(function(arg1, arg2) -- name: BottomSheet
     local actionsHeight, setActionsHeight = React.useBinding(0)
     local hasActionsDivider, setHasActionsDivider = React.useBinding(false)
     local hasHeader, setHasHeader = React.useBinding(false)
-
     local hasFullBleed = childrenHasFullBleed(var1.children)
-    local var27, var28 = React.useBinding(0)
-    local fullBleedHeight = var27
-    local setFullBleedHeight = var28
+    local fullBleedHeight, setFullBleedHeight = React.useBinding(0)
 
-    local var31 = React.useRef(0)
+    local var29 = React.useRef(0)
     local ref = React.useRef(nil)
-    local innerScrollY, var34 = React.useBinding(0)
+    local innerScrollY, var32 = React.useBinding(0)
     local innerScrollingRef = React.useRef(nil)
-    local innerScrollingEnabled, var37 = React.useBinding(false)
-    local var38 = if Flags.FoundationSheetReversedContent then React.useRef(false) else nil
+    local innerScrollingEnabled, var35 = React.useBinding(false)
 
-    local setIsContentReversed = if Flags.FoundationSheetReversedContent then React.useCallback(function(current: boolean)
-        var38.current = current
-    end, {}) else nil
+    local var36 = React.useRef(false)
+    local setIsContentReversed = React.useCallback(function(current: boolean)
+        var36.current = current
+    end, {})
 
-    local contentRevealOffset = if Flags.FoundationSheetReversedContent then React.useMemo(function()
+    local contentRevealOffset = React.useMemo(function()
         if var1.snapPoints == nil then
             return nil
         end
-        return sheetHeightAvailable:map(function(num3: number): number
-            local var40 = num3 + var3.Margin.Small
-            return num2 - math.clamp(var40, huge, num2)
+        return sheetHeightAvailable:map(function(num4: number): number
+            local var38 = num4 + var3.Margin.Small
+            return num2 - math.clamp(var38, num3, num2)
         end)
     end, {
         var1.snapPoints == nil,
         sheetHeightAvailable,
-        huge,
+        num3,
         num2,
         var3.Margin.Small
-    }) else nil
+    })
 
-    local var41 = React.useRef(false)
-    local var42 = React.useRef(0)
-    local var43 = React.useRef(nil)
+    local var39 = React.useRef(false)
+    local var40 = React.useRef(0)
+    local var41 = React.useRef(nil)
+    local var42 = React.useRef(false)
+    local var43 = React.useRef(0)
+
     local var44 = React.useRef(false)
-    local var45 = React.useRef(0)
-
-    local var46 = React.useRef(false)
-    local var47, var48 = React.useState(false)
-    local isVerticalSheetGesture = var47
-    local var50 = var48
-    local var51 = React.useCallback(function(current: boolean)
-        if var46.current == current then
+    local var45, var46 = React.useState(false)
+    local isVerticalSheetGesture = var45
+    local var48 = var46
+    local var49 = React.useCallback(function(current: boolean)
+        if var44.current == current then
             return
         end
-        var46.current = current
-        var50(current)
+        var44.current = current
+        var48(current)
     end, {})
 
-    local var52 = React.useCallback(function()
-        if var43.current then
-            var43.current:Disconnect()
-            var43.current = nil
+    local var50 = React.useCallback(function()
+        if var41.current then
+            var41.current:Disconnect()
+            var41.current = nil
         end
-        var42.current = 0
-        var44.current = false
+        var40.current = 0
+        var42.current = false
     end, {})
 
-    local var53 = React.useCallback(function(y: number)
-        var52()
-        var44.current = true
+    local var51 = React.useCallback(function(y: number)
+        var50()
+        var42.current = true
 
         if ref.current then
             ref.current:ResetScrollVelocity()
         end
 
-        var43.current = game:GetService("RunService").Heartbeat:Connect(function(deltaTime: number)
-            if not (ref.current and var44.current) then
-                var52()
+        var41.current = game:GetService("RunService").Heartbeat:Connect(function(deltaTime: number)
+            if not (ref.current and var42.current) then
+                var50()
                 return
             end
 
-            local y2, current = advanceCriticalDampedSpring(ref.current.CanvasPosition.Y, var45.current, y, deltaTime)
+            local y2, current = advanceCriticalDampedSpring(ref.current.CanvasPosition.Y, var43.current, y, deltaTime)
 
-            var45.current = current
+            var43.current = current
             ref.current.CanvasPosition = Vector2.new(0, y2)
-            local var53 = y - ref.current.CanvasPosition.Y
+            local var51 = y - ref.current.CanvasPosition.Y
 
-            if math.abs(var53) < 0.5 and math.abs(var45.current) < 1 then
+            if math.abs(var51) < 0.5 and math.abs(var43.current) < 1 then
                 ref.current.CanvasPosition = Vector2.new(0, y)
-                var52()
+                var50()
             end
         end)
-    end, { var52 })
+    end, { var50 })
 
-    local var54 = React.useCallback(function(num3: number): number
-        return math.min(var12(num3), num2) + bottom
+    local var52 = React.useCallback(function(num4: number): number
+        return math.min(var12(num4), num2) + bottom
     end, { bottom, var12, num2 })
 
-    local var55 = React.useCallback(function(current: number)
+    local var53 = React.useCallback(function(current: number)
         var13.current = current
-        var53(var54(var11[current]))
+        var51(var52(var11[current]))
         if var15.current then
             var15.current(var11[current], current)
         end
-    end, { var54, var11 })
+    end, { var52, var11 })
 
-    local var56 = React.useCallback(function(current: number)
-        var52()
+    local var54 = React.useCallback(function(current: number)
+        var50()
         var13.current = current
         if ref.current then
-            ref.current.CanvasPosition = Vector2.new(0, var54(var11[current]))
+            ref.current.CanvasPosition = Vector2.new(0, var52(var11[current]))
         end
         if var15.current then
             var15.current(var11[current], current)
         end
-    end, { var52, var54, var11 })
+    end, { var50, var52, var11 })
 
-    local var57 = React.useCallback(function(bool1: boolean?)
+    local var55 = React.useCallback(function(bool1: boolean?)
         if var14.current then
             return
         end
 
         if reducedMotion and not bool1 then
             var14.current = true
-            var52()
+            var50()
             if ref.current then
                 ref.current.CanvasPosition = Vector2.new(0, 0)
             end
             var17((Otter.instant(1)))
         else
-            var45.current = -var42.current
-            var53(0)
+            var43.current = -var40.current
+            var51(0)
             var17(Otter.ease(1, { duration = var3.Time.Time_100 }))
 
             var14.current = true
         end
-    end, { var53, var52, reducedMotion })
+    end, { var51, var50, reducedMotion })
 
-    local var58 = React.useCallback(function(): boolean
-        local num3 = math.floor(num2 + bottom)
-        return var31.current >= num3 - 0.01
+    local var56 = React.useCallback(function(): boolean
+        local num4 = math.floor(num2 + bottom)
+        return var29.current >= num4 - 0.01
     end, { num2, bottom })
 
-    local var59 = React.useCallback(function()
+    local var57 = React.useCallback(function()
         local bool1 = innerScrollY:getValue() <= 0
-        local var59 = var58()
+        local var57 = var56()
 
-        if not Flags.FoundationSheetReversedContent or not var38.current then
-            if not var59 and var42.current < 0 or var42.current > 0 and bool1 and var41.current then
-                var37(false)
-            elseif (var42.current < 0 or var42.current == 0) and var59 then
-                var37(true)
+        if not var36.current then
+            if not var57 and var40.current < 0 or var40.current > 0 and bool1 and var39.current then
+                var35(false)
+            elseif (var40.current < 0 or var40.current == 0) and var57 then
+                var35(true)
             end
 
             return
         end
 
-        if var41.current and not (innerScrollingEnabled:getValue() or var59) then
+        if var39.current and not (innerScrollingEnabled:getValue() or var57) then
             return
         end
         local current = innerScrollingRef.current
         local bool2 = current == nil or innerScrollY:getValue() >= current.AbsoluteCanvasSize.Y - current.AbsoluteWindowSize.Y - 1
-        local current2 = var42.current
-        local current3 = var41.current
+        local current2 = var40.current
+        local current3 = var39.current
 
         if current3 then
             if not (current2 > 0 and bool1) then
                 if current2 < 0 then
-                    bool1 = bool2 and not var59
+                    bool1 = bool2 and not var57
                 else
                     bool1 = false
                 end
@@ -280,92 +273,86 @@ return React.memo(React.forwardRef(function(arg1, arg2) -- name: BottomSheet
         else
             bool1 = current3
         end
-        var37(not bool1)
-    end, { var58 })
+        var35(not bool1)
+    end, { var56 })
 
-    local var60 = React.useCallback(function()
-        local current = var42.current
-        local var60 = var31.current - current / 2.35
+    local var58 = React.useCallback(function()
+        local current = var40.current
+        local var58 = var29.current - current / 2.35
 
         local tbl2 = {{ index = 0, position = 0 }}
 
         for index, value2 in var11 do
-            table.insert(tbl2, { index = index, position = var54(value2) })
+            table.insert(tbl2, { index = index, position = var52(value2) })
         end
 
         table.sort(tbl2, function(arg3, arg4): boolean
-            return math.abs(arg3.position - var60) < math.abs(arg4.position - var60)
+            return math.abs(arg3.position - var58) < math.abs(arg4.position - var58)
         end)
-        local var61 = tbl2[1]
+        local var59 = tbl2[1]
 
-        if var41.current then
+        if var39.current then
             return
         end
 
-        var45.current = -current
-        if var61.index == 0 then
-            var57(true)
+        var43.current = -current
+        if var59.index == 0 then
+            var55(true)
             return
         end
-        var55(var61.index)
+        var53(var59.index)
     end, {
         var11,
-        var55,
-        var54,
-        var57
+        var53,
+        var52,
+        var55
     })
 
-    local var61 = if Flags.FoundationBottomSheetKeepsSnapPoint then React.useCallback(function()
-        local var61 = var11[var13.current]
-        if var61 == nil or var12(var61) >= num2 then
+    local var59 = if Flags.FoundationBottomSheetKeepsSnapPoint then React.useCallback(function()
+        local var59 = var11[var13.current]
+        if var59 == nil or var12(var59) >= num2 then
             return
         end
 
-        local num3 = 1
+        local num4 = 1
         for value, value2 in var11 do
-            if var12(value2) > var12(var11[num3]) then
-                num3 = value
+            if var12(value2) > var12(var11[num4]) then
+                num4 = value
             end
         end
 
-        var13.current = num3
+        var13.current = num4
         if var15.current then
-            var15.current(var11[num3], num3)
+            var15.current(var11[num4], num4)
         end
     end, { var11, var12, num2 }) else nil
 
     React.useEffect(function()
         if var2 then
-            local var62 = if Flags.FoundationBottomSheetKeepsSnapPoint and var11[var13.current] ~= nil then var13.current else var1.defaultSnapPointIndex
+            local var60 = if Flags.FoundationBottomSheetKeepsSnapPoint and var11[var13.current] ~= nil then var13.current else var1.defaultSnapPointIndex
 
             if reducedMotion then
-                var56(var62)
+                var54(var60)
                 var17(Otter.instant(0))
             else
-                var55(var62)
+                var53(var60)
                 var17(Otter.ease(0, { duration = var3.Time.Time_100 }))
             end
 
-            local var63 = var12(var11[var62])
-            local bool1 = num2 <= var63
-            local var64 = var37
-            if Flags.FoundationSheetReversedContent and not bool1 then
-                bool1 = var38.current
-            end
-
-            var64(bool1)
+            local var61 = var12(var11[var60])
+            local bool1 = num2 <= var61
+            var35(bool1 or var36.current)
         end
-
         return function()
-            var52()
+            var50()
         end
     end, {
         var2,
         var11,
         var1.defaultSnapPointIndex,
-        var55,
+        var53,
         var12,
-        var56,
+        var54,
         reducedMotion
     })
 
@@ -385,67 +372,67 @@ return React.memo(React.forwardRef(function(arg1, arg2) -- name: BottomSheet
 
     React.useEffect(function()
         local connection = game:GetService("UserInputService").TouchPan:Connect(function(_: {Vector2}, totalTranslation: Vector2, velocity: Vector2, _userInputState: Enum.UserInputState)
-            var42.current = velocity.Y
-            if var41.current and totalTranslation and math.abs(totalTranslation.Y) > math.abs(totalTranslation.X) then
-                var51(true)
+            var40.current = velocity.Y
+            if var39.current and totalTranslation and math.abs(totalTranslation.Y) > math.abs(totalTranslation.X) then
+                var49(true)
             end
 
-            var59()
+            var57()
         end)
         local connection2 = game:GetService("UserInputService").InputBegan:Connect(function()
-            var41.current = true
-            var42.current = 0
-            var51(false)
-            var52()
+            var39.current = true
+            var40.current = 0
+            var49(false)
+            var50()
         end)
         local connection3 = game:GetService("UserInputService").InputEnded:Connect(function()
-            if var41.current == false then
+            if var39.current == false then
                 return
             end
 
-            var41.current = false
-            var51(false)
-            var42.current = if ref.current then ref.current:GetScrollVelocity().Y else 0
+            var39.current = false
+            var49(false)
+            var40.current = if ref.current then ref.current:GetScrollVelocity().Y else 0
 
-            if Flags.FoundationSheetReversedContent and var38.current then
-                var37(true)
+            if var36.current then
+                var35(true)
             end
 
-            if not (var58() or var14.current) then
-                var60()
+            if not (var56() or var14.current) then
+                var58()
                 return
             end
 
-            var37(true)
+            var35(true)
             if Flags.FoundationBottomSheetKeepsSnapPoint and not var14.current then
-                var61()
+                var59()
             end
         end)
 
         return function()
-            var51(false)
+            var49(false)
             connection:Disconnect()
             connection2:Disconnect()
             connection3:Disconnect()
         end
     end, {
         var2,
-        var60,
-        var59,
-        var52,
         var58,
-        var51,
-        var61
+        var57,
+        var50,
+        var56,
+        var49,
+        var59
     })
 
     local closeAffordanceRef = React.useRef(nil)
     local contentStartRef, setContentStartRef = React.useState(nil)
 
-    local innerSurface, var66 = React.useState(nil)
-    local var4 = ReactUtils.useComposedRef(arg2, var66)
+    local innerSurface, var64 = React.useState(nil)
+    local var4 = ReactUtils.useComposedRef(arg2, var64)
 
     React.useImperativeHandle(var1.sheetRef, function()
-        return { close = var57 }
+        return { close = var55 }
     end, {})
 
     local var16 = React.useMemo(function()
@@ -461,16 +448,16 @@ return React.memo(React.forwardRef(function(arg1, arg2) -- name: BottomSheet
             innerScrollingEnabled = innerScrollingEnabled,
             innerScrollY = innerScrollY,
             innerScrollingRef = innerScrollingRef,
-            setInnerScrollY = function(num3: number)
-                var34(num3)
-                var59()
+            setInnerScrollY = function(num4: number)
+                var32(num4)
+                var57()
             end,
             hasHeader = hasHeader,
             setHasHeader = setHasHeader,
             hasFullBleed = hasFullBleed,
             fullBleedHeight = fullBleedHeight,
             setFullBleedHeight = setFullBleedHeight,
-            closeSheet = var57,
+            closeSheet = var55,
             hasRadius = true,
             sheetType = SheetType.Bottom,
             innerSurface = innerSurface,
@@ -484,9 +471,9 @@ return React.memo(React.forwardRef(function(arg1, arg2) -- name: BottomSheet
         }
     end, {
         var1.testId,
-        var57,
+        var55,
         bottom,
-        var59,
+        var57,
         innerSurface,
         closeAffordanceRef,
         contentStartRef,
@@ -497,7 +484,7 @@ return React.memo(React.forwardRef(function(arg1, arg2) -- name: BottomSheet
     })
 
     local createElement = React.createElement
-    local var69 = View
+    local var67 = View
     local tbl2 = {
         ZIndex = 5,
         backgroundStyle = var3.Color.Content.Muted,
@@ -507,56 +494,51 @@ return React.memo(React.forwardRef(function(arg1, arg2) -- name: BottomSheet
         testId = `{var1.testId}--gripper`
     }
 
-    local gripper = createElement(var69, tbl2, {
+    local gripper = createElement(var67, tbl2, {
         TouchTarget = React.createElement(View, {
             tag = "size-1000-600",
             stateLayer = {
                 affordance = StateLayerAffordance.None
             },
             onActivated = function()
-                var41.current = false
-                if Flags.FoundationSheetReversedContent and var38.current and innerScrollingRef.current then
+                var39.current = false
+                if var36.current and innerScrollingRef.current then
                     local current = innerScrollingRef.current
 
                     local y = math.max(0, current.AbsoluteCanvasSize.Y - current.AbsoluteWindowSize.Y)
-                    var34(y)
+                    var32(y)
                     current.CanvasPosition = Vector2.new(0, y)
                     current:ResetScrollVelocity()
                 elseif innerScrollingRef.current then
-                    var34(0)
+                    var32(0)
                     innerScrollingRef.current.CanvasPosition = Vector2.new(0, 0)
                     innerScrollingRef.current:ResetScrollVelocity()
                 end
                 if not (#var11 > 1) then
-                    var57()
+                    var55()
 
                     return
                 end
 
-                local var70 = var13.current % #var11 + 1
+                local var68 = var13.current % #var11 + 1
                 if reducedMotion then
-                    var56(var70)
+                    var54(var68)
                 else
-                    var55(var70)
+                    var53(var68)
                 end
-                local var71 = var12(var11[var70])
-                local bool1 = num2 <= var71
-                local var72 = var37
-                if Flags.FoundationSheetReversedContent and not bool1 then
-                    bool1 = var38.current
-                end
-
-                var72(bool1)
+                local var69 = var12(var11[var68])
+                local bool1 = num2 <= var69
+                var35(bool1 or var36.current)
             end
         })
     })
 
-    local var70
+    local var68
 
     if var2 then
         local createPortal = ReactRoblox.createPortal
         local createElement2 = React.createElement
-        local var71 = View
+        local var69 = View
         local tbl3 = {
             ZIndex = owner.zIndex,
             ref = var4,
@@ -578,25 +560,25 @@ return React.memo(React.forwardRef(function(arg1, arg2) -- name: BottomSheet
         }
 
         tbl4[React.Change.CanvasPosition] = function(arg3)
-            var31.current = arg3.CanvasPosition.Y
-            local value = if Flags.FoundationSheetReversedContent and contentRevealOffset then contentRevealOffset:getValue() else nil
-            setSheetHeightAvailable(var31.current - bottom - var3.Margin.Small)
+            var29.current = arg3.CanvasPosition.Y
+            local value = if contentRevealOffset then contentRevealOffset:getValue() else nil
+            setSheetHeightAvailable(var29.current - bottom - var3.Margin.Small)
 
-            if Flags.FoundationSheetReversedContent and contentRevealOffset and value then
+            if contentRevealOffset and value then
                 local current = innerScrollingRef.current
-                local var72 = contentRevealOffset:getValue() - value
-                if var38.current and current and var72 ~= 0 then
-                    current.CanvasPosition = Vector2.new(0, current.CanvasPosition.Y + var72)
+                local var70 = contentRevealOffset:getValue() - value
+                if var36.current and current and var70 ~= 0 then
+                    current.CanvasPosition = Vector2.new(0, current.CanvasPosition.Y + var70)
                 end
             end
-            var59()
-            if var31.current <= 0 then
-                var57()
+            var57()
+            if var29.current <= 0 then
+                var55()
             end
         end
         local tbl5 = { SheetContainer = 0, Shadow = 0, Backdrop = 0 }
         local createElement4 = React.createElement
-        local var72 = View
+        local var70 = View
         local tbl6 = {
             Size = UDim2.new(1, 0, 1, 200 - num2 - bottom),
             Position = UDim2.new(0, 0, 1, -num2),
@@ -604,7 +586,7 @@ return React.memo(React.forwardRef(function(arg1, arg2) -- name: BottomSheet
         }
         local tbl7 = { Sheet = 0 }
         local createElement5 = React.createElement
-        local var73 = View
+        local var71 = View
 
         local tbl8 = {
             Size = if var1.snapPoints == nil then UDim2.fromScale(1, 0) else UDim2.new(1, 0, 0, num2 + 200),
@@ -623,7 +605,7 @@ return React.memo(React.forwardRef(function(arg1, arg2) -- name: BottomSheet
             }
         }
 
-        tbl7.Sheet = createElement5(var73, tbl8, {
+        tbl7.Sheet = createElement5(var71, tbl8, {
             GripperContainer = React.createElement("Folder", nil, { Gripper = gripper }),
             Content = React.createElement(
                 SheetContext.Provider,
@@ -631,7 +613,7 @@ return React.memo(React.forwardRef(function(arg1, arg2) -- name: BottomSheet
                 React.createElement(ElevationOwnerScope, { owner = owner }, var1.children)
             )
         })
-        tbl5.SheetContainer = createElement4(var72, tbl6, tbl7)
+        tbl5.SheetContainer = createElement4(var70, tbl6, tbl7)
         local element2
 
         if Flags.FoundationBottomSheetOverlayShadow then
@@ -663,7 +645,7 @@ return React.memo(React.forwardRef(function(arg1, arg2) -- name: BottomSheet
             element3 = React.createElement(Backdrop, {
                 transparency = transparency,
                 onActivated = function()
-                    var57()
+                    var55()
                 end,
                 Size = UDim2.fromScale(1, 2),
                 ZIndex = 1,
@@ -677,24 +659,24 @@ return React.memo(React.forwardRef(function(arg1, arg2) -- name: BottomSheet
                 stateLayer = {
                     affordance = StateLayerAffordance.None
                 },
-                backgroundStyle = transparency:map(function(num3: number)
+                backgroundStyle = transparency:map(function(num4: number)
                     return {
                         Color3 = var3.Color.Common.Backdrop.Color3,
-                        Transparency = math.lerp(var3.Color.Common.Backdrop.Transparency, 1, num3)
+                        Transparency = math.lerp(var3.Color.Common.Backdrop.Transparency, 1, num4)
                     }
                 end),
                 onActivated = function()
-                    var57()
+                    var55()
                 end,
                 testId = `{var1.testId}--backdrop`
             })
         end
 
         tbl5.Backdrop = element3
-        var70 = createPortal(createElement2(var71, tbl3, createElement3(str1, tbl4, tbl5)), var2)
+        var68 = createPortal(createElement2(var69, tbl3, createElement3(str1, tbl4, tbl5)), var2)
     else
-        var70 = var2
+        var68 = var2
     end
 
-    return var70
+    return var68
 end))

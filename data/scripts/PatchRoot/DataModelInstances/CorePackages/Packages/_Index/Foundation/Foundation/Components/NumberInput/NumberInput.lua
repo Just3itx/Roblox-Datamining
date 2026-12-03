@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:11:17Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:31:59Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -222,12 +222,16 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: NumberInput
     local width = if var1.width then var1.width else UDim.new(0, Constants.DEFAULT_NUMBER_INPUT_WIDTH)
 
     local onFocus = React.useCallback(function()
-        var23(tostring(getBindableValue(var1.value)))
+        if Flags.FoundationNumberInputBetterFormatting then
+            var23(tostring(var21(getBindableValue(var1.value))))
+        else
+            var23(tostring(getBindableValue(var1.value)))
+        end
 
         if var1.onFocusGained then
             var1.onFocusGained()
         end
-    end, { var1.onFocusGained, var1.value })
+    end, { var1.onFocusGained, var1.value, var21 })
 
     local var39 = React.useCallback(function(num1: number, arg2)
         num1 = var21(num1)

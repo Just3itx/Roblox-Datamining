@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:21:03Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:32:05Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -16,6 +16,13 @@ return {
     end,
     isOnScreen = function(rect: Rect, rect2: Rect): boolean
         return not (rect.Min.X > rect2.Max.X or rect.Max.X < rect2.Min.X or rect.Min.Y > rect2.Max.Y or rect.Max.Y < rect2.Min.Y)
+    end,
+    clampRectToScreen = function(rect: Rect, rect2: Rect): Rect
+        local var1 = rect.Max - rect.Min
+        local x = math.max(rect2.Min.X, math.min(rect.Min.X, rect2.Max.X - var1.X))
+        local y = math.max(rect2.Min.Y, math.min(rect.Min.Y, rect2.Max.Y - var1.Y))
+        local vector2 = Vector2.new(x, y)
+        return Rect.new(vector2, vector2 + var1)
     end,
     calculateSide = function(arg1, rect: Rect, rect2: Rect, vector2: Vector2)
         if arg1 == PopoverSide.Top then

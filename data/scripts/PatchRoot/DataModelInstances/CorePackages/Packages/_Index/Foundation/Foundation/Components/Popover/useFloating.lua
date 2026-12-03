@@ -1,12 +1,14 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:21:04Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:32:07Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
 local FoundationParent = Foundation.Parent
 
+local Flags = require(Foundation.Utility.Flags)
 local _PopoverAlign = require(Foundation.Enums.PopoverAlign)
 local _PopoverSide = require(Foundation.Enums.PopoverSide)
 local React = require(FoundationParent.React)
+local getHardwareSafeAreaInsets = require(Foundation.Components.Sheet.getHardwareSafeAreaInsets)
 local positioning = require(script.Parent.positioning)
 
 local _Types = require(Foundation.Components.Types)
@@ -31,6 +33,33 @@ local function useConnectSignals(arg1, tbl1, arg2)
             end
         end
     end, { arg1, arg2 })
+end
+
+local function getAnchorVisibilityBounds(arg1, rect: Rect): Rect | Rect
+    if not arg1:IsA("ScreenGui") then
+        arg1 = arg1:FindFirstAncestorWhichIsA("ScreenGui")
+    end
+
+    if not arg1 or arg1.ScreenInsets ~= Enum.ScreenInsets.DeviceSafeInsets then
+        return rect
+    end
+
+    local absolutePosition = arg1.AbsolutePosition
+    local var1 = absolutePosition + arg1.AbsoluteSize
+    local function getEdgeMargin(num1: number, num2: number, num3: number): number -- Luacid: Inlined by compiler; 4 call sites recovered
+        return if math.abs(num1 - num2) < 1 then num3 else 0
+    end
+    local hardwareSafeAreaInsets = getHardwareSafeAreaInsets()
+    return Rect.new(
+        rect.Min - Vector2.new(
+            getEdgeMargin(rect.Min.X, absolutePosition.X, hardwareSafeAreaInsets.left),
+            (getEdgeMargin(rect.Min.Y, absolutePosition.Y, hardwareSafeAreaInsets.top))
+        ),
+        rect.Max + Vector2.new(
+            getEdgeMargin(rect.Max.X, var1.X, hardwareSafeAreaInsets.right),
+            (getEdgeMargin(rect.Max.Y, var1.Y, hardwareSafeAreaInsets.bottom))
+        )
+    )
 end
 
 local function useFloating(bool1: boolean, arg1, arg2, arg3, arg4, arg5, num1: number?)
@@ -60,7 +89,12 @@ local function useFloating(bool1: boolean, arg1, arg2, arg3, arg4, arg5, num1: n
         local rect = Rect.new(absolutePosition, absolutePosition + absoluteSize)
         local rect2 = Rect.new(absolutePosition2, absolutePosition2 + absoluteSize3)
 
-        if not positioning.isOnScreen(rect, rect2) then
+        if Flags.FoundationPopoverClampOffscreenAnchor then
+            if not positioning.isOnScreen(rect, getAnchorVisibilityBounds(arg3, rect2)) then
+                var4(false)
+                return
+            end
+        elseif not positioning.isOnScreen(rect, rect2) then
             var4(false)
             return
         end
@@ -82,6 +116,9 @@ local function useFloating(bool1: boolean, arg1, arg2, arg3, arg4, arg5, num1: n
         if var16 and not positioning.isOnScreen(rect, var16) then
             var4(false)
             return
+        end
+        if Flags.FoundationPopoverClampOffscreenAnchor and not positioning.isOnScreen(rect, rect2) then
+            rect = positioning.clampRectToScreen(rect, rect2)
         end
 
         local var17 = if type(arg4) == "table" then arg4.position else arg4
