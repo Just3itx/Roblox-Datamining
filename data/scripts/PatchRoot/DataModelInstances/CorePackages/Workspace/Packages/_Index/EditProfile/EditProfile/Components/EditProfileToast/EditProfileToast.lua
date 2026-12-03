@@ -1,10 +1,10 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T12:00:56Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:21:24Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local EditProfileParent = script:FindFirstAncestor("EditProfile").Parent
 local React = require(EditProfileParent.React)
 local Foundation = require(EditProfileParent.Foundation)
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local Enums = Foundation.Enums
 
 local function EditProfileToast(tbl1)
@@ -32,7 +32,7 @@ local function EditProfileToast(tbl1)
         return nil
     end
 
-    return React.createElement(Snackbar, {
+    return React.createElement(Snackbar_DEPRECATED, {
         title = tbl1.text,
         icon = {
             name = Enums.IconName.CircleCheck,

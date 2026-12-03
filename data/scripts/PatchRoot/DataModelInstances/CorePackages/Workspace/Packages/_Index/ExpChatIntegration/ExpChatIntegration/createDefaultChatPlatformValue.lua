@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-21T12:51:17Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T22:21:36Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ExpChatIntegrationParent = script:FindFirstAncestor("ExpChatIntegration").Parent
@@ -25,7 +25,9 @@ local tbl2 = {
 
 local getTransparencyStore = {
     setTextboxFocus = function() end,
-    clearTextboxFocus = function() end
+    clearTextboxFocus = function() end,
+    setDictationActive = function() end,
+    clearDictationActive = function() end
 }
 
 local function createDefaultChatPlatformValue()
