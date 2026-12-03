@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:11:18Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:51:26Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Moments = script:FindFirstAncestor("Moments")
@@ -7,7 +7,6 @@ local MomentsParent = Moments.Parent
 local MomentsCommon = require(MomentsParent.MomentsCommon)
 local React = require(MomentsParent.React)
 local SignalsReact = require(MomentsParent.SignalsReact)
-local FFlagMomentsReactFeatureGate = require(MomentsParent.SharedFlags).FFlagMomentsReactFeatureGate
 
 local MomentContext = require(script.Parent.Parent.MomentContext)
 local ReactionEffectsContext = require(script.Parent.ReactionEffectsContext)
@@ -48,10 +47,10 @@ local function useReactionCommit()
 
     local var2 = useFeedOptional()
 
-    local var3 = not FFlagMomentsReactFeatureGate or SignalsReact.useSignalState(GetMomentsCapabilities(false).getCanReactToMoments)
+    local var3 = SignalsReact.useSignalState(GetMomentsCapabilities(false).getCanReactToMoments)
 
     return React.useCallback(function(arg1, vector2: Vector2?, arg2)
-        if FFlagMomentsReactFeatureGate and not var3 then
+        if not var3 then
             return
         end
 

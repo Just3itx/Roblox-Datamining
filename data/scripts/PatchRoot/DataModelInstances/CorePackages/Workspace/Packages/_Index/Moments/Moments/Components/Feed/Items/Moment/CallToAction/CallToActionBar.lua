@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:10:50Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:51:20Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Moments = script:FindFirstAncestor("Moments")
@@ -43,14 +43,11 @@ local FFlagMomentsPostFeedback = require(MomentsParent.SharedFlags).FFlagMoments
 local bool1 = game:DefineFastFlag("MomentsFixExperienceHandleVerifiedSpacing", false)
 
 local FFlagMomentsFixRecommendationImpressionLifecycle = require(Moments.Flags.FFlagMomentsFixRecommendationImpressionLifecycle)
-local FFlagMomentsUpdateExperienceActionLabelText = require(Moments.Flags.FFlagMomentsUpdateExperienceActionLabelText)
 local FFlagMomentsJoinImpression = require(Moments.Flags.FFlagMomentsJoinImpression)
 local FFlagMomentsFollowingFeed = require(Moments.Flags.FFlagMomentsFollowingFeed)
 local FFlagMomentsRecommendationFeedType = require(Moments.Flags.FFlagMomentsRecommendationFeedType)
 local VerifiedBadge = if bool1 then require(MomentsParent.VerifiedBadges.VerifiedBadge) else nil
-local tbl1 = {
-    join = if FFlagMomentsUpdateExperienceActionLabelText then "Feature.Moments.Action.Play" else "Feature.Moments.Action.Join"
-}
+local tbl1 = { join = "Feature.Moments.Action.Play" }
 
 local str1 = utf8.char(57344)
 

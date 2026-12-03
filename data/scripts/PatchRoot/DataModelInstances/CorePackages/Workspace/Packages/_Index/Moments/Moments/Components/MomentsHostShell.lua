@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:31:10Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:51:43Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Moments = script:FindFirstAncestor("Moments")
@@ -27,6 +27,10 @@ local FFlagMomentsPostFeedback = SharedFlags.FFlagMomentsPostFeedback
 local Sheet = if FFlagMomentsComments then require(Moments.Components.Comments.Sheet) else nil
 local FFlagMomentsCreatorAnalytics = require(Moments.Flags.FFlagMomentsCreatorAnalytics)
 local PostInsights = if FFlagMomentsCreatorAnalytics then require(Moments.Components.PostInsights) else nil
+local FFlagMomentsEngagementToasts = require(Moments.Flags.FFlagMomentsEngagementToasts)
+local activitySubscription = if FFlagMomentsEngagementToasts then require(Moments.Engagement.activitySubscription) else nil
+local GetNextToastCoordinator = if FFlagMomentsEngagementToasts then require(Moments.Engagement.GetNextToastCoordinator) else nil
+local EngagementToastPresenter = if FFlagMomentsEngagementToasts then require(Moments.Engagement.EngagementToastPresenter) else nil
 
 local function closeSheets(arg1)
     getExperienceDetailsSheetStore(false).close()
@@ -69,6 +73,21 @@ local function MomentsHostShell(tbl1)
         if FFlagMomentsAvatarLookTryOn then tbl1.openAvatarLookTryOn else nil
     })
 
+    if FFlagMomentsEngagementToasts and activitySubscription ~= nil and GetNextToastCoordinator ~= nil then
+        local subscribe = activitySubscription.subscribe
+        local var2 = GetNextToastCoordinator
+
+        React.useEffect(function()
+            local var3 = var2(false)
+            subscribe({
+                onActivityPing = var3.ping,
+                onReconnected = function()
+                    var3.request("live")
+                end
+            })
+        end, {})
+    end
+
     local var2 = not FFlagMomentsOverlaysInTopShellOnly or bool1
 
     local createElement = React.createElement
@@ -86,7 +105,8 @@ local function MomentsHostShell(tbl1)
                 if FFlagMomentsComments and Sheet ~= nil and var2 then React.createElement(Sheet.CommentsSheetContainer) else nil,
                 if FFlagMomentsCreatorAnalytics and PostInsights ~= nil and var2 then React.createElement(PostInsights.PostInsightsPageContainer) else nil,
                 if FFlagMomentsPostFeedback and var2 then React.createElement(getPostStatusCardContainer()) else nil,
-                if var2 then React.createElement(ToastOverlay) else nil
+                if var2 then React.createElement(ToastOverlay) else nil,
+                if FFlagMomentsEngagementToasts and EngagementToastPresenter ~= nil and var2 then React.createElement(EngagementToastPresenter) else nil
             )
         })
     }

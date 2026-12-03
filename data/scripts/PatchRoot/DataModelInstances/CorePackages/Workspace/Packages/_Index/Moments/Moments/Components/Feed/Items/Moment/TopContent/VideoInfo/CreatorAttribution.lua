@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:21:02Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:51:28Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Moments = script:FindFirstAncestor("Moments")
@@ -46,6 +46,7 @@ local useTokens = Foundation.Hooks.useTokens
 local useUsername = require(Moments.Hooks.useUsername)
 local useCreatorVerified = require(Moments.Hooks.useCreatorVerified)
 local FFlagMomentsCreatorFollow = SharedFlags.FFlagMomentsCreatorFollow
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 local FFlagMomentsFlushDwellBeforeNavigation = require(Moments.Flags.FFlagMomentsFlushDwellBeforeNavigation)
 local NavigationDestinationType = require(Moments.Enums.NavigationDestinationType)
 local FFlagMomentsNavigationEvent = require(Moments.Flags.FFlagMomentsNavigationEvent)
@@ -368,7 +369,7 @@ return React.memo(function(tbl4) -- name: CreatorAttribution
     local var29 = View
     local tbl5 = {
         LayoutOrder = tbl4.LayoutOrder,
-        testId = if FFlagMomentsFlushDwellBeforeNavigation then "--moments-creator-attribution" else nil,
+        testId = if FFlagMomentsFlushDwellBeforeNavigation then "--moments-creator-attribution" elseif FFlagLuaAppAddTestIdsForArrow then "--moments-creator-attribution" else nil,
         tag = "row align-x-left align-y-center gap-small auto-xy",
         stateLayer = {
             affordance = StateLayerAffordance.None
@@ -398,25 +399,35 @@ return React.memo(function(tbl4) -- name: CreatorAttribution
                 return getColorStyleWithTransparency(tbl1, num1)
             end)
         }),
-        Username = if var23 then React.createElement(FoundationText, {
+        Username = 0,
+        FollowAction = 0,
+        UnfollowDialog = 0
+    }
+
+    local element
+
+    if var23 then
+        element = React.createElement(FoundationText, {
             LayoutOrder = 2,
             tag = "auto-xy text-title-large text-align-x-left text-align-y-center text-truncate-end content-emphasis",
             Text = var23,
+            testId = if FFlagLuaAppAddTestIdsForArrow then "--moments-creator-username" else nil,
             textStyle = var18:map(function(num1: number)
                 return getColorStyleWithTransparency(var2.Color.Content.Emphasis, num1)
             end)
-        }) else React.createElement(
+        })
+    else
+        element = React.createElement(
             Skeleton,
             {
                 LayoutOrder = 2,
                 radius = Radius.Medium,
                 Size = UDim2.fromOffset(vector2.X, vector2.Y)
             }
-        ),
-        FollowAction = 0,
-        UnfollowDialog = 0
-    }
+        )
+    end
 
+    tbl6.Username = element
     local var30
 
     if FFlagMomentsCreatorFollow and data.creatorId ~= getLocalUserId() then

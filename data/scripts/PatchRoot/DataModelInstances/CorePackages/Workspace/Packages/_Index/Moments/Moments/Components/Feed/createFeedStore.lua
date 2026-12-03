@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:01:03Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:51:12Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Moments = script:FindFirstAncestor("Moments")
@@ -17,8 +17,8 @@ local MomentsSurfaceLoadManager = MomentsCommon.Performance.MomentsSurfaceLoadMa
 
 local _FeedTypes = require(script.Parent.FeedTypes)
 local createPagerStore = require(Moments.Components.VerticalPager.createPagerStore)
-local FFlagMomentsLoadMoreKeepsPosition = require(Moments.Flags.FFlagMomentsLoadMoreKeepsPosition)
 local FFlagMomentsModeratedMomentPage = require(Moments.Flags.FFlagMomentsModeratedMomentPage)
+local FFlagMomentsFixTappedMomentIndex = require(Moments.Flags.FFlagMomentsFixTappedMomentIndex)
 
 local createSignal = Signals.createSignal
 
@@ -28,11 +28,11 @@ local tbl2 = { kind = "endState" }
 
 local tbl3 = { kind = "caughtUp" }
 
-local function isTerminalPage(arg1): boolean -- Luacid: Inlined by compiler; 27 call sites recovered
+local function isTerminalPage(arg1): boolean -- Luacid: Inlined by compiler; 26 call sites recovered
     return arg1.kind == "endState" or arg1.kind == "caughtUp"
 end
 
-local function isSentinel(arg1): boolean -- Luacid: Inlined by compiler; 28 call sites recovered
+local function isSentinel(arg1): boolean -- Luacid: Inlined by compiler; 27 call sites recovered
     return arg1.kind == "skeleton" or arg1.kind == "endState" or arg1.kind == "caughtUp"
 end
 
@@ -41,6 +41,7 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
     local pager = createPagerStore()
     local pendingFeedOverlay = if FFlagMomentsOptimisticProfilePending and arg1.getPendingItems ~= nil then createPendingFeedOverlay() else nil
     local effect = nil
+    local bool3 = false
 
     local getInitialIndex, var2 = createSignal(nil)
 
@@ -53,9 +54,9 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
     local recommendationSource = arg1.recommendationSource or "Unknown"
 
     local nextCursor = nil
-    local bool3 = false
     local bool4 = false
     local bool5 = false
+    local bool6 = false
     local effect2 = nil
 
     local var11 = nil
@@ -105,7 +106,7 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
         return result
     end
 
-    local function countRealItems(tbl7): number -- Luacid: Inlined by compiler; 26 call sites recovered
+    local function countRealItems(tbl7): number -- Luacid: Inlined by compiler; 25 call sites recovered
         local num4 = 0
         for _, value in tbl7 do
             if value.kind ~= "skeleton" and value.kind ~= "endState" and value.kind ~= "caughtUp" then
@@ -117,7 +118,7 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
 
     local function publishStatus() -- Luacid: Inlined by compiler; 9 call sites recovered
         local str2 = str1
-        if FFlagMomentsParentTimeLimit and bool5 then
+        if FFlagMomentsParentTimeLimit and bool6 then
             str2 = "LimitReached"
         elseif pendingFeedOverlay ~= nil then
             str2 = countRealItems((pager.getItems(false))) > 0 and (if str1 == "LoadingMore" then "LoadingMore" else "Loaded")
@@ -236,26 +237,44 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
         return nil
     end
 
-    local function resolveInitialIndex(bool6: boolean) -- Luacid: Inlined by compiler; 11 call sites recovered
+    local function isInitialMoment(arg2): boolean
+        local initialMomentId = arg1.initialMomentId
+        if initialMomentId == nil or arg2.kind ~= "moment" and arg2.kind ~= "avatarMoment" then
+            return false
+        end
+        if arg2.moment.momentId == initialMomentId then
+            return true
+        end
+        return not (pendingFeedOverlay == nil) and pendingFeedOverlay.identity(arg2) == initialMomentId
+    end
+
+    local function resolveInitialIndex(bool7: boolean) -- Luacid: Inlined by compiler; 2 call sites recovered
         local momentIndex = findMomentIndex(arg1.initialMomentId)
-        if momentIndex ~= nil or bool6 then
-            var2(momentIndex)
+        if momentIndex == nil and not bool7 then
+            return
+        end
+
+        var2(momentIndex)
+
+        if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not bool3 then
+            bool3 = true
+            pager.goToItem(momentIndex)
         end
     end
 
-    local function runFetch(bool6: boolean, bool7: boolean?)
-        if bool4 or not bool6 and not getHasMore(false) or FFlagMomentsParentTimeLimit and bool5 then
+    local function runFetch(bool7: boolean, bool8: boolean?)
+        if bool5 or not bool7 and not getHasMore(false) or FFlagMomentsParentTimeLimit and bool6 then
             return
         end
 
         num3 += 1
         local num4 = num3
-        bool3 = true
+        bool4 = true
         var10(false)
 
         local sessionGeneration = nil
 
-        if bool6 then
+        if bool7 then
             Analytics.reportMomentsFeedLoadAttempt(recommendationSource)
 
             var6(nil)
@@ -266,7 +285,7 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
 
             str1 = "Loading"
             local str2 = str1
-            if FFlagMomentsParentTimeLimit and bool5 then
+            if FFlagMomentsParentTimeLimit and bool6 then
                 str2 = "LimitReached"
             elseif pendingFeedOverlay ~= nil then
                 if countRealItems((pager.getItems(false))) > 0 then
@@ -294,13 +313,13 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
         else
             Analytics.reportMomentsFeedLoadMore("attempted", recommendationSource)
 
-            if not (FFlagMomentsLoadMoreKeepsPosition and bool7) then
+            if not bool8 then
                 pager.addItems({ tbl1 })
             end
 
             str1 = "LoadingMore"
             local str2 = str1
-            if FFlagMomentsParentTimeLimit and bool5 then
+            if FFlagMomentsParentTimeLimit and bool6 then
                 str2 = "LimitReached"
             elseif pendingFeedOverlay ~= nil then
                 if countRealItems((pager.getItems(false))) > 0 then
@@ -313,70 +332,84 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
             var4(str2)
         end
 
-        local var18 = if bool6 then nil else nextCursor
+        local var18 = if bool7 then nil else nextCursor
 
         task.spawn(function()
             local success, result = pcall(arg1.fetchAsync, var18)
 
-            if bool4 or num4 ~= num3 then
+            if bool5 or num4 ~= num3 then
                 return
             end
-            bool3 = false
+            bool4 = false
 
-            local bool8 = bool1 and bool6
+            local bool9 = bool1 and bool7
 
-            if bool8 then
+            if bool9 then
                 if sessionGeneration == nil then
-                    bool8 = false
+                    bool9 = false
                 else
-                    bool8 = MomentsSurfaceLoadManager.getSessionGeneration() == sessionGeneration
+                    bool9 = MomentsSurfaceLoadManager.getSessionGeneration() == sessionGeneration
                 end
             end
 
-            if bool8 then
+            if bool9 then
                 MomentsSurfaceLoadManager.primaryDataResponseReceived()
             end
 
             local var19 = if FFlagMomentsParentTimeLimit and not success and tbl4 ~= nil then require(MomentsParent.DataHydration.MomentsParseMomentsLimitError)(result) else nil
 
             if var19 ~= nil then
-                if bool6 and pendingFeedOverlay ~= nil then
+                if bool7 and pendingFeedOverlay ~= nil then
                     commitItems({})
-                    resolveInitialIndex(true)
+                    local momentIndex = findMomentIndex(arg1.initialMomentId)
+
+                    var2(momentIndex)
+
+                    if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not bool3 then
+                        bool3 = true
+                        pager.goToItem(momentIndex)
+                    end
                 else
                     stripTrailingSkeleton()
                 end
 
-                bool5 = true
+                bool6 = true
+                tbl4.markLimitReached(var19.limitSeconds)
                 str1 = if pager.getCount(false) == 0 then "Empty" else "Loaded"
                 publishStatus()
 
-                if bool6 then
+                if bool7 then
                     Analytics.reportMomentsFeedState("failed", recommendationSource, "parentalTimeLimitReached")
                 else
                     Analytics.reportMomentsFeedLoadMore("failed", recommendationSource, "parentalTimeLimitReached")
                 end
-                if bool8 then
+                if bool9 then
                     MomentsSurfaceLoadManager.abort("parentalTimeLimitReached")
                 end
-                tbl4.markLimitReached(var19.limitSeconds)
                 return
             end
 
             local var20 = if success and type(result) == "table" then if type(result.items) == "table" then result else nil else nil
 
             if var20 == nil then
-                if bool6 then
+                if bool7 then
                     if pendingFeedOverlay ~= nil then
                         commitItems({})
-                        resolveInitialIndex(true)
+                        local momentIndex = findMomentIndex(arg1.initialMomentId)
+
+                        var2(momentIndex)
+
+                        if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not bool3 then
+                            bool3 = true
+                            pager.goToItem(momentIndex)
+                        end
                     else
                         pager.reset()
                     end
                     var6(if success then "Malformed feed batch" else tostring(result))
                     str1 = "Failed"
                     local str2 = str1
-                    if FFlagMomentsParentTimeLimit and bool5 then
+                    if FFlagMomentsParentTimeLimit and bool6 then
                         str2 = "LimitReached"
                     elseif pendingFeedOverlay ~= nil then
                         if countRealItems((pager.getItems(false))) > 0 then
@@ -393,8 +426,9 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
                         recommendationSource,
                         if success then "malformedResponse" else "requestFailed"
                     )
-                    if bool8 then
+                    if bool9 then
                         MomentsSurfaceLoadManager.abort("failed")
+                        return
                     end
                 else
                     stripTrailingSkeleton()
@@ -407,22 +441,43 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
                         if success then "malformedResponse" else "requestFailed"
                     )
                 end
-
                 return
             end
 
             local var21
 
-            if bool6 then
+            if bool7 then
                 tbl5 = {}
                 var21 = dedupeAndTrack(var20.items)
-                commitItems(var21)
-                if pendingFeedOverlay ~= nil then
-                    resolveInitialIndex(true)
-                    local momentIndex = findMomentIndex(var20.initialMomentId)
-                    if momentIndex ~= nil then
+                local function commitFirstPage() -- Luacid: Inlined by compiler; 1 call site recovered
+                    commitItems(var21)
+                    if pendingFeedOverlay == nil then
+                        return
+                    end
+
+                    local momentIndex = findMomentIndex(arg1.initialMomentId)
+
+                    var2(momentIndex)
+
+                    if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not bool3 then
+                        bool3 = true
                         pager.goToItem(momentIndex)
                     end
+
+                    if FFlagMomentsFixTappedMomentIndex then
+                        bool3 = true
+                    end
+
+                    local momentIndex2 = findMomentIndex(var20.initialMomentId)
+                    if momentIndex2 ~= nil then
+                        pager.goToItem(momentIndex2)
+                    end
+                end
+
+                if FFlagMomentsFixTappedMomentIndex then
+                    SignalsExperimental.batch(commitFirstPage)
+                else
+                    commitFirstPage()
                 end
             else
                 var21 = dedupeAndTrack(var20.items)
@@ -438,16 +493,16 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
             end
             nextCursor = var20.nextCursor
 
-            num2 = if bool6 then 0 elseif #var21 ~= 0 then 0 else num2 + 1
+            num2 = if bool7 then 0 elseif #var21 ~= 0 then 0 else num2 + 1
             var8(not (var20.nextCursor == nil) and num2 < 3)
             local str2 = if pager.getCount(false) == 0 then "Empty" else "Loaded"
             setStatus(str2)
 
-            if bool6 then
+            if bool7 then
                 Analytics.reportMomentsFeedState(if str2 == "Loaded" then "loaded" else "empty", recommendationSource, nil)
             end
 
-            if bool8 then
+            if bool9 then
                 local currentItem = pager.getCurrentItem(false)
 
                 if FFlagMomentsModeratedMomentPage and currentItem ~= nil and currentItem.kind == "unavailableMoment" then
@@ -474,18 +529,18 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
     local function loadMore()
         if pendingFeedOverlay ~= nil and (num3 == 0 or getError(false) ~= nil)
             or num1 ~= nil and getAtScrollLimit(false)
-            or bool3
-            or getLoadMoreFailed(false)
             or bool4
+            or getLoadMoreFailed(false)
+            or bool5
             or not getHasMore(false)
-            or FFlagMomentsParentTimeLimit and bool5
+            or FFlagMomentsParentTimeLimit and bool6
         then
             return
         end
 
         num3 += 1
         local num4 = num3
-        bool3 = true
+        bool4 = true
         var10(false)
 
         local var18 = nil
@@ -495,7 +550,7 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
         pager.addItems({ tbl1 })
         str1 = "LoadingMore"
         local str2 = str1
-        if FFlagMomentsParentTimeLimit and bool5 then
+        if FFlagMomentsParentTimeLimit and bool6 then
             str2 = "LimitReached"
         elseif pendingFeedOverlay ~= nil then
             if countRealItems((pager.getItems(false))) > 0 then
@@ -509,70 +564,84 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
 
         local var19 = nextCursor
 
-        local bool6 = false
+        local bool7 = false
 
         task.spawn(function()
             local success, result = pcall(arg1.fetchAsync, var19)
 
-            if bool4 or num4 ~= num3 then
+            if bool5 or num4 ~= num3 then
                 return
             end
-            bool3 = false
+            bool4 = false
 
-            local bool7 = bool1 and bool6
+            local bool8 = bool1 and bool7
 
-            if bool7 then
+            if bool8 then
                 if var18 == nil then
-                    bool7 = false
+                    bool8 = false
                 else
-                    bool7 = MomentsSurfaceLoadManager.getSessionGeneration() == var18
+                    bool8 = MomentsSurfaceLoadManager.getSessionGeneration() == var18
                 end
             end
 
-            if bool7 then
+            if bool8 then
                 MomentsSurfaceLoadManager.primaryDataResponseReceived()
             end
 
             local var20 = if FFlagMomentsParentTimeLimit and not success and tbl4 ~= nil then require(MomentsParent.DataHydration.MomentsParseMomentsLimitError)(result) else nil
 
             if var20 ~= nil then
-                if bool6 and pendingFeedOverlay ~= nil then
+                if bool7 and pendingFeedOverlay ~= nil then
                     commitItems({})
-                    resolveInitialIndex(true)
+                    local momentIndex = findMomentIndex(arg1.initialMomentId)
+
+                    var2(momentIndex)
+
+                    if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not bool3 then
+                        bool3 = true
+                        pager.goToItem(momentIndex)
+                    end
                 else
                     stripTrailingSkeleton()
                 end
 
-                bool5 = true
+                bool6 = true
+                tbl4.markLimitReached(var20.limitSeconds)
                 str1 = if pager.getCount(false) == 0 then "Empty" else "Loaded"
                 publishStatus()
 
-                if bool6 then
+                if bool7 then
                     Analytics.reportMomentsFeedState("failed", recommendationSource, "parentalTimeLimitReached")
                 else
                     Analytics.reportMomentsFeedLoadMore("failed", recommendationSource, "parentalTimeLimitReached")
                 end
-                if bool7 then
+                if bool8 then
                     MomentsSurfaceLoadManager.abort("parentalTimeLimitReached")
                 end
-                tbl4.markLimitReached(var20.limitSeconds)
                 return
             end
 
             local var21 = if success and type(result) == "table" then if type(result.items) == "table" then result else nil else nil
 
             if var21 == nil then
-                if bool6 then
+                if bool7 then
                     if pendingFeedOverlay ~= nil then
                         commitItems({})
-                        resolveInitialIndex(true)
+                        local momentIndex = findMomentIndex(arg1.initialMomentId)
+
+                        var2(momentIndex)
+
+                        if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not bool3 then
+                            bool3 = true
+                            pager.goToItem(momentIndex)
+                        end
                     else
                         pager.reset()
                     end
                     var6(if success then "Malformed feed batch" else tostring(result))
                     str1 = "Failed"
                     local str3 = str1
-                    if FFlagMomentsParentTimeLimit and bool5 then
+                    if FFlagMomentsParentTimeLimit and bool6 then
                         str3 = "LimitReached"
                     elseif pendingFeedOverlay ~= nil then
                         if countRealItems((pager.getItems(false))) > 0 then
@@ -589,8 +658,9 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
                         recommendationSource,
                         if success then "malformedResponse" else "requestFailed"
                     )
-                    if bool7 then
+                    if bool8 then
                         MomentsSurfaceLoadManager.abort("failed")
+                        return
                     end
                 else
                     stripTrailingSkeleton()
@@ -603,22 +673,43 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
                         if success then "malformedResponse" else "requestFailed"
                     )
                 end
-
                 return
             end
 
             local var22
 
-            if bool6 then
+            if bool7 then
                 tbl5 = {}
                 var22 = dedupeAndTrack(var21.items)
-                commitItems(var22)
-                if pendingFeedOverlay ~= nil then
-                    resolveInitialIndex(true)
-                    local momentIndex = findMomentIndex(var21.initialMomentId)
-                    if momentIndex ~= nil then
+                local function commitFirstPage() -- Luacid: Inlined by compiler; 1 call site recovered
+                    commitItems(var22)
+                    if pendingFeedOverlay == nil then
+                        return
+                    end
+
+                    local momentIndex = findMomentIndex(arg1.initialMomentId)
+
+                    var2(momentIndex)
+
+                    if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not bool3 then
+                        bool3 = true
                         pager.goToItem(momentIndex)
                     end
+
+                    if FFlagMomentsFixTappedMomentIndex then
+                        bool3 = true
+                    end
+
+                    local momentIndex2 = findMomentIndex(var21.initialMomentId)
+                    if momentIndex2 ~= nil then
+                        pager.goToItem(momentIndex2)
+                    end
+                end
+
+                if FFlagMomentsFixTappedMomentIndex then
+                    SignalsExperimental.batch(commitFirstPage)
+                else
+                    commitFirstPage()
                 end
             else
                 var22 = dedupeAndTrack(var21.items)
@@ -634,16 +725,16 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
             end
             nextCursor = var21.nextCursor
 
-            num2 = if bool6 then 0 elseif #var22 ~= 0 then 0 else num2 + 1
+            num2 = if bool7 then 0 elseif #var22 ~= 0 then 0 else num2 + 1
             var8(not (var21.nextCursor == nil) and num2 < 3)
             local str3 = if pager.getCount(false) == 0 then "Empty" else "Loaded"
             setStatus(str3)
 
-            if bool6 then
+            if bool7 then
                 Analytics.reportMomentsFeedState(if str3 == "Loaded" then "loaded" else "empty", recommendationSource, nil)
             end
 
-            if bool7 then
+            if bool8 then
                 local currentItem = pager.getCurrentItem(false)
 
                 if FFlagMomentsModeratedMomentPage and currentItem ~= nil and currentItem.kind == "unavailableMoment" then
@@ -664,33 +755,26 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
     end
 
     local function loadBeyondLimit()
-        if bool4 or num1 == nil or not getAtScrollLimit(false) or not getHasMore(false) and #tbl6 == 0 then
+        if bool5 or num1 == nil or not getAtScrollLimit(false) or not getHasMore(false) and #tbl6 == 0 then
             return
         end
 
         local items = pager.getItems(false)
         local var18 = table.clone(items)
         local var19 = var18[#var18]
-        local bool6 = not (var19 == nil) and var19.kind == "endState"
+        local bool7 = not (var19 == nil) and var19.kind == "endState"
 
-        if bool6 then
+        if bool7 then
             table.remove(var18)
         end
-        if FFlagMomentsLoadMoreKeepsPosition and bool6 then
+        if bool7 then
             pager.goToItem(#items)
         end
-        if not FFlagMomentsLoadMoreKeepsPosition and bool6 then
-            pager.removeItem(#items)
-        end
 
-        var12 = if FFlagMomentsLoadMoreKeepsPosition then countRealItems(var18) + num1 else countRealItems((pager.getItems(false))) + num1
-
+        var12 = countRealItems(var18) + num1
         var14(false)
-        local bool7 = false
+        local bool8 = false
         if #tbl6 > 0 then
-            if not FFlagMomentsLoadMoreKeepsPosition then
-                var18 = table.clone(pager.getItems(false))
-            end
             for _, value in tbl6 do
                 table.insert(var18, value)
             end
@@ -701,36 +785,32 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
             if getAtScrollLimit(false) then
                 return
             end
-        elseif FFlagMomentsLoadMoreKeepsPosition then
+        else
             table.insert(var18, tbl1)
             pager.setItems(var18)
-            bool7 = true
+            bool8 = true
         end
 
-        if not FFlagMomentsLoadMoreKeepsPosition then
-            bool7 = nil
-        end
-
-        if bool4 or not getHasMore(false) or FFlagMomentsParentTimeLimit and bool5 then
+        if bool5 or not getHasMore(false) or FFlagMomentsParentTimeLimit and bool6 then
             return
         end
 
         num3 += 1
         local num4 = num3
-        bool3 = true
+        bool4 = true
         var10(false)
 
         local var20 = nil
 
         Analytics.reportMomentsFeedLoadMore("attempted", recommendationSource)
 
-        if not (FFlagMomentsLoadMoreKeepsPosition and bool7) then
+        if not bool8 then
             pager.addItems({ tbl1 })
         end
 
         str1 = "LoadingMore"
         local str2 = str1
-        if FFlagMomentsParentTimeLimit and bool5 then
+        if FFlagMomentsParentTimeLimit and bool6 then
             str2 = "LimitReached"
         elseif pendingFeedOverlay ~= nil then
             if countRealItems((pager.getItems(false))) > 0 then
@@ -744,70 +824,84 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
 
         local var21 = nextCursor
 
-        local bool8 = false
+        local bool9 = false
 
         task.spawn(function()
             local success, result = pcall(arg1.fetchAsync, var21)
 
-            if bool4 or num4 ~= num3 then
+            if bool5 or num4 ~= num3 then
                 return
             end
-            bool3 = false
+            bool4 = false
 
-            local bool9 = bool1 and bool8
+            local bool10 = bool1 and bool9
 
-            if bool9 then
+            if bool10 then
                 if var20 == nil then
-                    bool9 = false
+                    bool10 = false
                 else
-                    bool9 = MomentsSurfaceLoadManager.getSessionGeneration() == var20
+                    bool10 = MomentsSurfaceLoadManager.getSessionGeneration() == var20
                 end
             end
 
-            if bool9 then
+            if bool10 then
                 MomentsSurfaceLoadManager.primaryDataResponseReceived()
             end
 
             local var22 = if FFlagMomentsParentTimeLimit and not success and tbl4 ~= nil then require(MomentsParent.DataHydration.MomentsParseMomentsLimitError)(result) else nil
 
             if var22 ~= nil then
-                if bool8 and pendingFeedOverlay ~= nil then
+                if bool9 and pendingFeedOverlay ~= nil then
                     commitItems({})
-                    resolveInitialIndex(true)
+                    local momentIndex = findMomentIndex(arg1.initialMomentId)
+
+                    var2(momentIndex)
+
+                    if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not bool3 then
+                        bool3 = true
+                        pager.goToItem(momentIndex)
+                    end
                 else
                     stripTrailingSkeleton()
                 end
 
-                bool5 = true
+                bool6 = true
+                tbl4.markLimitReached(var22.limitSeconds)
                 str1 = if pager.getCount(false) == 0 then "Empty" else "Loaded"
                 publishStatus()
 
-                if bool8 then
+                if bool9 then
                     Analytics.reportMomentsFeedState("failed", recommendationSource, "parentalTimeLimitReached")
                 else
                     Analytics.reportMomentsFeedLoadMore("failed", recommendationSource, "parentalTimeLimitReached")
                 end
-                if bool9 then
+                if bool10 then
                     MomentsSurfaceLoadManager.abort("parentalTimeLimitReached")
                 end
-                tbl4.markLimitReached(var22.limitSeconds)
                 return
             end
 
             local var23 = if success and type(result) == "table" then if type(result.items) == "table" then result else nil else nil
 
             if var23 == nil then
-                if bool8 then
+                if bool9 then
                     if pendingFeedOverlay ~= nil then
                         commitItems({})
-                        resolveInitialIndex(true)
+                        local momentIndex = findMomentIndex(arg1.initialMomentId)
+
+                        var2(momentIndex)
+
+                        if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not bool3 then
+                            bool3 = true
+                            pager.goToItem(momentIndex)
+                        end
                     else
                         pager.reset()
                     end
                     var6(if success then "Malformed feed batch" else tostring(result))
                     str1 = "Failed"
                     local str3 = str1
-                    if FFlagMomentsParentTimeLimit and bool5 then
+                    if FFlagMomentsParentTimeLimit and bool6 then
                         str3 = "LimitReached"
                     elseif pendingFeedOverlay ~= nil then
                         if countRealItems((pager.getItems(false))) > 0 then
@@ -824,8 +918,9 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
                         recommendationSource,
                         if success then "malformedResponse" else "requestFailed"
                     )
-                    if bool9 then
+                    if bool10 then
                         MomentsSurfaceLoadManager.abort("failed")
+                        return
                     end
                 else
                     stripTrailingSkeleton()
@@ -838,22 +933,43 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
                         if success then "malformedResponse" else "requestFailed"
                     )
                 end
-
                 return
             end
 
             local var24
 
-            if bool8 then
+            if bool9 then
                 tbl5 = {}
                 var24 = dedupeAndTrack(var23.items)
-                commitItems(var24)
-                if pendingFeedOverlay ~= nil then
-                    resolveInitialIndex(true)
-                    local momentIndex = findMomentIndex(var23.initialMomentId)
-                    if momentIndex ~= nil then
+                local function commitFirstPage() -- Luacid: Inlined by compiler; 1 call site recovered
+                    commitItems(var24)
+                    if pendingFeedOverlay == nil then
+                        return
+                    end
+
+                    local momentIndex = findMomentIndex(arg1.initialMomentId)
+
+                    var2(momentIndex)
+
+                    if FFlagMomentsFixTappedMomentIndex and momentIndex ~= nil and not bool3 then
+                        bool3 = true
                         pager.goToItem(momentIndex)
                     end
+
+                    if FFlagMomentsFixTappedMomentIndex then
+                        bool3 = true
+                    end
+
+                    local momentIndex2 = findMomentIndex(var23.initialMomentId)
+                    if momentIndex2 ~= nil then
+                        pager.goToItem(momentIndex2)
+                    end
+                end
+
+                if FFlagMomentsFixTappedMomentIndex then
+                    SignalsExperimental.batch(commitFirstPage)
+                else
+                    commitFirstPage()
                 end
             else
                 var24 = dedupeAndTrack(var23.items)
@@ -869,16 +985,16 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
             end
             nextCursor = var23.nextCursor
 
-            num2 = if bool8 then 0 elseif #var24 ~= 0 then 0 else num2 + 1
+            num2 = if bool9 then 0 elseif #var24 ~= 0 then 0 else num2 + 1
             var8(not (var23.nextCursor == nil) and num2 < 3)
             local str3 = if pager.getCount(false) == 0 then "Empty" else "Loaded"
             setStatus(str3)
 
-            if bool8 then
+            if bool9 then
                 Analytics.reportMomentsFeedState(if str3 == "Loaded" then "loaded" else "empty", recommendationSource, nil)
             end
 
-            if bool9 then
+            if bool10 then
                 local currentItem = pager.getCurrentItem(false)
 
                 if FFlagMomentsModeratedMomentPage and currentItem ~= nil and currentItem.kind == "unavailableMoment" then
@@ -911,7 +1027,7 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
 
         str1 = "Loaded"
         local str2 = str1
-        if FFlagMomentsParentTimeLimit and bool5 then
+        if FFlagMomentsParentTimeLimit and bool6 then
             str2 = "LimitReached"
         elseif pendingFeedOverlay ~= nil then
             if countRealItems((pager.getItems(false))) > 0 then
@@ -933,7 +1049,7 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
     end
 
     local function dispose()
-        bool4 = true
+        bool5 = true
         if effect ~= nil then
             effect()
         end
@@ -950,10 +1066,10 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
         local getIsLimitReached = tbl4.getIsLimitReached
         effect2 = Signals.createEffect(function(arg2)
             local isLimitReached = getIsLimitReached(arg2)
-            if isLimitReached == bool5 then
+            if isLimitReached == bool6 then
                 return
             end
-            bool5 = isLimitReached
+            bool6 = isLimitReached
             if isLimitReached then
                 publishStatus()
 
@@ -998,6 +1114,7 @@ local function createFeedStore(arg1, callback: ((...any) -> (...any))?, bool1: b
 
     return {
         getInitialIndex = getInitialIndex,
+        isInitialMoment = isInitialMoment,
         observabilityFeedType = recommendationSource,
         pager = pager,
         getStatus = getStatus,

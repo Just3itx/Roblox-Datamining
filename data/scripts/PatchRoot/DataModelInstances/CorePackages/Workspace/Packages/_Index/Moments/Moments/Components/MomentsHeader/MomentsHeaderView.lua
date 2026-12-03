@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:31:07Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:51:41Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Moments = script:FindFirstAncestor("Moments")
@@ -35,8 +35,6 @@ local FFlagMomentsCreateAvatarPosts = require(MomentsParent.SharedFlags).FFlagMo
 local FFlagMomentsFtuxTooltipCreateCopy = require(Moments.Flags.FFlagMomentsFtuxTooltipCreateCopy)
 local FFlagMomentsFixFeedForDeviceSafeInsets = require(Moments.Flags.FFlagMomentsFixFeedForDeviceSafeInsets)
 local shouldUseDeviceSafeInsets = require(MomentsParent.Display).shouldUseDeviceSafeInsets
-
-local FFlagMomentsCreationFeatureGate = require(MomentsParent.SharedFlags).FFlagMomentsCreationFeatureGate
 
 local function renderFeedTypeChips(feedTypeChips)
     local tbl1 = ({})
@@ -187,7 +185,7 @@ local function MomentsHeaderView(tbl1)
 
         if tbl1.showInteractiveButtons then
             local element = nil
-            if tbl1.showCreateButton or not FFlagMomentsCreationFeatureGate then
+            if tbl1.showCreateButton then
                 local element2
 
                 if FFlagMomentsCreateAvatarPosts then

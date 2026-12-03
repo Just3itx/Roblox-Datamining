@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:30:42Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:51:35Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Moments = script:FindFirstAncestor("Moments")
@@ -22,6 +22,7 @@ local usePreferredInput = require(Moments.Hooks.usePreferredInput)
 local useTokens = Foundation.Hooks.useTokens
 
 local FFlagLuaSupportMicroGamepadPreferredInput = require(MomentsParent.SharedFlags).FFlagLuaSupportMicroGamepadPreferredInput
+local FFlagLuaAppAddTestIdsForArrow = require(MomentsParent.SharedFlags).FFlagLuaAppAddTestIdsForArrow
 
 local FormFactor = MomentsCommon.Enums.FormFactor
 
@@ -72,7 +73,8 @@ local function NavigationBar(tbl1)
                     isDisabled = tbl1.currentIndex == 1,
                     LayoutOrder = 1,
                     onActivated = tbl1.onScrollToPrevious,
-                    size = Foundation.Enums.IconSize.Medium
+                    size = Foundation.Enums.IconSize.Medium,
+                    testId = if FFlagLuaAppAddTestIdsForArrow then "--moments-feed-nav-previous" else nil
                 }),
                 NextButton = React.createElement(IconButton, {
                     icon = ChevronLargeDown,
@@ -80,7 +82,8 @@ local function NavigationBar(tbl1)
                     isDisabled = tbl1.currentIndex == tbl1.numItems,
                     LayoutOrder = 2,
                     onActivated = tbl1.onScrollToNext,
-                    size = Foundation.Enums.IconSize.Medium
+                    size = Foundation.Enums.IconSize.Medium,
+                    testId = if FFlagLuaAppAddTestIdsForArrow then "--moments-feed-nav-next" else nil
                 })
             })
         }

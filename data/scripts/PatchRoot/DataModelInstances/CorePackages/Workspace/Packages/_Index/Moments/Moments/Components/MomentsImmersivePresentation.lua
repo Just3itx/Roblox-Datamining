@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:31:11Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:51:44Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Moments = script:FindFirstAncestor("Moments")
@@ -53,7 +53,6 @@ local useNavigationFocus = Navigation.useNavigationFocus
 local useNavigation = Navigation.useNavigation
 local useSignalState = SignalsReact.useSignalState
 local FFlagEnableArgus = SharedFlags.FFlagEnableArgus
-local FFlagMomentsCreationFeatureGate = SharedFlags.FFlagMomentsCreationFeatureGate
 local FFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticProfilePending
 local FFlagMomentsAvatarLookTryOn = SharedFlags.FFlagMomentsAvatarLookTryOn
 
@@ -106,18 +105,21 @@ return React.memo(function(tbl1) -- name: MomentsImmersivePresentation
         end
     end, { onCreatePressed })
 
-    local isCreationEnabled = if FFlagMomentsCreationFeatureGate then useMomentsGating().isCreationEnabled else nil
-    local var7 = feedKind == ImmersiveFeedKind.Trending and (not FFlagMomentsCreationFeatureGate or isCreationEnabled)
-    local isCreating = var7 and not (var4 == nil) and var4.isCreating
-    local showFtux = var7 and not (var4 == nil) and var4.showFtux
+    local isCreationEnabled = useMomentsGating().isCreationEnabled
+    if feedKind ~= ImmersiveFeedKind.Trending then
+        isCreationEnabled = false
+    end
+
+    local isCreating = isCreationEnabled and not (var4 == nil) and var4.isCreating
+    local showFtux = isCreationEnabled and not (var4 == nil) and var4.showFtux
     local deepLinkedMomentId = tbl1.deepLinkedMomentId
     local deepLinkedMomentTargetIdType = tbl1.deepLinkedMomentTargetIdType
-    local var8 = React.useRef(nil)
+    local var7 = React.useRef(nil)
     if deepLinkedMomentId ~= nil then
         local str1 = `{deepLinkedMomentId}:{tostring(deepLinkedMomentTargetIdType)}`
-        if var8.current ~= str1 then
+        if var7.current ~= str1 then
             GetDeepLinkStore().setDeepLinkedMoment(deepLinkedMomentId, deepLinkedMomentTargetIdType)
-            var8.current = str1
+            var7.current = str1
         end
     end
 
@@ -177,112 +179,112 @@ return React.memo(function(tbl1) -- name: MomentsImmersivePresentation
             if momentsSessionHeartbeat ~= nil then
                 momentsSessionHeartbeat.stop()
             end
-            local var11 = os.clock() - current.getSessionStartTime(false)
+            local var10 = os.clock() - current.getSessionStartTime(false)
 
             fireAnalyticsEvent(EventNames.MomentsSessionEnded, {
                 moments_session_id = current.getMomentsSessionId(false),
                 source = sessionSource,
-                duration_seconds = tostring(math.floor(var11))
+                duration_seconds = tostring(math.floor(var10))
             })
             Analytics.reportMomentsSessionEnded(sessionSource)
         end
     end, { sessionSource, current })
 
-    local var11 = useNavigationFocus()
+    local var10 = useNavigationFocus()
 
-    local var12 = useSignalState(feedPlaybackSuspension.getSuspended)
-    local var13 = useSignalState(GetMomentsPreferencesStore(false).getIsTeleporting)
+    local var11 = useSignalState(feedPlaybackSuspension.getSuspended)
+    local var12 = useSignalState(GetMomentsPreferencesStore(false).getIsTeleporting)
 
-    local var14 = useSignalState(reportModalCovering.getCovering)
-    local var15 = if FFlagMomentsPersonalizedRecommendationsEntryPoint then useSignalState(accountSettingsCovering.getCovering) else false
-    local playbackActive = var11 and not var12 and not (var13 or var14) and not (isCreating or var15)
+    local var13 = useSignalState(reportModalCovering.getCovering)
+    local var14 = if FFlagMomentsPersonalizedRecommendationsEntryPoint then useSignalState(accountSettingsCovering.getCovering) else false
+    local playbackActive = var10 and not var11 and not (var12 or var13) and not (isCreating or var14)
 
-    local var17 = React.useCallback(function(arg1)
+    local var16 = React.useCallback(function(arg1)
         local current3 = controllerRef.current
         if current3 ~= nil then
             current3.flushView(arg1)
         end
     end, {})
 
-    local var18 = if FFlagMomentsCreateAvatarPosts then React.useCallback(function()
+    local var17 = if FFlagMomentsCreateAvatarPosts then React.useCallback(function()
         logCreateIntent(FunnelEventNames.CreationIntentSource.TopBar)
         if FFlagMomentsNavigationEvent then
-            var17(NavigationDestinationType.Create)
+            var16(NavigationDestinationType.Create)
         end
         if tbl1.openAvatarMomentsCreation ~= nil then
             tbl1.openAvatarMomentsCreation()
         end
-    end, { var17, tbl1.openAvatarMomentsCreation }) else nil
+    end, { var16, tbl1.openAvatarMomentsCreation }) else nil
 
     if not FFlagMomentsCreateAvatarPosts or tbl1.openAvatarMomentsCreation == nil then
-        var18 = nil
+        var17 = nil
     end
 
-    local var19 = React.useCallback(function(arg1)
+    local var18 = React.useCallback(function(arg1)
         local current3 = controllerRef.current
         if current3 ~= nil then
             current3.refresh(arg1)
         end
     end, {})
 
-    local var20 = if FFlagMomentsFlushDwellBeforeNavigation then useNavigation() else nil
+    local var19 = if FFlagMomentsFlushDwellBeforeNavigation then useNavigation() else nil
 
     React.useEffect(function()
-        if not FFlagMomentsFlushDwellBeforeNavigation or var20 == nil or var20.addListener == nil then
+        if not FFlagMomentsFlushDwellBeforeNavigation or var19 == nil or var19.addListener == nil then
             return nil
         end
 
-        local var21 = var20.addListener(RoactNavigation.Events.WillBlur, function()
-            var17()
+        local var20 = var19.addListener(RoactNavigation.Events.WillBlur, function()
+            var16()
         end)
         return function()
-            var21.remove()
+            var20.remove()
         end
-    end, { var20, var17 })
+    end, { var19, var16 })
 
     local onBack = tbl1.onBack
     local var1 = React.useCallback(function()
         if FFlagMomentsFlushDwellBeforeNavigation then
-            var17(if FFlagMomentsNavigationEvent then NavigationDestinationType.Exit else nil)
+            var16(if FFlagMomentsNavigationEvent then NavigationDestinationType.Exit else nil)
         end
         onBack()
-    end, { onBack, var17 })
-    local var22 = React.useCallback(function()
+    end, { onBack, var16 })
+    local var21 = React.useCallback(function()
         fireAnalyticsEvent(EventNames.FeedHomeButtonPressed)
-        var19(if FFlagMomentsNavigationEvent then NavigationDestinationType.Trending else nil)
-    end, { var19 })
+        var18(if FFlagMomentsNavigationEvent then NavigationDestinationType.Trending else nil)
+    end, { var18 })
     local openOwnMoments = tbl1.openOwnMoments
-    local var23 = React.useCallback(function()
+    local var22 = React.useCallback(function()
         fireAnalyticsEvent(EventNames.MyCreationButtonPressed)
         if openOwnMoments == nil then
             return
         end
 
         if FFlagMomentsFlushDwellBeforeNavigation then
-            var17(if FFlagMomentsNavigationEvent then NavigationDestinationType.MyMoments else nil)
+            var16(if FFlagMomentsNavigationEvent then NavigationDestinationType.MyMoments else nil)
         end
         openOwnMoments()
-    end, { openOwnMoments, var17 })
+    end, { openOwnMoments, var16 })
     local bool2 = bool1 and feedKind == ImmersiveFeedKind.Trending
     local useMemo = React.useMemo
     local function func1()
         return React.createElement(MomentsBackHeader, {
             onBack = var1,
-            onCreatePressed = if var7 then var6 else nil,
-            onCreateAvatarMomentPressed = if FFlagMomentsCreateAvatarPosts then var18 else nil,
-            onNavigateToTrending = if bool2 then var22 else nil,
-            onNavigateToMyMoments = if bool2 then var23 else nil
+            onCreatePressed = if isCreationEnabled then var6 else nil,
+            onCreateAvatarMomentPressed = if FFlagMomentsCreateAvatarPosts then var17 else nil,
+            onNavigateToTrending = if bool2 then var21 else nil,
+            onNavigateToMyMoments = if bool2 then var22 else nil
         })
     end
 
-    local var24 = if FFlagMomentsCreateAvatarPosts then var18 else nil
-    local header = useMemo(func1, { var1, var7, var6, var24, bool2, var22, var23 })
-    local inactiveDestination = if FFlagMomentsNavigationEvent then if isCreating then NavigationDestinationType.Create elseif var14 then NavigationDestinationType.Report else nil else nil
+    local var23 = if FFlagMomentsCreateAvatarPosts then var17 else nil
+    local header = useMemo(func1, { var1, isCreationEnabled, var6, var23, bool2, var21, var22 })
+    local inactiveDestination = if FFlagMomentsNavigationEvent then if isCreating then NavigationDestinationType.Create elseif var13 then NavigationDestinationType.Report else nil else nil
     local element = React.createElement(MomentsFeedSurface, {
         source = source,
         telemetry = telemetry,
         inactiveDestination = inactiveDestination,
-        active = var11 and not var14 and not (isCreating or var15),
+        active = var10 and not var13 and not (isCreating or var14),
         playbackActive = playbackActive,
         initialIndex = initialIndex,
         header = header,
@@ -290,7 +292,7 @@ return React.memo(function(tbl1) -- name: MomentsImmersivePresentation
     })
     local element2 = React.createElement(PushedFeedSafeAreaProvider, nil, element)
 
-    if var7 then
+    if isCreationEnabled then
         element2 = React.createElement(View, {
             backgroundStyle = FFlagMomentsRenderAvatarPostsInFeed and { Transparency = 1 } or nil,
             tag = {

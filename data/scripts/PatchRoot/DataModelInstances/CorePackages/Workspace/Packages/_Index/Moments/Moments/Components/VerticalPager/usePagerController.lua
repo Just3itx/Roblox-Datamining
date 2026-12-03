@@ -1,7 +1,8 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:50:46Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:52:02Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
-local MomentsParent = script:FindFirstAncestor("Moments").Parent
+local Moments = script:FindFirstAncestor("Moments")
+local MomentsParent = Moments.Parent
 
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -15,6 +16,10 @@ local Constants = require(script.Parent.Constants)
 local _Types = require(script.Parent.Types)
 local snapMath = require(script.Parent.snapMath)
 local pagerNavigation = require(script.Parent.pagerNavigation)
+local createDragTravelTracker = require(script.Parent.createDragTravelTracker)
+local pagerPressBlockers = require(script.Parent.pagerPressBlockers)
+local FFlagMomentsEngagementToastSwipe = require(Moments.Flags.FFlagMomentsEngagementToastSwipe)
+local FFlagMomentsHideNavBarOnScroll = require(Moments.Flags.FFlagMomentsHideNavBarOnScroll)
 
 local usePreferences = Foundation.Hooks.usePreferences
 
@@ -79,7 +84,9 @@ local function usePagerController(tbl1)
         return { get = get, set = set }
     end, {})
 
-    local var25 = React.useCallback(function(arg1)
+    local var25 = if FFlagMomentsHideNavBarOnScroll then React.useMemo(createDragTravelTracker, {}) else nil
+
+    local var26 = React.useCallback(function(arg1)
         if var24.get(false) == arg1 then
             return
         end
@@ -90,7 +97,7 @@ local function usePagerController(tbl1)
         end
     end, { var24 })
 
-    local var26 = React.useCallback(function(num1: number)
+    local var27 = React.useCallback(function(num1: number)
         if var23.get(false) == num1 then
             return
         end
@@ -101,7 +108,7 @@ local function usePagerController(tbl1)
         end
     end, { var23 })
 
-    local var27 = React.useCallback(function()
+    local var28 = React.useCallback(function()
         local current = var22.current
         if current ~= nil then
             var22.current = nil
@@ -109,112 +116,112 @@ local function usePagerController(tbl1)
         end
     end, {})
 
-    local var28 = React.useCallback(function()
+    local var29 = React.useCallback(function()
         if var9.current then
             var9.current:Disconnect()
             var9.current = nil
         end
         var10.current = false
 
-        var27()
-    end, { var27 })
+        var28()
+    end, { var28 })
 
-    local var29 = React.useCallback(function(y: number)
+    local var30 = React.useCallback(function(y: number)
         if not scrollingFrame then
             return
         end
 
-        var28()
+        var29()
         var10.current = true
-        var25("Settling")
+        var26("Settling")
 
         var12.current = scrollingFrame.CanvasPosition.Y
         scrollingFrame:ResetScrollVelocity()
 
         var9.current = RunService.Heartbeat:Connect(function(deltaTime: number)
-            local var29 = scrollingFrame
+            local var30 = scrollingFrame
 
-            if not var29 or not var10.current or var13.current or not var21.current then
-                var28()
+            if not var30 or not var10.current or var13.current or not var21.current then
+                var29()
                 return
             end
 
-            var29:ResetScrollVelocity()
+            var30:ResetScrollVelocity()
 
             local num1 = math.min(deltaTime, Constants.MAX_SPRING_DELTA)
             local y2, current = snapMath.advanceCriticalDampedSpring(var12.current, var11.current, y, num1, var5.current)
 
             var11.current = current
             var12.current = y2
-            var29.CanvasPosition = Vector2.new(0, y2)
+            var30.CanvasPosition = Vector2.new(0, y2)
 
-            local var31 = y - y2
+            local var32 = y - y2
 
-            if math.abs(var31) < Constants.POSITION_THRESHOLD and math.abs(var11.current) < Constants.VELOCITY_THRESHOLD then
-                var29.CanvasPosition = Vector2.new(0, y)
+            if math.abs(var32) < Constants.POSITION_THRESHOLD and math.abs(var11.current) < Constants.VELOCITY_THRESHOLD then
+                var30.CanvasPosition = Vector2.new(0, y)
                 var12.current = y
 
-                var28()
-                var25("Idle")
+                var29()
+                var26("Idle")
             end
         end)
-    end, { scrollingFrame, var28, var25 })
+    end, { scrollingFrame, var29, var26 })
 
-    local var30 = React.useCallback(function(num1: number, current: number, bool1: boolean?)
+    local var31 = React.useCallback(function(num1: number, current: number, bool1: boolean?)
         if not scrollingFrame then
             return
         end
         local current2 = var1.current
-        local var30 = snapMath.clampIndex(num1, current2.getCount(false))
+        local var31 = snapMath.clampIndex(num1, current2.getCount(false))
         local currentIndex = current2.getCurrentIndex(false)
         local current3 = var6.current
-        local onTargetCommitted = if var30 == currentIndex or current3 == nil then nil else current3.onTargetCommitted
-        local onUserStep = if bool1 and var30 ~= currentIndex and current3 ~= nil then current3.onUserStep else nil
+        local onTargetCommitted = if var31 == currentIndex or current3 == nil then nil else current3.onTargetCommitted
+        local onUserStep = if bool1 and var31 ~= currentIndex and current3 ~= nil then current3.onUserStep else nil
 
         local function commitTarget() -- Luacid: Inlined by compiler; 3 call sites recovered
             if onTargetCommitted ~= nil then
-                onTargetCommitted(currentIndex, var30, current2.getItems(false)[var30])
+                onTargetCommitted(currentIndex, var31, current2.getItems(false)[var31])
             end
             if onUserStep ~= nil then
-                onUserStep(currentIndex, var30)
+                onUserStep(currentIndex, var31)
             end
-            current2.goToItem(var30)
+            current2.goToItem(var31)
         end
 
-        var17.current = var30
+        var17.current = var31
 
         if var2.current <= 0 then
             commitTarget()
             return
         end
 
-        local y = snapMath.offsetForIndex(var30, var3.current)
+        local y = snapMath.offsetForIndex(var31, var3.current)
         if var8.current then
             commitTarget()
-            var28()
+            var29()
             scrollingFrame.CanvasPosition = Vector2.new(0, y)
 
-            var26(var30)
-            var25("Idle")
+            var27(var31)
+            var26("Idle")
             return
         end
 
         if onTargetCommitted ~= nil then
-            var25("Settling")
+            var26("Settling")
         end
 
         commitTarget()
         var11.current = current
-        var29(y)
+        var30(y)
     end, {
         scrollingFrame,
+        var30,
         var29,
-        var28,
-        var25,
-        var26
+        var26,
+        var27
     })
 
-    local var31 = React.useCallback(function(velocity: number)
+    local var32 = React.useCallback(function(velocity: number)
         if not scrollingFrame then
             return
         end
@@ -235,20 +242,20 @@ local function usePagerController(tbl1)
             current3.onSnap({ fromIndex = fromIndex, toIndex = toIndex, velocity = velocity })
         end
 
-        var30(toIndex, -velocity, true)
-    end, { scrollingFrame, var30 })
+        var31(toIndex, -velocity, true)
+    end, { scrollingFrame, var31 })
 
     local scrollToIndex = React.useCallback(function(num1: number)
-        var30(num1, 0)
-    end, { var30 })
+        var31(num1, 0)
+    end, { var31 })
 
-    local var32 = React.useCallback(function()
-        var30(var1.current.getCurrentIndex(false) + 1, 0, true)
-    end, { var30 })
+    local var33 = React.useCallback(function()
+        var31(var1.current.getCurrentIndex(false) + 1, 0, true)
+    end, { var31 })
 
     local previous = React.useCallback(function()
-        var30(var1.current.getCurrentIndex(false) - 1, 0, true)
-    end, { var30 })
+        var31(var1.current.getCurrentIndex(false) - 1, 0, true)
+    end, { var31 })
 
     local removeItem = React.useCallback(function(current: number)
         local current2 = var1.current
@@ -264,7 +271,7 @@ local function usePagerController(tbl1)
             return
         end
 
-        local var33 = snapMath.neighborForRemoval(currentIndex, count)
+        local var34 = snapMath.neighborForRemoval(currentIndex, count)
         local current3 = var2.current
 
         if not scrollingFrame or current3 <= 0 or var8.current then
@@ -272,26 +279,26 @@ local function usePagerController(tbl1)
             return
         end
 
-        var17.current = var33
+        var17.current = var34
         var11.current = 0
 
-        var29(snapMath.offsetForIndex(var33, var3.current))
+        var30(snapMath.offsetForIndex(var34, var3.current))
         var22.current = current
-    end, { scrollingFrame, var29 })
+    end, { scrollingFrame, var30 })
 
     React.useEffect(function()
-        local var36 = scrollingFrame
-        if not var36 then
+        local var37 = scrollingFrame
+        if not var37 then
             return
         end
 
-        local connection = var36:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+        local connection = var37:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
             if var2.current <= 0 then
                 return
             end
 
             local count = var1.current.getCount(false)
-            var26(snapMath.nearestIndexForOffset(var36.CanvasPosition.Y, var3.current, count))
+            var27(snapMath.nearestIndexForOffset(var37.CanvasPosition.Y, var3.current, count))
 
             if var13.current or var10.current or not active then
                 return
@@ -320,9 +327,9 @@ local function usePagerController(tbl1)
                     return
                 end
                 local current = var3.current
-                local canvasPositionY = var36.CanvasPosition.Y
+                local canvasPositionY = var37.CanvasPosition.Y
                 local currentIndex = var1.current.getCurrentIndex(false)
-                local var37 = snapMath.resolveSettleIndex(
+                local var38 = snapMath.resolveSettleIndex(
                     currentIndex,
                     canvasPositionY,
                     current,
@@ -330,10 +337,10 @@ local function usePagerController(tbl1)
                     Constants.WHEEL_PAGE_TURN_FRACTION,
                     1
                 )
-                if var37 ~= currentIndex
+                if var38 ~= currentIndex
                     or math.abs(canvasPositionY - snapMath.offsetForIndex(currentIndex, current)) > Constants.POSITION_THRESHOLD
                 then
-                    var30(var37, 0, true)
+                    var31(var38, 0, true)
                 end
             end
 
@@ -347,13 +354,13 @@ local function usePagerController(tbl1)
     end, {
         scrollingFrame,
         active,
-        var26,
-        var30
+        var27,
+        var31
     })
 
     React.useEffect(function()
-        local var36 = scrollingFrame
-        if not var36 or not active then
+        local var37 = scrollingFrame
+        if not var37 or not active then
             return
         end
 
@@ -361,14 +368,14 @@ local function usePagerController(tbl1)
             return input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1
         end
 
-        local var37 = pagerNavigation.shouldTrackDrag(true, nativeScrollEnabled)
+        local var38 = pagerNavigation.shouldTrackDrag(true, nativeScrollEnabled)
 
         var14.current = {}
 
         local function isWithinFrame(input): boolean -- Luacid: Inlined by compiler; 2 call sites recovered
             local inputPosition = input.Position
-            local absolutePosition = var36.AbsolutePosition
-            local absoluteSize = var36.AbsoluteSize
+            local absolutePosition = var37.AbsolutePosition
+            local absoluteSize = var37.AbsoluteSize
 
             return inputPosition.X >= absolutePosition.X
                 and inputPosition.X <= absolutePosition.X + absoluteSize.X
@@ -377,54 +384,70 @@ local function usePagerController(tbl1)
         end
 
         local connection = UserInputService.InputBegan:Connect(function(input: InputObject)
-            if not var37 or not isDragInput(input) or var14.current[input] or not isWithinFrame(input) then
+            if FFlagMomentsEngagementToastSwipe and pagerPressBlockers.isBlocked(input.Position)
+                or not var38
+                or not isDragInput(input)
+                or var14.current[input]
+                or not isWithinFrame(input)
+            then
                 return
             end
+
             local bool1 = next(var14.current) == nil
             var14.current[input] = true
-            if bool1 then
-                var13.current = true
-                var15.current = var36.CanvasPosition.Y
-                var28()
-                var25("Dragging")
+            if not bool1 then
+                return
+            end
+
+            var13.current = true
+            var15.current = var37.CanvasPosition.Y
+            var29()
+            var26("Dragging")
+            if var25 ~= nil then
+                var25.began(input)
             end
         end)
 
-        local connection2 = UserInputService.InputEnded:Connect(function(input: InputObject)
+        local connection2 = if var25 ~= nil then UserInputService.TouchMoved:Connect(var25.moved) else nil
+
+        local connection3 = UserInputService.InputEnded:Connect(function(input: InputObject)
             if not var14.current[input] then
                 return
             end
             var14.current[input] = nil
+            if var25 ~= nil then
+                var25.ended(input)
+            end
 
             if next(var14.current) ~= nil then
                 return
             end
             var13.current = false
 
-            local scrollVelocityY = var36:GetScrollVelocity().Y
-            if not (math.abs(var36.CanvasPosition.Y - var15.current) > Constants.POSITION_THRESHOLD)
+            local scrollVelocityY = var37:GetScrollVelocity().Y
+            if not (math.abs(var37.CanvasPosition.Y - var15.current) > Constants.POSITION_THRESHOLD)
                 and math.abs(scrollVelocityY) < Constants.VELOCITY_THRESHOLD
             then
-                var25("Idle")
+                var26("Idle")
                 return
             end
-            var31(scrollVelocityY)
+            var32(scrollVelocityY)
         end)
 
-        local connection3 = nil
+        local connection4 = nil
 
         local function onWheel(num1: number) -- Luacid: Inlined by compiler; 2 call sites recovered
-            local var38, current = pagerNavigation.resolveWheelGesture(os.clock(), var16.current, Constants.WHEEL_COOLDOWN_SECONDS)
+            local var39, current = pagerNavigation.resolveWheelGesture(os.clock(), var16.current, Constants.WHEEL_COOLDOWN_SECONDS)
 
             var16.current = current
 
-            if var38 then
-                var30(var1.current.getCurrentIndex(false) + num1, 0, true)
+            if var39 then
+                var31(var1.current.getCurrentIndex(false) + num1, 0, true)
             end
         end
 
         if not nativeScrollEnabled then
-            connection3 = UserInputService.InputChanged:Connect(function(input: InputObject)
+            connection4 = UserInputService.InputChanged:Connect(function(input: InputObject)
                 if input.UserInputType ~= Enum.UserInputType.MouseWheel or not isWithinFrame(input) then
                     return
                 end
@@ -440,87 +463,96 @@ local function usePagerController(tbl1)
 
         return function()
             connection:Disconnect()
-            connection2:Disconnect()
-            if connection3 then
-                connection3:Disconnect()
+            connection3:Disconnect()
+            if connection2 then
+                connection2:Disconnect()
+            end
+            if var25 ~= nil then
+                var25.reset()
+            end
+            if connection4 then
+                connection4:Disconnect()
             end
         end
     end, {
         scrollingFrame,
         active,
         nativeScrollEnabled,
-        var28,
-        var25,
-        var31,
-        var30,
+        var29,
+        var26,
         var32,
-        previous
+        var31,
+        var33,
+        previous,
+        var25
     })
 
-    local var36 = SignalsReact.useSignalState(store.getCount)
-    local var37 = SignalsReact.useSignalState(store.getCurrentIndex)
+    local var37 = SignalsReact.useSignalState(store.getCount)
+    local var38 = SignalsReact.useSignalState(store.getCurrentIndex)
 
     React.useEffect(function()
-        local var38 = scrollingFrame
+        local var39 = scrollingFrame
         local current = itemHeight + gap
-        if not var38 or itemHeight <= 0 then
+        if not var39 or itemHeight <= 0 then
             var18.current = current
             return
         end
 
-        local var33 = snapMath.clampIndex(var37, var36)
+        local var34 = snapMath.clampIndex(var38, var37)
 
-        if current ~= var18.current or var33 ~= var17.current then
-            var28()
-            var38.CanvasPosition = Vector2.new(0, snapMath.offsetForIndex(var33, current))
-            var17.current = var33
+        if current ~= var18.current or var34 ~= var17.current then
+            var29()
+            var39.CanvasPosition = Vector2.new(0, snapMath.offsetForIndex(var34, current))
+            var17.current = var34
 
-            var26(var33)
+            var27(var34)
 
-            var25("Idle")
+            var26("Idle")
         end
 
         var18.current = current
     end, {
         scrollingFrame,
-        var36,
         var37,
+        var38,
         itemHeight,
         gap,
-        var28,
-        var26,
-        var25
+        var29,
+        var27,
+        var26
     })
 
     React.useEffect(function()
         if not active then
-            var28()
-            var25("Idle")
+            var29()
+            var26("Idle")
         end
-    end, { active, var28, var25 })
+    end, { active, var29, var26 })
 
     React.useEffect(function()
         var21.current = true
         return function()
             var21.current = false
-            var28()
+            var29()
         end
-    end, { var28 })
+    end, { var29 })
 
     return React.useMemo(function()
         return {
             getActiveIndex = var23.get,
             getScrollState = var24.get,
+            getDragTravel = if var25 == nil then nil else var25.getTravel,
             scrollToIndex = scrollToIndex,
-            next = var32,
+            next = var33,
             previous = previous,
             removeItem = removeItem
         }
     end, {
         var23,
         var24,
+        var25,
         scrollToIndex,
-        var32,
+        var33,
         previous,
         removeItem
     })

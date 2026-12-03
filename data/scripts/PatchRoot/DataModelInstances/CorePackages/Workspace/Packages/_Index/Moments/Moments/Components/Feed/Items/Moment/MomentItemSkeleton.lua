@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:11:00Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:51:23Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Moments = script:FindFirstAncestor("Moments")
@@ -26,6 +26,7 @@ local momentLayout = require(script.Parent.momentLayout)
 local MomentOverlayInsetContext = require(script.Parent.MomentOverlayInsetContext)
 local MomentPushedFeedSafeAreaContext = require(script.Parent.MomentPushedFeedSafeAreaContext)
 local FFlagMomentsFeedAboveNavBar = require(Moments.Flags.FFlagMomentsFeedAboveNavBar)
+local FFlagMomentsHideNavBarOnScroll = require(Moments.Flags.FFlagMomentsHideNavBarOnScroll)
 
 local function MomentItemSkeleton(tbl1)
     local var1 = useTokens()
@@ -47,7 +48,7 @@ local function MomentItemSkeleton(tbl1)
     end
 
     local var10 = MomentOverlayInsetContext.useMomentOverlayInset()
-
+    local var11 = if FFlagMomentsHideNavBarOnScroll then MomentOverlayInsetContext.useMomentOverlayInsetRatio() else nil
     local bool2 = var10 > 0
     local num1
 
@@ -63,6 +64,11 @@ local function MomentItemSkeleton(tbl1)
     end
     local num2 = math.max(var1.Padding.XLarge, if var9 == nil then 0 else var9.bottom)
     local offset = if bool2 then var1.Padding.Medium + num1 else num2 + num1
+    local uDim = UDim.new(0, offset)
+
+    if var11 ~= nil and var10 > 0 then
+        uDim = MomentOverlayInsetContext.mapSlidingInsetPadding(var11, var10, var1.Padding.Medium)
+    end
     local tbl2 = {
         CreatorRow = React.createElement(
             View,
@@ -108,7 +114,7 @@ local function MomentItemSkeleton(tbl1)
             top = UDim.new(0, var1.Padding.XLarge),
             left = UDim.new(0, math.max(margin, var9.left)),
             right = UDim.new(0, math.max(margin, var9.right)),
-            bottom = UDim.new(0, offset)
+            bottom = uDim
         }
         element = React.createElement(View, {
             tag = "col align-x-left align-y-bottom gap-medium position-bottom-center anchor-bottom-center size-full-0 auto-y",
@@ -125,7 +131,7 @@ local function MomentItemSkeleton(tbl1)
                 top = UDim.new(0, var1.Padding.XLarge),
                 left = UDim.new(0, margin),
                 right = UDim.new(0, margin),
-                bottom = UDim.new(0, offset)
+                bottom = uDim
             },
             testId = "--moments-moment-item-skeleton-info-frame",
             sizeConstraint = { MaxSize = bottomUiMaxSize },

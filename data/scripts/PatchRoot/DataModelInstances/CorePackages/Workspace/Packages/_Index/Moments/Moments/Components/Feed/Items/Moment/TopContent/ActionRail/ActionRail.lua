@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:20:46Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:51:27Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Moments = script:FindFirstAncestor("Moments")
@@ -34,9 +34,7 @@ local FFlagMomentsRecommendationContentType = require(Moments.Flags.FFlagMoments
 local FFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticProfilePending
 local FFlagMomentsComments = SharedFlags.FFlagMomentsComments
 local FFlagMomentsCommentsIxpEnabled = SharedFlags.FFlagMomentsCommentsIxpEnabled
-local FFlagMomentsReactFeatureGate = SharedFlags.FFlagMomentsReactFeatureGate
 local FFlagMomentsServeEDPVideos = SharedFlags.FFlagMomentsServeEDPVideos
-local FFlagMomentsEngagementMetricsFeature = MomentsCommon.Flags.FFlagMomentsEngagementMetricsFeature
 local useConfiguration = require(Moments.Hooks.useConfiguration)
 local useShareMoment = require(Moments.Share.useShareMoment)
 local useCommentActionImpression = require(script.Parent.useCommentActionImpression)
@@ -51,8 +49,9 @@ return React.memo(function(tbl1) -- name: ActionRail
     local store = var1.store
     local data = store.getData(false)
     local bool1 = data.kind == "ad"
-    local var2 = if FFlagMomentsEngagementMetricsFeature then useSignalState(GetMomentsCapabilities(false).getIsEngagementMetricsEnabled) else nil
-    local var3 = not FFlagMomentsReactFeatureGate or useSignalState(GetMomentsCapabilities(false).getCanReactToMoments)
+    local var2 = useSignalState(GetMomentsCapabilities(false).getIsEngagementMetricsEnabled)
+
+    local var3 = useSignalState(GetMomentsCapabilities(false).getCanReactToMoments)
 
     local var4 = useShareMoment(tbl1.moment)
 
@@ -116,7 +115,7 @@ return React.memo(function(tbl1) -- name: ActionRail
             testId = "moments-comment-button"
         }
 
-        if FFlagMomentsEngagementMetricsFeature and not var2 then
+        if not var2 then
             var6 = nil
         end
 
@@ -145,7 +144,7 @@ return React.memo(function(tbl1) -- name: ActionRail
             onActivated = 0
         }
 
-        if FFlagMomentsEngagementMetricsFeature and not var2 then
+        if not var2 then
             var5 = nil
         end
 

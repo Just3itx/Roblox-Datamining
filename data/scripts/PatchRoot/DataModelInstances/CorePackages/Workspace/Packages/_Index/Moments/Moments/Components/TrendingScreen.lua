@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:50:36Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:51:57Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Moments = script:FindFirstAncestor("Moments")
@@ -6,9 +6,11 @@ local MomentsParent = Moments.Parent
 
 local Foundation = require(MomentsParent.Foundation)
 local React = require(MomentsParent.React)
+local AppNavBar = require(MomentsParent.AppNavBar)
 local AppPage = require(MomentsParent.RobloxAppEnums).AppPage
 local RobloxAppEvents = require(MomentsParent.RobloxAppEvents)
 local RoactNavigation = require(MomentsParent.RoactNavigation)
+local useNavigationFocus = require(MomentsParent.Navigation).useNavigationFocus
 
 local View = Foundation.View
 
@@ -26,7 +28,8 @@ local useMomentsTabIsVisible = require(Moments.Hooks.useMomentsTabIsVisible)
 local GetMomentsPreferencesStore = require(Moments.Stores.GetMomentsPreferencesStore)
 local NavigationDestinationType = require(Moments.Enums.NavigationDestinationType)
 local FFlagMomentsNavigationEvent = require(Moments.Flags.FFlagMomentsNavigationEvent)
-
+local FFlagMomentsEngagementToasts = require(Moments.Flags.FFlagMomentsEngagementToasts)
+local useEngagementToastSurface = if FFlagMomentsEngagementToasts then require(Moments.Engagement.useEngagementToastSurface) else nil
 local FFlagMomentsFixRecommendationImpressionLifecycle = require(Moments.Flags.FFlagMomentsFixRecommendationImpressionLifecycle)
 local FFlagMomentsFlushDwellBeforeNavigation = require(Moments.Flags.FFlagMomentsFlushDwellBeforeNavigation)
 
@@ -38,6 +41,8 @@ local GetUploadStore = require(Moments.Stores.GetUploadStore)
 local SignalsReact = require(MomentsParent.SignalsReact)
 local MomentOverlayInsetContext = require(Moments.Components.Feed.Items.Moment.MomentOverlayInsetContext)
 local FFlagMomentsFeedAboveNavBar = require(Moments.Flags.FFlagMomentsFeedAboveNavBar)
+local FFlagMomentsHideNavBarOnScroll = require(Moments.Flags.FFlagMomentsHideNavBarOnScroll)
+local FIntMomentsNavBarHideAfterSwipes = require(Moments.Flags.FIntMomentsNavBarHideAfterSwipes)
 local FFlagMomentsFixFeedForDeviceSafeInsets = require(Moments.Flags.FFlagMomentsFixFeedForDeviceSafeInsets)
 local shouldUseDeviceSafeInsets = require(MomentsParent.Display).shouldUseDeviceSafeInsets
 local var1 = FFlagMomentsFixFeedForDeviceSafeInsets and shouldUseDeviceSafeInsets
@@ -56,7 +61,6 @@ local createSignalTracker = require(Moments.SignalTracker).createSignalTracker
 local SharedFlags = require(MomentsParent.SharedFlags)
 local FFlagMomentsCreateAvatarPosts = SharedFlags.FFlagMomentsCreateAvatarPosts
 local FFlagEnableArgus = SharedFlags.FFlagEnableArgus
-local FFlagMomentsCreationFeatureGate = SharedFlags.FFlagMomentsCreationFeatureGate
 local FFlagMomentsRenderAvatarPostsInFeed = SharedFlags.FFlagMomentsRenderAvatarPostsInFeed
 local FFlagMomentsPostFeedback = SharedFlags.FFlagMomentsPostFeedback
 local FFlagMomentsPostFeedbackIxpEnabled = require(Moments.Flags.FFlagMomentsPostFeedbackIxpEnabled)
@@ -87,6 +91,19 @@ local function getUploadLogger() -- Luacid: Inlined by compiler; 3 call sites re
     return var2
 end
 
+local function useTabFeedToastSurface(bool1: boolean, bool2: boolean) -- Luacid: Inlined by compiler; 1 call site recovered
+    local var3 = useNavigationFocus()
+    local var4 = useMomentsTabIsVisible()
+
+    if var3 then
+        bool1 = var4 or bool1
+    end
+
+    if useEngagementToastSurface ~= nil then
+        useEngagementToastSurface(bool1, bool2)
+    end
+end
+
 local function TrendingScreen(tbl1)
     local var3, var4 = React.useState(function(): boolean
         return not MomentsLocalStorage.getField(MomentsLocalStorageKeys.CreateTooltipSeen)
@@ -115,7 +132,7 @@ local function TrendingScreen(tbl1)
     local openAvatarMomentsCreation = if FFlagMomentsCreateAvatarPosts then var13.openAvatarMomentsCreation else nil
     local var14 = useMomentsGating()
     local platformIntegrationEnabled = var14.isFlyoutEntryEnabled and var14.platformIntegrationEnabled
-    local isCreationEnabled = if FFlagMomentsCreationFeatureGate then not (var14 == nil) and var14.isCreationEnabled else nil
+    local isCreationEnabled = not (var14 == nil) and var14.isCreationEnabled
     local var15 = useCreationEntry()
 
     local host = useUploadHost({
@@ -176,33 +193,39 @@ local function TrendingScreen(tbl1)
         )
     end, { var12 }) else nil
 
-    local var21 = SignalsReact.useSignalState(GetImmersiveChromeStore(false).getOverlayCovering)
+    local bool1 = if FFlagMomentsHideNavBarOnScroll then MomentsCommon.Hooks.useFormFactor() == MomentsCommon.Enums.FormFactor.MobilePortrait else false
+    local appNavBarHideAfterSwipes = if FFlagMomentsHideNavBarOnScroll and AppNavBar.getScrollAwayEnabled() and value > 0 and bool1 then FIntMomentsNavBarHideAfterSwipes else nil
+    local bool2 = not (appNavBarHideAfterSwipes == nil) and appNavBarHideAfterSwipes > 0
+    local var22 = SignalsReact.useSignalState(GetImmersiveChromeStore(false).getOverlayCovering)
 
-    local var22 = SignalsReact.useSignalState(reportModalCovering.getCovering)
-    local var23 = if FFlagMomentsPersonalizedRecommendationsEntryPoint then SignalsReact.useSignalState(accountSettingsCovering.getCovering) else false
-    local bool1 = not (var15.isCreating or var21 or var5 or var22 or var23)
+    local var23 = SignalsReact.useSignalState(reportModalCovering.getCovering)
+    local var24 = if FFlagMomentsPersonalizedRecommendationsEntryPoint then SignalsReact.useSignalState(accountSettingsCovering.getCovering) else false
+    local bool3 = not (var15.isCreating or var22 or var5 or var23 or var24)
 
     if FFlagMomentsFixRecommendationImpressionLifecycle then
-        bool1 = bool1 and var9
+        bool3 = bool3 and var9
     end
 
-    local playbackActive = var9 and not (var15.isCreating or var5 or var22 or var23)
-    local var25
+    if FFlagMomentsEngagementToasts then
+        useTabFeedToastSurface(var22, not (bool3 and var9) or var15.showFtux)
+    end
+    local playbackActive = var9 and not (var15.isCreating or var5 or var23 or var24)
+    local var26
 
     if FFlagMomentsNavigationEvent then
         if var11 then
-            var25 = NavigationDestinationType.ExperienceJoin
+            var26 = NavigationDestinationType.ExperienceJoin
         elseif var15.isCreating then
-            var25 = NavigationDestinationType.Create
-        elseif var22 then
-            var25 = NavigationDestinationType.Report
+            var26 = NavigationDestinationType.Create
+        elseif var23 then
+            var26 = NavigationDestinationType.Report
         elseif var10 then
-            var25 = nil
+            var26 = nil
         else
-            var25 = NavigationDestinationType.Exit
+            var26 = NavigationDestinationType.Exit
         end
     else
-        var25 = nil
+        var26 = nil
     end
 
     local refreshFeed = React.useCallback(function(arg1)
@@ -219,7 +242,7 @@ local function TrendingScreen(tbl1)
         end
     end, {})
 
-    local var28 = if FFlagMomentsCreateAvatarPosts then React.useCallback(function()
+    local var29 = if FFlagMomentsCreateAvatarPosts then React.useCallback(function()
         logCreateIntent(FunnelEventNames.CreationIntentSource.TopBar)
         if FFlagMomentsNavigationEvent then
             flushView(NavigationDestinationType.Create)
@@ -230,15 +253,15 @@ local function TrendingScreen(tbl1)
     end, { flushView, openAvatarMomentsCreation }) else nil
 
     if not FFlagMomentsCreateAvatarPosts or openAvatarMomentsCreation == nil then
-        var28 = nil
+        var29 = nil
     end
 
-    local var29
+    local var30
 
     if useFeedSelection == nil then
-        var29 = nil
+        var30 = nil
     else
-        local var30 = useFeedSelection
+        local var31 = useFeedSelection
         local tbl2 = {
             trendingSource = var18,
             trendingTelemetry = var19,
@@ -254,26 +277,26 @@ local function TrendingScreen(tbl1)
         tbl2.followingTelemetry = var20
         tbl2.refreshFeed = refreshFeed
         tbl2.flushView = flushView
-        var29 = var30(tbl2)
+        var30 = var31(tbl2)
     end
 
-    if var29 ~= nil then
-        var18 = var29.source
+    if var30 ~= nil then
+        var18 = var30.source
     end
 
-    if var29 ~= nil then
-        var19 = var29.telemetry
+    if var30 ~= nil then
+        var19 = var30.telemetry
     end
     React.useEffect(function()
         if not FFlagMomentsFlushDwellBeforeNavigation or tbl1.navigation.addListener == nil then
             return nil
         end
 
-        local var30 = tbl1.navigation.addListener(RoactNavigation.Events.WillBlur, function()
+        local var31 = tbl1.navigation.addListener(RoactNavigation.Events.WillBlur, function()
             flushView()
         end)
         return function()
-            var30.remove()
+            var31.remove()
         end
     end, { tbl1.navigation, flushView })
 
@@ -282,8 +305,8 @@ local function TrendingScreen(tbl1)
             if moments ~= AppPage.Moments then
                 return
             end
-            if var29 ~= nil and var29.getSelected() == MomentsFeedType.Following then
-                var29.select(MomentsFeedType.Trending)
+            if var30 ~= nil and var30.getSelected() == MomentsFeedType.Following then
+                var30.select(MomentsFeedType.Trending)
                 return
             end
             refreshFeed()
@@ -292,11 +315,11 @@ local function TrendingScreen(tbl1)
         return function()
             connection:disconnect()
         end
-    end, { refreshFeed, var29 })
+    end, { refreshFeed, var30 })
 
     local uploadStore = GetUploadStore(false)
     local current = SignalsReact.useSignalState(uploadStore.getState)
-    local var31 = SignalsReact.useSignalState(uploadStore.getUploadedMoment)
+    local var32 = SignalsReact.useSignalState(uploadStore.getUploadedMoment)
     React.useEffect(function()
         if current ~= "Success" then
             var8.current = current
@@ -308,15 +331,15 @@ local function TrendingScreen(tbl1)
 
         var8.current = current
 
-        if var29 ~= nil and var29.getSelected() == MomentsFeedType.Following then
+        if var30 ~= nil and var30.getSelected() == MomentsFeedType.Following then
             getUploadLogger():debug("event=feed_upload_skipped_on_following")
             return
         end
         local current = controllerRef.current
-        if type(var31) ~= "table" or var31.momentId == nil or current == nil then
+        if type(var32) ~= "table" or var32.momentId == nil or current == nil then
             getUploadLogger():debug(
                 "event=feed_refresh_after_upload uploadedMoment={} hasController={}",
-                tostring(var31),
+                tostring(var32),
                 tostring(current ~= nil)
             )
             refreshFeed()
@@ -324,35 +347,35 @@ local function TrendingScreen(tbl1)
         end
 
         local uploadLogger = getUploadLogger()
-        local momentId = var31.momentId
-        local assetId = var31.assetId
+        local momentId = var32.momentId
+        local assetId = var32.assetId
         uploadLogger:debug("event=feed_prepend_uploaded momentId={} assetId={}", momentId, tostring(assetId))
 
-        current.prependMoment(var31)
+        current.prependMoment(var32)
     end, {
         current,
-        var31,
+        var32,
         refreshFeed,
-        var29
+        var30
     })
     local onFtuxTooltipDismissed = React.useCallback(function()
         var4(false)
         MomentsLocalStorage.setField(MomentsLocalStorageKeys.CreateTooltipSeen, true)
     end, {})
 
-    local var33 = React.useCallback(function()
+    local var34 = React.useCallback(function()
         logCreateIntent(FunnelEventNames.CreationIntentSource.TopBar)
         var15.onCreatePressed()
     end, { var15.onCreatePressed })
 
     local onNavigateToTrending = React.useCallback(function()
         fireAnalyticsEvent(EventNames.FeedHomeButtonPressed)
-        if var29 ~= nil then
-            var29.select(MomentsFeedType.Trending)
+        if var30 ~= nil then
+            var30.select(MomentsFeedType.Trending)
             return
         end
         refreshFeed(if FFlagMomentsNavigationEvent then NavigationDestinationType.Trending else nil)
-    end, { refreshFeed, var29 })
+    end, { refreshFeed, var30 })
 
     local onNavigateToMyMoments = React.useCallback(function()
         fireAnalyticsEvent(EventNames.MyCreationButtonPressed)
@@ -366,45 +389,44 @@ local function TrendingScreen(tbl1)
         openOwnMoments()
     end, { openOwnMoments, flushView })
 
-    local var36 = React.useCallback(function(trending)
+    local var37 = React.useCallback(function(trending)
         if trending == MomentsFeedType.Trending then
             onNavigateToTrending()
-        elseif var29 ~= nil then
-            var29.select(trending)
+        elseif var30 ~= nil then
+            var30.select(trending)
         end
-    end, { onNavigateToTrending, var29 })
+    end, { onNavigateToTrending, var30 })
 
     local useMemo = React.useMemo
     local function func1()
         return React.createElement(TopBar, {
             isBaseScreen = true,
             showTopScrim = true,
-            showFtuxTooltip = var3 and var9 and (not FFlagMomentsCreationFeatureGate or isCreationEnabled),
+            showFtuxTooltip = var3 and var9 and isCreationEnabled,
             showHamburger = platformIntegrationEnabled,
             onFtuxTooltipDismissed = onFtuxTooltipDismissed,
-            onCreatePressed = if FFlagMomentsCreationFeatureGate and not isCreationEnabled then nil else var33,
-            onCreateAvatarMomentPressed = if FFlagMomentsCreateAvatarPosts then var28 else nil,
+            onCreatePressed = if isCreationEnabled then var34 else nil,
+            onCreateAvatarMomentPressed = if FFlagMomentsCreateAvatarPosts then var29 else nil,
             onNavigateToTrending = onNavigateToTrending,
             onNavigateToMyMoments = onNavigateToMyMoments,
-            selectedFeedType = if var29 == nil then nil else var29.selected,
-            onFeedTypeSelected = if var29 == nil then nil else var36
+            selectedFeedType = if var30 == nil then nil else var30.selected,
+            onFeedTypeSelected = if var30 == nil then nil else var37
         })
     end
 
-    local var37 = if FFlagMomentsCreationFeatureGate then isCreationEnabled else false
-    local var38 = if FFlagMomentsCreateAvatarPosts then var28 else nil
+    local var38 = if FFlagMomentsCreateAvatarPosts then var29 else nil
     local header = useMemo(func1, {
         var3,
         var9,
-        var37,
+        isCreationEnabled,
         platformIntegrationEnabled,
         onFtuxTooltipDismissed,
-        var33,
+        var34,
         var38,
         onNavigateToTrending,
         onNavigateToMyMoments,
-        var36,
-        var29
+        var37,
+        var30
     })
 
     local yOffset = 0
@@ -416,7 +438,18 @@ local function TrendingScreen(tbl1)
     local renderFeedContainer = React.useCallback(function(feed)
         local element = React.createElement(MomentOverlayInsetContext.Context.Provider, { value = value }, { Feed = feed })
 
-        local padding = FFlagMomentsFeedAboveNavBar and {
+        local ratioContext = MomentOverlayInsetContext.RatioContext
+        if bool2 and ratioContext ~= nil then
+            element = React.createElement(
+                ratioContext.Provider,
+                {
+                    value = AppNavBar.VisibilityControl.getFooterBinding()
+                },
+                { Feed = element }
+            )
+        end
+
+        local padding = FFlagMomentsFeedAboveNavBar and not bool2 and {
             bottom = UDim.new(0, value)
         } or nil
 
@@ -432,9 +465,14 @@ local function TrendingScreen(tbl1)
             ZIndex = Constants.DisplayOrder.Feed
         }, {
             Feed = element,
-            SwitchFade = if FeedSwitchFade == nil or var29 == nil then nil else React.createElement(FeedSwitchFade, { feedKey = var29.selected, ZIndex = 2 })
+            SwitchFade = if FeedSwitchFade == nil or var30 == nil then nil else React.createElement(FeedSwitchFade, { feedKey = var30.selected, ZIndex = 2 })
         })
-    end, { value, yOffset, var29 })
+    end, {
+        value,
+        yOffset,
+        var30,
+        bool2
+    })
 
     local createElement = React.createElement
     local var41 = View
@@ -449,16 +487,17 @@ local function TrendingScreen(tbl1)
     local tbl3 = {
         Surface = React.createElement(MomentsFeedSurface, {
             source = var18,
-            active = bool1,
+            active = bool3,
             playbackActive = playbackActive,
             telemetry = var19,
-            inactiveDestination = var25,
+            inactiveDestination = var26,
             controllerRef = controllerRef,
             trackSurfaceLoad = true,
             header = header,
             renderFeedContainer = renderFeedContainer,
-            emptyState = if var29 == nil then nil else var29.emptyState,
-            caughtUpState = if var29 == nil then nil else var29.caughtUpState
+            emptyState = if var30 == nil then nil else var30.emptyState,
+            caughtUpState = if var30 == nil then nil else var30.caughtUpState,
+            appNavBarHideAfterSwipes = appNavBarHideAfterSwipes
         }),
         MomentUnavailableDialog = if var9 and var5 then React.createElement(MomentUnavailableDialog, {
             onDismiss = function()

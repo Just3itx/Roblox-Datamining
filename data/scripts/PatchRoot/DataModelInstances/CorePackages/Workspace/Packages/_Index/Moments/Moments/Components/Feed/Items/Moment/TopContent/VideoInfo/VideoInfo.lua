@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:21:08Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:51:30Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Moments = script:FindFirstAncestor("Moments")
@@ -11,8 +11,6 @@ local _MomentsTypes = require(MomentsParent.MomentsTypes)
 local SignalsReact = require(MomentsParent.SignalsReact)
 
 local MomentContext = require(script.Parent.Parent.Parent.MomentContext)
-
-local FFlagMomentsEngagementMetricsFeature = MomentsCommon.Flags.FFlagMomentsEngagementMetricsFeature
 local FFlagMomentsServeEDPVideos = require(MomentsParent.SharedFlags).FFlagMomentsServeEDPVideos
 local FFlagMomentsRenderAvatarPostsInFeed = require(MomentsParent.SharedFlags).FFlagMomentsRenderAvatarPostsInFeed
 local CreatorAttribution = require(script.Parent.CreatorAttribution)
@@ -33,7 +31,8 @@ return React.memo(function(tbl1) -- name: VideoInfo
     local kind = useSignalState(var1.store.getData).kind
     local var2 = kind == "experience" or FFlagMomentsRenderAvatarPostsInFeed and kind == "avatar"
     local bool1 = if FFlagMomentsServeEDPVideos then not (tbl1.moment == nil) and tbl1.moment.entityType == "edpVideo" else nil
-    local var3 = if FFlagMomentsEngagementMetricsFeature then useSignalState(GetMomentsCapabilities(false).getIsEngagementMetricsEnabled) else nil
+    local var3 = useSignalState(GetMomentsCapabilities(false).getIsEngagementMetricsEnabled)
+
     local var4 = useMomentsSession()
 
     local tbl2 = {}
@@ -45,7 +44,7 @@ return React.memo(function(tbl1) -- name: VideoInfo
 
         tbl2.Description = React.createElement(Description, { LayoutOrder = 2 })
 
-        tbl2.Reactions = if var2 and (not FFlagMomentsEngagementMetricsFeature or var3) then React.createElement(Reactions, { LayoutOrder = 3 }) else nil
+        tbl2.Reactions = if var2 and var3 then React.createElement(Reactions, { LayoutOrder = 3 }) else nil
 
         tbl2.StatusChip = React.createElement(StatusChip, { LayoutOrder = 4 })
     end

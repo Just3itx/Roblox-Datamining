@@ -1,14 +1,16 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:21:20Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:51:31Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Moments = script:FindFirstAncestor("Moments")
 local MomentsParent = Moments.Parent
 
 local Localization = require(MomentsParent.Localization)
+local React = require(MomentsParent.React)
 local RealtimeDelivery = require(MomentsParent.RealtimeDelivery)
 local SignalsReact = require(MomentsParent.SignalsReact)
 
 local GetMomentsUsageStore = require(Moments.Stores.GetMomentsUsageStore)
+local logMomentsTimeLimitShown = require(Moments.Analytics.logMomentsTimeLimitShown)
 local _MomentsTimeLimitView = require(script.Parent.MomentsTimeLimitView)
 
 local useLocalization = Localization.Hooks.useLocalization
@@ -31,7 +33,12 @@ end
 local function useMomentsTimeLimitViewModel()
     local momentsUsageStore = GetMomentsUsageStore(false)
     local var1 = SignalsReact.useSignalState(momentsUsageStore.getLimitSeconds)
-    local var2 = useLocalization(if var1 == 0 then tbl2 else tbl1)
+    local bool1 = var1 == 0
+    local var2 = useLocalization(if bool1 then tbl2 else tbl1)
+
+    React.useEffect(function()
+        logMomentsTimeLimitShown(var1)
+    end, { bool1 })
 
     RealtimeDelivery.useRealtimeNamespace("UserSettingsChanged", function(arg1)
         if isLimitChange(arg1) then

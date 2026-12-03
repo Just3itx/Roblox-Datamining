@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:31:03Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:51:39Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Moments = script:FindFirstAncestor("Moments")
@@ -35,7 +35,8 @@ local function MomentsFeedSurface(tbl1)
         initialIndex = tbl1.initialIndex,
         trackSurfaceLoad = tbl1.trackSurfaceLoad,
         emptyState = tbl1.emptyState,
-        caughtUpState = tbl1.caughtUpState
+        caughtUpState = tbl1.caughtUpState,
+        appNavBarHideAfterSwipes = tbl1.appNavBarHideAfterSwipes
     })
     local renderFeedContainer = tbl1.renderFeedContainer
     local feedContainer = if renderFeedContainer ~= nil then renderFeedContainer(feed) else React.createElement(

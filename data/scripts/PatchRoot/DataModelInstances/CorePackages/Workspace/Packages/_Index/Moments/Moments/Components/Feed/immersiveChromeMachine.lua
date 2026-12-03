@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:01:23Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:51:18Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local function createImmersiveChromeMachine(tbl1, tbl2)
@@ -39,18 +39,24 @@ local function createImmersiveChromeMachine(tbl1, tbl2)
         tbl2.setChromeVisible(false, str1 or "advance")
     end
 
+    local function canHideAfter(hideAfterAdvances: number): boolean -- Luacid: Inlined by compiler; 3 call sites recovered
+        return not (bool4 or not isVisible)
+            and not (hideAfterAdvances < tbl1.hideAfterAdvances)
+            and not (bool3 and not (bool2 or tbl1.hideAwayFromPausedItem))
+            and now() - var2 >= tbl1.shownDwellMs
+    end
+
     local function tryHide() -- Luacid: Inlined by compiler; 1 call site recovered
-        if not bool4
-            and isVisible
-            and not (num1 < tbl1.hideAfterAdvances)
-            and (not bool3 or bool2)
-            and not (now() - var2 < tbl1.shownDwellMs)
-            and isVisible
-        then
-            isVisible = false
-            huge = now()
-            tbl2.setChromeVisible(false, "advance")
+        if not canHideAfter(num1) then
+            return
         end
+
+        if not isVisible then
+            return
+        end
+        isVisible = false
+        huge = now()
+        tbl2.setChromeVisible(false, "advance")
     end
 
     return {
@@ -131,6 +137,13 @@ local function createImmersiveChromeMachine(tbl1, tbl2)
         end,
         reveal = function()
             applyShow("reveal")
+        end,
+        willHideOnNextAdvance = function()
+            local var3 = (var1 or 1) + 1
+            if num2 > 0 and num2 <= var3 then
+                return false
+            end
+            return canHideAfter(num1 + 1)
         end,
         isVisible = function()
             return isVisible

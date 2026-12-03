@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:01:10Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:51:14Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Moments = script:FindFirstAncestor("Moments")
@@ -40,14 +40,15 @@ local getFeedScrollLimit = require(script.Parent.getFeedScrollLimit)
 local useFeedTelemetry = require(script.Parent.useFeedTelemetry)
 local FeedNavigationBar = require(script.Parent.FeedNavigationBar)
 local ImmersiveChromeController = require(script.Parent.ImmersiveChromeController)
+local FFlagMomentsHideNavBarOnScroll = require(Moments.Flags.FFlagMomentsHideNavBarOnScroll)
 local DeletionConfirmationDialog = require(script.Parent.DeletionConfirmationDialog)
 local GetImmersiveChromeStore = require(Moments.Stores.GetImmersiveChromeStore)
 local FFlagMomentsCommentsCloseOnFeedJump = require(Moments.Flags.FFlagMomentsCommentsCloseOnFeedJump)
+local FFlagMomentsFixTappedMomentIndex = require(Moments.Flags.FFlagMomentsFixTappedMomentIndex)
 local GetMomentsCapabilities = MomentsCommon.Stores.GetMomentsCapabilities
 local useMomentsSession = require(Moments.Stores.GetMomentsStore.MomentsSessionContext).useMomentsSession
 local FFlagMomentsDeleteSnackbar = require(Moments.Flags.FFlagMomentsDeleteSnackbar)
 local FFlagMomentsFixDeleteToastCopy = require(Moments.Flags.FFlagMomentsFixDeleteToastCopy)
-local GetFFlagMomentsNonInfiniteScroll = MomentsCommon.Flags.GetFFlagMomentsNonInfiniteScroll
 local GetToastStore = require(Moments.Stores.GetToastStore)
 local GetDeletedMomentsStore = require(Moments.Stores.GetDeletedMomentsStore)
 local getExperienceDetailsSheetStore = require(Moments.ExperienceDetailsSheet.Sheet.getExperienceDetailsSheetStore)
@@ -206,7 +207,7 @@ local function Feed(tbl2)
     local var12 = SignalsReact.useSignalState(var11.getPendingDeletion)
 
     local var13 = React.useMemo(function()
-        local feedScrollLimit = getFeedScrollLimit(true, GetFFlagMomentsNonInfiniteScroll(), function()
+        local feedScrollLimit = getFeedScrollLimit(true, true, function()
             return GetMomentsCapabilities(false)
         end)
         return createFeedStore(
@@ -404,7 +405,7 @@ local function Feed(tbl2)
         )
     end, { includeRecommendationDetail })
 
-    local var30 = React.useCallback(function(itemPosition: number)
+    local onEndStateReached = React.useCallback(function(itemPosition: number)
         logFeedEndStateReached({
             source = var11.getSessionSource(false),
             recommendationSource = source.recommendationSource or "",
@@ -421,16 +422,10 @@ local function Feed(tbl2)
         getAttribution = feedItemAttribution,
         recommendationSource = source.recommendationSource,
         onItemBecameActive = onItemBecameActive,
-        onEndStateReached = 0,
+        onEndStateReached = onEndStateReached,
         onViewEnded = 0,
         inactiveDestination = 0
     }
-
-    if not GetFFlagMomentsNonInfiniteScroll() and source.endsWithCaughtUp ~= true then
-        var30 = nil
-    end
-
-    tbl3.onEndStateReached = var30
 
     if not FFlagMomentsNavigationEvent then
         var29 = nil
@@ -488,27 +483,37 @@ local function Feed(tbl2)
         var36 = nil
         var37 = nil
     end
-    local var38 = SignalsReact.useSignalState(var13.getLoadMoreFailed)
-    local var39 = React.useRef({})
+
+    local var38 = FFlagMomentsFixTappedMomentIndex
+
+    if var38 then
+        if var36 == nil then
+            var38 = false
+        else
+            var38 = var36 ~= math.huge
+        end
+    end
+    local var39 = SignalsReact.useSignalState(var13.getLoadMoreFailed)
+    local var40 = React.useRef({})
 
     React.useEffect(function()
         return function()
-            local var40 = var23
-            var40.current += 1
+            local var41 = var23
+            var41.current += 1
             var22.current = false
             var21.current = 0
         end
     end, { var13 })
 
-    local var40 = React.useRef(false)
     local var41 = React.useRef(false)
+    local var42 = React.useRef(false)
 
     React.useEffect(function()
-        if var40.current then
+        if var41.current then
             return
         end
 
-        var40.current = true
+        var41.current = true
         if bool2 then
             MomentsSurfaceLoadManager.renderStarted()
             MomentsSurfaceLoadManager.surfaceMounted()
@@ -522,16 +527,16 @@ local function Feed(tbl2)
         if bool2 then
             return
         end
-        if not var41.current and (var15 == "Loaded" or var15 == "LoadingMore") then
-            var41.current = true
+        if not var42.current and (var15 == "Loaded" or var15 == "LoadingMore") then
+            var42.current = true
             fireAnalyticsEvent(EventNames.MomentsFirstContentLoadedTimestamp, { value = DateTime.now().UnixTimestampMillis })
         end
     end, { var15 })
 
-    local var42 = React.useRef(nil)
+    local var43 = React.useRef(nil)
 
     React.useEffect(function()
-        if var15 ~= var42.current then
+        if var15 ~= var43.current then
             if var15 == "Failed" then
                 fireAnalyticsEvent(EventNames.FeedLoadFailed, {
                     recommendationSource = source.recommendationSource or "",
@@ -549,24 +554,24 @@ local function Feed(tbl2)
             end
         end
 
-        var42.current = var15
+        var43.current = var15
     end, { var15 })
 
-    local var43 = React.useRef(false)
+    local var44 = React.useRef(false)
 
     React.useEffect(function()
-        if var38 and not var43.current then
-            local var44 = var13.pager.getItems(false)[var13.pager.getCurrentIndex(false)]
-            local var45 = if var44 == nil then nil else feedItemAttribution(var44)
+        if var39 and not var44.current then
+            local var45 = var13.pager.getItems(false)[var13.pager.getCurrentIndex(false)]
+            local var46 = if var45 == nil then nil else feedItemAttribution(var45)
             fireAnalyticsEvent(EventNames.FeedLoadMoreFailed, {
                 recommendationSource = source.recommendationSource or "",
                 feedSourceId = source.id or "",
-                itemId = if var45 == nil then nil else var45.itemId,
-                tracingId = if var45 == nil then nil else var45.tracingId
+                itemId = if var46 == nil then nil else var46.itemId,
+                tracingId = if var46 == nil then nil else var46.tracingId
             })
         end
-        var43.current = var38
-    end, { var38 })
+        var44.current = var39
+    end, { var39 })
 
     local removeCurrentItem = React.useCallback(function()
         local currentIndex = var13.pager.getCurrentIndex(false)
@@ -588,9 +593,9 @@ local function Feed(tbl2)
             end
 
             task.spawn(function()
-                local var45, var46 = deleteMoment(feedItemId):await()
-                if not var45 then
-                    getLogger():warning("Failed to delete moment {}: {}", momentId, tostring(var46))
+                local var46, var47 = deleteMoment(feedItemId):await()
+                if not var46 then
+                    getLogger():warning("Failed to delete moment {}: {}", momentId, tostring(var47))
                 end
             end)
             removeCurrentItem()
@@ -624,7 +629,7 @@ local function Feed(tbl2)
         var11.clearPendingDeletion()
     end, { var11 })
 
-    local var47 = React.useCallback(function(arg1, failureReason: string?)
+    local var48 = React.useCallback(function(arg1, failureReason: string?)
         local logger = getLogger()
         local momentId = arg1.momentId
         local assetId = arg1.assetId
@@ -642,29 +647,36 @@ local function Feed(tbl2)
         fireAnalyticsEvent(EventNames.FeedMediaLoadFailed, mediaLoadEventFields)
     end, { source })
 
-    local var48 = React.useCallback(function(momentId: string, str1: string?)
-        if var39.current[momentId] then
+    local var49 = React.useCallback(function(targetId: string, str1: string?)
+        if var40.current[targetId] then
             return
         end
 
-        for value, value2 in (var13.pager.getItems(false)) do
-            if value2.kind ~= "moment" and (not FFlagMomentsRenderAvatarPostsInFeed or value2.kind ~= "avatarMoment")
-                or value2.moment.momentId ~= momentId
+        local items = var13.pager.getItems(false)
+        for k, item in items do
+            if item.kind ~= "moment" and (not FFlagMomentsRenderAvatarPostsInFeed or item.kind ~= "avatarMoment")
+                or item.moment.momentId ~= targetId
             then
                 continue
             end
-            var39.current[momentId] = true
-            var47(value2.moment, str1)
-            local current = controllerRef.current
-            if current ~= nil then
-                current.removeItem(value)
+            var40.current[targetId] = true
+            var48(item.moment, str1)
+            if FFlagMomentsFixTappedMomentIndex and var13.isInitialMoment(item) then
+                local var49 = table.clone(items)
+                var49[k] = { kind = "unavailableMoment", targetId = targetId, isModerated = false }
+                var13.pager.setItems(var49)
                 return
             end
-            var13.pager.removeItem(value)
+            local current = controllerRef.current
+            if current ~= nil then
+                current.removeItem(k)
+                return
+            end
+            var13.pager.removeItem(k)
 
             return
         end
-    end, { var13, var47 })
+    end, { var13, var48 })
 
     local onMediaItemLoadAttempted = React.useCallback(function(momentId: string)
         Analytics.reportMomentsFeedMediaLoad("attempted", var13.observabilityFeedType)
@@ -683,8 +695,8 @@ local function Feed(tbl2)
 
     local onMediaItemFailed = React.useCallback(function(str1: string, str2: string?)
         Analytics.reportMomentsFeedMediaLoad("failed", var13.observabilityFeedType, str2)
-        var48(str1, str2)
-    end, { var13, var48 })
+        var49(str1, str2)
+    end, { var13, var49 })
 
     local value = React.useMemo(function()
         local module = {
@@ -714,7 +726,7 @@ local function Feed(tbl2)
         module.revealChrome = immersiveChromeStore.revealChrome
         module.removeCurrentItem = removeCurrentItem
         module.scrollToNext = var34
-        module.loadMoreBeyondLimit = if GetFFlagMomentsNonInfiniteScroll() then var13.loadBeyondLimit else nil
+        module.loadMoreBeyondLimit = var13.loadBeyondLimit
         module.getCanLoadMoreBeyondLimit = var13.getCanLoadMoreBeyondLimit
         module.caughtUpState = tbl2.caughtUpState
         return module
@@ -731,8 +743,17 @@ local function Feed(tbl2)
         tbl2.caughtUpState
     })
 
-    local var52 = var3 and (var15 == "Loaded" or var15 == "LoadingMore")
+    local var53 = var3 and (var15 == "Loaded" or var15 == "LoadingMore")
     local active = var7 and not (var15 == "Failed") and not (var15 == "Empty") and not var16
+    local var55 = FFlagMomentsHideNavBarOnScroll and tbl2.appNavBarHideAfterSwipes ~= nil
+    local element = React.createElement(ImmersiveChromeController, {
+        pager = var13.pager,
+        active = isActiveFeed and bool1,
+        controllerRef = controllerRef,
+        coveringOverlay = var5,
+        hideAppNavBarAfterSwipes = if var55 then tbl2.appNavBarHideAfterSwipes else nil
+    })
+
     local createElement = React.createElement
     local provider = FeedContext2.Provider
     local tbl4 = { value = value }
@@ -752,13 +773,14 @@ local function Feed(tbl2)
         StateOverlay = 0,
         NavBar = 0,
         ImmersiveController = 0,
+        ImmersiveControllerAppNavBar = 0,
         SwipeLatency = 0,
         DeletionDialog = 0
     }
     local func1 = withLimitReachedHidden
 
     local createElement3 = React.createElement
-    local var54 = VerticalPager2
+    local var56 = VerticalPager2
     local tbl8 = {
         store = var13.pager,
         renderItem = renderFeedItem,
@@ -767,23 +789,23 @@ local function Feed(tbl2)
         onEndReached = var13.loadMore,
         active = active,
         controllerRef = controllerRef,
-        initialIndex = if FFlagMomentsOptimisticProfilePending then var36 or tbl2.initialIndex else tbl2.initialIndex,
+        initialIndex = if FFlagMomentsOptimisticProfilePending then if var38 then nil else var36 or tbl2.initialIndex else tbl2.initialIndex,
         tuning = tbl2.pager,
         Size = UDim2.fromScale(1, 1),
         ZIndex = 1
     }
-    tbl7.Pager = func1(var16, createElement3(var54, tbl8))
+    tbl7.Pager = func1(var16, createElement3(var56, tbl8))
 
     tbl7.StateOverlay = React.createElement(FeedStateView, {
         status = var15,
-        loadMoreFailed = var38 or FFlagMomentsOptimisticProfilePending and var37 ~= nil,
+        loadMoreFailed = var39 or FFlagMomentsOptimisticProfilePending and var37 ~= nil,
         onRetry = var13.retry,
         emptyContent = tbl2.emptyContent,
         emptyState = tbl2.emptyState,
         zIndex = 2
     })
 
-    tbl7.NavBar = if var52 then React.createElement(
+    tbl7.NavBar = if var53 then React.createElement(
         FeedNavigationBar,
         {
             pager = var13.pager,
@@ -794,15 +816,13 @@ local function Feed(tbl2)
         }
     ) else nil
 
-    tbl7.ImmersiveController = React.createElement(
-        ImmersiveChromeController,
-        {
-            pager = var13.pager,
-            active = isActiveFeed and bool1,
-            controllerRef = controllerRef,
-            coveringOverlay = var5
-        }
-    )
+    tbl7.ImmersiveController = if var55 then nil else element
+
+    if not var55 then
+        element = nil
+    end
+
+    tbl7.ImmersiveControllerAppNavBar = element
 
     tbl7.SwipeLatency = React.createElement(
         SwipeLatencyTracker,

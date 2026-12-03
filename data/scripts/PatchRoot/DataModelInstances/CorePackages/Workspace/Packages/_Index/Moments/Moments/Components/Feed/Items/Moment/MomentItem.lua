@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T04:10:58Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T23:51:21Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Moments = script:FindFirstAncestor("Moments")
@@ -39,6 +39,7 @@ local ReactionEffectsContext = require(script.Parent.Reactions.ReactionEffectsCo
 local MomentGestureLayer = require(script.Parent.Reactions.MomentGestureLayer)
 local ReactionExplosionLayer = require(script.Parent.Reactions.ReactionExplosionLayer)
 local FFlagMomentsFeedAboveNavBar = require(Moments.Flags.FFlagMomentsFeedAboveNavBar)
+local FFlagMomentsHideNavBarOnScroll = require(Moments.Flags.FFlagMomentsHideNavBarOnScroll)
 local GetFFlagMomentsRenderPostAssets = require(MomentsParent.MomentsCommon.GetFFlagMomentsRenderPostAssets)
 local FFlagMomentsAvatarLookTryOn = require(MomentsParent.SharedFlags).FFlagMomentsAvatarLookTryOn
 local FFlagMomentsRenderAvatarPostsInFeed = SharedFlags.FFlagMomentsRenderAvatarPostsInFeed
@@ -64,25 +65,31 @@ end
 local function OverlayInfoFrame(tbl1)
     local var1 = useTokens()
     local var2 = MomentOverlayInsetContext.useMomentOverlayInset()
+    local var3 = if FFlagMomentsHideNavBarOnScroll then MomentOverlayInsetContext.useMomentOverlayInsetRatio() else nil
     local horizontalPadding = tbl1.horizontalPadding
     local verticalPadding = tbl1.verticalPadding
     local safeAreaInsets = tbl1.safeAreaInsets
-    local var3 = if safeAreaInsets == nil then 0 else safeAreaInsets.left
-    local var4 = if safeAreaInsets == nil then 0 else safeAreaInsets.right
-    local var5 = if safeAreaInsets == nil then 0 else safeAreaInsets.bottom
+    local var4 = if safeAreaInsets == nil then 0 else safeAreaInsets.left
+    local var5 = if safeAreaInsets == nil then 0 else safeAreaInsets.right
+    local var6 = if safeAreaInsets == nil then 0 else safeAreaInsets.bottom
 
-    local var6 = if FFlagMomentsFeedAboveNavBar then 0 else var2
+    local var7 = if FFlagMomentsFeedAboveNavBar then 0 else var2
 
-    local offset = math.max(verticalPadding, var5) + var6
+    local offset = math.max(verticalPadding, var6) + var7
     if var2 > 0 then
-        offset = var1.Padding.Medium + var6
+        offset = var1.Padding.Medium + var7
+    end
+    local uDim = UDim.new(0, offset)
+
+    if var3 ~= nil and var2 > 0 then
+        uDim = MomentOverlayInsetContext.mapSlidingInsetPadding(var3, var2, var1.Padding.Medium)
     end
 
     local padding = {
         top = UDim.new(0, verticalPadding),
-        left = UDim.new(0, math.max(horizontalPadding, var3)),
-        right = UDim.new(0, math.max(horizontalPadding, var4)),
-        bottom = UDim.new(0, offset)
+        left = UDim.new(0, math.max(horizontalPadding, var4)),
+        right = UDim.new(0, math.max(horizontalPadding, var5)),
+        bottom = uDim
     }
     return React.createElement(View, {
         tag = "col align-x-center align-y-bottom gap-large position-bottom-center anchor-bottom-center size-full-0 auto-y",
