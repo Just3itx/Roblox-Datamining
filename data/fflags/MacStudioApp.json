@@ -17265,6 +17265,7 @@
   "FFlagLayerCollectorGetGuiObjectsAtPosition": "True",
   "FFlagLayeredClothingCacheHarmonyControl": "True",
   "FFlagLayeredClothingDecomposition2": "True",
+  "FFlagLayeredClothingDeformationMapsBetaFeature_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-03T17:20:17",
   "FFlagLayeredClothingEditorRespectAutoSkin": "True",
   "FFlagLayeredClothingEditorSelectionRejectionReasons": "True",
   "FFlagLayeredClothingRbxStorageRefactor": "True",
