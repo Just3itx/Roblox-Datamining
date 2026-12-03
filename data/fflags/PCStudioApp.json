@@ -21717,6 +21717,7 @@
   "FFlagRobloxExperienceKickOverride": "True",
   "FFlagRobloxInputClearStaleFocusEventBuffer": "True",
   "FFlagRobloxInputUsesRuntime3": "True",
+  "FFlagRobloxPlusAmpSubscriptionCheck2_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-03T01:56:03",
   "FFlagRobloxPlusDynamicFreeTrialLength": "True",
   "FFlagRobloxPlusEnableNewFeatureList": "True",
   "FFlagRobloxPlusFAEFreeTrial": "True",
