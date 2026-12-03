@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T03:50:54Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:21:21Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -126,25 +126,17 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: Alert
     end, { trailingLabels })
 
     local bool1 = var4.X > 0 and var4.X <= width
-    local x = var4.X * (if Flags.FoundationAlertStackTrailingOnOverflow then 0.3 else 0.4)
+    local var11 = var4.X * 0.3
 
-    if Flags.FoundationAlertStackTrailingOnOverflow then
-        if not bool1 then
-            if x > 0 then
-                bool1 = x < var7
-            else
-                bool1 = false
-            end
-        end
-    elseif not bool1 then
-        if var1.actions == nil or not (x > 0) then
-            bool1 = false
+    if not bool1 then
+        if var11 > 0 then
+            bool1 = var11 < var7
         else
-            bool1 = x < var7
+            bool1 = false
         end
     end
 
-    local var11 = useAlertVariants(var2, var1.severity, var3, bool1)
+    local var12 = useAlertVariants(var2, var1.severity, var3, bool1)
 
     local buttons = React.useMemo(function()
         if not var1.actions then
@@ -168,42 +160,42 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: Alert
         return tbl3
     end, { var1.actions })
 
-    local var13 = AlertConstants.SEVERITY_TO_ICON[var1.severity]
+    local var14 = AlertConstants.SEVERITY_TO_ICON[var1.severity]
     local filled = IconVariant.Filled
-    local iconBackplate = var11.iconBackplate
+    local iconBackplate = var12.iconBackplate
     local icon = var1.icon
     if icon ~= nil and var1.severity == AlertSeverity.Info then
-        local var14 = if typeof(icon) == "string" then icon else icon.name
+        local var15 = if typeof(icon) == "string" then icon else icon.name
 
-        if isBuilderIcon(var14) then
+        if isBuilderIcon(var15) then
             if typeof(icon) == "table" and icon.variant then
                 filled = icon.variant
             else
                 filled = IconVariant.Filled
             end
 
-            var13 = var14
+            var14 = var15
             iconBackplate = nil
         end
     end
 
     local element = React.createElement(Icon, {
-        name = var13,
+        name = var14,
         size = IconSize.Medium,
         variant = filled,
-        style = var11.icon.style,
+        style = var12.icon.style,
         LayoutOrder = 2,
         ZIndex = 2,
         testId = `{var1.testId}--icon`
     })
     local createElement = React.createElement
-    local var14 = View
+    local var15 = View
     local tbl3 = { tag = "align-y-center size-0-800 auto-x", LayoutOrder = 1 }
 
     local tbl4 = { Content = 0 }
     if iconBackplate then
         element = React.createElement(View, {
-            Size = var11.iconFrame.Size,
+            Size = var12.iconFrame.Size,
             LayoutOrder = 1
         }, {
             Backplate = React.createElement(View, {
@@ -220,12 +212,12 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: Alert
     end
 
     tbl4.Content = element
-    local element2 = createElement(var14, tbl3, tbl4)
+    local element2 = createElement(var15, tbl3, tbl4)
     local element3
 
     if var1.richText then
         element3 = React.createElement(WrappingRichText, {
-            slot = var11.message,
+            slot = var12.message,
             text = var1.text,
             LayoutOrder = 2,
             testId = `{var1.testId}--message`,
@@ -234,8 +226,8 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: Alert
     else
         element3 = React.createElement(Text, {
             Text = var1.text,
-            tag = var11.message.tag,
-            padding = var11.message.padding,
+            tag = var12.message.tag,
+            padding = var12.message.padding,
             LayoutOrder = 2,
             testId = `{var1.testId}--message`
         })
@@ -249,10 +241,10 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: Alert
 
     if var1.link and Flags.FoundationAlertUseLink then
         local createElement2 = React.createElement
-        local var15 = View
+        local var16 = View
         local tbl5 = {
-            tag = var11.linkContainer.tag,
-            padding = var11.link.padding,
+            tag = var12.linkContainer.tag,
+            padding = var12.link.padding,
             LayoutOrder = 3,
             onAbsoluteSizeChanged = var9
         }
@@ -265,11 +257,11 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: Alert
                 testId = `{var1.testId}--link`
             })
         }
-        element4 = createElement2(var15, tbl5, tbl6)
+        element4 = createElement2(var16, tbl5, tbl6)
     elseif var1.link then
-        if bool1 and Flags.FoundationAlertLinkWrap then
+        if bool1 then
             element4 = React.createElement(WrappingRichText, {
-                slot = var11.link,
+                slot = var12.link,
                 text = `<u>{escapeRichText(var1.link.text)}</u>`,
                 LayoutOrder = 3,
                 testId = `{var1.testId}--link`,
@@ -283,11 +275,8 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: Alert
             element4 = React.createElement(Text, {
                 Text = `<u>{escapeRichText(var1.link.text)}</u>`,
                 RichText = true,
-                tag = var11.link.tag,
-                padding = var11.link.padding,
-                sizeConstraint = if Flags.FoundationAlertStackTrailingOnOverflow or bool1 then nil else x > 0 and {
-                    MaxSize = Vector2.new(x, math.huge)
-                } or nil,
+                tag = var12.link.tag,
+                padding = var12.link.padding,
                 stateLayer = {
                     affordance = StateLayerAffordance.None
                 },
@@ -316,14 +305,14 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: Alert
         LayoutOrder = 4,
         testId = `{var1.testId}--close`
     }) else nil
-    local var15 = bool1
+    local var16 = bool1
         and {
             Icon = element2,
             Stack = React.createElement(
                 View,
                 {
                     LayoutOrder = 2,
-                    tag = var11.stack.tag,
+                    tag = var12.stack.tag,
                     testId = `{var1.testId}--stack`
                 },
                 { Message = element3, Trailing = element4 }
@@ -332,27 +321,27 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: Alert
         }
         or { Icon = element2, Message = element3, Trailing = element4, Close = close }
 
-    local var16 = withCommonProps(var1, { tag = var11.container.tag, backgroundStyle = var11.container.backgroundStyle, ref = ref })
+    local var17 = withCommonProps(var1, { tag = var12.container.tag, backgroundStyle = var12.container.backgroundStyle, ref = ref })
 
-    var16.onAbsoluteSizeChanged = onAbsoluteSizeChanged
+    var17.onAbsoluteSizeChanged = onAbsoluteSizeChanged
 
-    local var17 = var3 == AlertVariant.System
+    local var18 = var3 == AlertVariant.System
         and {
             TopBorder = React.createElement(View, {
-                Size = var11.border.Size,
-                backgroundStyle = var11.border.backgroundStyle,
+                Size = var12.border.Size,
+                backgroundStyle = var12.border.backgroundStyle,
                 LayoutOrder = 1,
                 testId = `{var1.testId}--top-border`
             }),
-            Main = React.createElement(View, { tag = var11.main.tag, LayoutOrder = 2 }, var15),
+            Main = React.createElement(View, { tag = var12.main.tag, LayoutOrder = 2 }, var16),
             BottomBorder = React.createElement(View, {
-                Size = var11.border.Size,
-                backgroundStyle = var11.border.backgroundStyle,
+                Size = var12.border.Size,
+                backgroundStyle = var12.border.backgroundStyle,
                 LayoutOrder = 3,
                 testId = `{var1.testId}--bottom-border`
             })
         }
-        or var15
+        or var16
 
-    return React.createElement(View, var16, var17)
+    return React.createElement(View, var17, var18)
 end))

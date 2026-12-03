@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T01:31:35Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:21:16Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CoreGui = game:GetService("CoreGui")
@@ -63,7 +63,7 @@ local function VoiceRestrictionEndedSnackbar(tbl1)
         exit,
         tbl1.onDismiss
     })
-    return React.createElement(Foundation.Snackbar, {
+    return React.createElement(Foundation.Snackbar_DEPRECATED, {
         title = RobloxTranslator:FormatByKey("Feature.InExperienceIntervention.Description.StartNewGameToTurnOnVoiceChat"),
         AnchorPoint = var6.anchorPoint,
         Position = var6.position

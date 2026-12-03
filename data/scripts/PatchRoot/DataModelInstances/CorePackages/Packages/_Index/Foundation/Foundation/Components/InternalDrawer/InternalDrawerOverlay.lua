@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T04:51:06Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:21:55Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -256,6 +256,7 @@ return React.memo(React.forwardRef(function(arg1, arg2) -- name: InternalDrawerO
         else
             element = React.createElement(ScrollView, {
                 LayoutOrder = 2,
+                selection = { Selectable = false },
                 scroll = {
                     AutomaticCanvasSize = Enum.AutomaticSize.Y,
                     CanvasSize = UDim2.fromScale(1, 0),

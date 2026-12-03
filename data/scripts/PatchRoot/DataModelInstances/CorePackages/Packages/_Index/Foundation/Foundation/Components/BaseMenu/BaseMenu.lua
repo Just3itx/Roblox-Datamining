@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T04:00:53Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:21:25Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -57,6 +57,15 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: BaseMenu
     local setHasLeading = React.useCallback(function()
         var9(true)
     end, {})
+
+    if Flags.FoundationPopoverPluginSettleRenders then
+        local bool1 = #var10.openPath > 0
+        React.useEffect(function()
+            if var4.isOpen == false and bool1 then
+                var10.reset()
+            end
+        end, { var4.isOpen, bool1, var10.reset })
+    end
 
     local var12 = React.useMemo(function()
         return width:map(function(uDim: UDim?)

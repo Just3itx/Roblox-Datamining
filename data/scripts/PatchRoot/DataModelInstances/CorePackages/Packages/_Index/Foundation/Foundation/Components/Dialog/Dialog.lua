@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T04:21:20Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:21:43Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -341,9 +341,7 @@ local function Dialog(arg1)
         ["size-full"] = reducedMotion
     }
 
-    tbl9.GroupTransparency = if Flags.FoundationDialogOverlayShadow then if reducedMotion or not var15 then nil else var15:map(function(num1: number)
-        return num1 / size800
-    end) elseif reducedMotion or not (var9 and var15) then nil else var15:map(function(num1: number)
+    tbl9.GroupTransparency = if reducedMotion or not var9 then nil else var15:map(function(num1: number)
         return num1 / size800
     end)
 

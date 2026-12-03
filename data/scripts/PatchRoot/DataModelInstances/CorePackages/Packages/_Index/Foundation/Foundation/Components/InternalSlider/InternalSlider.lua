@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T05:00:57Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:22:06Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -7,6 +7,7 @@ local FoundationParent = Foundation.Parent
 local React = require(FoundationParent.React)
 
 local Constants = require(Foundation.Constants)
+local Flags = require(Foundation.Utility.Flags)
 
 local InputMode = require(Foundation.Utility.Input.InputMode)
 
@@ -31,7 +32,8 @@ local PresentationContext = require(Foundation.Providers.Style.PresentationConte
 local getKnobSize = require(Foundation.Components.Knob.getKnobSize)
 local useTokens = require(Foundation.Providers.Style.useTokens)
 
-local SliderThumb = require(Foundation.Components.Slider.SliderThumb)
+local SizeAnchor = require(script.Parent.SizeAnchor)
+local SliderThumb = require(script.Parent.SliderThumb)
 local getKnobVisibility = require(script.Parent.getKnobVisibility)
 local useSliderCapture = require(script.Parent.useSliderCapture)
 local useSliderPointerDrag = require(script.Parent.useSliderPointerDrag)
@@ -170,7 +172,7 @@ return React.forwardRef(function(arg1, arg2) -- name: InternalSlider
         ZIndex = 0,
         testId = `{var1.testId}--focus-target`
     }
-    local tbl6 = { DragDetector = 0 }
+    local tbl6 = { DragDetector = 0, SizeAnchor = 0 }
     local element
 
     if isSelected then
@@ -187,6 +189,8 @@ return React.forwardRef(function(arg1, arg2) -- name: InternalSlider
     end
 
     tbl6.DragDetector = element
+
+    tbl6.SizeAnchor = if Flags.FoundationSliderAutoSizeFix then React.createElement(SizeAnchor) else nil
     tbl4.FocusTarget = createElement(var16, tbl5, tbl6)
 
     tbl4.Track = React.createElement(React.Fragment, nil, if var1.renderTrack then var1.renderTrack(var13.span) else var1.children)

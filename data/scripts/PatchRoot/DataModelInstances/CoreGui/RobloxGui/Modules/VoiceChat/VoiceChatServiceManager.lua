@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T01:40:42Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:21:18Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CorePackages = game:GetService("CorePackages")
@@ -776,6 +776,14 @@ end
 
 function module:GetMicManager()
     return self.coreVoiceManager and self.coreVoiceManager.micManager or nil
+end
+
+function module:HasLocalVoiceDevice()
+    return self.coreVoiceManager:HasLocalVoiceDevice()
+end
+
+function module:SubscribeToLocalAudioDeviceChanges(func1: (...any) -> (...any))
+    self.coreVoiceManager:subscribe("OnLocalAudioDeviceChanged", func1)
 end
 
 function module:GetMutedAnyone()
@@ -2031,14 +2039,14 @@ function module:IsNewSeamlessVoiceUserDisconnect()
     return self.coreVoiceManager:IsNewSeamlessVoiceUserDisconnect()
 end
 
-function module.GetConnectDisconnectButtonAnalyticsData(tbl3, bool15: boolean)
+function module:GetConnectDisconnectButtonAnalyticsData(bool15: boolean)
     local str4 = if engineFeature then RbxAnalyticsService:GetPlaySessionId() else ""
 
-    local tbl4 = { game.GameId, game.PlaceId, str4 }
-    if bool15 and tbl3:getService() then
-        table.insert(tbl4, tbl3:GetSessionId())
+    local tbl3 = { game.GameId, game.PlaceId, str4 }
+    if bool15 and self:getService() then
+        table.insert(tbl3, self:GetSessionId())
     end
-    return unpack(tbl4)
+    return unpack(tbl3)
 end
 
 function module:GetConnectDisconnectAnalyticsData()
@@ -2081,6 +2089,68 @@ function module:Leave()
             self.coreVoiceManager:PostUserVoiceConnectionStatus(false)
         end)
     end
+end
+
+function module:GetVoiceToggleDisplayState(arg1)
+    local voiceChatState = Enum.VoiceChatState
+    if arg1 == nil then
+        if self.service then
+            arg1 = self.service.VoiceChatState
+        else
+            arg1 = nil
+        end
+    end
+
+    if arg1 == voiceChatState.Joined then
+        return "Connected"
+    end
+
+    if arg1 == nil or arg1 == voiceChatState.Ended or arg1 == voiceChatState.Failed or arg1 == voiceChatState.Idle then
+        return "Disconnected"
+    end
+
+    return nil
+end
+
+function module:UserToggleVoice(bool15: boolean)
+    local voiceChatState = Enum.VoiceChatState
+    local voiceChatState2 = if self.service then self.service.VoiceChatState else nil
+
+    if bool15 then
+        if voiceChatState2 == voiceChatState.Joined
+            or voiceChatState2 == voiceChatState.Joining
+            or voiceChatState2 == voiceChatState.JoiningRetry
+        then
+            return
+        end
+    elseif voiceChatState2 == nil or self:VoiceChatEnded() or voiceChatState2 == voiceChatState.Failed then
+        return
+    end
+
+    if FFlagVoiceRewarmTelemetry then
+        local var3, var4, var5, var6 = self:GetConnectDisconnectButtonAnalyticsData(bool15)
+        self.Analytics:reportJoinVoiceButtonEventWithVoiceSessionId(
+            "clicked",
+            var3,
+            var4,
+            var5,
+            var6,
+            self.joinVoiceButtonContext
+        )
+    else
+        self.Analytics:reportJoinVoiceButtonEventWithVoiceSessionId(
+            "clicked",
+            self:GetConnectDisconnectButtonAnalyticsData(bool15)
+        )
+    end
+
+    if bool15 then
+        self.pendingConnectionSource = Constants3.VOICE_CONNECTION_SOURCE.SETTINGS_TOGGLE_ON
+        self:JoinVoice()
+        return
+    end
+    self.pendingDisconnectReason = Constants3.VOICE_DISCONNECT_REASON.USER_DISCONNECT
+    self:Leave()
 end
 
 function module.GetVoiceStateFromEnum(_, arg1)

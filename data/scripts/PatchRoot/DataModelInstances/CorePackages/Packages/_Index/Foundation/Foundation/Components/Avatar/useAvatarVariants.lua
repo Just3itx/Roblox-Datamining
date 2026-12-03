@@ -1,11 +1,10 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T03:51:08Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:21:24Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
 
 local composeStyleVariant = require(Foundation.Utility.composeStyleVariant)
 
-local Flags = require(Foundation.Utility.Flags)
 local _Tokens = require(Foundation.Providers.Style.Tokens)
 
 local VariantsContext = require(Foundation.Providers.Style.VariantsContext)
@@ -64,7 +63,7 @@ local function variantsFactory(arg1)
         },
         [AvatarSize.Pictogram] = {
             statusIndicator = {
-                size = if Flags.FoundationStatusIndicatorDesignUpdate then StatusIndicatorSize.Large else StatusIndicatorSize.Pictogram
+                size = StatusIndicatorSize.Large
             }
         }
     }

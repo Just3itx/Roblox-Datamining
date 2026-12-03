@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T04:50:42Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:21:51Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -9,7 +9,6 @@ local ReactIs = require(FoundationParent.ReactIs)
 local ReactOtter = require(FoundationParent.ReactOtter)
 
 local _Types = require(Foundation.Components.Types)
-local getDisabledStyle = require(Foundation.Utility.getDisabledStyle)
 local mapBindable = require(Foundation.Utility.mapBindable)
 local usePreferences = require(Foundation.Providers.Preferences.usePreferences)
 local useTokens = require(Foundation.Providers.Style.useTokens)
@@ -31,7 +30,7 @@ local function getGradientOffset(num1: number): Vector2
     return Vector2.new(num1 - 0.5, 0)
 end
 
-local function useInputSliderFill(numberRange: NumberRange, numberRange2: NumberRange, bool1: boolean, tbl1)
+local function useInputSliderFill(numberRange: NumberRange, numberRange2: NumberRange, arg1, arg2, tbl1)
     local var1 = useTokens()
     local var2 = usePreferences()
 
@@ -70,23 +69,21 @@ local function useInputSliderFill(numberRange: NumberRange, numberRange2: Number
         var5
     })
     local var8 = React.useMemo(function()
-        local disabledStyle = getDisabledStyle(var1.Color.Shift.Shift_300, bool1)
-        local disabledStyle2 = getDisabledStyle(var1.Color.Shift.Shift_200, bool1)
         return {
             color = ColorSequence.new({
-                ColorSequenceKeypoint.new(0, disabledStyle.Color3),
-                ColorSequenceKeypoint.new(0.499, disabledStyle.Color3),
-                ColorSequenceKeypoint.new(0.5, disabledStyle2.Color3),
-                ColorSequenceKeypoint.new(1, disabledStyle2.Color3)
+                ColorSequenceKeypoint.new(0, arg1.Color3),
+                ColorSequenceKeypoint.new(0.499, arg1.Color3),
+                ColorSequenceKeypoint.new(0.5, arg2.Color3),
+                ColorSequenceKeypoint.new(1, arg2.Color3)
             }),
             transparency = NumberSequence.new({
-                NumberSequenceKeypoint.new(0, disabledStyle.Transparency or 0),
-                NumberSequenceKeypoint.new(0.499, disabledStyle.Transparency or 0),
-                NumberSequenceKeypoint.new(0.5, disabledStyle2.Transparency or 0),
-                NumberSequenceKeypoint.new(1, disabledStyle2.Transparency or 0)
+                NumberSequenceKeypoint.new(0, arg1.Transparency or 0),
+                NumberSequenceKeypoint.new(0.499, arg1.Transparency or 0),
+                NumberSequenceKeypoint.new(0.5, arg2.Transparency or 0),
+                NumberSequenceKeypoint.new(1, arg2.Transparency or 0)
             })
         }
-    end, { var1, bool1 })
+    end, { arg1, arg2 })
 
     return {
         color = var8.color,

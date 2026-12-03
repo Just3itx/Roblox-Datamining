@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T04:40:54Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:21:45Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -16,6 +16,8 @@ local _IconSize = require(Foundation.Enums.IconSize)
 
 local ButtonVariant = require(Foundation.Enums.ButtonVariant)
 
+local ControlState = require(Foundation.Enums.ControlState)
+
 local _Radius = require(Foundation.Enums.Radius)
 
 local useTokens = require(Foundation.Providers.Style.useTokens)
@@ -30,8 +32,11 @@ local withDefaults = require(Foundation.Utility.withDefaults)
 local isMigrated = iconMigrationUtils.isMigrated
 local isBuilderOrMigratedIcon = iconMigrationUtils.isBuilderOrMigratedIcon
 
+local devAssert = require(Foundation.Utility.devAssert)
+
 local Constants = require(Foundation.Constants)
 
+local IconButtonIndicator = require(script.Parent.IconButtonIndicator)
 local Image = require(Foundation.Components.Image)
 local Text = require(Foundation.Components.Text)
 local _Types = require(Foundation.Components.Types)
@@ -85,35 +90,63 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: IconButton
 
     local bool2 = var1.width.Scale ~= 0 or var1.width.Offset ~= 0
     local x = if bool1 then UDim.new(1, 0) elseif bool2 then var1.width else size2.X
+    devAssert(
+        var1.indicator == nil or not (bool1 or bool2),
+        "IconButton: indicator is only supported on square buttons; remove width and fillBehavior = Fill."
+    )
+
+    local controlState, var12 = React.useBinding(ControlState.Initialize)
+
     local createElement = React.createElement
-    local var11 = View
-    local var12 = withCommonProps
+    local var13 = View
+    local var14 = withCommonProps
     local tbl2 = {
         onActivated = var1.onActivated,
-        Size = UDim2.new(x, UDim.new(0, size2.Y.Offset)),
-        flexItem = if var1.fillBehavior then {
-            FlexMode = if var1.fillBehavior == FillBehavior.Fill then Enum.UIFlexMode.Fill else Enum.UIFlexMode.Shrink
-        } else nil,
-        selection = {
-            Selectable = not var1.isDisabled and var1.Selectable,
-            NextSelectionUp = var1.NextSelectionUp,
-            NextSelectionDown = var1.NextSelectionDown,
-            NextSelectionLeft = var1.NextSelectionLeft,
-            NextSelectionRight = var1.NextSelectionRight
-        },
-        isDisabled = var1.isDisabled,
-        stateLayer = var8.container.stateLayer,
-        padding = var8.container.padding,
-        cornerRadius = uDim,
-        backgroundStyle = var8.container.style,
-        stroke = var8.container.stroke,
-        cursor = cursor,
-        GroupTransparency = if var1.isDisabled then Constants.DISABLED_TRANSPARENCY else nil,
-        ref = ref
+        onStateChanged = 0,
+        Size = 0,
+        flexItem = 0,
+        selection = 0,
+        isDisabled = 0,
+        stateLayer = 0,
+        padding = 0,
+        cornerRadius = 0,
+        backgroundStyle = 0,
+        stroke = 0,
+        cursor = 0,
+        GroupTransparency = 0,
+        ref = 0
     }
-    local var13 = var12(var1, tbl2)
 
-    local tbl4 = { Icon = 0 }
+    if not var1.indicator then
+        var12 = nil
+    end
+
+    tbl2.onStateChanged = var12
+    tbl2.Size = UDim2.new(x, UDim.new(0, size2.Y.Offset))
+    local tbl3 = if var1.fillBehavior then {
+        FlexMode = if var1.fillBehavior == FillBehavior.Fill then Enum.UIFlexMode.Fill else Enum.UIFlexMode.Shrink
+    } else nil
+    tbl2.flexItem = tbl3
+
+    tbl2.selection = {
+        Selectable = not var1.isDisabled and var1.Selectable,
+        NextSelectionUp = var1.NextSelectionUp,
+        NextSelectionDown = var1.NextSelectionDown,
+        NextSelectionLeft = var1.NextSelectionLeft,
+        NextSelectionRight = var1.NextSelectionRight
+    }
+    tbl2.isDisabled = var1.isDisabled
+    tbl2.stateLayer = var8.container.stateLayer
+    tbl2.padding = var8.container.padding
+    tbl2.cornerRadius = uDim
+    tbl2.backgroundStyle = var8.container.style
+    tbl2.stroke = var8.container.stroke
+    tbl2.cursor = cursor
+    tbl2.GroupTransparency = if var1.isDisabled then Constants.DISABLED_TRANSPARENCY else nil
+    tbl2.ref = ref
+    local var15 = var14(var1, tbl2)
+
+    local tbl4 = { Icon = 0, Indicator = 0 }
     local element
 
     if isBuilderOrMigratedIcon(image) then
@@ -130,7 +163,7 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: IconButton
         })
     else
         local createElement2 = React.createElement
-        local var14 = Image
+        local var16 = Image
         local tbl5 = {
             tag = "position-center-center anchor-center-center",
             Image = image,
@@ -149,9 +182,28 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: IconButton
         tbl5.imageStyle = var8.content.style
         tbl5.scale = var6
         tbl5.testId = `{var1.testId}--image`
-        element = createElement2(var14, tbl5)
+        element = createElement2(var16, tbl5)
     end
 
     tbl4.Icon = element
-    return createElement(var11, var13, tbl4)
+    local element2
+
+    if var1.indicator and not var1.isDisabled then
+        element2 = React.createElement(IconButtonIndicator, {
+            indicator = var1.indicator,
+            buttonSize = var1.size,
+            buttonVariant = var1.variant,
+            isCircular = var1.isCircular,
+            buttonHalfSize = size2.Y.Offset / 2,
+            buttonRadius = uDim.Offset,
+            controlState = controlState,
+            stateLayerMode = var8.container.stateLayer.mode,
+            testId = var1.testId
+        })
+    else
+        element2 = nil
+    end
+
+    tbl4.Indicator = element2
+    return createElement(var13, var15, tbl4)
 end))

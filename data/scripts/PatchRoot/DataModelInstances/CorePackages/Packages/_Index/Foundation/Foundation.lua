@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T03:50:41Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:21:20Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -38,14 +38,17 @@ local ChipGroupVariant = require(script.Enums.ChipGroupVariant)
 local ChipSize = require(script.Enums.ChipSize)
 local ChipVariant = require(script.Enums.ChipVariant)
 local ColorMode = require(script.Enums.ColorMode)
+local ColorSliderType = require(script.Enums.ColorSliderType)
 local ControlState = require(script.Enums.ControlState)
 local CursorType = require(script.Enums.CursorType)
+local DataSliderAccessoryPlacement = require(script.Enums.DataSliderAccessoryPlacement)
 local DateTimePickerVariant = require(script.Enums.DateTimePickerVariant)
 local Device = require(script.Enums.Device)
 local DialogSize = require(script.Enums.DialogSize)
 local DividerVariant = require(script.Enums.DividerVariant)
 local FillBehavior = require(script.Enums.FillBehavior)
 local FontName = require(script.Enums.FontName)
+local IconButtonIndicatorType = require(script.Enums.IconButtonIndicatorType)
 local Icon = BuilderIcons.Icon
 local IconPosition = require(script.Enums.IconPosition)
 local IconSize = require(script.Enums.IconSize)
@@ -142,6 +145,10 @@ local ChipGroup = require(script.Components.ChipGroup)
 
 local ColorPicker = require(script.Components.ColorPicker)
 
+local ColorSlider = require(script.Components.ColorSlider)
+
+local DataSlider = require(script.Components.DataSlider)
+
 local Dialog = require(script.Components.Dialog)
 
 local DateTimePicker = require(script.Components.DateTimePicker)
@@ -192,6 +199,8 @@ local NavigationBar = require(script.Components.NavigationBar)
 
 local NavigationDrawer = require(script.Components.NavigationDrawer)
 
+local NavigationRail = require(script.Components.NavigationRail)
+
 local NumberInput = require(script.Components.NumberInput)
 
 local OptionSelectorGroup = require(script.Components.OptionSelectorGroup)
@@ -220,7 +229,7 @@ local Skeleton = require(script.Components.Skeleton)
 
 local Slider = require(script.Components.Slider)
 
-local Snackbar = require(script.Components.Snackbar)
+local Snackbar_DEPRECATED = require(script.Components.Snackbar_DEPRECATED)
 
 local StatusBadge = require(script.Components.StatusBadge)
 
@@ -250,6 +259,8 @@ local var1 = strict({
     ChipGroup = ChipGroup,
     Coachmark = Coachmark,
     ColorPicker = ColorPicker,
+    ColorSlider = ColorSlider,
+    DataSlider = DataSlider,
     DateTimePicker = DateTimePicker,
     Dialog = Dialog,
     Divider = Divider,
@@ -276,6 +287,7 @@ local var1 = strict({
     Menu = Menu,
     NavigationBar = NavigationBar,
     NavigationDrawer = NavigationDrawer,
+    NavigationRail = NavigationRail,
     NumberInput = NumberInput,
     OptionSelectorGroup = OptionSelectorGroup,
     Pagination = Pagination,
@@ -291,7 +303,7 @@ local var1 = strict({
     Shortcut = Shortcut,
     Skeleton = Skeleton,
     Slider = Slider,
-    Snackbar = Snackbar,
+    Snackbar_DEPRECATED = Snackbar_DEPRECATED,
     StatusBadge = StatusBadge,
     StatusIndicator = StatusIndicator,
     Stepper = Stepper,
@@ -365,7 +377,9 @@ local var1 = strict({
         ChipSize = ChipSize,
         ChipVariant = ChipVariant,
         ColorMode = ColorMode,
+        ColorSliderType = ColorSliderType,
         CursorType = CursorType,
+        DataSliderAccessoryPlacement = DataSliderAccessoryPlacement,
         DateTimePickerVariant = DateTimePickerVariant,
         Device = Device,
         DialogSize = DialogSize,
@@ -373,6 +387,7 @@ local var1 = strict({
         DividerVariant = DividerVariant,
         FillBehavior = FillBehavior,
         FontName = FontName,
+        IconButtonIndicatorType = IconButtonIndicatorType,
         IconName = Icon,
         IconPosition = IconPosition,
         IconSize = IconSize,

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T04:50:39Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:21:49Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -16,9 +16,9 @@ local View = require(Components.View)
 local getStateLayerStyle = require(Components.Interactable.getStateLayerStyle)
 local useSliderDirectionalInput = require(Components.InternalSlider.useSliderDirectionalInput)
 
+local Flags = require(Foundation.Utility.Flags)
 local devAssert = require(Foundation.Utility.devAssert)
 local getBindableValue = require(Foundation.Utility.getBindableValue)
-local getDisabledStyle = require(Foundation.Utility.getDisabledStyle)
 local mapBindable = require(Foundation.Utility.mapBindable)
 local useLastInputMode = require(Foundation.Utility.Input.useLastInputMode)
 local usePlugin = require(Foundation.Providers.Plugin.usePlugin)
@@ -42,6 +42,8 @@ local calculateInputSliderValue = require(script.Parent.calculateInputSliderValu
 local formatInputSliderValue = require(script.Parent.formatInputSliderValue)
 local snapInputSliderValue = require(script.Parent.snapInputSliderValue)
 local useInputSliderFill = require(script.Parent.useInputSliderFill)
+local useInputSliderVariants = require(script.Parent.useInputSliderVariants)
+local useTypedValueSteps = require(script.Parent.useTypedValueSteps)
 
 local tbl1 = {
     SelectionBehaviorLeft = Enum.SelectionBehavior.Stop,
@@ -89,12 +91,6 @@ local function getFieldStateLayerStyle(arg1, arg2, bool1: boolean) -- Luacid: In
     return nil
 end
 
-local function getContentStyles(arg1, bool1: boolean, isDisabled: boolean) -- Luacid: Inlined by compiler; 1 call site recovered
-    local var1 = if bool1 then arg1.Color.Content.Emphasis else arg1.Color.Content.Default
-    local var2 = if bool1 then arg1.Color.Content.Default else arg1.Color.Content.Muted
-    return getDisabledStyle(var1, isDisabled), getDisabledStyle(var2, isDisabled)
-end
-
 local function resolveSensitivity(sensitivity: number): number -- Luacid: Inlined by compiler; 1 call site recovered
     local bool1 = sensitivity > 0
     devAssert(bool1, `InputSlider: sensitivity must be positive, got {sensitivity}.`)
@@ -117,7 +113,7 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: InputSlider
     local var4 = useLastInputMode()
 
     local range = var1.range
-    local var5 = resolveStep(var1.step)
+    local step = resolveStep(var1.step)
     local num1 = resolveSensitivity(var1.sensitivity)
     local isDisabled = var1.isDisabled
 
@@ -127,21 +123,21 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: InputSlider
     local var9 = React.useRef(0)
     local var10 = React.useRef(false)
 
-    local interactable, var12 = React.useState(false)
+    local var11, var12 = React.useState(false)
     local isPresent, var14 = React.useState(false)
     local var15, var16 = React.useState(false)
     local var17, var18 = React.useState(false)
     local var19, onStateChanged = React.useState(ControlState.Initialize)
-    local var21, var11 = React.useState(ControlState.Initialize)
+    local var21, var5 = React.useState(ControlState.Initialize)
     local var23, var24 = React.useBinding("")
     local bool1 = isSelectedState(var19)
-    local var25 = interactable or isPresent or var17
+    local var25 = var11 or isPresent or var17
 
     local getValue = React.useCallback(function(): number
         return math.clamp(getBindableValue(var1.value), range.Min, range.Max)
     end, { var1.value, range })
 
-    local var27 = React.useCallback(function(num2: number, arg2)
+    local changeValue = React.useCallback(function(num2: number, arg2)
         if num2 ~= getValue() then
             var1.onValueChanged(num2, arg2)
         end
@@ -196,15 +192,15 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: InputSlider
             end
         end
 
-        var27(
-            calculateInputSliderValue(current.startValue, vector2.X - current.originX, num1 * 0.25, var5, range),
+        changeValue(
+            calculateInputSliderValue(current.startValue, vector2.X - current.originX, num1 * 0.25, step, range),
             OnChangeCallbackReason.Drag
         )
     end, {
         var1.onDragStarted,
-        var27,
+        changeValue,
         num1,
-        var5,
+        step,
         range
     })
     local onDragEnd = React.useCallback(function()
@@ -276,17 +272,17 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: InputSlider
             return
         end
 
-        local var36 = snapInputSliderValue(var35, var5, range)
+        local var36 = snapInputSliderValue(var35, step, range)
 
         if var36 ~= getValue() then
             var10.current = true
         end
-        var27(var36, if bool2 then OnChangeCallbackReason.Keyboard else OnChangeCallbackReason.FocusLost)
+        changeValue(var36, if bool2 then OnChangeCallbackReason.Keyboard else OnChangeCallbackReason.FocusLost)
     end, {
         getValue,
-        var27,
+        changeValue,
         range,
-        var5
+        step
     })
 
     local var36 = React.useCallback(function(arg2)
@@ -301,6 +297,19 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: InputSlider
         end
     end, {})
 
+    if Flags.FoundationInputSliderTypedValueSteps then
+        useTypedValueSteps({
+            isTyping = var11,
+            isDisabled = isDisabled,
+            textBoxRef = var6,
+            step = step,
+            defaultStep = 1,
+            range = range,
+            getValue = getValue,
+            changeValue = changeValue
+        })
+    end
+
     local var38 = React.useCallback(function()
         var9.current = getValue()
         var18(true)
@@ -311,41 +320,41 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: InputSlider
     end, {})
 
     local onExit = React.useCallback(function()
-        var27(var9.current, OnChangeCallbackReason.Keyboard)
+        changeValue(var9.current, OnChangeCallbackReason.Keyboard)
         var18(false)
-    end, { var27 })
+    end, { changeValue })
 
     local var41 = React.useMemo(function()
         return {
             getValue = getValue,
             onStep = function(num2: number)
-                if var5 == nil then
+                if step == nil then
                     local var41 = getValue()
                     num2 = math.clamp(var41 + math.sign(num2 - var41) * 1, range.Min, range.Max)
                 end
-                var27(num2, OnChangeCallbackReason.Keyboard)
+                changeValue(num2, OnChangeCallbackReason.Keyboard)
             end,
             onExit = onExit
         }
     end, {
         getValue,
-        var27,
+        changeValue,
         onExit,
-        var5,
+        step,
         range
     })
-    useSliderDirectionalInput(var17 and not isDisabled, var5 or 1, range, false, var41)
+    useSliderDirectionalInput(var17 and not isDisabled, step or 1, range, false, var41)
 
     React.useEffect(function()
         local bool2 = not (var4 == nil) and var4 ~= InputMode.Directional
 
-        if var17 and (not bool1 or interactable or bool2) then
+        if var17 and (not bool1 or var11 or bool2) then
             var18(false)
         end
     end, {
         var17,
         bool1,
-        interactable,
+        var11,
         var4
     })
 
@@ -376,7 +385,7 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: InputSlider
         end
     end, { isDisabled, var33 })
 
-    local var43 = not isDisabled and not interactable and (isPresent or isPointerOver(var19, var21))
+    local var43 = not isDisabled and not var11 and (isPresent or isPointerOver(var19, var21))
 
     React.useEffect(function()
         if var3 == nil or not var43 then
@@ -391,44 +400,44 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: InputSlider
         end
     end, { var3, var43 })
 
-    local var44 = useInputSliderFill(var1.value, range, isDisabled, var10)
+    local var44 = useInputSliderVariants(var2, var25, isDisabled)
+    local var45 = useInputSliderFill(var1.value, range, var44.fill.filledStyle, var44.fill.unfilledStyle, var10)
 
-    local var45 = React.useMemo(function()
-        if interactable then
+    local var46 = React.useMemo(function()
+        if var11 then
             return var23
         end
         return mapBindable(var1.value, function(num2: number)
             return formatInputSliderValue(math.clamp(num2, range.Min, range.Max))
         end)
     end, {
-        interactable,
+        var11,
         var23,
         var1.value,
         range
     })
 
-    local var46, textStyle = getContentStyles(var2, var25, isDisabled)
-    local backgroundStyle = if isDisabled or interactable or var17 then nil elseif isPresent then getFieldStateLayerStyle(var2, nil, true) else getFieldStateLayerStyle(var2, var19, false)
-    local var48 = useStyleTags("text-body-small text-align-x-left text-align-y-center gui-object-defaults")
+    local backgroundStyle = if isDisabled or var11 or var17 then nil elseif isPresent then getFieldStateLayerStyle(var2, nil, true) else getFieldStateLayerStyle(var2, var19, false)
+    local var47 = useStyleTags(var44.textBox.tag)
 
     local tbl3 = {
         isPresent = isPresent or var15 or var4 ~= InputMode.Directional,
-        isEnabled = not interactable and (not isDisabled or var15),
+        isEnabled = not var11 and (not isDisabled or var15),
         onDragStart = onDragStart,
         onDragContinue = onDragContinue,
         onDragEnd = onDragEnd
     }
 
     local createElement = React.createElement
-    local var49 = View
-    local var50 = withCommonProps
+    local var48 = View
+    local var49 = withCommonProps
     local tbl4 = {
         Size = UDim2.new(var1.width or UDim.new(1, 0), UDim.new()),
-        tag = "col gap-small auto-y",
+        tag = var44.container.tag,
         selectionGroup = if var17 then tbl1 else nil,
         ref = ref
     }
-    local var51 = var50(var1, tbl4)
+    local var50 = var49(var1, tbl4)
 
     local tbl5 = { Label = 0, Field = 0 }
     local element
@@ -436,7 +445,7 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: InputSlider
     if var1.label and var1.label ~= "" then
         element = React.createElement(View, {
             tag = "auto-xy",
-            onStateChanged = var11,
+            onStateChanged = var5,
             stateLayer = {
                 affordance = StateLayerAffordance.None
             },
@@ -460,24 +469,14 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: InputSlider
     tbl5.Label = element
 
     local createElement2 = React.createElement
-    local var52 = View
+    local var51 = View
     local tbl6 = {
-        tag = {
-            ["size-full-600 radius-small"] = true,
-            ["stroke-standard stroke-position-inner stroke-system-emphasis"] = var25
-        },
+        tag = var44.field.tag,
         stateLayer = {
             affordance = StateLayerAffordance.None
         },
-        backgroundStyle = {
-            Color3 = Color3.new(1, 1, 1),
-            Transparency = 0.001
-        },
-        cursor = {
-            radius = UDim.new(0, var2.Radius.Small),
-            offset = var2.Stroke.Thick,
-            borderWidth = var2.Stroke.Thick
-        },
+        backgroundStyle = var44.field.backgroundStyle,
+        cursor = var44.field.cursor,
         onStateChanged = onStateChanged,
         onActivated = onActivated,
         isDisabled = isDisabled,
@@ -486,9 +485,9 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: InputSlider
     }
     local tbl7 = {
         Fill = React.createElement("UIGradient", {
-            Color = var44.color,
-            Transparency = var44.transparency,
-            Offset = var44.offset,
+            Color = var45.color,
+            Transparency = var45.transparency,
+            Offset = var45.offset,
             [React.Tag] = `data-testid={var1.testId}--fill`
         }),
         DragDetector = React.createElement(ScrubDragDetector, Dash.join(tbl3, { testId = `{var1.testId}--field--drag-detector` })),
@@ -502,36 +501,36 @@ return React.memo(React.forwardRef(function(arg1, ref) -- name: InputSlider
     }
 
     local createElement3 = React.createElement
-    local var53 = View
+    local var52 = View
     local tbl8 = { tag = "row align-y-center gap-xxsmall size-full padding-x-small", ZIndex = 3 }
 
     local tbl9 = {
         Value = React.createElement("TextBox", {
-            Text = var45,
+            Text = var46,
             ClearTextOnFocus = false,
             TextEditable = not isDisabled,
-            Interactable = interactable,
+            Interactable = var11,
             Selectable = false,
             AutomaticSize = Enum.AutomaticSize.X,
             Size = UDim2.fromScale(0, 1),
-            TextColor3 = var46.Color3,
-            TextTransparency = var46.Transparency,
+            TextColor3 = var44.textBox.TextColor3,
+            TextTransparency = var44.textBox.TextTransparency,
             LayoutOrder = 1,
             ref = var6,
-            [React.Tag] = `{var48} data-testid={var1.testId}--textbox`,
+            [React.Tag] = `{var47} data-testid={var1.testId}--textbox`,
             [React.Event.Focused] = var34,
             [React.Event.FocusLost] = var35,
             [React.Change.Text] = var36
         }),
         Suffix = if var1.suffix then React.createElement(Text, {
             Text = var1.suffix,
-            tag = "auto-xy text-body-small",
-            textStyle = textStyle,
+            tag = var44.suffix.tag,
+            textStyle = var44.suffix.textStyle,
             LayoutOrder = 2,
             testId = `{var1.testId}--suffix`
         }) else nil
     }
-    tbl7.Content = createElement3(var53, tbl8, tbl9)
-    tbl5.Field = createElement2(var52, tbl6, tbl7)
-    return createElement(var49, var51, tbl5)
+    tbl7.Content = createElement3(var52, tbl8, tbl9)
+    tbl5.Field = createElement2(var51, tbl6, tbl7)
+    return createElement(var48, var50, tbl5)
 end))

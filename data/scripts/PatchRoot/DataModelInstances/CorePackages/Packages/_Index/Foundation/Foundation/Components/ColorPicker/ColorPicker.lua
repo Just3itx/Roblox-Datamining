@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-20T04:11:15Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-03T20:21:30Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Foundation = script:FindFirstAncestor("Foundation")
@@ -11,8 +11,10 @@ local ColorInputs = require(Foundation.Components.ColorPicker.ColorInputs)
 local ColorSlider = require(Foundation.Components.ColorPicker.ColorSlider)
 local ColorSliderType = require(Foundation.Enums.ColorSliderType)
 local SVPicker = require(Foundation.Components.ColorPicker.SVPicker)
+local ColorSlider2 = require(Foundation.Components.ColorSlider)
 local View = require(Foundation.Components.View)
 
+local Flags = require(Foundation.Utility.Flags)
 local colorUtils = require(Foundation.Components.ColorPicker.colorUtils)
 local useTokens = require(Foundation.Providers.Style.useTokens)
 local withCommonProps = require(Foundation.Utility.withCommonProps)
@@ -182,29 +184,68 @@ local function ColorPicker(arg1)
     end
 
     tbl2.SVPickerContainer = element
+    local element2
 
-    tbl2.HueSlider = if mode == ColorInputMode.Brick then nil else React.createElement(ColorSlider, {
-        sliderType = ColorSliderType.Hue,
-        value = var9,
-        onValueChanged = function(arg2)
-            var26(arg2, saturation:getValue(), value:getValue())
-        end,
-        onDragStarted = var2.onDragStarted,
-        onDragEnded = var2.onDragEnded,
-        LayoutOrder = 3,
-        testId = `{var2.testId}--hue-slider`
-    })
+    if mode == ColorInputMode.Brick then
+        element2 = nil
+    elseif Flags.FoundationColorPickerSliderRebuild then
+        element2 = React.createElement(ColorSlider2, {
+            type = ColorSliderType.Hue,
+            value = var9,
+            onValueChanged = function(arg2)
+                var26(arg2, saturation:getValue(), value:getValue())
+            end,
+            onDragStarted = var2.onDragStarted,
+            onDragEnded = var2.onDragEnded,
+            LayoutOrder = 3,
+            testId = `{var2.testId}--hue-slider`
+        })
+    else
+        element2 = React.createElement(ColorSlider, {
+            sliderType = ColorSliderType.Hue,
+            value = var9,
+            onValueChanged = function(arg2)
+                var26(arg2, saturation:getValue(), value:getValue())
+            end,
+            onDragStarted = var2.onDragStarted,
+            onDragEnded = var2.onDragEnded,
+            LayoutOrder = 3,
+            testId = `{var2.testId}--hue-slider`
+        })
+    end
 
-    tbl2.AlphaSlider = if bool1 then React.createElement(ColorSlider, {
-        sliderType = ColorSliderType.Alpha,
-        value = var15,
-        baseColor = var19,
-        onValueChanged = onValueChanged,
-        onDragStarted = var2.onDragStarted,
-        onDragEnded = var2.onDragEnded,
-        LayoutOrder = 4,
-        testId = `{var2.testId}--alpha-slider`
-    }) else nil
+    tbl2.HueSlider = element2
+    local element3
+
+    if bool1 then
+        if Flags.FoundationColorPickerSliderRebuild then
+            element3 = React.createElement(ColorSlider2, {
+                type = ColorSliderType.Alpha,
+                value = var15,
+                baseColor = var19,
+                onValueChanged = onValueChanged,
+                onDragStarted = var2.onDragStarted,
+                onDragEnded = var2.onDragEnded,
+                LayoutOrder = 4,
+                testId = `{var2.testId}--alpha-slider`
+            })
+        else
+            element3 = React.createElement(ColorSlider, {
+                sliderType = ColorSliderType.Alpha,
+                value = var15,
+                baseColor = var19,
+                onValueChanged = onValueChanged,
+                onDragStarted = var2.onDragStarted,
+                onDragEnded = var2.onDragEnded,
+                LayoutOrder = 4,
+                testId = `{var2.testId}--alpha-slider`
+            })
+        end
+    else
+        element3 = nil
+    end
+
+    tbl2.AlphaSlider = element3
     return createElement(var28, var29, tbl2)
 end
 
