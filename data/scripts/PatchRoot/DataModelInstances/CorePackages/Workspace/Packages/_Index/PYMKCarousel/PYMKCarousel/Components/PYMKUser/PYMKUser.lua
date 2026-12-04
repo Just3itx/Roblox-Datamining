@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T13:30:53Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:32:29Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParentParent = script.Parent.Parent.Parent
@@ -21,6 +21,7 @@ local _AnalyticsTypes = require(scriptParentParentParent.Analytics.AnalyticsType
 local FFlagPymkCarouselPresenceStoreMigration = require(scriptParentParentParent.Flags.FFlagPymkCarouselPresenceStoreMigration)
 local FFlagLuaAppEnableSduiHomePage = require(scriptParentParentParentParent.SharedFlags).FFlagLuaAppEnableSduiHomePage
 local FFlagPymkCarouselExtendProps = require(scriptParentParentParentParent.SharedFlags).FFlagPymkCarouselExtendProps
+local FFlagProfilePlatformSeededPymk = require(scriptParentParentParentParent.SharedFlags).FFlagProfilePlatformSeededPymk
 
 local _UserList = require(scriptParentParentParentParent.UserList)
 
@@ -84,8 +85,11 @@ return function(tbl1)
         recommendation = if FFlagPymkCarouselExtendProps or FFlagLuaAppEnableSduiHomePage then tbl1.recommendation else nil
     })
 
-    local contextualInfo = useContextualInfo({ recommendation = recommendation, hasIncomingFriendRequest = hasIncomingFriendRequest })
-
+    local contextualInfo = useContextualInfo({
+        recommendation = recommendation,
+        hasIncomingFriendRequest = hasIncomingFriendRequest,
+        seedUserDisplayName = if FFlagProfilePlatformSeededPymk then tbl1.seedUserDisplayName else nil
+    })
     local loadingState = {
         subtitle = false,
         contextualInfo = recommendation.contextType == nil

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T13:30:50Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:32:28Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local PYMKCarousel = script:FindFirstAncestor("PYMKCarousel")
@@ -54,6 +54,7 @@ local FFlagLuaAppPYMKSendUserSeenCollection = require(PYMKCarouselParent.SharedF
 local FFlagLuaAppUserSeenCollectionUnifiedFields = require(PYMKCarouselParent.SharedFlags).FFlagLuaAppUserSeenCollectionUnifiedFields
 local FFlagLuaAppEnableSduiHomePage = require(PYMKCarouselParent.SharedFlags).FFlagLuaAppEnableSduiHomePage
 local FFlagPymkCarouselExtendProps = require(PYMKCarouselParent.SharedFlags).FFlagPymkCarouselExtendProps
+local FFlagProfilePlatformSeededPymk = require(PYMKCarouselParent.SharedFlags).FFlagProfilePlatformSeededPymk
 local HttpService = if FFlagPymkCarouselExtendProps then game:GetService("HttpService") else nil
 local num1 = 0
 
@@ -303,7 +304,8 @@ return React.memo(function(tbl2) -- name: PYMKCollectionCarousel
             impressionsTag = impressionsTag,
             forceFetchUserPresence = if FFlagPymkCarouselPresenceStoreMigration then var9 else nil,
             recommendation = if (FFlagPymkCarouselExtendProps or FFlagLuaAppEnableSduiHomePage) and recommendationsById then recommendationsById[tostring(entity.id)] else nil,
-            analyticsSurface = if FFlagPymkCarouselExtendProps then tbl2.analyticsSurface else nil
+            analyticsSurface = if FFlagPymkCarouselExtendProps then tbl2.analyticsSurface else nil,
+            seedUserDisplayName = if FFlagProfilePlatformSeededPymk then tbl2.seedUserDisplayName else nil
         }
         return createElement(var22, tbl3)
     end
@@ -315,53 +317,63 @@ return React.memo(function(tbl2) -- name: PYMKCollectionCarousel
     local var22 = if FFlagPymkCarouselPresenceStoreMigration then var9 else nil
     local var23 = if FFlagPymkCarouselExtendProps or FFlagLuaAppEnableSduiHomePage then recommendationsById else nil
     local analyticsSurface = if FFlagPymkCarouselExtendProps then tbl2.analyticsSurface else nil
+    local seedUserDisplayName = if FFlagProfilePlatformSeededPymk then tbl2.seedUserDisplayName else nil
     local var24 = if FFlagPymkCarouselExtendProps then impressionsTag else nil
-    local renderRow = useCallback2(
-        func2,
-        {
-            showToast,
-            fireAnalyticsEvent,
-            recommendationSessionId2,
-            openProfilePeekView,
-            var22,
-            var23,
-            analyticsSurface,
-            var24
-        }
-    )
+    local renderRow = useCallback2(func2, {
+        showToast,
+        fireAnalyticsEvent,
+        recommendationSessionId2,
+        openProfilePeekView,
+        var22,
+        var23,
+        analyticsSurface,
+        seedUserDisplayName,
+        var24
+    })
 
     if #var5 == 0 then
         return nil
     end
 
-    return React.createElement(React.Fragment, nil, {
-        ContactsContextProvider = React.createElement(ContactsContext.Provider, { value = value }, {
-            PYMKCarousel = React.createElement(HorizontalUserList, {
-                entities = entities,
-                renderRow = renderRow,
-                header = {
-                    title = tbl2.carouselTitle,
-                    onTitleActivated = onTitleActivated
-                },
-                collectionCarouselConfigs = {
-                    onViewableItemsChanged = var3,
-                    onChangeCanvasPosition = var3
-                },
-                listConfigs = { showSubtitle = false },
-                scrollingFrameRef = var1,
-                appCompositionEnabled = tbl2.appCompositionEnabled
-            })
-        }),
-        ScreenSizeImpressionsTracker = React.createElement(
-            if FFlagLuaAppUseFrameBoundsImpressions then FrameBoundsImpressionsTracker else ScreenSizeImpressionsTracker,
-            {
-                pageContext = tbl2.pageContext,
-                parentRef = var1,
-                impressionsTag = impressionsTag,
-                scrollViewPositionChangedSignal = scrollViewPositionChangedSignal,
-                sendImpressions = sendImpressions,
-                dataUpdatedTimestamp = dataUpdatedTimestamp
-            }
-        )
-    })
+    local createElement = React.createElement
+    local fragment = React.Fragment
+    local var26 = nil
+    local tbl3 = { ContactsContextProvider = 0, ScreenSizeImpressionsTracker = 0 }
+    local createElement2 = React.createElement
+    local provider = ContactsContext.Provider
+    local tbl4 = { value = value }
+    local tbl5 = {
+        PYMKCarousel = React.createElement(HorizontalUserList, {
+            entities = entities,
+            renderRow = renderRow,
+            header = {
+                title = tbl2.carouselTitle,
+                onTitleActivated = onTitleActivated
+            },
+            collectionCarouselConfigs = {
+                onViewableItemsChanged = var3,
+                onChangeCanvasPosition = var3
+            },
+            listConfigs = {
+                showSubtitle = false,
+                textTruncation = if FFlagProfilePlatformSeededPymk then Enum.TextTruncate.SplitWord else nil
+            },
+            scrollingFrameRef = var1,
+            appCompositionEnabled = tbl2.appCompositionEnabled
+        })
+    }
+    tbl3.ContactsContextProvider = createElement2(provider, tbl4, tbl5)
+
+    tbl3.ScreenSizeImpressionsTracker = React.createElement(
+        if FFlagLuaAppUseFrameBoundsImpressions then FrameBoundsImpressionsTracker else ScreenSizeImpressionsTracker,
+        {
+            pageContext = tbl2.pageContext,
+            parentRef = var1,
+            impressionsTag = impressionsTag,
+            scrollViewPositionChangedSignal = scrollViewPositionChangedSignal,
+            sendImpressions = sendImpressions,
+            dataUpdatedTimestamp = dataUpdatedTimestamp
+        }
+    )
+    return createElement(fragment, var26, tbl3)
 end)

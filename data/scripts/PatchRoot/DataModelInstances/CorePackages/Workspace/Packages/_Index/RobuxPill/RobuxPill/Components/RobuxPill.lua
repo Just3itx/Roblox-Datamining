@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T15:01:34Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:33:04Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local RobuxPill = script:FindFirstAncestor("RobuxPill")
@@ -110,7 +110,8 @@ return React.memo(React.forwardRef(function(tbl1, ref) -- name: RobuxPill
                 size = InputSize.Small,
                 Selectable = selectable,
                 onActivated = tbl1.onBuyActivated,
-                fillBehavior = FillBehavior.Fill
+                fillBehavior = FillBehavior.Fill,
+                testId = tbl1.buyButtonTestId
             })
         })
     else
@@ -120,7 +121,8 @@ return React.memo(React.forwardRef(function(tbl1, ref) -- name: RobuxPill
             text = tbl1.buyButtonText,
             size = InputSize.Small,
             Selectable = selectable,
-            onActivated = tbl1.onBuyActivated
+            onActivated = tbl1.onBuyActivated,
+            testId = tbl1.buyButtonTestId
         })
     end
 

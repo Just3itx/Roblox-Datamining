@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T13:30:49Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:32:26Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local PYMKCarousel = script:FindFirstAncestor("PYMKCarousel")
@@ -26,6 +26,7 @@ local _DirectRecommendationTypes = require(PYMKCarousel.Common.DirectRecommendat
 local FFlagLuaAppUserSeenCollectionUnifiedFields = SharedFlags.FFlagLuaAppUserSeenCollectionUnifiedFields
 local FFlagLuaAppEnableSduiHomePage = SharedFlags.FFlagLuaAppEnableSduiHomePage
 local FFlagPymkCarouselExtendProps = SharedFlags.FFlagPymkCarouselExtendProps
+local FFlagProfilePlatformSeededPymk = SharedFlags.FFlagProfilePlatformSeededPymk
 
 local function PYMKCarouselEntryPoint(tbl1)
     local uid = useLocalUserId()
@@ -97,7 +98,8 @@ local function PYMKCarouselEntryPoint(tbl1)
         sortAnalyticsData = if FFlagLuaAppUserSeenCollectionUnifiedFields then tbl1.sortAnalyticsData else nil,
         recommendations = if FFlagPymkCarouselExtendProps or FFlagLuaAppEnableSduiHomePage then tbl1.recommendations else nil,
         onRecommendationsShown = if FFlagPymkCarouselExtendProps then tbl1.onRecommendationsShown else nil,
-        analyticsSurface = if FFlagPymkCarouselExtendProps then tbl1.analyticsSurface else nil
+        analyticsSurface = if FFlagPymkCarouselExtendProps then tbl1.analyticsSurface else nil,
+        seedUserDisplayName = if FFlagProfilePlatformSeededPymk then tbl1.seedUserDisplayName else nil
     })
 end
 return PYMKCarouselEntryPoint
