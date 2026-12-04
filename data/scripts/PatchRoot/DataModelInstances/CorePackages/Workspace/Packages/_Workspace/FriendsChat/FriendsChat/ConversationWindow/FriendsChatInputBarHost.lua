@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T13:01:12Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:21:29Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local UserInputService = game:GetService("UserInputService")
@@ -26,6 +26,7 @@ local Constants = InterventionShared.Utils.Constants
 
 local FFlagFriendsChatEnforceInputCharacterLimit = require(FriendsChat.Flags.FFlagFriendsChatEnforceInputCharacterLimit)
 local FFlagFriendsChatMessageComposer = require(FriendsChat.Flags.FFlagFriendsChatMessageComposer)
+local FFlagFriendsChatDictationFadeHold = require(FriendsChat.Flags.FFlagFriendsChatDictationFadeHold)
 local FFlagAppChatReactiveFeatureRestrictions = require(FriendsChatParent.SharedFlags).FFlagAppChatReactiveFeatureRestrictions
 local FFlagExpChatComposerFigmaParity = require(FriendsChatParent.SharedFlags).FFlagExpChatComposerFigmaParity
 local FFlagAppChatUniversalFeatureRestriction = require(FriendsChatParent.SharedFlags).FFlagAppChatUniversalFeatureRestriction
@@ -48,6 +49,8 @@ local ChatInputBarView = ChatUIPrimitives.ChatInputBarView
 local MessageComposer = require(FriendsChatParent.ChatUIPrimitives.MessageComposer)
 local useChatInputBarSettings = require(FriendsChatParent.ExpChatIntegration.useChatInputBarSettings)
 local useChatInputBarOnFocus = require(FriendsChatParent.ExpChatIntegration.useChatInputBarOnFocus)
+
+local useChatInputBarOnDictationActiveChanged = require(FriendsChatParent.ExpChatIntegration.useChatInputBarOnDictationActiveChanged)
 local useChatWindowSettings = require(FriendsChatParent.ExpChatIntegration.useChatWindowSettings)
 local useInterpolatedClientSettings = require(FriendsChatParent.ExpChatIntegration.useInterpolatedClientSettings)
 
@@ -262,7 +265,8 @@ local function FriendsChatInputBarHost(tbl2)
     local element2
 
     if FFlagFriendsChatMessageComposer then
-        local var28 = useFriendsChatComposerViewModel({
+        local onDictationActiveChanged = if FFlagFriendsChatDictationFadeHold then useChatInputBarOnDictationActiveChanged() else nil
+        local var29 = useFriendsChatComposerViewModel({
             canLocalUserChat = canLocalUserChat,
             timeoutOverlay = element,
             onSend = onSend,
@@ -272,9 +276,10 @@ local function FriendsChatInputBarHost(tbl2)
             maximumCharacterLimit = if FFlagFriendsChatEnforceInputCharacterLimit then MessageCharacterLimit else nil,
             textBoxRef = ref,
             navigationTargetRef = navigationTargetRef,
-            transparency = tbl2.transparencyValue
+            transparency = tbl2.transparencyValue,
+            onDictationActiveChanged = onDictationActiveChanged
         })
-        element2 = React.createElement(MessageComposer, var28)
+        element2 = React.createElement(MessageComposer, var29)
     else
         element2 = nil
     end

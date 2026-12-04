@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T13:11:26Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:21:34Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local FriendsChatParent = script:FindFirstAncestor("FriendsChat").Parent
@@ -6,6 +6,7 @@ local FriendsChatParent = script:FindFirstAncestor("FriendsChat").Parent
 local React = require(FriendsChatParent.React)
 local Foundation = require(FriendsChatParent.Foundation)
 local ExpChatShared = require(FriendsChatParent.ExpChatShared)
+local SharedFlags = require(FriendsChatParent.SharedFlags)
 
 local useInterpolatedClientSettings = require(FriendsChatParent.ExpChatIntegration.useInterpolatedClientSettings)
 local useChatWindowSettings = require(FriendsChatParent.ExpChatIntegration.useChatWindowSettings)
@@ -13,12 +14,17 @@ local FFlagFriendsChatAddTopBarDivider = require(script.Parent.Parent.Flags.FFla
 local FriendsChatFacePile = require(script.Parent.FriendsChatFacePile)
 local resolveFade = require(script.Parent.Parent.Utils.resolveFade)
 
+local FFlagFriendsCallingClientGate_DEV = SharedFlags.FFlagFriendsCallingClientGate_DEV
+local useIsCallButtonEligible = if FFlagFriendsCallingClientGate_DEV then require(FriendsChatParent.AppChat.useIsCallButtonEligible) else nil
+local useIsCallButtonDisabled = if FFlagFriendsCallingClientGate_DEV then require(FriendsChatParent.FriendsCalling.useIsCallButtonDisabled) else nil
+local startConversationCall = if FFlagFriendsCallingClientGate_DEV then require(FriendsChatParent.AppChat.startConversationCall) else nil
 local View = Foundation.View
 local Divider = Foundation.Divider
 local IconButton = Foundation.IconButton
 local IconName = Foundation.Enums.IconName
 local ButtonVariant = Foundation.Enums.ButtonVariant
 local ButtonSize = Foundation.Enums.ButtonSize
+local InputSize = Foundation.Enums.InputSize
 local useTokens = Foundation.Hooks.useTokens
 
 local var1 = ExpChatShared.Logger:new(script.Name)
@@ -65,6 +71,17 @@ local function FriendsChatConversationHeaderBar(tbl1)
         end
     end, { tbl1.onAbsoluteSizeChanged })
 
+    local conversationId = tbl1.conversationId
+    local var9 = if FFlagFriendsCallingClientGate_DEV and useIsCallButtonEligible then useIsCallButtonEligible(conversationId) else false
+    local isDisabled = if FFlagFriendsCallingClientGate_DEV then useIsCallButtonDisabled() else false
+
+    local var7 = if startConversationCall == nil then nil else React.useCallback(function()
+        if conversationId == nil then
+            return
+        end
+        startConversationCall(conversationId)
+    end, { conversationId })
+
     local createElement = React.createElement
     local str1 = "Frame"
     local tbl2 = {
@@ -98,7 +115,7 @@ local function FriendsChatConversationHeaderBar(tbl1)
     }
     local tbl5 = { Row = 0, BottomDivider = 0 }
     local createElement3 = React.createElement
-    local var9 = View
+    local var12 = View
     local tbl6 = {
         tag = "row align-y-center gap-small size-full-0 auto-y padding-x-small padding-y-small"
     }
@@ -112,10 +129,11 @@ local function FriendsChatConversationHeaderBar(tbl1)
             LayoutOrder = 1,
             ref = tbl1.backButtonRef
         }),
-        FacePileContainer = 0
+        FacePileContainer = 0,
+        CallButton = 0
     }
     local createElement4 = React.createElement
-    local var10 = View
+    local var13 = View
     local tbl8 = { tag = "fill size-0-800", LayoutOrder = 2 }
 
     local tbl9 = {
@@ -128,8 +146,21 @@ local function FriendsChatConversationHeaderBar(tbl1)
             selectable = tbl1.onActivated ~= nil or nil
         })
     }
-    tbl7.FacePileContainer = createElement4(var10, tbl8, tbl9)
-    tbl5.Row = createElement3(var9, tbl6, tbl7)
+    tbl7.FacePileContainer = createElement4(var13, tbl8, tbl9)
+
+    tbl7.CallButton = if FFlagFriendsCallingClientGate_DEV and conversationId and var9 and var7 then React.createElement(
+        IconButton,
+        {
+            icon = IconName.Phone,
+            isCircular = true,
+            size = InputSize.Small,
+            onActivated = var7,
+            isDisabled = isDisabled,
+            testId = "friends-chat-call-button",
+            LayoutOrder = 3
+        }
+    ) else nil
+    tbl5.Row = createElement3(var12, tbl6, tbl7)
 
     tbl5.BottomDivider = if FFlagFriendsChatAddTopBarDivider then React.createElement(Divider, { Position = UDim2.new(0, 0, 1, -1), Size = UDim2.new(1, 0, 0, 1), ZIndex = tbl1.zIndex }) else nil
     tbl3.Content = createElement2(str2, tbl4, tbl5)

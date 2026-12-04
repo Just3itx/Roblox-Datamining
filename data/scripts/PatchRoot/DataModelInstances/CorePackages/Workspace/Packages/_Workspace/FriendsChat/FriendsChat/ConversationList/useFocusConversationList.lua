@@ -1,7 +1,8 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T13:01:04Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:21:25Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
-local FriendsChatParent = script:FindFirstAncestor("FriendsChat").Parent
+local FriendsChat = script:FindFirstAncestor("FriendsChat")
+local FriendsChatParent = FriendsChat.Parent
 
 local React = require(FriendsChatParent.React)
 local useStableSignal = require(FriendsChatParent.ChatUIPrimitives).Hooks.useStableSignal
@@ -10,38 +11,52 @@ local useFocusGuiObject = ReactFocusNavigation.useFocusGuiObject
 local useContainerFocusBehavior = ReactFocusNavigation.useContainerFocusBehavior
 
 local FFlagFriendsChatConversationListFocusNav = require(FriendsChatParent.SharedFlags).FFlagFriendsChatConversationListFocusNav
-local useConsumeFocusConversationListRequest = require(script.Parent.useConsumeFocusConversationListRequest)
 
-local function useFocusConversationList(func1: (...any) -> (...any))
-    local var1, var2
+local FFlagFriendsChatUseViewRecyclerConversationList = require(FriendsChat.Flags.FFlagFriendsChatUseViewRecyclerConversationList)
+local useConsumeFocusConversationListRequest = require(script.Parent.useConsumeFocusConversationListRequest)
+local useFocusRecycledConversationList = require(script.Parent.useFocusRecycledConversationList)
+
+local function useFocusConversationList(func1: (...any) -> (...any), str1: string?)
+    local var1 = nil
+    local var2, var3
 
     if FFlagFriendsChatConversationListFocusNav then
-        local var3 = useFocusGuiObject()
-        local var4
-        var4, var1 = useStableSignal(nil)
+        local var4 = useFocusGuiObject()
+        local var5
+        var5, var2 = useStableSignal(nil)
 
-        local var5 = React.useCallback(function(arg1)
+        local var6 = React.useCallback(function(arg1)
             func1(false).resetAllTransparency()
-            var3(arg1)
-        end, { func1, var3 })
+            var4(arg1)
+        end, { func1, var4 })
 
-        useConsumeFocusConversationListRequest(var4, var5)
+        useConsumeFocusConversationListRequest(var5, var6)
 
-        local var6 = React.useMemo(function()
+        local var7 = nil
+        if FFlagFriendsChatUseViewRecyclerConversationList then
+            local var8
+            var1, var8 = useFocusRecycledConversationList(str1, var6)
+            var7 = var8
+        end
+
+        local var8 = React.useMemo(function()
             return {
-                getTargets = function(): {[any]: any} | {any}
-                    local var6 = var4(false)
-                    return if var6 == nil then {} else { var6 }
+                getTargets = function()
+                    if var7 ~= nil then
+                        return var7()
+                    end
+                    local var8 = var5(false)
+                    return if var8 == nil then {} else { var8 }
                 end
             }
-        end, { var4 })
+        end, { var5, var7 })
 
-        var2 = useContainerFocusBehavior(var6, nil)
+        var3 = useContainerFocusBehavior(var8, nil)
     else
+        var3 = nil
         var2 = nil
-        var1 = nil
     end
-    return var2, var1
+    return var3, var2, var1
 end
 
 return useFocusConversationList

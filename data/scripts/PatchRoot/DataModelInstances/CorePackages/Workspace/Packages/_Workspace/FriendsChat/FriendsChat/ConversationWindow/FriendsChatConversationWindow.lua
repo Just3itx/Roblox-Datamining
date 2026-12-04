@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T13:01:10Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:21:28Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Players = game:GetService("Players")
@@ -23,6 +23,7 @@ local FFlagFriendsChatMessageListHeaderFade = require(script.Parent.Parent.Flags
 local FFlagFriendsChatPaginateOlderMessages = require(script.Parent.Parent.Flags.FFlagFriendsChatPaginateOlderMessages)
 local FIntFriendsChatBubbleMaxMessages = require(script.Parent.Parent.Flags.FIntFriendsChatBubbleMaxMessages)
 local FFlagFriendsChatConversationListFocusNav = SharedFlags.FFlagFriendsChatConversationListFocusNav
+local FFlagFriendsCallingClientGate_DEV = SharedFlags.FFlagFriendsCallingClientGate_DEV
 local FStringDebugFriendsChatConversationId = require(script.Parent.Parent.Flags.FStringDebugFriendsChatConversationId)
 
 local useInterpolatedClientSettings = require(FriendsChatParent.ExpChatIntegration.useInterpolatedClientSettings)
@@ -150,6 +151,7 @@ local function FriendsChatConversationWindow(tbl1)
         onHovered = tbl1.onHovered,
         onUnhovered = tbl1.onUnhovered,
         onBack = tbl1.onBack,
+        conversationId = if FFlagFriendsCallingClientGate_DEV and hasConversationId then conversationId else nil,
         onActivated = 0,
         onAbsoluteSizeChanged = 0,
         interactable = 0,

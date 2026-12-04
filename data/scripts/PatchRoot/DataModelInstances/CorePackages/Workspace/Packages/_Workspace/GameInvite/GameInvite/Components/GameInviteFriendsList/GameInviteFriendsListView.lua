@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T14:40:41Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:22:00Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GameInvite = script:FindFirstAncestor("GameInvite")
@@ -9,6 +9,7 @@ local Foundation = require(GameInviteParent.Foundation)
 local FriendsMenu = require(GameInviteParent.FriendsMenu)
 local UserList = require(GameInviteParent.UserList)
 local FFlagGameInviteInExpJoinCta = require(GameInvite.Flags.FFlagGameInviteInExpJoinCta)
+local isGameInviteJoinForPioneerEnabled = require(GameInviteParent.NotificationsCommon).isGameInviteJoinForPioneerEnabled
 local FFlagUserListFixedRowHeightConfig = require(GameInviteParent.SharedFlags).FFlagUserListFixedRowHeightConfig
 
 local _useGameInviteJoinCard = require(script.Parent.useGameInviteJoinCard)
@@ -66,12 +67,12 @@ local function GameInviteFriendsListView(tbl2)
             onRowSelected = tbl2.onRowSelected,
             onEndReached = tbl2.onEndReached,
             configs = configs,
-            ctaConfig = if FFlagGameInviteInExpJoinCta then tbl2.ctaConfig else nil
+            ctaConfig = if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled() then tbl2.ctaConfig else nil
         })
     }
     tbl4.Rows = createElement2(view2, tbl5, tbl6)
 
-    tbl4.JoinCard = if FFlagGameInviteInExpJoinCta and tbl2.joinCard and tbl2.joinCard.userId then React.createElement(GameInviteJoinCardPortal, { joinCard = tbl2.joinCard }) else nil
+    tbl4.JoinCard = if (FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled()) and tbl2.joinCard and tbl2.joinCard.userId then React.createElement(GameInviteJoinCardPortal, { joinCard = tbl2.joinCard }) else nil
     return createElement(view, tbl3, tbl4)
 end
 

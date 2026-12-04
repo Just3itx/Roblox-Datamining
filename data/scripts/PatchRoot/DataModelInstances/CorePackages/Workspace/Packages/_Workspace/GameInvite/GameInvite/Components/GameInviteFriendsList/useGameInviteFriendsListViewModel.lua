@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T14:40:46Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:22:03Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GameInvite = script:FindFirstAncestor("GameInvite")
@@ -22,7 +22,9 @@ local shouldShowJoinCta = require(GameInvite.utils.shouldShowJoinCta)
 local FFlagGameInviteInExpJoinCta = require(GameInvite.Flags.FFlagGameInviteInExpJoinCta)
 local FFlagGameInviteInExpLivePresence = require(GameInvite.Flags.FFlagGameInviteInExpLivePresence)
 local FFlagGameInviteInExpRefetchOnPresenceEvent = require(GameInvite.Flags.FFlagGameInviteInExpRefetchOnPresenceEvent)
-local useRefetchOnlineFriendsOnPresenceEvent = if FFlagGameInviteInExpRefetchOnPresenceEvent then require(script.Parent.useRefetchOnlineFriendsOnPresenceEvent) else nil
+local FFlagGameInviteEnableJoinForPioneer = require(GameInviteParent.SharedFlags).FFlagGameInviteEnableJoinForPioneer
+local useRefetchOnlineFriendsOnPresenceEvent = if FFlagGameInviteInExpRefetchOnPresenceEvent or FFlagGameInviteEnableJoinForPioneer then require(script.Parent.useRefetchOnlineFriendsOnPresenceEvent) else nil
+local isGameInviteJoinForPioneerEnabled = require(GameInviteParent.NotificationsCommon).isGameInviteJoinForPioneerEnabled
 local FFlagUserListHideNotJoinableJoin = require(GameInviteParent.SharedFlags).FFlagUserListHideNotJoinableJoin
 local isPioneerLaunch = if FFlagUserListHideNotJoinableJoin then require(GameInviteParent.PioneerUtils).isPioneerLaunch else nil
 local User = UserList.Enums.EntityType.User
@@ -67,7 +69,7 @@ local function useGameInviteFriendsListViewModel(tbl1)
     local var3 = useAppPolicy(function(arg1)
         return arg1.getExperienceInviteShareLinkEnabled()
     end)
-    if FFlagGameInviteInExpLivePresence then
+    if FFlagGameInviteInExpLivePresence or isGameInviteJoinForPioneerEnabled() then
         React.useEffect(function()
             DataHydration.Friends.FriendsStore.get().RefetchOnlineFriends()
         end, {})
@@ -88,12 +90,12 @@ local function useGameInviteFriendsListViewModel(tbl1)
     end, { friends })
 
     local friendsById = var4.friendsById
-    if FFlagGameInviteInExpRefetchOnPresenceEvent then
+    if FFlagGameInviteInExpRefetchOnPresenceEvent or isGameInviteJoinForPioneerEnabled() then
         useRefetchOnlineFriendsOnPresenceEvent(friendsById)
     end
 
-    local var5 = if FFlagGameInviteInExpJoinCta then useGameInviteJoinCard(tostring(game.GameId), game.JobId) else nil
-    local var6 = if FFlagGameInviteInExpJoinCta then useJoinCtaConfig(friendsById, var2, var5.open) else nil
+    local var5 = if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled() then useGameInviteJoinCard(tostring(game.GameId), game.JobId) else nil
+    local var6 = if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled() then useJoinCtaConfig(friendsById, var2, var5.open) else nil
 
     local renderRow = React.useCallback(function(createRow, arg1, rowNumber: number)
         local friend = friendsById[arg1.id]
@@ -125,8 +127,8 @@ local function useGameInviteFriendsListViewModel(tbl1)
 
     tbl2.onEndReached = var8
     tbl2.showShareGameInviteLink = canShareGameInviteLink(game.GameId, var2, var3)
-    tbl2.ctaConfig = if FFlagGameInviteInExpJoinCta then var6 else nil
-    if not FFlagGameInviteInExpJoinCta or var6 == nil then
+    tbl2.ctaConfig = if FFlagGameInviteInExpJoinCta then var6 elseif isGameInviteJoinForPioneerEnabled() then var6 else nil
+    if not (FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled()) or var6 == nil then
         var5 = nil
     end
 

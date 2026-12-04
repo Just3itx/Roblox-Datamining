@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T14:40:38Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:21:59Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GameInvite = script:FindFirstAncestor("GameInvite")
@@ -13,6 +13,8 @@ local UserModel = require(GameInviteParent.UserLib).Models.UserModel
 local GameInviteInviteButton = require(script.Parent.GameInviteInviteButton)
 local friendMetadataLine = require(script.Parent.friendMetadataLine)
 local FFlagGameInviteInExpLivePresence = require(GameInvite.Flags.FFlagGameInviteInExpLivePresence)
+
+local isGameInviteJoinForPioneerEnabled = require(GameInviteParent.NotificationsCommon).isGameInviteJoinForPioneerEnabled
 
 local tbl1 = { skipFetch = true }
 
@@ -29,13 +31,13 @@ local function GameInviteFriendRow(tbl3)
     local rowNumber = tbl3.rowNumber
     local var1 = useLocalization({
         inStudio = "Common.Presence.Label.RobloxStudio",
-        online = if FFlagGameInviteInExpLivePresence then "Common.Presence.Label.Online" else nil
+        online = if FFlagGameInviteInExpLivePresence or isGameInviteJoinForPioneerEnabled() then "Common.Presence.Label.Online" else nil
     })
 
     local contextText = friendMetadataLine.getContextText(friend, var1)
     local livePresenceType
 
-    if FFlagGameInviteInExpLivePresence then
+    if FFlagGameInviteInExpLivePresence or isGameInviteJoinForPioneerEnabled() then
         livePresenceType = tbl2[friend.presence]
         local lastLocation = friend.lastLocation
         local var2 = useGetPresenceByUserId(id, tbl1)
@@ -57,7 +59,7 @@ local function GameInviteFriendRow(tbl3)
 
     local createRow = tbl3.createRow
     local tbl4 = { contextualInfo = contextualInfo, presence = 0, trailingContent = 0 }
-    if not FFlagGameInviteInExpLivePresence then
+    if not (FFlagGameInviteInExpLivePresence or isGameInviteJoinForPioneerEnabled()) then
         livePresenceType = tbl2[friend.presence]
     end
 

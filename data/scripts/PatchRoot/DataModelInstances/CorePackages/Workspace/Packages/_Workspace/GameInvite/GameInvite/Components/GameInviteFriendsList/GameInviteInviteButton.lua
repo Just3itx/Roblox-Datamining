@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T14:40:42Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:22:01Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GameInvite = script:FindFirstAncestor("GameInvite")
@@ -12,6 +12,7 @@ local RoactUtils = require(GameInviteParent.RoactUtils)
 local Signals = require(GameInviteParent.Signals)
 local useSignalState = require(GameInviteParent.SignalsReact).useSignalState
 local FFlagGameInviteInExpJoinCta = require(GameInvite.Flags.FFlagGameInviteInExpJoinCta)
+local isGameInviteJoinForPioneerEnabled = require(GameInviteParent.NotificationsCommon).isGameInviteJoinForPioneerEnabled
 local GameInviteConstants = require(GameInvite.GameInviteConstants)
 
 local FFlagUseSignalsForGameInvitesStatus = require(GameInviteParent.SharedFlags).FFlagUseSignalsForGameInvitesStatus
@@ -60,7 +61,7 @@ local function GameInviteInviteButton(tbl3)
 
     local localizedStrings = getLocalizedStrings(tbl2)
 
-    if FFlagGameInviteInExpJoinCta then
+    if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled() then
         local element
 
         if var3 == nil or var3 == InviteStatus.Failed then

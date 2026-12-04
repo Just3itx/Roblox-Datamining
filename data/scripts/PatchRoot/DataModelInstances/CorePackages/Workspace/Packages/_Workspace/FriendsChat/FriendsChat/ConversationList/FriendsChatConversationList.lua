@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T13:00:56Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:21:22Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local FriendsChat = script:FindFirstAncestor("FriendsChat")
@@ -187,14 +187,12 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
     local selectionImageObject = if FFlagExpChatTabShortcutNav then Foundation.Hooks.useCursor(Foundation.Enums.CursorType.RoundedRect) else nil
     local ref = React.useRef(nil)
 
-    local var8, var23 = useFocusConversationList(getTransparencyStore)
-
     local bool2 = tbl3.visible ~= false
-    local var24 = useConversationList(bool2)
-    local var25 = useConversationListPagination(bool2, var24.listStatus)
-    local listStatus = var24.listStatus
-    local items = var24.items
-    local var26 = React.useMemo(function()
+    local var22 = useConversationList(bool2)
+    local var23 = useConversationListPagination(bool2, var22.listStatus)
+    local listStatus = var22.listStatus
+    local items = var22.items
+    local var24 = React.useMemo(function()
         if FFlagFriendsChatServerSideConversationSearch then
             return items
         end
@@ -203,10 +201,10 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
         local result = {}
 
         for _, item in items do
-            local var26 = getConversationTitle(item) or item.title or item.titleForViewer
+            local var24 = getConversationTitle(item) or item.title or item.titleForViewer
             local previewContent = item.previewContent
 
-            if containsSearchText(var26, str1) or containsSearchText(previewContent, str1) then
+            if containsSearchText(var24, str1) or containsSearchText(previewContent, str1) then
                 table.insert(result, item)
             end
         end
@@ -214,25 +212,25 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
         return result
     end, { items, var18 })
 
-    local var27
+    local var25
 
     if FFlagFriendsChatServerSideConversationSearch then
-        local var28 = useConversationSearch
+        local var26 = useConversationSearch
         local inExperienceFriendsTab = if FFlagAppChatSearchSendPlacement then ChatPlacementContext.Enum.InExperienceFriendsTab else nil
-        var27 = var28(var18, bool2, inExperienceFriendsTab)
+        var25 = var26(var18, bool2, inExperienceFriendsTab)
 
         if FFlagAppChatSearchSessionTelemetry then
-            useChatSearchResultsTelemetry(var27)
+            useChatSearchResultsTelemetry(var25)
         end
     else
-        var27 = nil
+        var25 = nil
     end
 
-    if var27 == nil or not var27.isActive then
-        var27 = nil
+    if var25 == nil or not var25.isActive then
+        var25 = nil
     end
 
-    local var28 = resolveListState
+    local var26 = resolveListState
     local tbl4 = {
         items = 0,
         totalCount = 0,
@@ -245,30 +243,30 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
     }
 
     if FFlagFriendsChatServerSideConversationSearch then
-        var26 = items
+        var24 = items
     end
 
-    tbl4.items = var26
+    tbl4.items = var24
     tbl4.totalCount = #items
     tbl4.isFetching = listStatus.isFetchingConversations == true
     tbl4.hasError = listStatus.error ~= nil
     tbl4.hasFetchedInitialPage = listStatus.hasFetchedInitialPage == true
     tbl4.isFetchingNextPage = listStatus.isFetchingNextPage == true
     tbl4.oldestConversationIsFetched = listStatus.oldestConversationIsFetched == true or listStatus.isExhausted == true
-    tbl4.loadNext = var25.loadNext
-    local var29 = var28(tbl4, var27)
+    tbl4.loadNext = var23.loadNext
+    local var27 = var26(tbl4, var25)
 
-    local items2 = var29.items
-    local shouldOfferRetry = var29.shouldOfferRetry
+    local items2 = var27.items
+    local shouldOfferRetry = var27.shouldOfferRetry
     local bool3 = var18 ~= ""
-    local isFiltered = if FFlagFriendsChatServerSideConversationSearch then var27 ~= nil else bool3
-    local emptyStateType = if FFlagFriendsChatLandingTelemetryFields then getLandingEmptyStateType(var29, bool3) else nil
+    local isFiltered = if FFlagFriendsChatServerSideConversationSearch then var25 ~= nil else bool3
+    local emptyStateType = if FFlagFriendsChatLandingTelemetryFields then getLandingEmptyStateType(var27, bool3) else nil
 
     if FFlagAppChatSearchSessionTelemetry then
         useChatSearchSession(isFiltered and tbl3.visible ~= false, FFlagFriendsChatServerSideConversationSearch)
     end
 
-    local var30 = useFriendsChatLandingTelemetry(
+    local var28 = useFriendsChatLandingTelemetry(
         {
             conversations = items,
             displayedConversations = items2,
@@ -283,7 +281,7 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
         noLoadedConversationsFound = var6.NoChatFound,
         noFriends = var6.NoFriends
     }
-    local var31 = if var29.isInitialLoading then tbl5.loadingConversations elseif var29.shouldShowBlockingError then tbl5.loadConversationsError elseif var29.shouldShowEmptyState then if var29.hasNoFriends then tbl5.noFriends else tbl5.noLoadedConversationsFound else nil
+    local var29 = if var27.isInitialLoading then tbl5.loadingConversations elseif var27.shouldShowBlockingError then tbl5.loadConversationsError elseif var27.shouldShowEmptyState then if var27.hasNoFriends then tbl5.noFriends else tbl5.noLoadedConversationsFound else nil
 
     local onActivated = React.useCallback(function(arg1)
         if tbl3.onConversationActivated == nil or arg1 == nil or arg1.id == nil then
@@ -297,15 +295,15 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
         tbl3.onConversationActivated(arg1.id)
     end, { tbl3.onConversationActivated })
 
-    local var33 = useChatWindowReport(tbl3.onAbsoluteSizeChanged)
-    local var34 = useChatWindowReport(tbl3.onAbsolutePositionChanged)
+    local var31 = useChatWindowReport(tbl3.onAbsoluteSizeChanged)
+    local var32 = useChatWindowReport(tbl3.onAbsolutePositionChanged)
 
-    local var35 = React.useCallback(function()
-        var30.fireSearchActivatedEvent()
+    local var33 = React.useCallback(function()
+        var28.fireSearchActivatedEvent()
         getTransparencyStore(false).setTextboxFocus()
-    end, { getTransparencyStore, var30.fireSearchActivatedEvent })
+    end, { getTransparencyStore, var28.fireSearchActivatedEvent })
 
-    local var36 = React.useCallback(function()
+    local var34 = React.useCallback(function()
         getTransparencyStore(false).clearTextboxFocus()
     end, { getTransparencyStore })
 
@@ -315,32 +313,32 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
         end
     end, { getTransparencyStore })
 
-    local var37 = nil
-    local var38 = nil
+    local var35 = nil
+    local var36 = nil
     if bool1 then
-        local var39 = React.useRef(nil)
-        local var40
-        var37, var40 = ReactOtter.useAnimatedBinding(1)
+        local var37 = React.useRef(nil)
+        local var38
+        var35, var38 = ReactOtter.useAnimatedBinding(1)
 
-        var38 = React.useCallback(function()
-            if var39.current ~= nil then
-                pcall(task.cancel, var39.current)
-                var39.current = nil
+        var36 = React.useCallback(function()
+            if var37.current ~= nil then
+                pcall(task.cancel, var37.current)
+                var37.current = nil
             end
 
-            var40(ReactOtter.instant(0))
+            var38(ReactOtter.instant(0))
 
-            var39.current = task.delay(num7, function()
-                var39.current = nil
-                var40((ReactOtter.spring(1, tbl1)))
+            var37.current = task.delay(num7, function()
+                var37.current = nil
+                var38((ReactOtter.spring(1, tbl1)))
             end)
-        end, { var40 })
+        end, { var38 })
 
         React.useEffect(function()
             return function()
-                if var39.current ~= nil then
-                    pcall(task.cancel, var39.current)
-                    var39.current = nil
+                if var37.current ~= nil then
+                    pcall(task.cancel, var37.current)
+                    var37.current = nil
                 end
             end
         end, {})
@@ -349,16 +347,18 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
     local useCallback = React.useCallback
     local function func1(_)
         if bool1 then
-            var38()
+            var36()
         end
 
         getTransparencyStore(false).resetAllTransparency()
     end
 
-    local var39 = if bool1 then var38 else nil
-    local var40 = useCallback(func1, { getTransparencyStore, var39 })
+    local var37 = if bool1 then var36 else nil
+    local var38 = useCallback(func1, { getTransparencyStore, var37 })
 
-    local var41 = if FFlagFriendsChatConversationListFocusNav and items2[1] ~= nil then tostring(items2[1].id) else nil
+    local var39 = if FFlagFriendsChatConversationListFocusNav and items2[1] ~= nil then tostring(items2[1].id) else nil
+
+    local var8, var41, handleRef = useFocusConversationList(getTransparencyStore, var39)
 
     local renderItem = React.useCallback(function(arg1)
         local conversationId = tostring(arg1.item.id)
@@ -367,20 +367,20 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
             entryHeight = conversationRowHeight,
             isWideMode = false,
             onActivated = onActivated,
-            fireClickEvent = var30.fireConversationClickedEvent,
-            fireImpressionEvent = var30.fireConversationImpressionEvent,
+            fireClickEvent = var28.fireConversationClickedEvent,
+            fireImpressionEvent = var28.fireConversationImpressionEvent,
             showBackground = false,
             localUserId = tbl3.localUserId,
-            ref = if FFlagFriendsChatConversationListFocusNav and conversationId == var41 then var23 else nil
+            ref = if FFlagFriendsChatConversationListFocusNav and conversationId == var39 then var41 else nil
         })
     end, {
         conversationRowHeight,
-        var30.fireConversationClickedEvent,
-        var30.fireConversationImpressionEvent,
+        var28.fireConversationClickedEvent,
+        var28.fireConversationImpressionEvent,
         onActivated,
         tbl3.localUserId,
-        var41,
-        var23
+        var39,
+        var41
     })
 
     local getItemLayout = React.useCallback(function(_, index: number)
@@ -392,8 +392,8 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
     end, { conversationRowHeight })
 
     local loadNext = React.useCallback(function()
-        var29.loadNext()
-    end, { var29.loadNext })
+        var27.loadNext()
+    end, { var27.loadNext })
 
     local onContentSizeChange = React.useCallback(function(_: number, num8: number)
         local current = ref.current
@@ -407,7 +407,7 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
         return Promise.resolve()
     end, { loadNext })
 
-    local var47 = React.useCallback(function(arg1)
+    local var48 = React.useCallback(function(arg1)
         var19(arg1.Text)
     end, {})
 
@@ -415,9 +415,9 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
         var19("")
     end, {})
 
-    local isLoadingNextPage = var29.isLoadingNextPage
-    local oldestConversationIsFetched = var29.oldestConversationIsFetched
-    local listKey = if FFlagFriendsChatServerSideConversationSearch then var29.listKey else nil
+    local isLoadingNextPage = var27.isLoadingNextPage
+    local oldestConversationIsFetched = var27.oldestConversationIsFetched
+    local listKey = if FFlagFriendsChatServerSideConversationSearch then var27.listKey else nil
     local element
 
     if FFlagFriendsChatUseViewRecyclerConversationList then
@@ -432,7 +432,7 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
             isWideMode = false,
             showScrollbarOnScroll = true,
             scrollbarThickness = num5,
-            onScrollUpdate = var40,
+            onScrollUpdate = var38,
             rowProps = {
                 showBackground = false,
                 localUserId = tbl3.localUserId
@@ -441,13 +441,14 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
             showHeaderEntries = false,
             shouldLogHeaderEntryExposures = false,
             shouldLogPerfExposure = false,
+            handleRef = handleRef,
             onActivated = onActivated,
-            fireConversationClickedEvent = var30.fireConversationClickedEvent,
-            fireConversationImpressionEvent = var30.fireConversationImpressionEvent
+            fireConversationClickedEvent = var28.fireConversationClickedEvent,
+            fireConversationImpressionEvent = var28.fireConversationImpressionEvent
         })
     else
         local createElement = React.createElement
-        local var49 = BidirectionalFlatList
+        local var50 = BidirectionalFlatList
 
         local tbl6 = {
             key = listKey,
@@ -482,10 +483,10 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
         }
 
         if not bool1 then
-            var37 = nil
+            var35 = nil
         end
 
-        style.ScrollBarImageTransparency = var37
+        style.ScrollBarImageTransparency = var35
         style.ScrollBarThickness = num5
         tbl6.style = style
 
@@ -493,14 +494,14 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
 
         tbl6.windowSize = windowSize
         tbl6.initialNumToRender = initialNumToRender
-        tbl6.onScroll = var40
+        tbl6.onScroll = var38
         tbl6.onContentSizeChange = onContentSizeChange
         tbl6.onEndReached = onEndReached
         tbl6.onEndReachedThreshold = conversationRowHeight * num3
         tbl6.AutomaticCanvasSize = Enum.AutomaticSize.XY
         tbl6.CanvasSize = UDim2.fromScale(0, 0)
         tbl6.autoscrollToTopThreshold = autoscrollToTopThreshold
-        element = createElement(var49, tbl6)
+        element = createElement(var50, tbl6)
     end
 
     local createElement = React.createElement
@@ -516,8 +517,8 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
         Size = tbl3.size or UDim2.new(1, 0, 1, LayoutConstants.PanelTopSpacerHeight + var17 + LayoutConstants.PanelBottomCornerRadius),
         Visible = bool2,
         ref = var8,
-        [React.Change.AbsoluteSize] = var33,
-        [React.Change.AbsolutePosition] = var34,
+        [React.Change.AbsoluteSize] = var31,
+        [React.Change.AbsolutePosition] = var32,
         [React.Event.MouseEnter] = tbl3.onHovered,
         [React.Event.MouseLeave] = tbl3.onUnhovered
     }
@@ -540,7 +541,7 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
         ListArea = 0
     }
     local createElement2 = React.createElement
-    local var49 = View
+    local var50 = View
     local tbl8 = {
         Name = "SearchContainer",
         tag = "padding-small",
@@ -560,7 +561,7 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
     }
     local tbl11 = { SearchField = 0 }
     local createElement4 = React.createElement
-    local var50 = View
+    local var51 = View
     local tbl12 = {
         Name = "SearchField",
         tag = "row align-y-center items-center gap-small padding-x-medium radius-circle clip",
@@ -600,9 +601,9 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
                 TextTransparency = textTransparency,
                 TextXAlignment = Enum.TextXAlignment.Left,
                 TextYAlignment = Enum.TextYAlignment.Center,
-                [React.Event.Focused] = var35,
-                [React.Event.FocusLost] = var36,
-                [React.Change.Text] = var47
+                [React.Event.Focused] = var33,
+                [React.Event.FocusLost] = var34,
+                [React.Change.Text] = var48
             },
             {
                 Flex = React.createElement("UIFlexItem", { FlexMode = Enum.UIFlexMode.Fill })
@@ -628,12 +629,12 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
             }
         ) else nil
     }
-    tbl11.SearchField = createElement4(var50, tbl12, tbl13)
+    tbl11.SearchField = createElement4(var51, tbl12, tbl13)
     tbl9.SearchContent = createElement3(str2, tbl10, tbl11)
-    tbl7.SearchContainer = createElement2(var49, tbl8, tbl9)
+    tbl7.SearchContainer = createElement2(var50, tbl8, tbl9)
 
     local createElement5 = React.createElement
-    local var51 = View
+    local var52 = View
     local tbl14 = {
         Name = "ListArea",
         BorderSizePixel = 0,
@@ -663,7 +664,7 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
     }
     local element2
 
-    if var31 == nil then
+    if var29 == nil then
         element2 = nil
     else
         element2 = React.createElement(
@@ -676,12 +677,12 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
             {
                 Message = React.createElement(FoundationText, {
                     tag = "size-full-0 auto-y text-body-medium text-wrap text-align-x-center content-default",
-                    Text = var31,
+                    Text = var29,
                     textStyle = getColorStyle(var1.Color.Content.Default.Color3, (getTextTransparency(var11, var1.Color.Content.Default.Transparency)))
                 }),
                 Retry = if shouldOfferRetry then React.createElement(IconButton, {
                     icon = IconName.ArrowSpinClockwise,
-                    onActivated = var25.retryInitialFetch,
+                    onActivated = var23.retryInitialFetch,
                     size = InputSize.Small,
                     variant = ButtonVariant.Standard
                 })
@@ -693,6 +694,6 @@ return React.memo(function(tbl3) -- name: FriendsChatConversationList
 
     tbl17.Status = element2
     tbl15.ListContent = createElement6(str3, tbl16, tbl17)
-    tbl7.ListArea = createElement5(var51, tbl14, tbl15)
+    tbl7.ListArea = createElement5(var52, tbl14, tbl15)
     return (createElement(str1, tbl6, tbl7))
 end)

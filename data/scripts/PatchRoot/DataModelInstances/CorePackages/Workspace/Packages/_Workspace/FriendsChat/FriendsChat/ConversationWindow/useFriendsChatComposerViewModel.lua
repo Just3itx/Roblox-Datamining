@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T13:10:40Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:21:31Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local FriendsChat = script:FindFirstAncestor("FriendsChat")
@@ -20,6 +20,7 @@ local function useFriendsChatComposerViewModel(tbl1)
     local onSend = tbl1.onSend
     local onFocusGained = tbl1.onFocusGained
     local onFocusLost = tbl1.onFocusLost
+    local onDictationActiveChanged = tbl1.onDictationActiveChanged
 
     local chatAvailability = React.useMemo(function()
         return {
@@ -55,8 +56,12 @@ local function useFriendsChatComposerViewModel(tbl1)
     end, { onFocusGained, onFocusLost })
 
     local dictation = if FFlagFriendsChatVoiceTyping then React.useMemo(function()
-        return { surfaceName = "FriendsChat", logger = logger }
-    end, {}) else nil
+        return {
+            surfaceName = "FriendsChat",
+            logger = logger,
+            onActiveChanged = onDictationActiveChanged
+        }
+    end, { onDictationActiveChanged }) else nil
 
     return {
         chatAvailability = chatAvailability,

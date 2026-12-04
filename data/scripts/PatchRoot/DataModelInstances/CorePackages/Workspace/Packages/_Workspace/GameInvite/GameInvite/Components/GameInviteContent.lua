@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T14:31:30Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:21:58Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GameInvite = script:FindFirstAncestor("GameInvite")
@@ -34,6 +34,7 @@ local GetFFlagEnableGameInviteRewardsBanner = require(GameInviteParent.SharedFla
 local var1 = require(GameInviteParent.Loggers).Logger:new(script.Name)
 local GetRewardMetadata = require(GameInvite.Requests.GetRewardMetadata)
 local FFlagGameInviteInExpUserListRenderer = require(GameInvite.Flags.FFlagGameInviteInExpUserListRenderer)
+local isGameInviteJoinForPioneerEnabled = require(GameInviteParent.NotificationsCommon).isGameInviteJoinForPioneerEnabled
 
 local SidePadding = GameInviteConstants.Layout.SidePadding
 local TitleHeight = GameInviteConstants.Layout.TitleHeight
@@ -163,7 +164,9 @@ local function func1(tbl1)
 
     local element
 
-    if FFlagGameInviteInExpUserListRenderer and gameDetailsData.trigger == GameInviteConstants.Triggers.GameMenu then
+    if (FFlagGameInviteInExpUserListRenderer or isGameInviteJoinForPioneerEnabled())
+        and gameDetailsData.trigger == GameInviteConstants.Triggers.GameMenu
+    then
         element = React.createElement(GameInviteFriendsListContainer, { layoutOrder = 3, size = UDim2.new(1, 0, 1, -var9) })
     else
         element = React.createElement(FriendsMenuFriendsList, {
