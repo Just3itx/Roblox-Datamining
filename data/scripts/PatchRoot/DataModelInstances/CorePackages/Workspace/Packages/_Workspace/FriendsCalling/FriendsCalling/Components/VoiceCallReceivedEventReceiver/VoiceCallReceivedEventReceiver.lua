@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T12:00:59Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:11:22Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local FriendsCalling = script:FindFirstAncestor("FriendsCalling")
@@ -13,7 +13,6 @@ local ToastNotification = require(FriendsCallingParent.ToastNotification)
 local ToastNotificationsProtocol = require(FriendsCallingParent.ToastNotificationsProtocol)
 
 local CallingStatus = require(FriendsCalling.Enums.CallingStatus)
-local FFlagFriendsCallingServiceLuaMigration = require(FriendsCallingParent.SharedFlags.FFlagFriendsCallingServiceLuaMigration)
 
 local LifecycleEvents = ToastNotification.LifecycleEvents
 local NotificationTypeEnum = ToastNotification.ToastNotificationTypeModule.NotificationTypeEnum
@@ -22,7 +21,7 @@ local default = ToastNotificationsProtocol.ToastNotificationProtocol.default
 
 local function VoiceCallReceivedEventReceiver(tbl1)
     local var2 = tbl1.callingService or game:GetService("CallingService")
-    local var3 = if FFlagFriendsCallingServiceLuaMigration then tbl1.friendsCallingService or game:GetService("FriendsCallingService") else nil
+    local var3 = tbl1.friendsCallingService or game:GetService("FriendsCallingService")
 
     local var4 = React.useRef({})
 
@@ -48,14 +47,8 @@ local function VoiceCallReceivedEventReceiver(tbl1)
 
             if status == nil then
                 var4.current[callId] = arg1.notificationId
-                if FFlagFriendsCallingServiceLuaMigration then
-                    var3:ReceiveCall(callData)
-                    return
-                end
-                var2:ReceiveIncomingCall(callData)
-                return
-            end
-            if status == CallingStatus.Ringing then
+                var3:ReceiveCall(callData)
+            elseif status == CallingStatus.Ringing then
                 var4.current[callId] = arg1.notificationId
             elseif status == CallingStatus.Missed then
                 if not bool1 then
@@ -112,22 +105,8 @@ local function VoiceCallReceivedEventReceiver(tbl1)
                 local callId = HttpService:JSONDecode(callData).callId
                 if visualItem.visualItemName ~= "AnswerCall" then
                     if visualItem.visualItemName == "DeclineCall" then
-                        if FFlagFriendsCallingServiceLuaMigration then
-                            var3:EndCall(callId, "ToastEndAction")
-                            return
-                        end
-                        var2:EndCall(callId, "ToastEndAction")
+                        var3:EndCall(callId, "ToastEndAction")
                     end
-
-                    return
-                end
-
-                if not FFlagFriendsCallingServiceLuaMigration then
-                    local callingState = var2:GetCallingState()
-                    if callingState.callId ~= nil and callingState.callId ~= callId then
-                        var1:warning("Answering {} while {} is still up", callId, callingState.callId)
-                    end
-                    var2:AnswerIncomingCall(callId)
                     return
                 end
 

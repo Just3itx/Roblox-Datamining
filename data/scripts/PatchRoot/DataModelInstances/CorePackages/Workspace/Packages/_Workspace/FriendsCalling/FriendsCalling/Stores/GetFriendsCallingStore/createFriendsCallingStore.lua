@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T12:01:09Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:11:27Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local FriendsCalling = script:FindFirstAncestor("FriendsCalling")
@@ -55,61 +55,47 @@ end
 
 return function(arg1)
     local getCalls, var2 = Signals.createSignal({})
-    local getSession, var4 = Signals.createSignal(0)
-    local num1 = 0
-    local getExpandCount, var6 = Signals.createSignal(0)
+    local getIsExpanded, var4 = Signals.createSignal(true)
     local getCall = Signals.createComputed(function(arg2)
         return getCalls(arg2)[1]
     end)
     local getCallId = Signals.createComputed(function(arg2)
-        local var7 = getCall(arg2)
-        return if var7 then var7.callId else nil
+        local var5 = getCall(arg2)
+        return if var5 then var5.callId else nil
     end)
     local getHasCall = Signals.createComputed(function(arg2): boolean
         return getCall(arg2) ~= nil
     end)
-
-    local getWindowView = Signals.createComputed(function(arg2)
-        return {
-            hasCall = getHasCall(arg2),
-            session = getSession(arg2)
-        }
-    end)
-
     local tbl1 = {}
-    local num2 = 0
-    local num3 = 0
+    local num1 = 0
     local bool1 = false
 
     local function publish()
-        local var7 = table.clone(tbl1)
-        table.sort(var7, function(arg2, arg3): boolean
+        local var5 = table.clone(tbl1)
+        table.sort(var5, function(arg2, arg3): boolean
             return arg2.arrivalOrder < arg3.arrivalOrder
         end)
 
         local tbl2 = {}
-        for _, value in var7 do
+        for _, value in var5 do
             table.insert(tbl2, (readCall(value.instance)))
         end
         local bool2 = #tbl2 > 0
         local bool3 = bool1 and not bool2
         bool1 = bool2
-
         var2(tbl2)
         if bool3 then
-            num3 += 1
-            var4(num3)
+            var4(true)
         end
-        local var8 = tbl2[1]
+        local var6 = tbl2[1]
         Logger:debug(
-            "{} - published: hasCall={}, session={}, callId={}, phase={}, endReason={}, participants={}",
+            "{} - published: hasCall={}, callId={}, phase={}, endReason={}, participants={}",
             script.Name,
             tostring(bool2),
-            num3,
-            var8 and var8.callId or "",
-            if var8 then var8.phase.Name else "",
-            if var8 then var8.endReason.Name else "",
-            var8 and #var8.participants or 0
+            var6 and var6.callId or "",
+            if var6 then var6.phase.Name else "",
+            if var6 then var6.endReason.Name else "",
+            var6 and #var6.participants or 0
         )
     end
 
@@ -135,10 +121,10 @@ return function(arg1)
         end
 
         Logger:debug("{} - observeCall: callId={}, phase={}", script.Name, instance.CallId or "", instance.Phase.Name)
-        num2 += 1
+        num1 += 1
         local tbl2 = {
             instance = instance,
-            arrivalOrder = num2,
+            arrivalOrder = num1,
             connections = {},
             participantConnections = {}
         }
@@ -236,12 +222,12 @@ return function(arg1)
         getCall = getCall,
         getCallId = getCallId,
         getHasCall = getHasCall,
-        getSession = getSession,
-        getWindowView = getWindowView,
-        getExpandCount = getExpandCount,
+        getIsExpanded = getIsExpanded,
         expand = function()
-            num1 += 1
-            var6(num1)
+            var4(true)
+        end,
+        collapse = function()
+            var4(false)
         end,
         cleanup = function()
             Logger:debug("{} - store cleanup", script.Name)
@@ -255,8 +241,7 @@ return function(arg1)
             bool1 = false
             var2({})
             if bool2 then
-                num3 += 1
-                var4(num3)
+                var4(true)
             end
         end
     }
