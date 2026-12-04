@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T18:21:14Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:51:35Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local TelemetryService = game:GetService("TelemetryService")
@@ -19,8 +19,8 @@ module.telemetryConfigs = {
             eventName = "ingame_menu_action",
             backends = { "EventIngest" },
             throttlingPercentage = throttlingPercentage,
-            lastUpdated = { 2025, 8, 25 },
-            description = "[[Event to track input type and screen orientation for the help page.]]"
+            lastUpdated = { 2026, 11, 17 },
+            description = "[[Event to track help-page input, orientation, and displayed ability slots.]]"
         },
         standardizedFields = {
             StandardFieldEnum.addUniverseId,

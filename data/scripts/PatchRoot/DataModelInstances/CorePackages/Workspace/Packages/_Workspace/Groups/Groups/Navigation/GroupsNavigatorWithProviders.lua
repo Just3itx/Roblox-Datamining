@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T17:50:59Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:51:19Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Groups = script:FindFirstAncestor("Groups")
@@ -8,6 +8,10 @@ local React = require(GroupsParent.React)
 
 local GroupsPage = require(Groups.Components.GroupsPage)
 local FFlagEnableGroupOverviewPane = require(GroupsParent.SharedFlags).FFlagEnableGroupOverviewPane
+local FFlagEnableGroupSidebarSdui = require(GroupsParent.SharedFlags).FFlagEnableGroupSidebarSdui
+
+local var1 = nil
+local var2 = nil
 local GroupsNavigator = if FFlagEnableGroupOverviewPane then require(script.Parent.GroupsNavigator) else nil
 local GroupsRoutes = if FFlagEnableGroupOverviewPane then require(script.Parent.GroupsRoutes) else nil
 local useIsCompactTouch = if FFlagEnableGroupOverviewPane then require(Groups.Hooks.useIsCompactTouch) else nil
@@ -16,62 +20,95 @@ local initializeGroupsAnalytics = require(Groups.Analytics.initializeGroupsAnaly
 local GroupsAnalyticsContext = require(Groups.Analytics.GroupsAnalyticsContext)
 
 local function GroupsWithContext(arg1)
-    local var1 = useGroupsWrapperContext()
+    local var3 = useGroupsWrapperContext()
+    if FFlagEnableGroupSidebarSdui then
+        var1 = var1 or require(Groups.Contexts.GroupSidebarProvider)
+        var2 = var2 or require(Groups.Common.getGroupSduiPageConfig).isValidGroupId
+    end
     if FFlagEnableGroupOverviewPane then
-        local var2 = useIsCompactTouch()
-        local var3 = React.useRef(nil)
+        local var4 = useIsCompactTouch()
+        local var5 = React.useRef(nil)
         React.useEffect(function()
-            if var1.groupId == nil then
-                var3.current = nil
+            if var3.groupId == nil then
+                var5.current = nil
                 return
             end
 
-            if not arg1.navigation or not var2 or var3.current == var1.groupId then
+            if var3.expandedBranch or not arg1.navigation or not var4 or var5.current == var3.groupId then
                 return
             end
 
-            var3.current = var1.groupId
+            var5.current = var3.groupId
             arg1.navigation.navigate(
                 GroupsRoutes.GroupOverviewPane,
                 {
-                    groupId = var1.groupId,
-                    source = var1.groupOverviewPaneSource
+                    groupId = var3.groupId,
+                    source = var3.groupOverviewPaneSource
                 }
             )
         end, {
-            var1.groupId,
-            var1.groupOverviewPaneSource,
+            var3.groupId,
+            var3.groupOverviewPaneSource,
+            var3.expandedBranch,
             arg1.navigation,
-            var2
+            var4
         })
     end
+
     local value = React.useMemo(function()
-        local var2 = initializeGroupsAnalytics()
-        var2.updateInfoForAllEvents({ userId = var1.userId })
+        local var4 = initializeGroupsAnalytics()
+        var4.updateInfoForAllEvents({ userId = var3.userId })
 
-        return var2
-    end, { var1.userId })
+        return var4
+    end, { var3.userId })
 
-    local var3 = FFlagEnableGroupOverviewPane and {
+    local initialExpanded = if FFlagEnableGroupSidebarSdui then React.useMemo(function()
+        if not var2(var3.groupId) then
+            return nil
+        end
+        local tbl1 = {
+            [`group:{var3.groupId}`] = true
+        }
+
+        if var3.expandedBranch == "posts" then
+            tbl1[`forums:{var3.groupId}`] = true
+        end
+        return tbl1
+    end, { var3.expandedBranch, var3.groupId }) else nil
+
+    local var6 = FFlagEnableGroupOverviewPane and {
         GroupsContent = React.createElement(GroupsNavigator, arg1)
     }
         or {
             GroupsPage = React.createElement(GroupsPage, arg1)
         }
 
-    return React.createElement(GroupsAnalyticsContext.Provider, { value = value }, var3)
+    local createElement = React.createElement
+    local provider = GroupsAnalyticsContext.Provider
+    local tbl1 = { value = value }
+
+    if FFlagEnableGroupSidebarSdui then
+        var6 = React.createElement(var1, {
+            resetKey = `{var3.userId}:{var3.groupId or "primary"}:{var3.expandedBranch or ""}`,
+            initialGroupId = if var3.expandedBranch then nil else var3.groupId,
+            initialExpanded = initialExpanded,
+            revealGroupId = var3.groupId
+        }, var6)
+    end
+
+    return createElement(provider, tbl1, var6)
 end
 
 if not FFlagEnableGroupOverviewPane then
     return GroupsWithContext
 end
 
-local var1 = React.PureComponent:extend("GroupsNavigatorWithProviders")
+local var3 = React.PureComponent:extend("GroupsNavigatorWithProviders")
 
-function var1.render(arg1)
+function var3.render(arg1)
     return React.createElement(GroupsWithContext, arg1.props)
 end
 
-var1.router = GroupsNavigator.router
+var3.router = GroupsNavigator.router
 
-return var1
+return var3

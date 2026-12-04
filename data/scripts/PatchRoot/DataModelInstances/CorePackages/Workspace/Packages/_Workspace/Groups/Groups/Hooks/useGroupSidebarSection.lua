@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T17:50:48Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:51:10Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Groups = script:FindFirstAncestor("Groups")
@@ -10,9 +10,11 @@ local SduiSharedUtilities = require(GroupsParent.SduiSharedUtilities)
 local DataHydration = require(GroupsParent.DataHydration)
 local useGroupsWrapperContext = require(Groups.Contexts.useGroupsWrapperContext)
 local GroupSidebarContext = require(Groups.Contexts.GroupSidebarContext)
+local useOnChange = require(Groups.Hooks.useOnChange)
 local constants = require(Groups.Common.constants)
-local getGroupSduiPageConfig = require(Groups.Common.getGroupSduiPageConfig)
+local getGroupSduiPageConfig = require(Groups.Common.getGroupSduiPageConfig).getGroupSduiPageConfig
 local fetchGroupSduiPage = require(Groups.Common.fetchGroupSduiPage)
+local groupSidebarActions = require(Groups.Navigation.groupSidebarActions)
 
 local function isFresh(num1: number?): boolean -- Luacid: Inlined by compiler; 1 call site recovered
     return not (num1 == nil) and os.clock() - num1 < constants.SIDEBAR_STALE_TIME_SEC
@@ -74,57 +76,78 @@ local function useGroupSidebarSection(arg1, groupId: string)
     local status = SignalsReact.useSignalState(var13)
 
     local var15 = React.useCallback(function(bool1: boolean)
-        if var3 then
-            local loadTimer = SduiSharedUtilities.SduiLoadTimer.createLoadTimer(var3.surfaceKey)
-            fetchGroupSduiPage(var3, loadTimer, bool1, constants.SIDEBAR_STALE_TIME_SEC)
+        if not var3 then
+            return
         end
-    end, { var3 })
+
+        local loadTimer = SduiSharedUtilities.SduiLoadTimer.createLoadTimer(var3.surfaceKey)
+        loadTimer.start(if bool1 then "refresh" else "mount")
+        local var15 = if var2 then var2.countForLoad(var3.configKey) else nil
+        local var16 = fetchGroupSduiPage(var3, loadTimer, bool1, constants.SIDEBAR_STALE_TIME_SEC)
+        if bool1 then
+            var16:finally(loadTimer.logRefreshComplete)
+        else
+            var16:andThen(loadTimer.logComponentReady, function() end)
+        end
+        if var2 then
+            var16:andThen(function()
+                var2.markLoaded(var3.configKey, var15)
+            end, function() end)
+        end
+    end, { var3, var2 })
     React.useEffect(function()
         if not var3 then
             return
         end
         var12.current = os.clock()
+        local var16 = not (var2 == nil) and var2.missedRefresh(var3.configKey)
         local sduiApiStore = SduiSharedUtilities.getSduiApiStore()
         local dataUpdatedTimestamp = if configKey then sduiApiStore.getDataUpdatedTimestamp(configKey, false, `{configKey}_groupSidebarSection`) else nil
 
-        if var5(false) ~= nil and isFresh(dataUpdatedTimestamp) then
+        if not var16 and var5(false) ~= nil and isFresh(dataUpdatedTimestamp) then
+            if var2 then
+                var2.markLoaded(var3.configKey, var2.sectionRefreshCount(false))
+            end
             return
         end
-        var15(false)
+        var15(var16)
     end, {
         var3,
         var15,
         var5,
-        configKey
+        configKey,
+        var2
     })
-
-    local current = SignalsReact.useSignalState(if var2 then var2.sectionRefreshCount else noRefreshes)
-    local var17 = React.useRef(current)
     React.useEffect(function()
-        if current == var17.current then
-            return
+        if var3 and configKey then
+            return groupSidebarActions.link(var3.configKey, configKey)
         end
+        return function() end
+    end, { var3, configKey })
 
-        var17.current = current
-        local var18 = var9(false)
-        local bool1 = not (var18 == nil) and var12.current < var18
+    local var16 = SignalsReact.useSignalState(if var2 then var2.sectionRefreshCount else noRefreshes)
+    useOnChange(var16, function()
+        local var17 = var9(false)
+        local bool1 = not (var17 == nil) and var12.current < var17
         var12.current = os.clock()
         if not bool1 then
             var15(true)
+        elseif var2 and var3 then
+            var2.markLoaded(var3.configKey, var16)
         end
-    end, { current, var15, var9 })
+    end)
     local retry = React.useCallback(function()
         var15(true)
     end, { var15 })
 
-    local var19 = if var11 then var6 or var8 or var6 else var8 or var6
-    local var20 = React.useRef(nil)
-    if var19 then
-        var20.current = { groupId = groupId, root = var19 }
-    elseif status ~= DataHydration.DataHydrationTypes.DataStatus.Ready and var20.current and var20.current.groupId == groupId then
-        var19 = var20.current.root
+    local var18 = if var11 then var6 or var8 or var6 else var8 or var6
+    local var19 = React.useRef(nil)
+    if var18 then
+        var19.current = { groupId = groupId, root = var18 }
+    elseif status ~= DataHydration.DataHydrationTypes.DataStatus.Ready and var19.current and var19.current.groupId == groupId then
+        var18 = var19.current.root
     end
-    return { root = var19, status = status, retry = retry }
+    return { root = var18, status = status, retry = retry }
 end
 
 return useGroupSidebarSection

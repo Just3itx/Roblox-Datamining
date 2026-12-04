@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T18:11:22Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:51:28Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -10,6 +10,7 @@ return {
         FFlagHelpPageMountVR = require(script.Flags.FFlagHelpPageMountVR),
         FFlagHelpPageIXPExposure = require(script.Flags.FFlagHelpPageIXPExposure),
         FFlagHelpPageCCL = require(script.Flags.FFlagHelpPageCCL),
+        FFlagHelpPageGamepadScroll = require(script.Flags.FFlagHelpPageGamepadScroll),
         FStringHelpPageIXPLayer = require(script.Flags.FStringHelpPageIXPLayer)
     },
     ["jest.config"] = script["jest.config"]

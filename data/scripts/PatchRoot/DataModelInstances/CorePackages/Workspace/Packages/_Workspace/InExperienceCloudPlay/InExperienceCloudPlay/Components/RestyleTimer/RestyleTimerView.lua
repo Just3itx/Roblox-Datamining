@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T18:31:39Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:51:46Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceCloudPlayParent = script:FindFirstAncestor("InExperienceCloudPlay").Parent
@@ -46,7 +46,11 @@ local function RestyleTimerView(tbl1)
     local tbl7 = {
         Label = React.createElement(
             FoundationText,
-            { tag = "auto-xy text-label-small content-emphasis", Text = "Restyle", LayoutOrder = 1 }
+            {
+                tag = "auto-xy text-label-small content-emphasis",
+                Text = tbl1.text.restyle,
+                LayoutOrder = 1
+            }
         ),
         TimeLeft = 0
     }
@@ -99,7 +103,7 @@ local function RestyleTimerView(tbl1)
     local tbl11 = {
         Description = React.createElement(FoundationText, {
             tag = "size-full-0 auto-y text-caption-small text-wrap text-align-x-left content-muted",
-            Text = "Restyle is an early preview. Things may look different from the original game.",
+            Text = tbl1.text.description,
             LayoutOrder = 1
         }),
         TimeLeft = 0,
@@ -116,7 +120,7 @@ local function RestyleTimerView(tbl1)
                 FoundationText,
                 {
                     tag = "auto-xy text-label-small content-default",
-                    Text = "Time left",
+                    Text = tbl1.text.timeLeft,
                     LayoutOrder = 1
                 }
             ),
@@ -141,7 +145,11 @@ local function RestyleTimerView(tbl1)
     }, {
         Label = React.createElement(
             FoundationText,
-            { tag = "auto-xy text-label-small content-default", Text = "Restyle", LayoutOrder = 1 }
+            {
+                tag = "auto-xy text-label-small content-default",
+                Text = tbl1.text.restyle,
+                LayoutOrder = 1
+            }
         ),
         Toggle = React.createElement(Toggle, {
             label = "",
