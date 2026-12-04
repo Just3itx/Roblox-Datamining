@@ -1,8 +1,9 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T11:01:22Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:11:40Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SduiSharedContentParent = script:FindFirstAncestor("SduiSharedContent").Parent
 
+local FFlagSduiTextEmptyFallback = require(SduiSharedContentParent.SharedFlags).FFlagSduiTextEmptyFallback
 local React = require(SduiSharedContentParent.React)
 local Foundation = require(SduiSharedContentParent.Foundation)
 local _SduiCompat = require(SduiSharedContentParent.SduiCompat)
@@ -17,7 +18,7 @@ local function SduiText(tbl1)
         Rotation = tbl1.rotation,
         Size = tbl1.size,
         SizeConstraint = tbl1.sizeConstraint,
-        Text = tbl1.text,
+        Text = if FFlagSduiTextEmptyFallback then tbl1.text or "" else tbl1.text,
         TextTruncate = tbl1.textTruncate,
         TextWrapped = tbl1.textWrapped,
         TextXAlignment = tbl1.textXAlignment,

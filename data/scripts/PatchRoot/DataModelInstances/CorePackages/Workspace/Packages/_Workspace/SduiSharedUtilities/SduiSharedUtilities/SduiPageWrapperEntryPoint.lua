@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T12:00:48Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:12:08Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CoreGui = game:GetService("CoreGui")
@@ -8,7 +8,7 @@ local React = require(SduiSharedUtilitiesParent.React)
 local ReactRoblox = require(SduiSharedUtilitiesParent.ReactRoblox)
 local Foundation = require(SduiSharedUtilitiesParent.Foundation)
 local Loading = Foundation.Loading
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local useTokens = Foundation.Hooks.useTokens
 local ReactFocusNavigation = require(SduiSharedUtilitiesParent.ReactFocusNavigation)
 local useDispatch = require(SduiSharedUtilitiesParent.RoactUtils).Hooks.RoactRodux.useDispatch
@@ -268,7 +268,7 @@ return React.memo(React.forwardRef(function(tbl1, arg1) -- name: SduiPageWrapper
                     IgnoreGuiInset = true
                 },
                 {
-                    Snackbar = React.createElement(Snackbar, {
+                    Snackbar = React.createElement(Snackbar_DEPRECATED, {
                         title = var14.snackbarConfig.title,
                         icon = var14.snackbarConfig.icon,
                         Position = UDim2.new(0.5, 0, 1, -var2.Padding.XLarge),

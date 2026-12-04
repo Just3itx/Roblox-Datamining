@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T12:00:50Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:12:09Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local HttpService = game:GetService("HttpService")
@@ -9,9 +9,6 @@ local getProtoVariableMapper = require(SduiSharedUtilitiesParent.SduiCoreSystem)
 local _SduiIntegrationTypes = require(SduiSharedUtilities.SduiIntegrationTypes)
 
 local FFlagSduiHydrationDataCamelCasePropertyKeys = require(SduiSharedUtilitiesParent.SharedFlags).FFlagSduiHydrationDataCamelCasePropertyKeys
-
-local FFlagEnableHomepagePromptsForModalsAndBanners = require(SduiSharedUtilitiesParent.SharedFlags).FFlagEnableHomepagePromptsForModalsAndBanners
-local FFlagPromptsHandlerEnabled = require(SduiSharedUtilitiesParent.SharedFlags).FFlagPromptsHandlerEnabled
 local FFlagSduiSandboxContentInputData = require(SduiSharedUtilitiesParent.SharedFlags).FFlagSduiSandboxContentInputData
 
 local function decodeProto(arg1, arg2)
@@ -108,7 +105,7 @@ return {
                 end
                 local identifier = value.page_entry.identifier
                 local title = value.page_entry.title
-                local category = if FFlagEnableHomepagePromptsForModalsAndBanners or FFlagPromptsHandlerEnabled then value.page_entry.category else nil
+                local category = value.page_entry.category
                 local surfacing = parseSurfacing(value.page_entry.surfacing)
 
                 local tbl1 = {

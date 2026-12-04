@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T10:51:07Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:11:39Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SduiSharedContent = script:FindFirstAncestor("SduiSharedContent")
@@ -26,14 +26,12 @@ local FFlagSduiCollectionSlotsLayout = require(SduiSharedContent.Flags.FFlagSdui
 local FFlagSDUIContentRowSelectable = require(SduiSharedContent.Flags.FFlagSDUIContentRowSelectable)
 local FFlagSduiListComponents = require(SduiSharedContentParent.SharedFlags).FFlagSduiListComponents
 local FFlagSduiAccordionComponent = require(SduiSharedContentParent.SharedFlags).FFlagSduiAccordionComponent
-local FFlagSduiExpandableListItem = require(SduiSharedContentParent.SharedFlags).FFlagSduiExpandableListItem
 local FFlagSduiBannerComponent = require(SduiSharedContentParent.SharedFlags).FFlagSduiBannerComponent
 local FFlagSduiSheetComponent = require(SduiSharedContentParent.SharedFlags).FFlagSduiSheetComponent
 local FFlagSduiSystemBannerComponent = require(SduiSharedContentParent.SharedFlags).FFlagSduiSystemBannerComponent
 local FFlagSduiBannerContextComponent = require(SduiSharedContentParent.SharedFlags).FFlagSduiBannerContextComponent
 local FFlagSduiViewportVisibilityComponent = require(SduiSharedContentParent.SharedFlags).FFlagSduiViewportVisibilityComponent
 local FFlagSduiInteractableTileWrapper = require(SduiSharedContentParent.SharedFlags).FFlagSduiInteractableTileWrapper
-local FFlagSduiDevStoreSeeAllSupport = require(SduiSharedContentParent.SharedFlags).FFlagSduiDevStoreSeeAllSupport
 local FFlagSduiPlayWithReward = require(SduiSharedContentParent.SharedFlags).FFlagSduiPlayWithReward
 local FFlagSduiPlayWithRewardRefactor = require(SduiSharedContentParent.SharedFlags).FFlagSduiPlayWithRewardRefactor
 local FFlagSduiShimmerTextComponentEnabled = require(SduiSharedContentParent.SharedFlags).FFlagSduiShimmerTextComponentEnabled
@@ -45,7 +43,6 @@ local FFlagSduiPreferredTextSizeLineBudgets = require(SduiSharedContentParent.Sh
 local FFlagSduiVerticalListWithImpressionsEnabled = require(SduiSharedContentParent.SharedFlags).FFlagSduiVerticalListWithImpressionsEnabled
 
 local FFlagSduiCollectionCarouselPlaceholderItem = require(SduiSharedContentParent.SharedFlags).FFlagSduiCollectionCarouselPlaceholderItem
-local FFlagLuaAppSduiVideoThumbnail = require(SduiSharedContentParent.SharedFlags).FFlagLuaAppSduiVideoThumbnail
 local FFlagEnableGameJoinEarlyAccess = require(SduiSharedContentParent.SharedFlags).FFlagEnableGameJoinEarlyAccess
 local FFlagSduiReactionsComponent = require(SduiSharedContentParent.SharedFlags).FFlagSduiReactionsComponent
 local FFlagSduiMuralSection = require(SduiSharedContentParent.SharedFlags).FFlagSduiMuralSection
@@ -164,11 +161,11 @@ local function registerSharedUiComponents()
                 return require(SduiSharedContent.Components.SduiMediaGallery)
             end
         },
-        [SduiComponentType.VideoPlayer] = FFlagLuaAppSduiVideoThumbnail and {
+        [SduiComponentType.VideoPlayer] = {
             getLazyComponent = function()
                 return require(SduiSharedContent.Components.SduiVideoPlayer)
             end
-        } or nil,
+        },
         [SduiComponentType.ActionBar] = {
             getLazyComponent = function()
                 return require(SduiSharedContent.Components.SduiActionBar)
@@ -215,11 +212,6 @@ local function registerSharedUiComponents()
                 return require(SduiSharedContent.Components.SduiListRoot)
             end
         } or nil,
-        [SduiComponentType.ExpandableListItem] = FFlagSduiExpandableListItem and {
-            getLazyComponent = function()
-                return require(SduiSharedContent.Components.SduiExpandableListItem)
-            end
-        } or nil,
         [SduiComponentType.ListItem] = FFlagSduiListComponents and {
             getLazyComponent = function()
                 return require(SduiSharedContent.Components.SduiListItem)
@@ -235,11 +227,11 @@ local function registerSharedUiComponents()
                 return require(SduiSharedContent.Components.SduiAccordionItem)
             end
         } or nil,
-        [SduiComponentType.SubscriptionCell] = FFlagSduiDevStoreSeeAllSupport and {
+        [SduiComponentType.SubscriptionCell] = {
             getLazyComponent = function()
                 return require(SduiSharedContent.Components.SduiSubscriptionCell)
             end
-        } or nil,
+        },
         [SduiComponentType.Tooltip] = FFlagSduiTooltipComponentEnabled and {
             getLazyComponent = function()
                 return require(SduiSharedContent.Components.SduiTooltip)

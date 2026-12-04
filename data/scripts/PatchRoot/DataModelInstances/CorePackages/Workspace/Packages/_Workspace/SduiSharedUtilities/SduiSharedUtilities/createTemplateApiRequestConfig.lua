@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T11:41:12Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:12:01Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SduiSharedUtilities = script:FindFirstAncestor("SduiSharedUtilities")
@@ -10,13 +10,7 @@ local SduiProtobufResponseHelpers = require(SduiSharedUtilities.SduiProtobufResp
 local SduiTemplateApi = require(SduiSharedUtilities.SduiTemplateApi)
 
 local function createTemplateApiRequestConfig(tbl1)
-    local request = SduiTemplateApi.createRequest(
-        {
-            surfaceKeys = { tbl1.surfaceKey },
-            locale = tbl1.locale,
-            capabilities = tbl1.capabilities
-        }
-    )
+    local request = SduiTemplateApi.createRequest({ surfaceKeys = { tbl1.surfaceKey }, locale = tbl1.locale })
 
     if request == nil then
         return nil

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T12:00:58Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:12:11Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local LocalizationService = game:GetService("LocalizationService")
@@ -20,9 +20,7 @@ local SduiLogger = SduiCoreSystem.SduiLogger
 local DisplayLocation = ServiceContractsProto.apppageplatform.shared.display_location.DisplayLocation
 local template_api_messages = ServiceContractsProto.apppageplatform.templates.template_api_messages
 
-local FFlagSduiAdvertiseRuntimeSupportSets = require(SduiSharedUtilitiesParent.SharedFlags).FFlagSduiAdvertiseRuntimeSupportSets
-
-local function getTemplatesUrl(): string -- Luacid: Inlined by compiler; 2 call sites recovered
+local function getTemplatesUrl(): string -- Luacid: Inlined by compiler; 1 call site recovered
     return `{UrlBuilder.UrlBase.APIS}/landing-page-api/v1/templates`
 end
 
@@ -94,7 +92,7 @@ local function resolveSurfaceKeys(surfaceKeys)
     return nil
 end
 
-local function getDisplayLocationValues(displayLocationNumbers): {string} -- Luacid: Inlined by compiler; 2 call sites recovered
+local function getDisplayLocationValues(displayLocationNumbers): {string} -- Luacid: Inlined by compiler; 1 call site recovered
     local var1 = table.create(#displayLocationNumbers)
     for _, displayLocationNumber in displayLocationNumbers do
         table.insert(var1, tostring(displayLocationNumber))
@@ -127,26 +125,6 @@ local function buildCachedComponentMappings(displayLocationNumbers, surfaceKeysB
     end
 
     return cachedComponentMappings
-end
-
-local function buildPostConfig(tbl1, locale: string, tbl2)
-    local clientCapabilities = ServiceContractsProto.apppageplatform.shared.client_capabilities.ClientCapabilities
-    local platform = ServiceContractsProto.apppageplatform.shared.client_capabilities.Platform
-    local getTemplatesRequest = template_api_messages.GetTemplatesRequest.new({
-        display_locations = tbl1.displayLocationNumbers,
-        client_capabilities = clientCapabilities.new({
-            enabled_capabilities = SduiCapabilities.getEnabledCapabilityNumbers(tbl2),
-            platform = platform.toNumber("PLATFORM_APP")
-        }),
-        cached_component_mappings = buildCachedComponentMappings(tbl1.displayLocationNumbers, tbl1.surfaceKeysByDisplayLocation),
-        locale = locale
-    })
-
-    return {
-        contentType = SduiApiStorePostConfig.SduiApiStorePostConfigContentType.Proto,
-        protoMessage = template_api_messages.GetTemplatesRequest,
-        body = getTemplatesRequest
-    }
 end
 
 local function buildPostConfigWithRuntimeSupport(tbl1, locale: string, clientCapabilities)
@@ -193,25 +171,12 @@ return {
             return nil
         end
         local var2 = tbl1.locale or LocalizationService.RobloxLocaleId
-        local var3 = tbl1.capabilities or SduiCapabilities.getEnabledCapabilities()
-        if not FFlagSduiAdvertiseRuntimeSupportSets then
-            local var4 = table.clone(var3)
-            table.sort(var4)
-            return {
-                url = getTemplatesUrl(),
-                cacheKey = `sdui-template-api:{table.concat(getDisplayLocationValues(var1.displayLocationNumbers), ",")}:{var2}:{table.concat(var4, ",")}`,
-                postConfig = buildPostConfig(var1, var2, var3),
-                responseProto = template_api_messages.GetTemplatesResponse,
-                surfaceKeysByDisplayLocation = var1.surfaceKeysByDisplayLocation
-            }
-        end
-
-        local var4 = table.clone(SduiCapabilities.getEnabledCapabilities())
-        table.sort(var4)
+        local var3 = table.clone(SduiCapabilities.getEnabledCapabilities())
+        table.sort(var3)
         local clientCapabilities = SduiCapabilities.buildClientCapabilities()
         return {
             url = getTemplatesUrl(),
-            cacheKey = `sdui-template-api:{table.concat(getDisplayLocationValues(var1.displayLocationNumbers), ",")}:{var2}:{table.concat(var4, ",")}`,
+            cacheKey = `sdui-template-api:{table.concat(getDisplayLocationValues(var1.displayLocationNumbers), ",")}:{var2}:{table.concat(var3, ",")}`,
             postConfig = buildPostConfigWithRuntimeSupport(var1, var2, clientCapabilities),
             responseProto = template_api_messages.GetTemplatesResponse,
             surfaceKeysByDisplayLocation = var1.surfaceKeysByDisplayLocation

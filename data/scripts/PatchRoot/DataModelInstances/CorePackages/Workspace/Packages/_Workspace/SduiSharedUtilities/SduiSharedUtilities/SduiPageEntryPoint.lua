@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T11:51:29Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:12:07Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CoreGui = game:GetService("CoreGui")
@@ -33,15 +33,13 @@ local useComponentConfig = require(SduiSharedUtilities.hooks.useComponentConfig)
 local useUiStatus = require(SduiSharedUtilities.hooks.useUiStatus)
 local useDataUpdatedTimestamp = require(SduiSharedUtilities.hooks.useDataUpdatedTimestamp)
 local UiStatus = require(SduiSharedUtilities.SduiIntegrationTypes).UiStatus
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local FFlagLuaAppSduiPageEntryPointSnackbar = require(SduiSharedUtilitiesParent.SharedFlags).FFlagLuaAppSduiPageEntryPointSnackbar
 local FFlagSduiPageEntryUseSharedHooks = require(SduiSharedUtilitiesParent.SharedFlags).FFlagSduiPageEntryUseSharedHooks
 local FFlagLuaAppMediaGalleryGamepadSupport = require(SduiSharedUtilitiesParent.SharedFlags).FFlagLuaAppMediaGalleryGamepadSupport
 local FFlagSduiPageEntryPointResolvedSlot = require(SduiSharedUtilitiesParent.SharedFlags).FFlagSduiPageEntryPointResolvedSlot
 local FFlagAppThemeHalloween2026HomeBackground = require(SduiSharedUtilitiesParent.SharedFlags).FFlagAppThemeHalloween2026HomeBackground
 local FFlagSduiVerticalFeedScrollTelemetry = require(SduiSharedUtilitiesParent.SharedFlags).FFlagSduiVerticalFeedScrollTelemetry
-local FFlagLuaAppSduiVideoThumbnail = require(SduiSharedUtilitiesParent.SharedFlags).FFlagLuaAppSduiVideoThumbnail
-local FFlagLuaAppOneByTwoHoverIdleAutoplay = require(SduiSharedUtilitiesParent.SharedFlags).FFlagLuaAppOneByTwoHoverIdleAutoplay
 
 local function SduiPageEntryPoint(tbl1, arg1)
     local appPage = tbl1.appPage
@@ -131,15 +129,17 @@ local function SduiPageEntryPoint(tbl1, arg1)
 
     local var17, var1 = React.useState(nil)
 
-    local var19 = useCreateClientBindingSduiContext
-
-    local var20 = nil
-
-    local var21 = nil
-    local routeName = tbl1.routeName
-    local scrollAway = tbl1.scrollAway
-    local videoPlaybackContext = if FFlagLuaAppSduiVideoThumbnail or FFlagLuaAppOneByTwoHoverIdleAutoplay then tbl1.videoPlaybackContext else nil
-    local sduiContext = var19(appPage, var17, var20, var16, configKey, var21, routeName, scrollAway, videoPlaybackContext)
+    local sduiContext = useCreateClientBindingSduiContext(
+        appPage,
+        var17,
+        nil,
+        var16,
+        configKey,
+        nil,
+        tbl1.routeName,
+        tbl1.scrollAway,
+        tbl1.videoPlaybackContext
+    )
 
     local bool3 = var10 == nil
 
@@ -169,7 +169,7 @@ local function SduiPageEntryPoint(tbl1, arg1)
         })
     end
 
-    local var23 = var4
+    local var20 = var4
 
     local contentTag = tbl1.contentTag
     local stickyContentTag = tbl1.stickyContentTag
@@ -180,8 +180,8 @@ local function SduiPageEntryPoint(tbl1, arg1)
     local onScrollDirectionChanged = tbl1.onScrollDirectionChanged
     local scrollPerformanceIntervalName = if FFlagSduiVerticalFeedScrollTelemetry then tbl1.scrollPerformanceIntervalName else nil
     local feedBackgroundStyle = if FFlagAppThemeHalloween2026HomeBackground then tbl1.feedBackgroundStyle else nil
-    local var24 = useMemo(func1, {
-        var23,
+    local var21 = useMemo(func1, {
+        var20,
         debugName,
         sduiContext,
         localAnalyticsData,
@@ -238,13 +238,13 @@ local function SduiPageEntryPoint(tbl1, arg1)
     end
 
     tbl3.PageHeader = element
-    local var25
+    local var22
 
     if bool1 then
         if tbl1.loadingSlot then
-            var25 = tbl1.loadingSlot
+            var22 = tbl1.loadingSlot
         else
-            var25 = React.createElement(
+            var22 = React.createElement(
                 Foundation.View,
                 {
                     Size = UDim2.new(1, 0, 1, 0)
@@ -254,9 +254,9 @@ local function SduiPageEntryPoint(tbl1, arg1)
         end
     elseif bool2 then
         if tbl1.errorSlot then
-            var25 = tbl1.errorSlot
+            var22 = tbl1.errorSlot
         else
-            var25 = React.createElement(SduiPageErrorState, { refresh = tbl1.refresh })
+            var22 = React.createElement(SduiPageErrorState, { refresh = tbl1.refresh })
         end
     else
         local createElement2 = React.createElement
@@ -275,16 +275,16 @@ local function SduiPageEntryPoint(tbl1, arg1)
         }
 
         if bool3 then
-            var24 = nil
+            var21 = nil
         elseif FFlagSduiPageEntryPointResolvedSlot and tbl1.resolvedSlot then
-            var24 = tbl1.resolvedSlot
+            var21 = tbl1.resolvedSlot
         end
 
-        tbl5.Content = var24
-        var25 = createElement2(str3, tbl4, tbl5)
+        tbl5.Content = var21
+        var22 = createElement2(str3, tbl4, tbl5)
     end
 
-    tbl3.PageBody = var25
+    tbl3.PageBody = var22
     local portal
 
     if var15 and var15.snackbarConfig then
@@ -297,7 +297,7 @@ local function SduiPageEntryPoint(tbl1, arg1)
                     IgnoreGuiInset = true
                 },
                 {
-                    Snackbar = React.createElement(Snackbar, {
+                    Snackbar = React.createElement(Snackbar_DEPRECATED, {
                         title = var15.snackbarConfig.title,
                         icon = var15.snackbarConfig.icon,
                         Position = UDim2.new(0.5, 0, 1, -var2.Padding.XLarge),

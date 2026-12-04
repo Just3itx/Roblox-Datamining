@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T12:01:05Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:12:12Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SduiSharedUtilitiesParent = script:FindFirstAncestor("SduiSharedUtilities").Parent
@@ -12,10 +12,7 @@ local getSduiServiceDependenciesStore = SduiCoreSystem.getSduiServiceDependencie
 
 local CollectionItemSize = require(SduiSharedUtilitiesParent.CollectionViews).CollectionViewTypes.CollectionItemSize
 
-local SharedFlags = require(SduiSharedUtilitiesParent.SharedFlags)
-local FFlagLuaAppCompositionAlways = SharedFlags.FFlagLuaAppCompositionAlways
-local FFlagLuaAppSduiVideoThumbnail = SharedFlags.FFlagLuaAppSduiVideoThumbnail
-local FFlagLuaAppOneByTwoHoverIdleAutoplay = SharedFlags.FFlagLuaAppOneByTwoHoverIdleAutoplay
+local FFlagLuaAppCompositionAlways = require(SduiSharedUtilitiesParent.SharedFlags).FFlagLuaAppCompositionAlways
 
 local tbl1 = {
     numColumns = 3,
@@ -31,13 +28,13 @@ local function useCreateClientBindingSduiContext(appPage: string, arg1, num1: nu
     local var2 = nil
     if not FFlagLuaAppCompositionAlways then
         var1 = useCollectionLayoutConfig(arg1, num1)
-        var2 = React.useCallback(function(arg3)
-            return Signals.createComputed(function(arg4)
+        var2 = React.useCallback(function(arg4)
+            return Signals.createComputed(function(arg5)
                 if bool1 ~= false then
                     return tbl1
                 end
                 if var1 then
-                    return (var1[arg3] or var1[CollectionItemSize.Small])(arg4)
+                    return (var1[arg4] or var1[CollectionItemSize.Small])(arg5)
                 end
                 SduiLogger.reportError(
                     SduiErrors.SduiErrorType.NoPageLayoutConfig,
@@ -51,8 +48,7 @@ local function useCreateClientBindingSduiContext(appPage: string, arg1, num1: nu
         end, { var1, appPage, bool1 })
     end
 
-    local useMemo = React.useMemo
-    local function func1()
+    return (React.useMemo(function()
         return {
             dependencies = getSduiServiceDependenciesStore().getDependencies(appPage),
             appPage = appPage,
@@ -62,13 +58,17 @@ local function useCreateClientBindingSduiContext(appPage: string, arg1, num1: nu
             dataUpdatedTimestamp = dataUpdatedTimestamp,
             configKey = configKey,
             scrollAway = scrollAway,
-            videoPlaybackContext = if FFlagLuaAppSduiVideoThumbnail or FFlagLuaAppOneByTwoHoverIdleAutoplay then videoPlaybackContext else nil
+            videoPlaybackContext = videoPlaybackContext
         }
-    end
-
-    local var3 = var2
-    local var4 = if FFlagLuaAppSduiVideoThumbnail or FFlagLuaAppOneByTwoHoverIdleAutoplay then videoPlaybackContext else nil
-    return (useMemo(func1, { appPage, routeName, var3, dataUpdatedTimestamp, configKey, bool1, scrollAway, var4 }))
+    end, {
+        appPage,
+        routeName,
+        var2,
+        dataUpdatedTimestamp,
+        configKey,
+        bool1,
+        scrollAway,
+        videoPlaybackContext
+    }))
 end
-
 return useCreateClientBindingSduiContext

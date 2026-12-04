@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T11:50:52Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:12:03Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SduiSharedUtilities = script:FindFirstAncestor("SduiSharedUtilities")
@@ -24,10 +24,6 @@ local getSduiDataBinder = SduiCoreSystem.getSduiDataBinder
 local FFlagSduiErrorPaths = require(SduiSharedUtilitiesParent.SharedFlags).FFlagSduiErrorPaths
 local FFlagSduiAllowNoConfigsBuilt = require(SduiSharedUtilitiesParent.SharedFlags).FFlagSduiAllowNoConfigsBuilt
 local FFlagSduiAlwaysCacheWithIdentifier = require(SduiSharedUtilitiesParent.SharedFlags).FFlagSduiAlwaysCacheWithIdentifier
-local FFlagEnableSduiV2HomepagePrompts = require(SduiSharedUtilitiesParent.SharedFlags).FFlagEnableSduiV2HomepagePrompts
-
-local FFlagEnableHomepagePromptsForModalsAndBanners = require(SduiSharedUtilitiesParent.SharedFlags).FFlagEnableHomepagePromptsForModalsAndBanners
-local FFlagPromptsHandlerEnabled = require(SduiSharedUtilitiesParent.SharedFlags).FFlagPromptsHandlerEnabled
 local FFlagLuaAppEnableSduiHomePage = require(SduiSharedUtilitiesParent.SharedFlags).FFlagLuaAppEnableSduiHomePage
 
 local FFlagSduiStreamingRefreshReplacesInputData = require(SduiSharedUtilitiesParent.SharedFlags).FFlagSduiStreamingRefreshReplacesInputData
@@ -382,9 +378,9 @@ local function handleSduiApiResponse(tbl1)
                         local tbl5 = {
                             config = result2,
                             dataUpdatedTimestamp = os.clock(),
-                            identifier = if FFlagEnableSduiV2HomepagePrompts then identifier elseif FFlagPromptsHandlerEnabled then identifier else nil,
-                            robloxComponentType = if FFlagEnableSduiV2HomepagePrompts then robloxComponentType elseif FFlagPromptsHandlerEnabled then robloxComponentType else nil,
-                            category = if FFlagEnableHomepagePromptsForModalsAndBanners or FFlagPromptsHandlerEnabled then value.category else nil,
+                            identifier = identifier,
+                            robloxComponentType = robloxComponentType,
+                            category = value.category,
                             surfacing = value.surfacing
                         }
                         tbl3[var6] = tbl5

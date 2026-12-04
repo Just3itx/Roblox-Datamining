@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T11:01:27Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:11:41Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SduiSharedContent = script:FindFirstAncestor("SduiSharedContent")
@@ -52,9 +52,7 @@ local num3 = game:DefineFastInt("SduiVerticalFeedScrollPreloadDistancePx", 2000)
 local num4 = game:DefineFastInt("SduiVerticalFeedScrollUnderfillDebounceMs", 50)
 local bool1 = game:DefineFastFlag("SduiEnableBackToTop", false)
 local FFlagSduiPageCanvasCollectionLayout = SharedFlags.FFlagSduiPageCanvasCollectionLayout
-local FFlagLuaAppSduiVideoThumbnail = SharedFlags.FFlagLuaAppSduiVideoThumbnail
 local FFlagLuaAppMediaGalleryGamepadSupport = SharedFlags.FFlagLuaAppMediaGalleryGamepadSupport
-local FFlagLuaAppOneByTwoHoverIdleAutoplay = SharedFlags.FFlagLuaAppOneByTwoHoverIdleAutoplay
 local FFlagLuaAppSduiSuppressVideoDetectorDuringScroll = SharedFlags.FFlagLuaAppSduiSuppressVideoDetectorDuringScroll
 local FFlagAppPageShellScrollToTopFocus = SharedFlags.FFlagAppPageShellScrollToTopFocus
 local FFlagSduiVerticalFeedScrollTelemetry = SharedFlags.FFlagSduiVerticalFeedScrollTelemetry
@@ -138,7 +136,7 @@ end
 return React.memo(function(tbl1) -- name: SduiVerticalFeed
     local analyticsContext = tbl1.analyticsContext
     local sduiContext = tbl1.sduiContext
-    local videoPlaybackContext = if FFlagLuaAppSduiVideoThumbnail or FFlagLuaAppOneByTwoHoverIdleAutoplay then sduiContext.videoPlaybackContext else nil
+    local videoPlaybackContext = sduiContext.videoPlaybackContext
     local feedItems = tbl1.feedItems
     local debugName = tbl1.debugName
     local var2 = tbl1.contentTag or tbl1.defaultContentTag
@@ -329,40 +327,28 @@ return React.memo(function(tbl1) -- name: SduiVerticalFeed
     local bool5 = useLastInputMode() ~= "Cursor"
 
     local thresholdFromEnd = tbl1.thresholdFromEnd or 600
+    local viewportVideoAutoplayController = if videoPlaybackContext then videoPlaybackContext.viewportVideoAutoplayController else nil
 
-    local viewportVideoAutoplayController = nil
-    local var32, var33
-
-    if FFlagLuaAppSduiVideoThumbnail or FFlagLuaAppOneByTwoHoverIdleAutoplay then
-        if videoPlaybackContext then
-            viewportVideoAutoplayController = videoPlaybackContext.viewportVideoAutoplayController
-        else
-            viewportVideoAutoplayController = nil
+    local onScrollStart = React.useCallback(function()
+        if not viewportVideoAutoplayController then
+            return
         end
-        var32 = React.useCallback(function()
-            if not viewportVideoAutoplayController then
-                return
-            end
 
-            viewportVideoAutoplayController:onScrollStart()
+        viewportVideoAutoplayController:onScrollStart()
 
-            if FFlagLuaAppSduiSuppressVideoDetectorDuringScroll and viewportVideoAutoplayController.suppressDetectorsDuringScroll then
-                viewportVideoAutoplayController.setDetectorsUnmounted(true)
-            end
-        end, { viewportVideoAutoplayController })
-        var33 = React.useCallback(function(num5: number)
-            if not viewportVideoAutoplayController then
-                return
-            end
-            if FFlagLuaAppSduiSuppressVideoDetectorDuringScroll and viewportVideoAutoplayController.suppressDetectorsDuringScroll then
-                viewportVideoAutoplayController.setDetectorsUnmounted(false)
-            end
-            viewportVideoAutoplayController:onScrollSettled("Y", num5)
-        end, { viewportVideoAutoplayController })
-    else
-        var32 = nil
-        var33 = nil
-    end
+        if FFlagLuaAppSduiSuppressVideoDetectorDuringScroll and viewportVideoAutoplayController.suppressDetectorsDuringScroll then
+            viewportVideoAutoplayController.setDetectorsUnmounted(true)
+        end
+    end, { viewportVideoAutoplayController })
+    local onScrollSettled = React.useCallback(function(num5: number)
+        if not viewportVideoAutoplayController then
+            return
+        end
+        if FFlagLuaAppSduiSuppressVideoDetectorDuringScroll and viewportVideoAutoplayController.suppressDetectorsDuringScroll then
+            viewportVideoAutoplayController.setDetectorsUnmounted(false)
+        end
+        viewportVideoAutoplayController:onScrollSettled("Y", num5)
+    end, { viewportVideoAutoplayController })
 
     local maxConfigs, var35 = useProgressiveRowCapWithScroll(
         feedItems,
@@ -570,21 +556,26 @@ return React.memo(function(tbl1) -- name: SduiVerticalFeed
         tag[var2] = true
     end
 
-    local element = React.createElement(View, { tag = tag, LayoutOrder = tbl1.layoutOrder, ref = ref }, var39)
+    local content = React.createElement(View, { tag = tag, LayoutOrder = tbl1.layoutOrder, ref = ref }, var39)
 
-    if FFlagLuaAppSduiVideoThumbnail or FFlagLuaAppOneByTwoHoverIdleAutoplay then
-        element = React.createElement(React.Fragment, nil, {
-            Content = element,
-            ViewportVideoAutoplaySync = if viewportVideoAutoplayController then React.createElement(
-                ViewportVideoAutoplaySync,
-                {
-                    viewportAutoplayController = viewportVideoAutoplayController,
-                    scrollingFrameRef = var18
-                }
-            ) else nil,
-            ScrollDetector = if viewportVideoAutoplayController then React.createElement(ScrollDetector, { scrollingFrameRef = var18, onScrollStart = var32, onScrollSettled = var33 }) else nil
-        })
-    end
+    local element = React.createElement(React.Fragment, nil, {
+        Content = content,
+        ViewportVideoAutoplaySync = if viewportVideoAutoplayController then React.createElement(
+            ViewportVideoAutoplaySync,
+            {
+                viewportAutoplayController = viewportVideoAutoplayController,
+                scrollingFrameRef = var18
+            }
+        ) else nil,
+        ScrollDetector = if viewportVideoAutoplayController then React.createElement(
+            ScrollDetector,
+            {
+                scrollingFrameRef = var18,
+                onScrollStart = onScrollStart,
+                onScrollSettled = onScrollSettled
+            }
+        ) else nil
+    })
 
     if tbl1.scrollingFrameRef ~= nil then
         return element
