@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:41:22Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:52:12Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -16,9 +16,40 @@ local getHoursUntilReset = require(script.Parent.getHoursUntilReset)
 local useOpenBuyRobuxWebView = require(script.Parent.useOpenBuyRobuxWebView)
 local useRefreshCreatorCreditOnUnhide = require(script.Parent.useRefreshCreatorCreditOnUnhide)
 local FFlagBuildExperienceModelPicker = require(BuildExperience.Flags.FFlagBuildExperienceModelPicker)
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceAdsAndRobuxTelemetry)
 local GetBuildCreatorCreditRefreshStore = require(BuildExperience.Stores.GetBuildCreatorCreditRefreshStore)
+local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 
 local DataStatus = DataHydration.DataStatus
+
+local function getIsInExperience(): string -- Luacid: Inlined by compiler; 4 call sites recovered
+    return if game.GameId == 0 then "false" else "true"
+end
+
+local function getLimitParameters(dailyLimit: number?, arg1)
+    local tbl1 = {
+        isInExperience = getIsInExperience(),
+        limitType = if dailyLimit == nil then "none" else "custom"
+    }
+    if dailyLimit ~= nil then
+        tbl1.dailyLimit = tostring(dailyLimit)
+    end
+    if type(arg1) ~= "table" then
+        arg1 = nil
+    end
+
+    local var1 = if arg1 == nil then nil else tonumber(arg1.responseCode)
+    local response = if arg1 == nil or type(arg1.response) ~= "table" then nil else arg1.response
+    local var2 = if response == nil then nil else tonumber(response.statusCode)
+
+    if var1 ~= nil then
+        tbl1.errorCode = tostring(var1)
+    end
+    if var2 ~= nil then
+        tbl1.httpStatus = tostring(var2)
+    end
+    return tbl1
+end
 
 local function useCreatorCreditPageViewModel()
     local creatorCreditStore = CreatorCredit.getCreatorCreditStore(false)
@@ -63,6 +94,17 @@ local function useCreatorCreditPageViewModel()
         if not bool2 or isSaving or var6 == nil then
             return
         end
+        if FFlagBuildExperienceAdsAndRobuxTelemetry then
+            local var18 = sendBuildExperienceEvent
+            local isInExperience = getIsInExperience()
+            local tbl1 = { isInExperience = 0, enabled = 0 }
+            local str1 = "CREATOR_CREDIT_ADDITIONAL_USAGE_TOGGLE"
+            local tbl2 = {}
+            tbl1.isInExperience = isInExperience
+            tbl1.enabled = if additionalUsageEnabled2 then "true" else "false"
+            var18(str1, tbl2, tbl1)
+        end
+
         local var18 = var16()
         creatorCreditStore.setDailyLimit(
             {
@@ -105,13 +147,32 @@ local function useCreatorCreditPageViewModel()
             dailyLimit = dailyLimit2 or 0
         }):andThen(
             function()
+                if FFlagBuildExperienceAdsAndRobuxTelemetry then
+                    local var21 = sendBuildExperienceEvent
+                    local var22 = dailyLimit2
+                    local isInExperience = getIsInExperience()
+                    local tbl1 = { isInExperience = 0, limitType = 0 }
+                    local str1 = "CREATOR_CREDIT_LIMIT_SAVE_SUCCESS"
+                    local tbl2 = {}
+                    tbl1.isInExperience = isInExperience
+                    tbl1.limitType = if var22 == nil then "none" else "custom"
+
+                    if var22 ~= nil then
+                        tbl1.dailyLimit = tostring(var22)
+                    end
+
+                    var21(str1, tbl2, tbl1)
+                end
                 if var15.current == var20 then
                     var17(var20, false)
                     var10(false)
                 end
             end
         ):catch(
-            function()
+            function(arg1)
+                if FFlagBuildExperienceAdsAndRobuxTelemetry then
+                    sendBuildExperienceEvent("CREATOR_CREDIT_LIMIT_SAVE_FAILURE", {}, (getLimitParameters(dailyLimit2, arg1)))
+                end
                 var17(var20, true)
             end
         )
@@ -134,7 +195,20 @@ local function useCreatorCreditPageViewModel()
         end
         creatorCreditStore.refreshQuotaSummary():catch(function() end)
     end, { creatorCreditStore })
-    local onOpenBuyRobux = useOpenBuyRobuxWebView(var22)
+    local var23 = useOpenBuyRobuxWebView(var22)
+
+    local var24 = if FFlagBuildExperienceAdsAndRobuxTelemetry then React.useCallback(function()
+        local var24 = sendBuildExperienceEvent
+        local isInExperience = getIsInExperience()
+        local tbl1 = { context = "creator_credit_page", isInExperience = 0 }
+        local str1 = "BUY_ROBUX_CLICK"
+        local tbl2 = {}
+        tbl1.isInExperience = isInExperience
+        var24(str1, tbl2, tbl1)
+
+        var23()
+    end, { var23 }) else nil
+
     if FFlagBuildExperienceModelPicker then
         React.useEffect(function()
             return GetBuildCreatorCreditRefreshStore(false).acquire()
@@ -143,35 +217,43 @@ local function useCreatorCreditPageViewModel()
         useRefreshCreatorCreditOnUnhide(var22)
     end
 
-    return {
-        pageProps = {
-            dailyPctUsed = if var3 then var3.freeTrialPctUsed else 0,
-            resetHours = if var3 then getHoursUntilReset(var3.nextResetEligibleTime) else nil,
-            resetPeriod = if var3 then var3.freeTrialResetPeriod else nil,
-            additionalEnabled = additionalUsageEnabled,
-            dailyLimit = dailyLimit,
-            hasLimitConfigured = hasLimitConfigured,
-            additionalUsed = additionalUsed,
-            robuxAvailable = robuxAvailable,
-            settingsDisabled = not bool2 or isSaving,
-            settingsError = var13 or var5 == DataStatus.Failed,
-            showBuyRobux = not (var3 == nil or not (var3.freeTrialRemaining <= 0))
-                and var3.robuxBalance < CreatorCreditConfig.FIntMinimumUsableRobuxBalance,
-            onToggleAdditional = onToggleAdditional,
-            onOpenLimitSheet = onOpenLimitSheet,
-            onOpenBuyRobux = onOpenBuyRobux
-        },
-        limitSheetProps = {
-            isOpen = isOpen,
-            initialValue = dailyLimit,
-            initialIsNoLimit = hasLimitConfigured and dailyLimit == nil,
-            additionalUsed = additionalUsed,
-            isSaving = isSaving,
-            saveError = var13,
-            onConfirm = onConfirm,
-            onCancel = onCancel
-        }
+    local tbl1 = { pageProps = 0, limitSheetProps = 0 }
+    local pageProps = {
+        dailyPctUsed = if var3 then var3.freeTrialPctUsed else 0,
+        resetHours = if var3 then getHoursUntilReset(var3.nextResetEligibleTime) else nil,
+        resetPeriod = if var3 then var3.freeTrialResetPeriod else nil,
+        additionalEnabled = additionalUsageEnabled,
+        dailyLimit = dailyLimit,
+        hasLimitConfigured = hasLimitConfigured,
+        additionalUsed = additionalUsed,
+        robuxAvailable = robuxAvailable,
+        settingsDisabled = not bool2 or isSaving,
+        settingsError = var13 or var5 == DataStatus.Failed,
+        showBuyRobux = not (var3 == nil or not (var3.freeTrialRemaining <= 0))
+            and var3.robuxBalance < CreatorCreditConfig.FIntMinimumUsableRobuxBalance,
+        onToggleAdditional = onToggleAdditional,
+        onOpenLimitSheet = onOpenLimitSheet,
+        onOpenBuyRobux = 0
     }
+
+    if not FFlagBuildExperienceAdsAndRobuxTelemetry or var24 == nil then
+        var24 = var23
+    end
+
+    pageProps.onOpenBuyRobux = var24
+    tbl1.pageProps = pageProps
+
+    tbl1.limitSheetProps = {
+        isOpen = isOpen,
+        initialValue = dailyLimit,
+        initialIsNoLimit = hasLimitConfigured and dailyLimit == nil,
+        additionalUsed = additionalUsed,
+        isSaving = isSaving,
+        saveError = var13,
+        onConfirm = onConfirm,
+        onCancel = onCancel
+    }
+    return tbl1
 end
 
 return useCreatorCreditPageViewModel

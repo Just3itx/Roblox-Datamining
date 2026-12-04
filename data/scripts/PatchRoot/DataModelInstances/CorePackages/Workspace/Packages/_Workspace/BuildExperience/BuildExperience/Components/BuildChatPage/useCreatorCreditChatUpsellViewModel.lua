@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:21:21Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:51:23Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local LocalizationService = game:GetService("LocalizationService")
@@ -20,6 +20,8 @@ local useRefreshCreatorCreditOnUnhide = require(BuildExperience.Components.Creat
 local LocalizationStrings = require(BuildExperience.LocalizationStrings)
 local FFlagBuildExperienceFreeLimitCard = require(BuildExperience.Flags.FFlagBuildExperienceFreeLimitCard)
 local FFlagBuildExperienceModelPicker = require(BuildExperience.Flags.FFlagBuildExperienceModelPicker)
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceAdsAndRobuxTelemetry)
+local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 local GetBuildCreatorCreditRefreshStore = require(BuildExperience.Stores.GetBuildCreatorCreditRefreshStore)
 local LocalUserIdStore = require(BuildExperienceParent.LocalUserIdStore).LocalUserIdStore
 
@@ -94,7 +96,6 @@ local function useCreatorCreditChatUpsellViewModel(tbl1)
             var4 = requiredRobux
         end
     end
-
     local var5 = useLocalization
     local tbl2 = {
         adjustLimit = LocalizationStrings.CREATOR_CREDIT_ADJUST_LIMIT_BUTTON,
@@ -230,31 +231,54 @@ local function useCreatorCreditChatUpsellViewModel(tbl1)
     end, {})
 
     local var21 = var11 or getQuotaBlockReason(var3)
+    local namedTier3 = tbl1.namedTier
+
+    local var22 = if FFlagBuildExperienceAdsAndRobuxTelemetry then React.useCallback(function()
+        local tbl4 = {
+            context = "chat_card",
+            isInExperience = if game.GameId == 0 then "false" else "true",
+            reason = if var21 == nil then "unknown" else var21,
+            tier = if namedTier3 == nil then "default" else namedTier3
+        }
+        if var4 ~= nil then
+            tbl4.requiredRobux = tostring(var4)
+        end
+        sendBuildExperienceEvent("BUY_ROBUX_CLICK", {}, tbl4)
+        var18()
+    end, {
+        var21,
+        namedTier3,
+        var4,
+        var18
+    }) else nil
 
     local buyMoreTitle = var6.buyMoreTitle
     local buyMoreDescription = var6.buyMoreDescription
     local buyRobux = var6.buyRobux
     local viewUsage = var6.viewUsage
+    if not FFlagBuildExperienceAdsAndRobuxTelemetry or var22 == nil then
+        var22 = var18
+    end
 
     if var21 == "FreeTrialExhausted" then
         buyMoreTitle = var6.freeTrialTitle
         buyMoreDescription = var6.freeTrialDescription
         buyRobux = var6.freeTrialAction
         viewUsage = var6.notNow
+        var22 = var19
     elseif var21 == "DailyLimitReached" then
         buyMoreTitle = var6.dailyLimitTitle
         buyMoreDescription = var6.dailyLimitDescription
         buyRobux = var6.adjustLimit
         viewUsage = var6.notNow
+        var22 = var19
     elseif var21 == "InsufficientRobuxBalance" and var4 ~= nil then
         buyMoreTitle = var6.insufficientTitle
         buyMoreDescription = var6.insufficientDescription
         buyRobux = var6.modelBuyRobux
         viewUsage = var6.notNow
-        var19 = var18
     else
         var20 = var19
-        var19 = var18
     end
 
     return {
@@ -262,7 +286,7 @@ local function useCreatorCreditChatUpsellViewModel(tbl1)
         buyMoreRobuxCardTitle = buyMoreTitle,
         buyMoreRobuxCardDescription = buyMoreDescription,
         buyMoreRobuxCardPrimaryActionText = buyRobux,
-        onBuyMoreRobuxCardPrimaryAction = var19,
+        onBuyMoreRobuxCardPrimaryAction = var22,
         buyMoreRobuxCardSecondaryActionText = viewUsage,
         onBuyMoreRobuxCardSecondaryAction = var20
     }

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:31:01Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:51:38Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperienceParent = script:FindFirstAncestor("BuildExperience").Parent
@@ -60,6 +60,17 @@ local function AnimatedChipGroupView(tbl1)
             }
         )
     end
+
+    for layoutOrder = #tbl1.chips + 1, #tbl1.chips + tbl1.skeletonCount do
+        local str1 = `Skeleton{layoutOrder}`
+        tbl2[str1] = React.createElement(Skeleton, {
+            LayoutOrder = layoutOrder,
+            radius = Radius.Circle,
+            Size = UDim2.fromOffset(tbl1.tokens.Size.Size_2800, tbl1.tokens.Size.Size_800),
+            testId = `PromptChipGroup.Skeleton{layoutOrder}`
+        })
+    end
+
     return React.createElement(
         View,
         {
@@ -70,6 +81,7 @@ local function AnimatedChipGroupView(tbl1)
         {
             Scroll = React.createElement(ScrollView, {
                 tag = "size-full-0 auto-y",
+                testId = if tbl1.skeletonCount > 0 then "PromptChipGroup.Skeletons" else nil,
                 layout = {
                     FillDirection = Enum.FillDirection.Horizontal,
                     Padding = UDim.new(0, tbl1.tokens.Padding.Small)

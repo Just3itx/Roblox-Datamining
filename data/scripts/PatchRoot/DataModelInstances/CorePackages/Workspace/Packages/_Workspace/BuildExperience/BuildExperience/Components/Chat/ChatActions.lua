@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:31:08Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:51:41Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -6,9 +6,12 @@ local BuildExperienceParent = BuildExperience.Parent
 
 local _ModelPickerTypes = require(BuildExperience.Components.ModelPicker.ModelPickerTypes)
 local FFlagBuildExperienceModelPicker = require(BuildExperience.Flags.FFlagBuildExperienceModelPicker)
+local FFlagBuildExperienceSingleLineComposer = require(BuildExperience.Flags.FFlagBuildExperienceSingleLineComposer)
 local FFlagBuildEnableFTUXChips = require(BuildExperience.Flags.FFlagBuildEnableFTUXChips)
+local FFlagBuildExperienceFTUXChipSendGuidance = require(BuildExperience.Flags.FFlagBuildExperienceFTUXChipSendGuidance)
 
 local FFlagBuildExperienceFTUXChipExhaustedTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceFTUXChipExhaustedTelemetry)
+local FFlagBuildFTUXChipInfiniteScroll = require(BuildExperience.Flags.FFlagBuildFTUXChipInfiniteScroll)
 local isImageAttachmentSupported = require(BuildExperience.utils.isImageAttachmentSupported)
 
 local Foundation = require(BuildExperienceParent.Foundation)
@@ -24,6 +27,7 @@ local PromptChipGroup = require(script.Parent.PromptChipGroup)
 local ChatResourceAttachmentList = require(script.Parent.ChatResourceAttachmentList)
 
 local View = Foundation.View
+local FoundationText = Foundation.Text
 
 local function ChatActions(tbl1)
     local images = tbl1.images or {}
@@ -32,10 +36,11 @@ local function ChatActions(tbl1)
     local bool1 = #images > 0
     local bool2 = #attachments > 0
     local var3 = FFlagBuildEnableFTUXChips and (#promptChips > 0 or tbl1.isPromptChipsLoading == true)
+    local var4 = FFlagBuildExperienceFTUXChipSendGuidance and var3 and tbl1.ftuxGuidanceText ~= nil
     local layoutOrder = bool2 and (if bool1 then 3 else 2) or (if bool1 then 2 else 1)
-    local var4, var5 = React.useState("unmounted")
-    local var6 = React.useRef(nil)
-    local var7 = React.useRef(false)
+    local var5, var6 = React.useState("unmounted")
+    local var7 = React.useRef(nil)
+    local var8 = React.useRef(false)
     local isAttachmentSupported = not (tbl1.allowImageAttachments == false) and isImageAttachmentSupported()
 
     local function setCapturedImages(tbl2)
@@ -44,27 +49,27 @@ local function ChatActions(tbl1)
         end
         local tbl3 = {}
         for _, capture in tbl2 do
-            local var9 = nil
+            local var10 = nil
             for _, value2 in images do
                 if value2.capture == capture then
-                    var9 = value2
+                    var10 = value2
                     break
                 end
             end
 
-            table.insert(tbl3, var9 or { capture = capture })
+            table.insert(tbl3, var10 or { capture = capture })
         end
         tbl1.onImagesChanged(tbl3)
     end
 
     local function openCaptureGallery()
-        var7.current = true
-        var6.current = createGalleryCaptureSource(nil, nil, { Enum.CaptureType.Screenshot })
-        var5("open")
+        var8.current = true
+        var7.current = createGalleryCaptureSource(nil, nil, { Enum.CaptureType.Screenshot })
+        var6("open")
     end
 
     local function requestCloseCaptureGallery() -- Luacid: Inlined by compiler; 1 call site recovered
-        var5("closing")
+        var6("closing")
     end
 
     local function confirmCaptureGallery(tbl2)
@@ -73,16 +78,16 @@ local function ChatActions(tbl1)
     end
 
     local function handleCaptureGalleryClosed()
-        var5("unmounted")
+        var6("unmounted")
     end
 
     local function removeImage(num2: number)
         if tbl1.onImagesChanged == nil then
             return
         end
-        local var9 = table.clone(images)
-        table.remove(var9, num2)
-        tbl1.onImagesChanged(var9)
+        local var10 = table.clone(images)
+        table.remove(var10, num2)
+        tbl1.onImagesChanged(var10)
     end
 
     local initialCaptures = {}
@@ -93,7 +98,7 @@ local function ChatActions(tbl1)
     end
 
     local createElement = React.createElement
-    local var9 = View
+    local var10 = View
     local tbl3 = {
         LayoutOrder = tbl1.LayoutOrder,
         tag = "col gap-small size-full-0 auto-y"
@@ -115,11 +120,12 @@ local function ChatActions(tbl1)
         }) else nil,
         Composer = 0,
         PromptChips = 0,
+        FtuxGuidance = 0,
         Gallery = 0
     }
 
     local createElement2 = React.createElement
-    local var10 = ChatComposer
+    local var11 = ChatComposer
     local tbl5 = {
         LayoutOrder = layoutOrder,
         modelPicker = if FFlagBuildExperienceModelPicker then tbl1.modelPicker else nil,
@@ -134,6 +140,7 @@ local function ChatActions(tbl1)
         allowsTypingWhileResponding = tbl1.allowsTypingWhileResponding,
         images = images,
         isSendBlocked = tbl1.isSendBlocked,
+        isFtuxSendGated = if FFlagBuildExperienceFTUXChipSendGuidance then tbl1.isFtuxSendGated else nil,
         isReadOnly = tbl1.isReadOnly,
         tracksExternalText = tbl1.tracksExternalText,
         isAttachmentSupported = isAttachmentSupported,
@@ -141,6 +148,7 @@ local function ChatActions(tbl1)
         onSend = 0,
         onStop = 0,
         maxLines = 0,
+        isSingleLine = 0,
         composerDebug = 0
     }
 
@@ -152,30 +160,37 @@ local function ChatActions(tbl1)
     tbl5.onSend = tbl1.onSend
     tbl5.onStop = tbl1.onStop
     tbl5.maxLines = tbl1.maxLines
+    tbl5.isSingleLine = if FFlagBuildExperienceSingleLineComposer then tbl1.isSingleLine else nil
     tbl5.composerDebug = tbl1.composerDebug
-    tbl4.Composer = createElement2(var10, tbl5)
+    tbl4.Composer = createElement2(var11, tbl5)
     local element = if var3 then React.createElement(PromptChipGroup, {
-        LayoutOrder = layoutOrder + 1,
+        LayoutOrder = layoutOrder + (if var4 then 2 else 1),
         promptChips = promptChips,
         isLoading = tbl1.isPromptChipsLoading,
         onActivated = tbl1.onPromptChipActivated,
-        onExhausted = if FFlagBuildExperienceFTUXChipExhaustedTelemetry then tbl1.onPromptChipExhausted else nil
+        onExhausted = if FFlagBuildExperienceFTUXChipExhaustedTelemetry or FFlagBuildFTUXChipInfiniteScroll then tbl1.onPromptChipExhausted else nil
     }) else nil
     tbl4.PromptChips = element
 
-    tbl4.Gallery = if var4 == "unmounted" or var6.current == nil then nil else React.createElement(
+    tbl4.FtuxGuidance = if var4 then React.createElement(FoundationText, {
+        LayoutOrder = layoutOrder + 1,
+        Text = tbl1.ftuxGuidanceText,
+        tag = "size-full-0 auto-y text-caption-medium text-align-x-left content-muted"
+    }) else nil
+
+    tbl4.Gallery = if var5 == "unmounted" or var7 == nil or var7.current == nil then nil else React.createElement(
         ChatCaptureGalleryContainer,
         {
-            captureSource = var6.current,
+            captureSource = var7.current,
             initialCaptures = initialCaptures,
-            isOpen = var4 == "open",
+            isOpen = var5 == "open",
             maxSelections = 2,
             onClose = handleCaptureGalleryClosed,
             onConfirm = confirmCaptureGallery,
-            shouldProgressivelyLoad = var7.current
+            shouldProgressivelyLoad = var8.current
         }
     )
-    return createElement(var9, tbl3, tbl4)
+    return createElement(var10, tbl3, tbl4)
 end
 
 return ChatActions

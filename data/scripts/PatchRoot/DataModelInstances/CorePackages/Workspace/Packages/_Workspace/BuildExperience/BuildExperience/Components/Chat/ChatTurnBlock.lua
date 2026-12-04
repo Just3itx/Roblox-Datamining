@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:31:35Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:51:46Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -21,6 +21,15 @@ local FFlagBuildExperienceChatCardEmphasis = require(BuildExperience.Flags.FFlag
 local _chatTypes = require(BuildExperience.Chat.chatTypes)
 local FFlagBuildExperienceAnswerForm = require(BuildExperience.Flags.FFlagBuildExperienceAnswerForm)
 local AnswersCardContainer = if FFlagBuildExperienceAnswerForm then require(script.Parent.AnswersCardContainer) else nil
+local FFlagBuildExperienceStepList = require(BuildExperience.Flags.FFlagBuildExperienceStepList)
+local FFlagBuildExperienceTurnWorkTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceTurnWorkTelemetry)
+local var1 = FFlagBuildExperienceStepList and FFlagBuildExperienceTurnWorkTelemetry
+local TurnStepListContainer = if FFlagBuildExperienceStepList then require(script.Parent.TurnStepListContainer) else nil
+local TurnWorkHeaderContainer = if FFlagBuildExperienceStepList then require(script.Parent.TurnWorkHeaderContainer) else nil
+local TurnStepCounter = if var1 then require(script.Parent.TurnStepCounter) else nil
+local useTurnWorkTelemetry = if var1 then require(script.Parent.useTurnWorkTelemetry) else nil
+local TurnWorkTelemetryContext = require(BuildExperience.Chat.TurnWorkTelemetryContext)
+local stepSentences = require(BuildExperience.Chat.stepSentences)
 local turnProjection = require(BuildExperience.Chat.turnProjection)
 
 local FFlagBuildExperienceChatAccordionScrollAnchor = require(BuildExperience.Flags.FFlagBuildExperienceChatAccordionScrollAnchor)
@@ -31,6 +40,7 @@ local FFlagBuildAgentAdCampaignRefreshEligibility = require(BuildExperience.Flag
 local FFlagBuildEventsUpdate1 = require(BuildExperience.Flags.FFlagBuildEventsUpdate1)
 
 local FFlagBuildExperiencePlaytestCardPublishCta = require(BuildExperience.Flags.FFlagBuildExperiencePlaytestCardPublishCta)
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceAdsAndRobuxTelemetry)
 local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 local reportTurnActivityGap = require(BuildExperience.Telemetry.reportTurnActivityGap)
 local getMarkdownRendererProps = require(BuildExperience.utils.getMarkdownRendererProps)
@@ -58,7 +68,8 @@ local StateLayerAffordance = Foundation.Enums.StateLayerAffordance
 local MarkdownViewer = Markdown.Components.MarkdownViewer
 
 local tbl1 = {}
-local tbl2 = {
+local tbl2 = {}
+local tbl3 = {
     onAnswerSelectedByToolCallId = {},
     onAnswerConfirmedByToolCallId = {},
     onPlanAcceptedByToolCallId = {},
@@ -71,7 +82,7 @@ local function constantSource(): number
 end
 
 local function useReactiveValue(arg1)
-    local var1 = React.useCallback(function(arg2)
+    local var2 = React.useCallback(function(arg2)
         if typeof(arg1) == "function" then
             return (arg1(arg2))
         end
@@ -81,7 +92,7 @@ local function useReactiveValue(arg1)
         return arg1
     end, { arg1 })
 
-    return (SignalsReact.useSignalState(var1))
+    return (SignalsReact.useSignalState(var2))
 end
 
 local function useIsChatReadOnly(): boolean -- Luacid: Inlined by compiler; 3 call sites recovered
@@ -89,36 +100,36 @@ local function useIsChatReadOnly(): boolean -- Luacid: Inlined by compiler; 3 ca
         return false
     end
 
-    local var1 = React.useContext(ChatPermissionsContext)
-    return not (var1 == nil) and not var1.canEditOnBuild
+    local var2 = React.useContext(ChatPermissionsContext)
+    return not (var2 == nil) and not var2.canEditOnBuild
 end
 
 local function hasSelectedOptions(selectedOptionId): boolean -- Luacid: Inlined by compiler; 1 call site recovered
     return typeof(selectedOptionId) == "string" or typeof(selectedOptionId) == "table" and #selectedOptionId > 0
 end
 
-local function AnswerStackSection(tbl3)
-    local var1 = useLocalization({
+local function AnswerStackSection(tbl4)
+    local var2 = useLocalization({
         customAnswer = LocalizationStrings.ANSWER_STACK_CUSTOM_ANSWER,
         next = LocalizationStrings.ANSWER_STACK_NEXT,
         submit = LocalizationStrings.ANSWER_STACK_SUBMIT
     })
     local bool1 = useIsChatReadOnly()
-    local prompt = tbl3.prompt
+    local prompt = tbl4.prompt
     local question = prompt.question
     local customResponseText = prompt.customResponseText
-    local bool2 = tbl3.isActive == true and not bool1
-    local onAnswerSelected = if bool1 then nil else tbl3.onAnswerSelected
+    local bool2 = tbl4.isActive == true and not bool1
+    local onAnswerSelected = if bool1 then nil else tbl4.onAnswerSelected
     local bool3 = question.responseType == "multi_select"
-    local confirmLabel = if prompt.isLastQuestion == false then var1.next else var1.submit
+    local confirmLabel = if prompt.isLastQuestion == false then var2.next else var2.submit
     local createElement = React.createElement
-    local var3 = View
-    local tbl4 = {
-        LayoutOrder = tbl3.LayoutOrder,
+    local var4 = View
+    local tbl5 = {
+        LayoutOrder = tbl4.LayoutOrder,
         tag = "col gap-medium size-full-0 auto-y",
         testId = `ChatTurnBlock.AnswerStack.{question.id}`
     }
-    local tbl5 = {
+    local tbl6 = {
         Question = React.createElement(FoundationText, {
             LayoutOrder = 1,
             Text = question.question,
@@ -131,7 +142,7 @@ local function AnswerStackSection(tbl3)
     if customResponseText ~= nil then
         element = React.createElement(OptionSelector, {
             LayoutOrder = 2,
-            title = var1.customAnswer,
+            title = var2.customAnswer,
             description = customResponseText,
             isSelected = true,
             testId = `AnswerStack.{question.id}.CustomAnswer`,
@@ -139,20 +150,20 @@ local function AnswerStackSection(tbl3)
         })
     elseif #question.options > 0 then
         local createElement2 = React.createElement
-        local var4 = AnswerStack
-        local tbl6 = {
+        local var5 = AnswerStack
+        local tbl7 = {
             LayoutOrder = 2,
             options = question.options,
             selectedOptionId = prompt.selectedOptionId,
             selectionMode = if bool3 then "multi" else "single",
             confirmLabel = confirmLabel,
             isConfirmDisabled = not hasSelectedOptions(prompt.selectedOptionId),
-            onConfirm = if bool3 and bool2 then tbl3.onAnswerConfirmed else nil,
+            onConfirm = if bool3 and bool2 then tbl4.onAnswerConfirmed else nil,
             testId = `AnswerStack.{question.id}`,
             onOptionSelected = 0
         }
 
-        function tbl6.onOptionSelected(arg1)
+        function tbl7.onOptionSelected(arg1)
             if onAnswerSelected == nil then
                 return
             end
@@ -166,25 +177,25 @@ local function AnswerStackSection(tbl3)
             end
         end
 
-        element = createElement2(var4, tbl6)
+        element = createElement2(var5, tbl7)
     else
         element = nil
     end
 
-    tbl5.Answers = element
-    return createElement(var3, tbl4, tbl5)
+    tbl6.Answers = element
+    return createElement(var4, tbl5, tbl6)
 end
 
-local function PlanProposalSection(tbl3)
+local function PlanProposalSection(tbl4)
     local bool1 = useIsChatReadOnly()
-    local planProposal = tbl3.planProposal
+    local planProposal = tbl4.planProposal
     local bool2 = not (planProposal.isAccepted == true) and planProposal.feedbackText == nil
     local plan = React.createElement(AgentPlanCard, {
         layoutOrder = 1,
         title = planProposal.title,
         textContent = planProposal.textContent,
         summary = planProposal.summary,
-        onBuild = tbl3.onPlanAccepted or function() end,
+        onBuild = tbl4.onPlanAccepted or function() end,
         isBuildDisabled = not bool2 or bool1,
         testId = "ChatTurnBlock.PlanProposal"
     })
@@ -193,7 +204,7 @@ local function PlanProposalSection(tbl3)
         return React.createElement(
             View,
             {
-                LayoutOrder = tbl3.LayoutOrder,
+                LayoutOrder = tbl4.LayoutOrder,
                 tag = "col gap-medium size-full-0 auto-y"
             },
             { Plan = plan }
@@ -201,7 +212,7 @@ local function PlanProposalSection(tbl3)
     end
 
     return React.createElement(View, {
-        LayoutOrder = tbl3.LayoutOrder,
+        LayoutOrder = tbl4.LayoutOrder,
         tag = "col gap-medium size-full-0 auto-y"
     }, {
         Plan = plan,
@@ -218,32 +229,32 @@ local function PlanProposalSection(tbl3)
     })
 end
 
-local function AgentMessageSegment(tbl3)
-    local var1 = useReactiveValue(tbl3.segment.text)
+local function AgentMessageSegment(tbl4)
+    local var2 = useReactiveValue(tbl4.segment.text)
 
-    local var2 = useLocalization({
+    local var3 = useLocalization({
         assistantResponseFailed = LocalizationStrings.CHAT_ASSISTANT_RESPONSE_FAILED,
         assistantStopped = LocalizationStrings.CHAT_ASSISTANT_STOPPED
     })
-    local var3 = React.useContext(LocalizationRoactContext)
-    if var1 == LocalizationStrings.CHAT_ASSISTANT_RESPONSE_FAILED then
-        var1 = var2.assistantResponseFailed
-    elseif var1 == LocalizationStrings.CHAT_ASSISTANT_STOPPED then
-        var1 = var2.assistantStopped
+    local var4 = React.useContext(LocalizationRoactContext)
+    if var2 == LocalizationStrings.CHAT_ASSISTANT_RESPONSE_FAILED then
+        var2 = var3.assistantResponseFailed
+    elseif var2 == LocalizationStrings.CHAT_ASSISTANT_STOPPED then
+        var2 = var3.assistantStopped
     end
-    if tbl3.segment.errorCode ~= nil then
-        var1 = var3:Format(LocalizationStrings.CHAT_ERROR_CODE_TEXT, { ERROR_CODE = tbl3.segment.errorCode, ERROR_TEXT = var1 })
+    if tbl4.segment.errorCode ~= nil then
+        var2 = var4:Format(LocalizationStrings.CHAT_ERROR_CODE_TEXT, { ERROR_CODE = tbl4.segment.errorCode, ERROR_TEXT = var2 })
     end
 
-    local var4 = Foundation.Hooks.useTokens()
+    local var5 = Foundation.Hooks.useTokens()
     local markdownRendererProps = React.useMemo(function()
-        return getMarkdownRendererProps(var4, tbl3.markdownTextStyle)
-    end, { var4, tbl3.markdownTextStyle })
-    if var1 == "" then
+        return getMarkdownRendererProps(var5, tbl4.markdownTextStyle)
+    end, { var5, tbl4.markdownTextStyle })
+    if var2 == "" then
         return nil
-    elseif tbl3.segment.isError then
+    elseif tbl4.segment.isError then
         return React.createElement(View, {
-            LayoutOrder = tbl3.LayoutOrder,
+            LayoutOrder = tbl4.LayoutOrder,
             tag = "row align-y-center gap-xsmall size-full-0 auto-y",
             testId = "ChatTurnBlock.ErrorMessage"
         }, {
@@ -252,14 +263,14 @@ local function AgentMessageSegment(tbl3)
                 name = IconName.CircleX,
                 variant = IconVariant.Filled,
                 size = IconSize.Small,
-                style = var4.Color.System.Alert,
+                style = var5.Color.System.Alert,
                 testId = "ChatTurnBlock.ErrorMessage.Icon"
             }),
             Text = React.createElement(
                 FoundationText,
                 {
                     LayoutOrder = 2,
-                    Text = var1,
+                    Text = var2,
                     tag = "fill text-body-medium text-wrap text-align-x-left content-emphasis"
                 }
             )
@@ -267,33 +278,33 @@ local function AgentMessageSegment(tbl3)
     end
 
     return React.createElement(MarkdownViewer, {
-        Markdown = var1,
+        Markdown = var2,
         WrapperProps = {
-            LayoutOrder = tbl3.LayoutOrder,
+            LayoutOrder = tbl4.LayoutOrder,
             tag = "size-full-0 auto-y text-body-medium content-emphasis"
         },
         MarkdownRendererProps = markdownRendererProps
     })
 end
 
-local function PlaytestCardSection(tbl3)
-    local isPublishDisabled = useIsPlaceVersionLive(if tbl3.onPublish == nil then nil else tbl3.placeId, tbl3.publishedVersionNumber)
+local function PlaytestCardSection(tbl4)
+    local isPublishDisabled = useIsPlaceVersionLive(if tbl4.onPublish == nil then nil else tbl4.placeId, tbl4.publishedVersionNumber)
     return React.createElement(PlaytestCompletedCard, {
-        LayoutOrder = tbl3.LayoutOrder,
-        onPlaytest = tbl3.onPlaytest,
-        onPublish = tbl3.onPublish,
-        isPublishDisabled = isPublishDisabled or tbl3.isPublishDisabled == true,
-        isPlaytestDisabled = tbl3.isPlaytestDisabled,
-        isLoading = tbl3.isLoading
+        LayoutOrder = tbl4.LayoutOrder,
+        onPlaytest = tbl4.onPlaytest,
+        onPublish = tbl4.onPublish,
+        isPublishDisabled = isPublishDisabled or tbl4.isPublishDisabled == true,
+        isPlaytestDisabled = tbl4.isPlaytestDisabled,
+        isLoading = tbl4.isLoading
     })
 end
 
-local function DevProductProposalSection(tbl3)
+local function DevProductProposalSection(tbl4)
     local isReadOnly = useIsChatReadOnly()
-    local devProductProposal = tbl3.devProductProposal
+    local devProductProposal = tbl4.devProductProposal
     local bool2 = not (devProductProposal.isApproved == true) and devProductProposal.isRejected ~= true
     return React.createElement(View, {
-        LayoutOrder = tbl3.LayoutOrder,
+        LayoutOrder = tbl4.LayoutOrder,
         tag = "col gap-medium size-full-0 auto-y"
     }, {
         DevProduct = React.createElement(AgentDevProductCard, {
@@ -308,8 +319,8 @@ local function DevProductProposalSection(tbl3)
             itemKind = devProductProposal.itemKind,
             itemId = devProductProposal.itemId,
             cancelRenewals = devProductProposal.cancelRenewals,
-            onApprove = tbl3.onApprove or function() end,
-            onReject = tbl3.onReject or function() end,
+            onApprove = tbl4.onApprove or function() end,
+            onReject = tbl4.onReject or function() end,
             isActionDisabled = not bool2,
             isReadOnly = isReadOnly,
             isPending = devProductProposal.isPending,
@@ -359,44 +370,143 @@ local function renderClientToolSegment(segment, layoutOrder: number, arg1)
     })
 end
 
-local function renderWorkSegment(segment, layoutOrder: number, markdownTextStyle, clockBinding, arg1)
+local function renderWorkSegment(segment, layoutOrder: number, markdownTextStyle, clockBinding, arg1, tbl4)
     if segment.kind == "agent_message" then
         return React.createElement(
             AgentMessageSegment,
             { LayoutOrder = layoutOrder, segment = segment, markdownTextStyle = markdownTextStyle }
         )
     elseif segment.kind == "activity_summary" then
-        return React.createElement(TurnActivitySummary, { LayoutOrder = layoutOrder, segment = segment, clockBinding = clockBinding })
+        if not FFlagBuildExperienceStepList then
+            return React.createElement(TurnActivitySummary, { LayoutOrder = layoutOrder, segment = segment, clockBinding = clockBinding })
+        end
+
+        return React.createElement(TurnStepListContainer, {
+            LayoutOrder = layoutOrder,
+            segment = segment,
+            startIndex = if tbl4 == nil then nil else tbl4.startIndex,
+            isLastList = tbl4 == nil or tbl4.isLastList,
+            onRowCount = if tbl4 == nil then nil else tbl4.onRowCount,
+            openRows = if tbl4 == nil then nil else tbl4.openRows,
+            onToggleRow = if tbl4 == nil then nil else tbl4.onToggleRow
+        })
     elseif segment.kind == "client_tool" then
         return renderClientToolSegment(segment, layoutOrder, arg1)
+    else
+        return nil
     end
-
-    return nil
 end
 
-local function TurnWorkSegment(tbl3)
-    local var1 = useReactiveValue(tbl3.segment.label or "")
-    local workedDurationSeconds = tbl3.segment.workedDurationSeconds
-    local var2 = if workedDurationSeconds == nil then nil else math.max(0, math.floor(workedDurationSeconds + 0.5))
-    local actionCount = tbl3.segment.actionCount or 0
-    local var3 = useLocalization
-    local tbl4 = { summary = 0, turnActivity = 0 }
+local function renderStepCounters(tbl4)
+    local tbl5 = {}
+    for _, segment in tbl4 do
+        if segment.kind == "activity_summary" then
+            tbl5[segment.key] = React.createElement(TurnStepCounter, { segment = segment })
+        end
+    end
+    return React.createElement(React.Fragment, nil, tbl5)
+end
+
+local function useStepListState(tbl4)
+    local userChoice, setUserChoice = React.useState(nil)
+    local var4, var5 = React.useState(false)
+    local var6, var7 = React.useState({})
+    local openRows, var9 = React.useState({})
+    local onToggleRow = React.useCallback(function(str1: string)
+        var9(function(tbl5)
+            local var10 = table.clone(tbl5)
+            var10[str1] = tbl5[str1] ~= true
+            return var10
+        end)
+    end, {})
+    local onRowCount = React.useCallback(function(str1: string, num1: number)
+        var7(function(tbl5)
+            if tbl5[str1] == num1 then
+                return tbl5
+            end
+            local var11 = table.clone(tbl5)
+            var11[str1] = num1
+            return var11
+        end)
+    end, {})
+
+    local var12 = nil
+    local num1 = 0
+    local num2 = 0
+    local bool1 = false
+    local startIndexByKey = {}
+    local key = nil
+    local num3 = 0
+    for _, value in tbl4 do
+        if value.kind == "agent_message" then
+            num1 += 1
+        elseif value.kind == "activity_summary" then
+            bool1 = bool1 or value.summaryKind == "completed"
+            startIndexByKey[value.key] = num3
+            local var13 = var6[value.key] or 0
+            if var13 > 0 then
+                num3 += var13
+                key = value.key
+                num2 = num1
+                var12 = value
+            else
+                num2 = num1
+                var12 = value
+            end
+        end
+    end
+
+    local var13 = useReactiveValue(if var12 ~= nil then var12.activityItems else tbl2)
+    local var14 = bool1 or stepSentences.hasSteps(var13)
+    React.useLayoutEffect(function()
+        if var14 then
+            var5(true)
+        end
+        return nil
+    end, { var14 })
+
+    local var15 = var4 or var1 and var14
+    if userChoice ~= nil then
+        var15 = userChoice
+    end
+
+    return {
+        headerSegment = var12,
+        agentMessagesBeforeHeader = num2,
+        userChoice = userChoice,
+        setUserChoice = setUserChoice,
+        isExpanded = var15,
+        onRowCount = onRowCount,
+        startIndexByKey = startIndexByKey,
+        lastListKey = key,
+        openRows = openRows,
+        onToggleRow = onToggleRow
+    }
+end
+
+local function TurnWorkSegment(tbl4)
+    local var2 = useReactiveValue(tbl4.segment.label or "")
+    local workedDurationSeconds = tbl4.segment.workedDurationSeconds
+    local var3 = if workedDurationSeconds == nil then nil else math.max(0, math.floor(workedDurationSeconds + 0.5))
+    local actionCount = tbl4.segment.actionCount or 0
+    local var4 = useLocalization
+    local tbl5 = { summary = 0, turnActivity = 0 }
     local chatOneTaskCompleted
 
-    if var2 ~= nil and var2 < 60 then
+    if var3 ~= nil and var3 < 60 then
         chatOneTaskCompleted = {
             LocalizationStrings.CHAT_WORKED_SECONDS,
-            SECONDS = var2
+            SECONDS = var3
         }
-    elseif var2 ~= nil then
+    elseif var3 ~= nil then
         chatOneTaskCompleted = {
             [1] = nil,
             [1] = nil,
             LocalizationStrings.CHAT_WORKED_MINUTES_SECONDS
         }
-        local var4 = var2 / 60
-        chatOneTaskCompleted.MINUTES = math.floor(var4)
-        chatOneTaskCompleted.REM_SECONDS = var2 % 60
+        local var5 = var3 / 60
+        chatOneTaskCompleted.MINUTES = math.floor(var5)
+        chatOneTaskCompleted.REM_SECONDS = var3 % 60
     elseif actionCount == 1 then
         chatOneTaskCompleted = LocalizationStrings.CHAT_ONE_TASK_COMPLETED
     else
@@ -406,74 +516,117 @@ local function TurnWorkSegment(tbl3)
         } or nil
     end
 
-    tbl4.summary = chatOneTaskCompleted
+    tbl5.summary = chatOneTaskCompleted
 
-    tbl4.turnActivity = LocalizationStrings.CHAT_TURN_ACTIVITY
-    local var4 = var3(tbl4)
+    tbl5.turnActivity = LocalizationStrings.CHAT_TURN_ACTIVITY
+    local var5 = var4(tbl5)
 
-    if var2 ~= nil or actionCount > 0 then
-        var1 = var4.summary
-    elseif var1 == LocalizationStrings.CHAT_TURN_ACTIVITY then
-        var1 = var4.turnActivity
+    if var3 ~= nil or actionCount > 0 then
+        var2 = var5.summary
+    elseif var2 == LocalizationStrings.CHAT_TURN_ACTIVITY then
+        var2 = var5.turnActivity
     end
 
-    local var5 = useReactiveValue(tbl3.segment.segments)
-    local var6, var7 = React.useState(false)
-    local var8 = nil
+    local var6 = useReactiveValue(tbl4.segment.segments)
+    local var7, var8 = React.useState(false)
     local var9 = nil
+    local var10 = nil
     if FFlagBuildExperienceChatAccordionScrollAnchor then
-        var8 = React.useRef(nil)
-        var9 = React.useContext(ChatScrollAnchorContext)
+        var9 = React.useRef(nil)
+        var10 = React.useContext(ChatScrollAnchorContext)
     end
-    local var10 = Foundation.Hooks.useTokens()
-    local isDone = tbl3.isDone
-    local var11 = not tbl3.isDone or var6
-
-    local onActivated = React.useCallback(function()
-        if FFlagBuildExperienceChatAccordionScrollAnchor and var9 ~= nil and var8 ~= nil then
-            var9(var8.current)
+    local var11 = Foundation.Hooks.useTokens()
+    local var12 = if FFlagBuildExperienceStepList then useStepListState(var6) else nil
+    local headerSegment = if var12 == nil then nil else var12.headerSegment
+    local var13 = not (var12 == nil or headerSegment == nil) and not var12.isExpanded and (tbl4.isDone or var12.userChoice ~= nil)
+    local isExpanded = not var13
+    local var14 = tbl4.isDone and not FFlagBuildExperienceStepList
+    local var15 = not tbl4.isDone or var7 or FFlagBuildExperienceStepList
+    local var16 = if var1 then React.useContext(TurnWorkTelemetryContext) else nil
+    local setUserChoice = if var12 == nil then nil else var12.setUserChoice
+    local useCallback = React.useCallback
+    local function func1()
+        if FFlagBuildExperienceChatAccordionScrollAnchor and var10 ~= nil and var9 ~= nil then
+            var10(var9.current)
         end
-        var7(function(bool1: boolean): boolean
-            return not bool1
+        if setUserChoice ~= nil then
+            if var16 ~= nil then
+                var16.recordHeaderToggle(not isExpanded)
+            end
+            setUserChoice(not isExpanded)
+            return
+        end
+        var8(function(bool2: boolean): boolean
+            return not bool2
         end)
-    end, { var9 })
+    end
 
-    local tbl5 = {}
-    if var11 then
+    local var17 = var10
+    local var18 = if FFlagBuildExperienceStepList then isExpanded else nil
+    local var19 = if var1 then var16 else nil
+    local onActivated = useCallback(func1, { var17, setUserChoice, var18, var19 })
+
+    if var1 then
+        React.useEffect(function()
+            if var16 ~= nil then
+                var16.setHeaderExpanded(not (headerSegment == nil) and isExpanded)
+            end
+            return nil
+        end, { var16, headerSegment ~= nil, isExpanded })
+    end
+
+    local tbl6 = {}
+    if var15 then
         local num1 = 1
-        for _, value in var5 do
-            local var13 = renderWorkSegment(value, num1, tbl3.markdownTextStyle, tbl3.clockBinding, tbl3.localToolActions)
+        for _, value in var6 do
+            if var13 and (value.kind ~= "client_tool" or not value.isActive) then
+                continue
+            end
 
-            if var13 == nil then
+            local func2 = renderWorkSegment
+
+            local markdownTextStyle = tbl4.markdownTextStyle
+            local clockBinding = tbl4.clockBinding
+            local localToolActions = tbl4.localToolActions
+            local tbl7 = if var12 == nil then nil else {
+                startIndex = var12.startIndexByKey[value.key] or 0,
+                isLastList = value.key == var12.lastListKey,
+                onRowCount = var12.onRowCount,
+                openRows = var12.openRows,
+                onToggleRow = var12.onToggleRow
+            }
+            local var21 = func2(value, num1, markdownTextStyle, clockBinding, localToolActions, tbl7)
+
+            if var21 == nil then
                 continue
             end
 
             if FFlagBuildExperienceChatCardEmphasis then
-                var13 = React.createElement(ChatCardEmphasisPositionProvider, { childOrder = num1 }, var13)
+                var21 = React.createElement(ChatCardEmphasisPositionProvider, { childOrder = num1 }, var21)
             end
 
-            tbl5[value.key] = var13
+            tbl6[value.key] = var21
             num1 += 1
         end
     end
 
     local createElement = React.createElement
-    local var13 = View
-    local tbl6 = {
-        LayoutOrder = tbl3.LayoutOrder,
-        tag = "col gap-medium size-full-0 auto-y",
+    local var21 = View
+    local tbl7 = {
+        LayoutOrder = tbl4.LayoutOrder,
+        tag = if FFlagBuildExperienceStepList then "col gap-small size-full-0 auto-y" else "col gap-medium size-full-0 auto-y",
         testId = "ChatTurnBlock.TurnWork"
     }
 
-    local tbl7 = { Summary = 0, Work = 0 }
-    local var14
+    local tbl8 = { Summary = 0, Header = 0, Work = 0, StepCounters = 0 }
+    local var22
 
-    if isDone then
+    if var14 then
         local createElement2 = React.createElement
-        local var15 = View
-        local tbl8 = {
+        local var23 = View
+        local tbl9 = {
             LayoutOrder = 1,
-            ref = var8,
+            ref = var9,
             onActivated = onActivated,
             stateLayer = {
                 affordance = StateLayerAffordance.None
@@ -482,42 +635,56 @@ local function TurnWorkSegment(tbl3)
             testId = "ChatTurnBlock.TurnWork.Summary"
         }
 
-        local tbl9 = {
+        local tbl10 = {
             Chevron = React.createElement(Icon, {
                 LayoutOrder = 1,
-                name = if var6 then IconName.ChevronLargeDown else IconName.ChevronLargeRight,
+                name = if var7 then IconName.ChevronLargeDown else IconName.ChevronLargeRight,
                 size = IconSize.XSmall,
-                style = var10.Color.Content.Muted
+                style = var11.Color.Content.Muted
             }),
             Label = React.createElement(
                 FoundationText,
                 {
                     LayoutOrder = 2,
-                    Text = var1,
+                    Text = var2,
                     tag = "fill text-body-medium text-wrap text-align-x-left content-muted"
                 }
             )
         }
-        var14 = createElement2(var15, tbl8, tbl9)
+        var22 = createElement2(var23, tbl9, tbl10)
     else
-        var14 = nil
+        var22 = nil
     end
 
-    tbl7.Summary = var14
+    tbl8.Summary = var22
 
-    tbl7.Work = if var11 then React.createElement(View, {
-        LayoutOrder = if isDone then 2 else 1,
+    tbl8.Header = if headerSegment == nil then nil else React.createElement(TurnWorkHeaderContainer, {
+        LayoutOrder = 1,
+        segment = headerSegment,
+        isDone = tbl4.isDone,
+        doneText = var2,
+        agentMessageCount = if var12 == nil then 0 else var12.agentMessagesBeforeHeader,
+        isExpanded = isExpanded,
+        onActivated = onActivated,
+        summaryRef = var9,
+        clockBinding = tbl4.clockBinding
+    })
+
+    tbl8.Work = if var15 and (not var13 or next(tbl6) ~= nil) then React.createElement(View, {
+        LayoutOrder = if var14 or headerSegment ~= nil then 2 else 1,
         tag = {
-            ["col gap-xlarge size-full-0 auto-y padding-left-large"] = isDone,
-            ["col gap-xlarge size-full-0 auto-y"] = not isDone
+            ["col gap-xlarge size-full-0 auto-y padding-left-large"] = var14,
+            ["col gap-xlarge size-full-0 auto-y"] = not var14
         },
         testId = "ChatTurnBlock.TurnWork.Content"
-    }, tbl5) else nil
-    return createElement(var13, tbl6, tbl7)
+    }, tbl6) else nil
+
+    tbl8.StepCounters = if var16 == nil then nil else renderStepCounters(var6)
+    return createElement(var21, tbl7, tbl8)
 end
 
-return React.memo(function(tbl3) -- name: ChatTurnBlock
-    local turn = tbl3.turn
+return React.memo(function(tbl4) -- name: ChatTurnBlock
+    local turn = tbl4.turn
     local turnState = turn.turnState
     local turnKey = turn.turnKey
     local startSequenceId = turn.startSequenceId
@@ -556,43 +723,43 @@ return React.memo(function(tbl3) -- name: ChatTurnBlock
         isLatestPublishTurn
     })
 
-    local var2 = React.useRef(nil)
+    local var3 = React.useRef(nil)
 
     React.useEffect(function()
         if isDone then
-            var2.current = nil
+            var3.current = nil
             return
         end
 
         local current = os.clock()
-        local bool1 = var2.current == nil
-        local var3 = if var2.current == nil then 0 else (current - var2.current) * 1000
-        reportTurnActivityGap.log(var3, bool1, universeId)
-        var2.current = current
+        local bool1 = var3.current == nil
+        local var4 = if var3.current == nil then 0 else (current - var3.current) * 1000
+        reportTurnActivityGap.log(var4, bool1, universeId)
+        var3.current = current
     end, { isDone, segments, universeId })
 
     local turnFeedbackIds = useReactiveValue(turn.turnFeedbackIds or tbl1)
 
-    local var4 = not FFlagBuildAgentAdCampaignCard and {}
+    local var5 = not FFlagBuildAgentAdCampaignCard and {}
         or useAgentAdCampaignTurnCards({
             segments = segments,
             sessionId = sessionId,
             universeId = universeId,
-            isPageVisible = tbl3.isPageVisible,
-            scrollingFrameRef = tbl3.scrollingFrameRef,
-            getCardState = tbl3.getAgentAdCampaignCardState,
-            isCreateDisabled = tbl3.isAgentAdCampaignCreateDisabled,
-            onOfferSelected = tbl3.onAgentAdCampaignOfferSelected
+            isPageVisible = tbl4.isPageVisible,
+            scrollingFrameRef = tbl4.scrollingFrameRef,
+            getCardState = tbl4.getAgentAdCampaignCardState,
+            isCreateDisabled = tbl4.isAgentAdCampaignCreateDisabled,
+            onOfferSelected = tbl4.onAgentAdCampaignOfferSelected
         })
 
-    local localToolActions = tbl3.localToolActions or tbl2
+    local localToolActions = tbl4.localToolActions or tbl3
     local emphasis = Foundation.Hooks.useTokens().Color.Content.Emphasis
     local messageText = if turnState == nil then nil else turnProjection.getFinalAssistantMessageText(turnState)
-    local var6 = if FFlagBuildCheckGamePermissions then React.useContext(ChatPermissionsContext) else nil
-    local isPlaytestDisabled = not (var6 == nil) and not var6.canEdit
-    local isPublishDisabled = not (var6 == nil) and not var6.canPublish
-    local onPlaytest = tbl3.onPlaytest
-    local var1 = React.useCallback(function()
+    local var7 = if FFlagBuildCheckGamePermissions then React.useContext(ChatPermissionsContext) else nil
+    local isPlaytestDisabled = not (var7 == nil) and not var7.canEdit
+    local isPublishDisabled = not (var7 == nil) and not var7.canPublish
+    local onPlaytest = tbl4.onPlaytest
+    local var2 = React.useCallback(function()
         sendBuildExperienceEvent("PLAYTEST_CLICK", {
             universeId = turnFeedbackIds.universeId,
             placeId = turnFeedbackIds.placeId,
@@ -604,9 +771,9 @@ return React.memo(function(tbl3) -- name: ChatTurnBlock
         end
     end, { onPlaytest, turnFeedbackIds })
 
-    local var8 = React.useRef(false)
+    local var9 = React.useRef(false)
     React.useEffect(function()
-        if var8.current or onPlaytest == nil then
+        if var9.current or onPlaytest == nil then
             return
         end
         local bool3 = false
@@ -620,7 +787,7 @@ return React.memo(function(tbl3) -- name: ChatTurnBlock
         if not bool3 then
             return
         end
-        var8.current = true
+        var9.current = true
         sendBuildExperienceEvent("PLAYTEST_IMPRESSION", {
             universeId = turnFeedbackIds.universeId,
             placeId = turnFeedbackIds.placeId,
@@ -629,28 +796,61 @@ return React.memo(function(tbl3) -- name: ChatTurnBlock
         })
     end, { segments, onPlaytest, turnFeedbackIds })
 
-    local tbl4 = {}
+    local var10 = nil
+    if var1 and turnState ~= nil then
+        if turnState.status == "failed" or turnState.stopReason == "error" then
+            var10 = "failed"
+        elseif turnState.status == "cancelled" or turnState.stopReason == "cancelled" then
+            var10 = "stopped"
+        end
+    end
+
+    local var11 = if var1 then useTurnWorkTelemetry(isDone, not (turnState == nil) and not isDone, {
+        universeId = turnFeedbackIds.universeId,
+        placeId = turnFeedbackIds.placeId,
+        conversationId = turnFeedbackIds.sessionId,
+        messageId = turnFeedbackIds.sequenceId,
+        turnId = turnFeedbackIds.turnId
+    }, var10) else nil
+
+    if var1 then
+        local bool3 = false
+        for _, value in segments do
+            if value.kind == "turn_work" then
+                bool3 = true
+            end
+        end
+
+        React.useLayoutEffect(function()
+            if var11 ~= nil and not bool3 then
+                var11.setHeaderExpanded(false)
+            end
+            return nil
+        end, { var11, bool3 })
+    end
+
+    local tbl5 = {}
     local num1 = 1
     for _, segment in segments do
         local element = nil
         if segment.kind == "agent_message" or segment.kind == "activity_summary" or segment.kind == "client_tool" then
-            element = renderWorkSegment(segment, num1, emphasis, tbl3.clockBinding, localToolActions)
+            element = renderWorkSegment(segment, num1, emphasis, tbl4.clockBinding, localToolActions)
         elseif segment.kind == "turn_work" then
             element = React.createElement(TurnWorkSegment, {
                 LayoutOrder = num1,
                 segment = segment,
                 isDone = isDone,
                 markdownTextStyle = emphasis,
-                clockBinding = tbl3.clockBinding,
+                clockBinding = tbl4.clockBinding,
                 localToolActions = localToolActions
             })
         elseif segment.kind == "playtest_cta" and onPlaytest ~= nil then
             if FFlagBuildExperiencePlaytestCardPublishCta then
                 element = React.createElement(PlaytestCardSection, {
                     LayoutOrder = num1,
-                    onPlaytest = var1,
-                    onPublish = tbl3.onPublish,
-                    isLoading = tbl3.isPlaytestLoading,
+                    onPlaytest = var2,
+                    onPublish = tbl4.onPublish,
+                    isLoading = tbl4.isPlaytestLoading,
                     isPlaytestDisabled = isPlaytestDisabled,
                     isPublishDisabled = isPublishDisabled,
                     placeId = turnFeedbackIds.placeId,
@@ -661,46 +861,55 @@ return React.memo(function(tbl3) -- name: ChatTurnBlock
                     PlaytestCompletedCard,
                     {
                         LayoutOrder = num1,
-                        onPlaytest = var1,
-                        isLoading = tbl3.isPlaytestLoading,
+                        onPlaytest = var2,
+                        isLoading = tbl4.isPlaytestLoading,
                         isPlaytestDisabled = isPlaytestDisabled
                     }
                 )
             end
         elseif segment.kind == "agent_ad_campaign_card" and FFlagBuildAgentAdCampaignCard then
-            local var9 = var4[segment.toolCallId]
-            local state = var9.state
-            local var10 = if FFlagBuildAgentAdCampaignRefreshEligibility and state ~= nil and state.campaignId == nil then nil else state
+            local var12 = var5[segment.toolCallId]
+            local state = var12.state
+            local var13 = if FFlagBuildAgentAdCampaignRefreshEligibility and state ~= nil and state.campaignId == nil then nil else state
 
-            if var10 ~= nil then
+            if var13 ~= nil then
+                local tbl6 = if FFlagBuildExperienceAdsAndRobuxTelemetry then {
+                    context = "agent_card",
+                    toolCallId = segment.toolCallId,
+                    state = var13.variant or "active"
+                } else nil
+                local var14 = tbl6
                 local createElement = React.createElement
-                local var11 = AdCampaignIsActiveCard
-                local tbl5 = {
+                local var15 = AdCampaignIsActiveCard
+                local tbl7 = {
                     LayoutOrder = num1,
-                    variant = var10.variant,
-                    campaignStartDate = var10.campaignStartDate,
-                    campaignEndDate = var10.campaignEndDate,
-                    isDisabled = tbl3.onAgentAdCampaignActive == nil,
+                    variant = var13.variant,
+                    campaignStartDate = var13.campaignStartDate,
+                    campaignEndDate = var13.campaignEndDate,
+                    isDisabled = tbl4.onAgentAdCampaignActive == nil,
                     onActivated = 0
                 }
 
-                function tbl5.onActivated()
-                    if tbl3.onAgentAdCampaignActive ~= nil then
-                        tbl3.onAgentAdCampaignActive()
+                function tbl7.onActivated()
+                    if FFlagBuildExperienceAdsAndRobuxTelemetry and var14 ~= nil then
+                        sendBuildExperienceEvent("AD_CAMPAIGN_VIEW_CLICK", { universeId = universeId, conversationId = sessionId }, var14)
+                    end
+                    if tbl4.onAgentAdCampaignActive ~= nil then
+                        tbl4.onAgentAdCampaignActive()
                     end
                 end
 
-                element = createElement(var11, tbl5)
-            elseif segment.offers ~= nil and not var9.isPending then
+                element = createElement(var15, tbl7)
+            elseif segment.offers ~= nil and not var12.isPending then
                 element = React.createElement(AdUpsellCard, {
                     LayoutOrder = num1,
                     freePromotionsRemaining = segment.availableCreditsSnapshot,
                     isCreatePending = if FFlagBuildAgentAdCampaignRefreshEligibility and state ~= nil then state.eligibilityStatus == "loading" else nil,
                     eligibilityError = if FFlagBuildAgentAdCampaignRefreshEligibility and state ~= nil and state.eligibilityStatus ~= "loading" then state.eligibilityStatus else nil,
-                    fundingType = var9.fundingType,
-                    containerRef = var9.cardRef,
-                    isCreateDisabled = var9.isCreateDisabled,
-                    onCreate = var9.onCreate
+                    fundingType = var12.fundingType,
+                    containerRef = var12.cardRef,
+                    isCreateDisabled = var12.isCreateDisabled,
+                    onCreate = var12.onCreate
                 })
             end
         end
@@ -713,23 +922,23 @@ return React.memo(function(tbl3) -- name: ChatTurnBlock
             element = React.createElement(
                 ChatCardEmphasisPositionProvider,
                 {
-                    messageOrder = tbl3.LayoutOrder or 0,
+                    messageOrder = tbl4.LayoutOrder or 0,
                     segmentOrder = num1
                 },
                 element
             )
         end
-        tbl4[segment.key] = element
+        tbl5[segment.key] = element
         num1 += 1
     end
 
     local createElement = React.createElement
-    local var9 = View
-    local tbl5 = {
-        LayoutOrder = tbl3.LayoutOrder,
+    local var12 = View
+    local tbl6 = {
+        LayoutOrder = tbl4.LayoutOrder,
         tag = "row gap-small size-full-0 auto-y"
     }
-    local tbl6 = {
+    local tbl7 = {
         Message = React.createElement(
             View,
             {
@@ -745,7 +954,7 @@ return React.memo(function(tbl3) -- name: ChatTurnBlock
                         tag = "col gap-xlarge size-full-0 auto-y",
                         testId = "ChatTurnBlock.Message.Content"
                     },
-                    tbl4
+                    tbl5
                 ),
                 Feedback = if isDone then React.createElement(
                     AgentTurnFeedback,
@@ -759,5 +968,11 @@ return React.memo(function(tbl3) -- name: ChatTurnBlock
             }
         )
     }
-    return createElement(var9, tbl5, tbl6)
+    local element = createElement(var12, tbl6, tbl7)
+
+    if var11 == nil or turnState == nil then
+        return element
+    end
+
+    return React.createElement(TurnWorkTelemetryContext.Provider, { value = var11 }, element)
 end)

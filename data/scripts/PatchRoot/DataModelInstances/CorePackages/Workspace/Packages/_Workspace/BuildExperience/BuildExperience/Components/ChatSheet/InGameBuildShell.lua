@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:41:00Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:52:09Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -16,6 +16,10 @@ local PublishSheetController = require(BuildExperience.Components.PublishSheet.P
 local getCurrentExperienceProject = require(BuildExperience.utils.getCurrentExperienceProject)
 local useHardwareInsets = require(script.Parent.useHardwareInsets)
 local FFlagBuildCheckGamePermissions = require(BuildExperience.Flags.FFlagBuildCheckGamePermissions)
+
+local FFlagBuildExperienceInExperienceEntryTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceInExperienceEntryTelemetry)
+local getInExperienceEventIds = require(BuildExperience.Telemetry.getInExperienceEventIds)
+local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 local useGamePermissions = require(BuildExperience.useGamePermissions)
 
 local Image = Foundation.Image
@@ -60,7 +64,15 @@ local function createToolbarButtons(tbl1, onActivated: (...any) -> (...any), str
         Chat = React.createElement(IconButton, {
             LayoutOrder = 1,
             icon = IconName.Nebula,
-            onActivated = tbl1.onActivated,
+            onActivated = FFlagBuildExperienceInExperienceEntryTelemetry and function()
+                sendBuildExperienceEvent(
+                    "CHAT_OPEN",
+                    getInExperienceEventIds(),
+                    { context = "in_game_toolbar", isInExperience = "true" }
+                )
+
+                tbl1.onActivated()
+            end or tbl1.onActivated,
             size = InputSize.Medium,
             testId = `{str1}-chat`,
             variant = ButtonVariant.Utility
@@ -111,6 +123,14 @@ local function InGameBuildShell(tbl1)
         if currentExperienceProject.universeId == nil then
             return
         end
+        if FFlagBuildExperienceInExperienceEntryTelemetry then
+            sendBuildExperienceEvent(
+                "PUBLISH_CLICK",
+                getInExperienceEventIds(),
+                { context = "in_game_toolbar", isInExperience = "true" }
+            )
+        end
+
         var6({
             universeId = currentExperienceProject.universeId,
             placeId = currentExperienceProject.placeId,

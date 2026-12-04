@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:21:34Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:51:33Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -14,6 +14,7 @@ local useLocalization = require(BuildExperienceParent.Localization).Hooks.useLoc
 local LocalizationStrings = require(BuildExperience.LocalizationStrings)
 local FFlagEnableHomeRobloxLogo = SharedFlags.FFlagEnableHomeRobloxLogo
 local FFlagAppThemeHalloween2026BuildBackground = require(BuildExperience.Flags.FFlagAppThemeHalloween2026BuildBackground)
+local FFlagBuildUpdatedSearchUXForGA = require(BuildExperience.Flags.FFlagBuildUpdatedSearchUXForGA)
 local useThemeBackground = require(BuildExperienceParent.ThemeBackground).useThemeBackground
 
 local HeaderBar = UIBlox.App.Bar.HeaderBar
@@ -30,6 +31,7 @@ local useTokens = Foundation.Hooks.useTokens
 local FlyoutSidePanelIXP = require(BuildExperienceParent.SharedExperimentDefinition).FlyoutSidePanelIXP
 local FlyoutLeftHeader = require(BuildExperienceParent.FlyoutSidePanel).Components.FlyoutLeftHeader
 local SearchBarContainer = require(BuildExperience.Components.SearchBar.SearchBarContainer)
+local useBuildPageHeaderSearch = require(script.Parent.useBuildPageHeaderSearch)
 local GetSearchQueryStore = require(BuildExperience.Stores.GetSearchQueryStore)
 local _createSearchQueryStore = require(BuildExperience.Stores.GetSearchQueryStore.createSearchQueryStore)
 
@@ -61,11 +63,13 @@ local function HeaderSearch(tbl1)
         }
     )
 
-    React.useEffect(function()
-        return function()
-            searchQueryStore.setIsSearchActive(false)
-        end
-    end, { searchQueryStore })
+    if not FFlagBuildUpdatedSearchUXForGA then
+        React.useEffect(function()
+            return function()
+                searchQueryStore.setIsSearchActive(false)
+            end
+        end, { searchQueryStore })
+    end
 
     local createElement = React.createElement
     local var4 = View
@@ -121,21 +125,52 @@ local function HeaderCenter(tbl1)
     return React.createElement(HeaderSearch, { searchQueryStore = tbl1.searchQueryStore or GetSearchQueryStore() })
 end
 
+local function CompactHeaderSearch(tbl1)
+    local searchQueryStore = tbl1.searchQueryStore
+    local query = SignalsReact.useSignalBinding(searchQueryStore.getDraftQuery)
+    local var2 = useLocalization({ searchbarPlaceholder = LocalizationStrings.BUILD_SEARCH_PLACEHOLDER })
+
+    return React.createElement(React.Fragment, nil, {
+        Back = React.createElement(IconButton, {
+            LayoutOrder = 1,
+            icon = IconName.ChevronLargeLeft,
+            isCircular = true,
+            onActivated = searchQueryStore.endSearch,
+            size = InputSize.Medium,
+            testId = "BuildPageHeader.SearchBackButton",
+            variant = ButtonVariant.Utility
+        }),
+        SearchBarContainer = React.createElement(View, { LayoutOrder = 2, tag = "fill auto-y" }, {
+            SearchBar = React.createElement(SearchBarContainer, {
+                clear = searchQueryStore.clear,
+                onFocusGained = searchQueryStore.beginSearch,
+                placeholder = var2.searchbarPlaceholder,
+                query = query,
+                setQuery = searchQueryStore.setQuery,
+                shouldFocus = tbl1.shouldFocus
+            })
+        })
+    })
+end
+
 local function BuildPageHeader(tbl1)
     local title = useLocalization({ title = LocalizationStrings.BUILD_HEADER_TITLE }).title
     local bool1 = if FFlagAppThemeHalloween2026BuildBackground then useThemeBackground() ~= nil else false
     local var1 = FlyoutSidePanelIXP.isFlyoutSidePanelEnabled()
-
-    local displayStore = Display.GetDisplayStore(false)
-    local var2 = SignalsReact.useSignalState(displayStore.getDisplaySize)
     local searchQueryStore = tbl1.searchQueryStore or GetSearchQueryStore()
-    local bool2 = var2 ~= Enum.DisplaySize.Small
-    local bool3 = var2 == Enum.DisplaySize.Small and tbl1.onOpenSearch ~= nil
-    local renderCenter = bool2 and function()
+    local displayStore = Display.GetDisplayStore(false)
+    local isCompact = SignalsReact.useSignalState(displayStore.getDisplaySize) == Enum.DisplaySize.Small
+    local bool3 = not isCompact
+    local bool4 = isCompact and tbl1.onOpenSearch ~= nil
+
+    local var2 = FFlagBuildUpdatedSearchUXForGA and isCompact
+    local var3 = if FFlagBuildUpdatedSearchUXForGA then useBuildPageHeaderSearch({ searchQueryStore = searchQueryStore, isCompact = isCompact }) else nil
+
+    local renderCenter = bool3 and function()
         return React.createElement(HeaderCenter, { searchQueryStore = searchQueryStore })
     end or nil
 
-    local renderRight = bool3 and function()
+    local renderRight = bool4 and function()
         return React.createElement(
             View,
             {
@@ -143,7 +178,7 @@ local function BuildPageHeader(tbl1)
                 testId = "BuildPageHeader.RightActions"
             },
             {
-                Search = if bool3 then React.createElement(IconButton, {
+                Search = if bool4 then React.createElement(IconButton, {
                     LayoutOrder = 1,
                     icon = IconName.MagnifyingGlass,
                     isCircular = true,
@@ -156,32 +191,72 @@ local function BuildPageHeader(tbl1)
         )
     end or renderEmptyRight
 
+    local headerBar = React.createElement(HeaderBar, {
+        barHeight = tbl1.height,
+        isTitleCentered = false,
+        paddingLeft = UDim.new(0, 0),
+        paddingRight = UDim.new(0, 0),
+        renderLeft = var1 and function()
+            return renderFlyoutLeftHeader(title)
+        end or nil,
+        title = if var1 then nil else title,
+        renderCenter = renderCenter,
+        renderRight = renderRight,
+        backgroundTransparency = if var2 or bool1 then 1 else nil
+    })
+
     local createElement = React.createElement
-    local var5 = View
+    local var6 = View
     local tbl2 = {
         LayoutOrder = tbl1.LayoutOrder,
         ZIndex = 3,
-        tag = "composition-content-header size-full-0 auto-y",
+        ref = if FFlagBuildUpdatedSearchUXForGA then var3.headerRef else nil,
+        tag = FFlagBuildUpdatedSearchUXForGA
+            and {
+                ["size-full-0 auto-y"] = true,
+                ["composition-content-header"] = not var2,
+                ["bg-surface-0"] = var2 and not bool1
+            }
+            or "composition-content-header size-full-0 auto-y",
         Size = UDim2.new(1, 0, 0, tbl1.height),
         testId = "BuildPageHeader"
     }
-    local tbl3 = {
-        HeaderBar = React.createElement(HeaderBar, {
-            barHeight = tbl1.height,
-            isTitleCentered = false,
-            paddingLeft = UDim.new(0, 0),
-            paddingRight = UDim.new(0, 0),
-            renderLeft = var1 and function()
-                return renderFlyoutLeftHeader(title)
-            end or nil,
-            title = if var1 then nil else title,
-            renderCenter = renderCenter,
-            renderRight = renderRight,
-            backgroundTransparency = if bool1 then 1 else nil
-        })
-    }
 
-    return createElement(var5, tbl2, tbl3)
+    return createElement(
+        var6,
+        tbl2,
+        var2
+            and {
+                DefaultBar = React.createElement(View, {
+                    GroupTransparency = var3.fadeProgress,
+                    Visible = var3.fadeProgress:map(function(num2: number): boolean
+                        return num2 < 1
+                    end),
+                    tag = "composition-content-header size-full",
+                    testId = "BuildPageHeader.DefaultBar"
+                }, { HeaderBar = headerBar }),
+                CompactSearch = React.createElement(View, {
+                    GroupTransparency = var3.fadeProgress:map(function(num2: number): number
+                        return 1 - num2
+                    end),
+                    Visible = if var3.isCompactSearchOpen then true else var3.fadeProgress:map(function(num2: number): boolean
+                        return num2 > 0
+                    end),
+                    ZIndex = 2,
+                    tag = "composition-content-header row align-y-center gap-small size-full",
+                    testId = "BuildPageHeader.CompactSearchContainer"
+                }, {
+                    Content = React.createElement(
+                        CompactHeaderSearch,
+                        {
+                            searchQueryStore = searchQueryStore,
+                            shouldFocus = var3.isCompactSearchOpen and tbl1.isFocused
+                        }
+                    )
+                })
+            }
+            or { HeaderBar = headerBar }
+    )
 end
 
 return BuildPageHeader

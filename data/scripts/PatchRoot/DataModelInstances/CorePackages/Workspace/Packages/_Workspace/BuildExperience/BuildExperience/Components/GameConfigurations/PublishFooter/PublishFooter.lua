@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:50:38Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:52:13Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -35,7 +35,7 @@ local FFlagBuildCheckGamePermissions = require(BuildExperience.Flags.FFlagBuildC
 
 local Button = Foundation.Button
 local Popover = Foundation.Popover
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local View = Foundation.View
 
 local ButtonVariant = Foundation.Enums.ButtonVariant
@@ -516,7 +516,7 @@ local function PublishFooter(tbl2)
         onClose = onClose
     })
     local bool2 = Responsive.usePreferredInput() == Responsive.Input.Directional
-    local snackbar = React.createElement(Snackbar, {
+    local snackbar = React.createElement(Snackbar_DEPRECATED, {
         LayoutOrder = 1,
         ref = ref,
         title = title,

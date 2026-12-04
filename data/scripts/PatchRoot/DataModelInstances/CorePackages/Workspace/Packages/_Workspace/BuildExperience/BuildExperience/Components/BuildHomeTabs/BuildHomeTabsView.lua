@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:21:28Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:51:28Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -9,6 +9,8 @@ local React = require(BuildExperienceParent.React)
 local ReactUtils = require(BuildExperienceParent.ReactUtils)
 
 local FFlagBuildExperienceFoundationTabs = require(BuildExperience.Flags.FFlagBuildExperienceFoundationTabs)
+local FFlagBuildInspirationTab = require(BuildExperience.Flags.FFlagBuildInspirationTab)
+local FFlagBuildUpdatedSearchUXForGA = require(BuildExperience.Flags.FFlagBuildUpdatedSearchUXForGA)
 local FFlagSubTabSizeSmall = require(BuildExperienceParent.SharedFlags).FFlagSubTabSizeSmall
 
 local BuildTabStrip = require(BuildExperience.Components.BuildTabStrip.BuildTabStrip)
@@ -21,9 +23,29 @@ local createNextOrder = ReactUtils.createNextOrder
 
 local BUILD_HOME_TAB = createBuildHomeTabStore.BUILD_HOME_TAB
 
-local function isPageShown(num1: number, num2: number, bool1: boolean): boolean -- Luacid: Inlined by compiler; 2 call sites recovered
+local function isPageShown(num1: number, num2: number, bool1: boolean): boolean -- Luacid: Inlined by compiler; 3 call sites recovered
     bool1 = bool1 or math.abs(num1 - num2) < 1
     return bool1
+end
+
+local function renderInspirationPage(tbl1, content)
+    local inspiration = BUILD_HOME_TAB.Inspiration
+    local var1 = tbl1.tabOrder[inspiration]
+    return React.createElement(View, {
+        Position = tbl1.pageOffset:map(function(num1: number): UDim2
+            return UDim2.fromScale(var1 - num1, 0)
+        end),
+        tag = "size-full",
+        testId = `BuildHomeTabs.{inspiration}Page`
+    }, {
+        Content = React.createElement(View, {
+            Visible = tbl1.pageOffset:map(function(num1: number): boolean
+                return (isPageShown(var1, num1, tbl1.activeTab == inspiration))
+            end),
+            tag = "size-full",
+            testId = `BuildHomeTabs.{inspiration}Content`
+        }, { Content = content })
+    })
 end
 
 local function BuildHomeTabsView(tbl1)
@@ -43,7 +65,7 @@ local function BuildHomeTabsView(tbl1)
     local tbl3 = { TabsLayout = 0, Panes = 0 }
     local var2
 
-    if tbl1.showTabs then
+    if FFlagBuildUpdatedSearchUXForGA or tbl1.showTabs then
         local createElement2 = React.createElement
         local var3 = View
         local tbl4 = {
@@ -128,7 +150,8 @@ local function BuildHomeTabsView(tbl1)
                 }, {
                     Content = tbl1.previewsContent
                 })
-            })
+            }),
+            InspirationPage = if FFlagBuildInspirationTab and tbl1.inspirationContent and tabOrder[BUILD_HOME_TAB.Inspiration] ~= nil then renderInspirationPage(tbl1, tbl1.inspirationContent) else nil
         }
     )
 

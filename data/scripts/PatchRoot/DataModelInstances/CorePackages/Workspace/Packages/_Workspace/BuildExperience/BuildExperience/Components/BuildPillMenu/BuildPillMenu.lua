@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:30:45Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:51:35Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -18,6 +18,10 @@ local _createBuildOverflowMenuStore = require(BuildExperience.Stores.GetBuildOve
 local PublishStatus = require(BuildExperience.Chat.PublishStatus)
 local leaveExperience = require(BuildExperience.utils.leaveExperience)
 local FFlagBuildExperienceMenuImprovements = require(BuildExperience.Flags.FFlagBuildExperienceMenuImprovements)
+
+local FFlagBuildExperienceInExperienceEntryTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceInExperienceEntryTelemetry)
+local getInExperienceEventIds = require(BuildExperience.Telemetry.getInExperienceEventIds)
+local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 
 local function BuildPillMenu(tbl1)
     local store = tbl1.store or GetBuildOverflowMenuStore()
@@ -61,6 +65,14 @@ local function BuildPillMenu(tbl1)
             StopPlaytest = if FFlagBuildExperienceMenuImprovements then React.createElement(StopPlaytestButton, {
                 layoutOrder = 0,
                 onActivated = function()
+                    if FFlagBuildExperienceInExperienceEntryTelemetry then
+                        sendBuildExperienceEvent("PLAYTEST_STOP_CLICK", {
+                            universeId = tbl1.target.universeId,
+                            placeId = tbl1.target.placeId,
+                            conversationId = tbl1.target.sessionId or getInExperienceEventIds().conversationId
+                        }, { context = "in_experience_pill" })
+                    end
+
                     leaveExperience()
                 end
             }) else nil,

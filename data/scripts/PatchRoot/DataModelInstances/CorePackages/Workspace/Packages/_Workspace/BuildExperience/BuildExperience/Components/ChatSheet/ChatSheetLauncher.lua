@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:40:57Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:52:08Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -12,6 +12,10 @@ local LocalizationStrings = require(BuildExperience.LocalizationStrings)
 
 local ChatActionsRow = require(BuildExperience.Components.Chat.ChatActionsRow)
 local TextArea = require(BuildExperience.FoundationFork.TextArea)
+
+local FFlagBuildExperienceInExperienceEntryTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceInExperienceEntryTelemetry)
+local getInExperienceEventIds = require(BuildExperience.Telemetry.getInExperienceEventIds)
+local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 
 local useHardwareInsets = require(script.Parent.useHardwareInsets)
 
@@ -31,6 +35,16 @@ local function ChatSheetLauncher(tbl1)
     local var3 = useOverlay()
     local bottom = useHardwareInsets(var3).bottom
     local small = var2.Margin.Small
+
+    local onActivated = if FFlagBuildExperienceInExperienceEntryTelemetry then React.useCallback(function()
+        sendBuildExperienceEvent(
+            "CHAT_OPEN",
+            getInExperienceEventIds(),
+            { context = "chat_sheet_launcher", isInExperience = "true" }
+        )
+
+        tbl1.onActivated()
+    end, { tbl1.onActivated }) else nil
 
     local element = React.createElement(View, {
         AnchorPoint = Vector2.new(0, 1),
@@ -87,7 +101,7 @@ local function ChatSheetLauncher(tbl1)
             Size = UDim2.fromScale(1, 1),
             BackgroundTransparency = 1,
             ZIndex = 2,
-            onActivated = tbl1.onActivated,
+            onActivated = onActivated or tbl1.onActivated,
             testId = tbl1.testId or "chat-sheet-launcher",
             selection = { Selectable = false },
             stateLayer = {

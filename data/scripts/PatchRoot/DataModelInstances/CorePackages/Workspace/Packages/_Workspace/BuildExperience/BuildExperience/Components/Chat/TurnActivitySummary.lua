@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:40:43Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:51:52Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -6,7 +6,6 @@ local BuildExperienceParent = BuildExperience.Parent
 
 local Foundation = require(BuildExperienceParent.Foundation)
 local React = require(BuildExperienceParent.React)
-local SignalsReact = require(BuildExperienceParent.SignalsReact)
 local useLocalization = require(BuildExperienceParent.Localization).Hooks.useLocalization
 local LocalizationRoactContext = require(BuildExperienceParent.Localization).LocalizationRoactContext
 
@@ -14,12 +13,14 @@ local ChatScrollAnchorContext = require(BuildExperience.Chat.ChatScrollAnchorCon
 local _chatTypes = require(BuildExperience.Chat.chatTypes)
 local chatConstants = require(BuildExperience.Chat.chatConstants)
 local LocalizationStrings = require(BuildExperience.LocalizationStrings)
-
-local FFlagBuildExperienceManageMonetizationTool = require(BuildExperienceParent.SharedFlags).FFlagBuildExperienceManageMonetizationTool
+local activityLabelHelpers = require(script.Parent.activityLabelHelpers)
 
 local FFlagBuildExperienceChatAccordionScrollAnchor = require(BuildExperience.Flags.FFlagBuildExperienceChatAccordionScrollAnchor)
 local FFlagBuildExperiencePromptStallMessage = require(BuildExperience.Flags.FFlagBuildExperiencePromptStallMessage)
-local FFlagBuildExperienceToolDisplaySummary = require(BuildExperience.Flags.FFlagBuildExperienceToolDisplaySummary)
+
+local localizeActivityLabel = activityLabelHelpers.localizeActivityLabel
+local useReactiveValue = activityLabelHelpers.useReactiveValue
+local useStallState = activityLabelHelpers.useStallState
 
 local Icon = Foundation.Icon
 local ScrollView = Foundation.ScrollView
@@ -31,24 +32,6 @@ local IconSize = Foundation.Enums.IconSize
 local StateLayerAffordance = Foundation.Enums.StateLayerAffordance
 
 local tbl1 = {}
-
-local function constantSource(): number
-    return 0
-end
-
-local function useReactiveValue(arg1)
-    local var1 = React.useCallback(function(arg2)
-        if typeof(arg1) == "function" then
-            return (arg1(arg2))
-        end
-        if typeof(arg2) == "function" then
-            arg2(constantSource)
-        end
-        return arg1
-    end, { arg1 })
-
-    return (SignalsReact.useSignalState(var1))
-end
 
 local function createThinkingGradient(arg1, enabled: boolean)
     return React.createElement("UIGradient", {
@@ -84,7 +67,7 @@ local function createActivitySummaryActionText(text, layoutOrder: number, arg1, 
     })
 end
 
-local function getActivitySummaryActionText(str1: string, bool1: boolean, str2: string, str3: string, arg1, tbl2, arg2, tbl3, str4: string?) -- Luacid: unused: defined but never referenced
+local function getActivitySummaryActionText(str1: string, bool1: boolean, str2: string, str3: string, arg1, tbl2, arg2, arg3, str4: string?) -- Luacid: unused: defined but never referenced
     if not bool1 then
         return str1
     end
@@ -97,9 +80,9 @@ local function getActivitySummaryActionText(str1: string, bool1: boolean, str2: 
             tbl2.startedAt = startedAt
         end
         local num1 = math.max(0, startedAt - tbl2.startedAt)
-        if FFlagBuildExperiencePromptStallMessage and tbl3 ~= nil and str4 ~= nil then
-            local lastProgressAt = tbl3.lastProgressAt or startedAt
-            tbl3.lastProgressAt = lastProgressAt
+        if FFlagBuildExperiencePromptStallMessage and arg3 ~= nil and str4 ~= nil then
+            local lastProgressAt = arg3.lastProgressAt or startedAt
+            arg3.lastProgressAt = lastProgressAt
 
             if startedAt - lastProgressAt >= chatConstants.PROMPT_STALL_SECONDS then
                 return str4
@@ -114,45 +97,6 @@ local function getActivitySummaryActionText(str1: string, bool1: boolean, str2: 
 
         return if math.floor(num1 / assistantStatusSwapIntervalSeconds) % 2 == 0 then str5 else str3
     end)
-end
-
-local function localizeActivityLabel(str1: string, arg1, tbl2, tool: string, arg2)
-    local var1 = tbl2[str1]
-    if var1 ~= nil then
-        return var1
-    elseif arg1 == nil or arg1.kind ~= "tool_call" then
-        return str1
-    elseif FFlagBuildExperienceToolDisplaySummary
-        and arg1.status ~= "failed"
-        and typeof(arg1.displaySummary) == "string"
-        and arg1.displaySummary ~= ""
-    then
-        return arg1.displaySummary
-    else
-        local var2 = if typeof(arg1.title) == "string" and arg1.title ~= "" then arg1.title else LocalizationStrings.CHAT_TOOL
-
-        local chatToolActivityLocalizationKey = LocalizationStrings.getChatToolActivityLocalizationKey(arg1.title, arg1.status)
-        if chatToolActivityLocalizationKey ~= nil then
-            if not FFlagBuildExperienceManageMonetizationTool then
-                return arg2:Format(chatToolActivityLocalizationKey)
-            end
-            local success, result = pcall(arg2.Format, arg2, chatToolActivityLocalizationKey)
-            if success then
-                return result
-            end
-        end
-        if var2 == LocalizationStrings.CHAT_TOOL then
-            var2 = tool
-        end
-
-        if arg1.status == "completed" then
-            return arg2:Format(LocalizationStrings.CHAT_TOOL_FINISHED, { TITLE = var2 })
-        elseif arg1.status == "failed" then
-            return arg2:Format(LocalizationStrings.CHAT_TOOL_FAILED, { TITLE = var2 })
-        end
-
-        return arg2:Format(LocalizationStrings.CHAT_TOOL_RUNNING, { title = var2 })
-    end
 end
 
 local function TurnActivitySummary(tbl2)
@@ -173,7 +117,7 @@ local function TurnActivitySummary(tbl2)
         tool = LocalizationStrings.CHAT_TOOL
     })
     local var2 = React.useContext(LocalizationRoactContext)
-    local label = useReactiveValue(segment.label or "")
+    local var3 = useReactiveValue(segment.label or "")
 
     local var4 = useReactiveValue(segment.activityItems or tbl1)
 
@@ -186,7 +130,7 @@ local function TurnActivitySummary(tbl2)
         [LocalizationStrings.CHAT_QUESTION_MULTIPLE] = var1.questionMultiple,
         [LocalizationStrings.CHAT_QUESTION_SINGLE] = var1.questionSingle
     }
-    local var5 = if actionCount ~= nil and actionCount > 1 and segment.summaryToolActivity == nil then var1.taskCount else localizeActivityLabel(label, segment.summaryToolActivity, tbl3, var1.tool, var2)
+    local var5 = if actionCount ~= nil and actionCount > 1 and segment.summaryToolActivity == nil then var1.taskCount else localizeActivityLabel(var3, segment.summaryToolActivity, tbl3, var1.tool, var2)
 
     local function func1(arg1, layoutOrder: number)
         if arg1.kind ~= "tool_call" then
@@ -210,30 +154,16 @@ local function TurnActivitySummary(tbl2)
 
     local var15 = Foundation.Hooks.useTokens()
 
-    local isThinking = label == chatConstants.ASSISTANT_LOADING_TEXT
+    local isThinking = var3 == chatConstants.ASSISTANT_LOADING_TEXT
     local current = var14.current
     if current.isThinking ~= isThinking then
         current.isThinking = isThinking
         current.startedAt = nil
     end
 
-    local current2
+    local var16 = if FFlagBuildExperiencePromptStallMessage then useStallState(segment, var3, #var4) else nil
 
-    if FFlagBuildExperiencePromptStallMessage then
-        current2 = React.useRef({ segment = nil, label = "", activityCount = 0, lastProgressAt = nil }).current
-        local activityCount = #var4
-
-        if current2.segment ~= segment or current2.label ~= label or current2.activityCount ~= activityCount then
-            current2.segment = segment
-            current2.label = label
-            current2.activityCount = activityCount
-            current2.lastProgressAt = nil
-        end
-    else
-        current2 = nil
-    end
-
-    local var16 = React.useCallback(function()
+    local var17 = React.useCallback(function()
         if FFlagBuildExperienceChatAccordionScrollAnchor and var13 ~= nil and var12 ~= nil then
             var13(var12.current)
         end
@@ -242,48 +172,48 @@ local function TurnActivitySummary(tbl2)
         end)
     end, { var13 })
 
-    local var17 = React.useCallback(function(current3)
-        if current3 == nil then
+    local var18 = React.useCallback(function(current2)
+        if current2 == nil then
             return
         end
 
         task.defer(function()
-            if var11.current ~= current3 then
+            if var11.current ~= current2 then
                 return
             end
 
-            local y = math.max(0, current3.AbsoluteCanvasSize.Y - current3.AbsoluteWindowSize.Y)
-            current3.CanvasPosition = Vector2.new(0, y)
+            local y = math.max(0, current2.AbsoluteCanvasSize.Y - current2.AbsoluteWindowSize.Y)
+            current2.CanvasPosition = Vector2.new(0, y)
         end)
     end, {})
 
-    local scrollingFrameRef = React.useCallback(function(current3)
-        var11.current = current3
-        if current3 then
-            var17(current3)
+    local scrollingFrameRef = React.useCallback(function(current2)
+        var11.current = current2
+        if current2 then
+            var18(current2)
         end
-    end, { var17 })
+    end, { var18 })
 
     local onAbsoluteCanvasSizeChanged = React.useCallback(function(arg1)
         var10(arg1.AbsoluteCanvasSize.Y)
-        var17(arg1)
-    end, { var10, var17 })
+        var18(arg1)
+    end, { var10, var18 })
 
     local onAbsoluteWindowSizeChanged = React.useCallback(function(arg1)
-        var17(arg1)
-    end, { var17 })
+        var18(arg1)
+    end, { var18 })
 
     React.useEffect(function()
-        var17(var11.current)
+        var18(var11.current)
         return function() end
-    end, { var17, var4 })
+    end, { var18, var4 })
 
     local tbl4 = {}
     local num1 = 0
     for value, value2 in var4 do
-        local var21 = func1(value2, value)
-        if var21 ~= nil then
-            tbl4[`Tool{value}`] = var21
+        local var22 = func1(value2, value)
+        if var22 ~= nil then
+            tbl4[`Tool{value}`] = var22
             num1 += 1
         end
     end
@@ -294,7 +224,7 @@ local function TurnActivitySummary(tbl2)
 
     if var6 then
         local createElement = React.createElement
-        local var21 = View
+        local var22 = View
         local tbl5 = { LayoutOrder = 2, tag = "col fill gap-xxsmall auto-y" }
 
         local tbl6 = { CurrentAction = 0 }
@@ -312,9 +242,9 @@ local function TurnActivitySummary(tbl2)
                     current.startedAt = startedAt
                 end
                 local num2 = math.max(0, startedAt - current.startedAt)
-                if FFlagBuildExperiencePromptStallMessage and current2 ~= nil and assistantTakingLonger ~= nil then
-                    local lastProgressAt = current2.lastProgressAt or startedAt
-                    current2.lastProgressAt = lastProgressAt
+                if FFlagBuildExperiencePromptStallMessage and var16 ~= nil and assistantTakingLonger ~= nil then
+                    local lastProgressAt = var16.lastProgressAt or startedAt
+                    var16.lastProgressAt = lastProgressAt
 
                     if startedAt - lastProgressAt >= chatConstants.PROMPT_STALL_SECONDS then
                         return assistantTakingLonger
@@ -322,17 +252,17 @@ local function TurnActivitySummary(tbl2)
                 end
 
                 local assistantStatusSwapIntervalSeconds = chatConstants.ASSISTANT_STATUS_SWAP_INTERVAL_SECONDS
-                local var22 = assistantLoading
+                local var23 = assistantLoading
                 if chatConstants.ASSISTANT_THINKING_DURATION_SUFFIX_DELAY_SECONDS <= num2 then
-                    var22 = var2:Format(LocalizationStrings.CHAT_THINKING_SECONDS, { SECONDS = math.max(0, math.floor(num2)) })
+                    var23 = var2:Format(LocalizationStrings.CHAT_THINKING_SECONDS, { SECONDS = math.max(0, math.floor(num2)) })
                 end
 
-                return if math.floor(num2 / assistantStatusSwapIntervalSeconds) % 2 == 0 then var22 else assistantStillWorking
+                return if math.floor(num2 / assistantStatusSwapIntervalSeconds) % 2 == 0 then var23 else assistantStillWorking
             end)
         end
 
         tbl6.CurrentAction = func2(var5, 1, tbl2.clockBinding, segment.isWaitingForLocalTool ~= true)
-        element = createElement(var21, tbl5, tbl6)
+        element = createElement(var22, tbl5, tbl6)
     else
         element = React.createElement(
             FoundationText,
@@ -344,7 +274,7 @@ local function TurnActivitySummary(tbl2)
         )
     end
     local createElement = React.createElement
-    local var21 = View
+    local var22 = View
     local tbl5 = {
         LayoutOrder = tbl2.LayoutOrder,
         tag = "col gap-xsmall size-full-0 auto-y",
@@ -353,7 +283,7 @@ local function TurnActivitySummary(tbl2)
 
     local tbl6 = { ActivitySummary = 0, ActivityHistory = 0 }
     local createElement2 = React.createElement
-    local var22 = View
+    local var23 = View
     local tbl7 = {
         LayoutOrder = 1,
         ref = var12,
@@ -364,10 +294,10 @@ local function TurnActivitySummary(tbl2)
     }
 
     if not bool3 then
-        var16 = nil
+        var17 = nil
     end
 
-    tbl7.onActivated = var16
+    tbl7.onActivated = var17
     tbl7.stateLayer = {
         affordance = StateLayerAffordance.None
     }
@@ -382,7 +312,7 @@ local function TurnActivitySummary(tbl2)
         }) else nil,
         Label = element
     }
-    tbl6.ActivitySummary = createElement2(var22, tbl7, tbl8)
+    tbl6.ActivitySummary = createElement2(var23, tbl7, tbl8)
     local element3
 
     if var7 and bool2 and bool3 then
@@ -413,7 +343,7 @@ local function TurnActivitySummary(tbl2)
     end
 
     tbl6.ActivityHistory = element3
-    return createElement(var21, tbl5, tbl6)
+    return createElement(var22, tbl5, tbl6)
 end
 
 return TurnActivitySummary

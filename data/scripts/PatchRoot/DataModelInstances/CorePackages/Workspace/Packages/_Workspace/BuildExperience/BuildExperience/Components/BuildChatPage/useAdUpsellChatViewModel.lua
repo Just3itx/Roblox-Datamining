@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:21:16Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:51:19Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -21,6 +21,7 @@ local FFlagEnablePaidAds = require(BuildExperience.Flags.FFlagEnablePaidAds)
 local FFlagBuildAdUpsell = require(BuildExperience.Flags.FFlagBuildAdUpsell)
 local FFlagBuildAdUpsellPinned = require(BuildExperience.Flags.FFlagBuildAdUpsellPinned)
 local FFlagBuildAdsNotificationRouting = require(BuildExperienceParent.SharedFlags).FFlagBuildAdsNotificationRouting
+local FFlagBuildAdsFundedNotCreatedError = require(BuildExperienceParent.SharedFlags).FFlagBuildAdsFundedNotCreatedError
 local useAdsCampaignDeepLink = require(BuildExperience.Components.Ads.useAdsCampaignDeepLink)
 
 local engineFeature = game:GetEngineFeature("BuildAppStorageKey")
@@ -333,10 +334,16 @@ local function useAdUpsellChatViewModel(tbl1)
         if FFlagBuildAdUpsell then
             var24.clearPresentedRequest()
         end
-        if FFlagEnablePaidAds then
-            var7.clearCreateError()
+        if not FFlagEnablePaidAds then
+            return
         end
-    end, { var7.clearCreateError, var24 })
+
+        if FFlagBuildAdsFundedNotCreatedError then
+            var7.dismissCreateError()
+            return
+        end
+        var7.clearCreateError()
+    end, { var7.clearCreateError, var7.dismissCreateError, var24 })
 
     local onAdCampaignSheetCreate = React.useCallback(function(arg1)
         local requestId = if FFlagBuildAdUpsell then var24.getPresentedRequestId() else nil
@@ -400,6 +407,7 @@ local function useAdUpsellChatViewModel(tbl1)
         isAdCampaignSheetOpen = isAdCampaignSheetOpen,
         hasAdCampaignCreateError = var7.hasCreateError,
         adCampaignCreateErrorKind = var7.createErrorKind,
+        adCampaignAttemptedOption = if FFlagBuildAdsFundedNotCreatedError then var7.attemptedOption else nil,
         adCampaignDurationDays = if var10 == nil then nil else var10.durationDays,
         adCampaignEstimatedPriceRobux = if var10 == nil then nil else var10.estimatedPriceRobux,
         adCampaignOffers = if var10 == nil then nil else var10.campaignOffers,

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:21:15Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:51:18Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -6,6 +6,7 @@ local BuildExperienceParent = BuildExperience.Parent
 
 local _ModelPickerTypes = require(BuildExperience.Components.ModelPicker.ModelPickerTypes)
 local FFlagBuildExperienceModelPicker = require(BuildExperience.Flags.FFlagBuildExperienceModelPicker)
+local FFlagBuildExperienceFTUXChipSendGuidance = require(BuildExperience.Flags.FFlagBuildExperienceFTUXChipSendGuidance)
 
 local CreatorAgentChat = require(BuildExperienceParent.DataHydration.CreatorAgentChat)
 local Foundation = require(BuildExperienceParent.Foundation)
@@ -42,6 +43,7 @@ local _GetBuildOverflowMenuStore = require(BuildExperience.Stores.GetBuildOverfl
 
 local _createBuildOverflowMenuStore = require(BuildExperience.Stores.GetBuildOverflowMenuStore.createBuildOverflowMenuStore)
 local FFlagBuildExperienceLibrary = require(BuildExperienceParent.SharedFlags).FFlagBuildExperienceLibrary
+local FFlagBuildAdsFundedNotCreatedError = require(BuildExperienceParent.SharedFlags).FFlagBuildAdsFundedNotCreatedError
 local _useChatSessionCore = require(BuildExperience.Chat.useChatSessionCore)
 local FFlagEnableBuildAdPromotion = require(BuildExperience.Flags.FFlagEnableBuildAdPromotion)
 
@@ -49,6 +51,7 @@ local FFlagBuildExperienceChatAccordionScrollAnchor = require(BuildExperience.Fl
 local FFlagBuildCheckGamePermissions = require(BuildExperience.Flags.FFlagBuildCheckGamePermissions)
 local _useGamePermissions = require(BuildExperience.useGamePermissions)
 local useScrollPerformanceTracker = require(BuildExperience.Telemetry.useScrollPerformanceTracker)
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceAdsAndRobuxTelemetry)
 
 local Divider = Foundation.Divider
 local IconButton = Foundation.IconButton
@@ -290,6 +293,8 @@ local function BuildChatPageView(tbl1)
             composerText = tbl1.composerText,
             composerErrorText = tbl1.composerErrorText,
             onComposerChanged = tbl1.onComposerChanged,
+            ftuxGuidanceText = if FFlagBuildExperienceFTUXChipSendGuidance then tbl1.ftuxGuidanceText else nil,
+            isFtuxSendGated = if FFlagBuildExperienceFTUXChipSendGuidance then tbl1.isFtuxSendGated else nil,
             promptChips = tbl1.promptChips,
             isPromptChipsLoading = tbl1.isPromptChipsLoading,
             onPromptChipActivated = tbl1.onPromptChipActivated,
@@ -487,7 +492,7 @@ local function BuildChatPageView(tbl1)
 
     if FFlagBuildAdUpsell and tbl1.isAdUpsellVisible then
         element4 = React.createElement(CreateAdCampaignSheetContainer, {
-            universeId = if FFlagBuildAdsManagerUniverseUrl then tbl1.target.universeId else nil,
+            universeId = if FFlagBuildAdsManagerUniverseUrl or FFlagBuildExperienceAdsAndRobuxTelemetry then tbl1.target.universeId else nil,
             isOpen = tbl1.isAdCampaignSheetOpen,
             onClose = tbl1.onAdCampaignSheetClose,
             onCreate = tbl1.onAdCampaignSheetCreate,
@@ -496,6 +501,7 @@ local function BuildChatPageView(tbl1)
             isCreatePending = tbl1.isAdUpsellCreatePending,
             hasCreateError = tbl1.hasAdCampaignCreateError,
             createErrorKind = tbl1.adCampaignCreateErrorKind,
+            attemptedOption = if FFlagBuildAdsFundedNotCreatedError then tbl1.adCampaignAttemptedOption else nil,
             campaignDurationDays = tbl1.adCampaignDurationDays,
             estimatedPriceRobux = tbl1.adCampaignEstimatedPriceRobux,
             campaignOffers = tbl1.adCampaignOffers,
@@ -511,7 +517,7 @@ local function BuildChatPageView(tbl1)
 
     if FFlagBuildAgentAdCampaignCard then
         element5 = React.createElement(CreateAdCampaignSheetContainer, {
-            universeId = if FFlagBuildAdsManagerUniverseUrl then tbl1.target.universeId else nil,
+            universeId = if FFlagBuildAdsManagerUniverseUrl or FFlagBuildExperienceAdsAndRobuxTelemetry then tbl1.target.universeId else nil,
             isOpen = tbl1.isAgentAdCampaignSheetOpen,
             onClose = tbl1.onAgentAdCampaignSheetClose,
             onCreate = tbl1.onAgentAdCampaignSheetCreate,
@@ -534,7 +540,7 @@ local function BuildChatPageView(tbl1)
     if FFlagBuildAdUpsell and tbl1.isAdCampaignCreatedToastVisible and tbl1.isAdUpsellVisible then
         element6 = React.createElement(AdCampaignCreatedToast, {
             actionText = if tbl1.onOpenGetUsersPage == nil then nil else var4.adCampaignCreatedView,
-            onActionActivated = tbl1.onOpenGetUsersPage,
+            onActionActivated = if FFlagBuildExperienceAdsAndRobuxTelemetry then tbl1.onAdCampaignCreatedToastView else tbl1.onOpenGetUsersPage,
             onClose = tbl1.onAdCampaignCreatedToastDismiss,
             testId = "AdCampaignCreatedToast",
             title = var4.adCampaignCreated

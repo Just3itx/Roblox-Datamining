@@ -1,12 +1,14 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:31:10Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:51:43Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
-local BuildExperienceParent = script:FindFirstAncestor("BuildExperience").Parent
+local BuildExperience = script:FindFirstAncestor("BuildExperience")
+local BuildExperienceParent = BuildExperience.Parent
 
 local Foundation = require(BuildExperienceParent.Foundation)
 local React = require(BuildExperienceParent.React)
 
 local ChatCaptureToolbarIllustration = require(script.Parent.ChatCaptureToolbarIllustration)
+local FFlagBuildExperienceChatCaptureStepRichText = require(BuildExperience.Flags.FFlagBuildExperienceChatCaptureStepRichText)
 
 local FoundationText = Foundation.Text
 local View = Foundation.View
@@ -33,14 +35,12 @@ local function renderStep(layoutOrder: number, text: string)
                 )
             }
         ),
-        Text = React.createElement(
-            FoundationText,
-            {
-                LayoutOrder = 2,
-                Text = text,
-                tag = "fill auto-y text-body-medium text-wrap text-align-x-left content-default"
-            }
-        )
+        Text = React.createElement(FoundationText, {
+            LayoutOrder = 2,
+            RichText = if FFlagBuildExperienceChatCaptureStepRichText then true else nil,
+            Text = text,
+            tag = "fill auto-y text-body-medium text-wrap text-align-x-left content-default"
+        })
     })
 end
 
