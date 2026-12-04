@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T05:11:00Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:01:51Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
@@ -64,15 +64,11 @@ local FFlagAXEnableProfileTab = SharedFlags.FFlagAXEnableProfileTab
 local FFlagSignalsNavP3Dispatch = SharedFlags.FFlagSignalsNavP3Dispatch
 local FFlagProfileMomentsFeedRootRoute = SharedFlags.FFlagProfileMomentsFeedRootRoute
 local FFlagEnableArgus = SharedFlags.FFlagEnableArgus
-local FFlagEnableArgusImmersiveNav = SharedFlags.FFlagEnableArgusImmersiveNav
 local FFlagProfileRenderAvatarMoments = SharedFlags.FFlagProfileRenderAvatarMoments
 local FFlagProfileMomentSceneOutfitPoster = SharedFlags.FFlagProfileMomentSceneOutfitPoster
 local FFlagProfileMomentsLoadFailureAnalytics = require(ProfilePlatform.Flags.FFlagProfileMomentsLoadFailureAnalytics)
 local bool1 = game:DefineFastFlag("ProfileMomentsGridMeTabTopInset", false)
-local var1 = FFlagProfileMomentsFeedRootRoute
-    and FFlagEnableArgus
-    and FFlagEnableArgusImmersiveNav
-    and FFlagProfileRenderAvatarMoments
+local var1 = FFlagProfileMomentsFeedRootRoute and FFlagEnableArgus and FFlagProfileRenderAvatarMoments
 local NavigationCommands = if FFlagSignalsNavP3Dispatch then require(ProfilePlatformParent.RobloxAppNavigation).NavigationCommands else nil
 local var2 = FFlagProfileMomentsFeedRootRoute or FFlagProfileRenderAvatarMoments
 

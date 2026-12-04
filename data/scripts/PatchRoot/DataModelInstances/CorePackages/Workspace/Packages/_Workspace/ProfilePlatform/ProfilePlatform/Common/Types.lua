@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T04:40:58Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:01:39Z
 -- Luau bytecode version: 14 | Luau type version: 3
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
 local ProfilePlatformParent = ProfilePlatform.Parent

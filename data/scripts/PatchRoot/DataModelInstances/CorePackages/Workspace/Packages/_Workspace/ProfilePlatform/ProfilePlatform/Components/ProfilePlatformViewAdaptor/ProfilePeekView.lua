@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T05:20:39Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:01:54Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
@@ -16,6 +16,7 @@ local useStyle = require(ProfilePlatformParent.UIBlox).Core.Style.useStyle
 local Enums = require(ProfilePlatform.Common.Enums)
 local FFlagProfilePlatformNewProfileHeader = require(ProfilePlatformParent.SharedFlags).FFlagProfilePlatformNewProfileHeader
 local FFlagProfilePlatformPeekDraggerContrast = require(ProfilePlatformParent.SharedFlags).FFlagProfilePlatformPeekDraggerContrast
+local FFlagProfilePlatformSeededPymk = require(ProfilePlatformParent.SharedFlags).FFlagProfilePlatformSeededPymk
 local FFlagSduiMarkdownTextComponentEnabled = require(ProfilePlatformParent.SharedFlags).FFlagSduiMarkdownTextComponentEnabled
 
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
@@ -99,6 +100,7 @@ local function ProfilePeekView(tbl1)
             mountAsFullView = tbl1.mountAsFullView,
             mountAnimation = tbl1.mountAnimation,
             viewStateChanged = viewStateChanged,
+            peekViewState = if FFlagProfilePlatformSeededPymk then tbl1.peekViewState else nil,
             briefToFullTransitionPercent = briefToFullTransitionPercent,
             hasSolidDragger = not (FFlagProfilePlatformNewProfileHeader and tbl1.profileType == Enums.ProfileTypes.User) and nil,
             draggerImageStyle = contrast

@@ -1,13 +1,11 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T04:50:55Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:01:44Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
 local ProfilePlatformParent = ProfilePlatform.Parent
 
 local Foundation = require(ProfilePlatformParent.Foundation)
-local SharedFlags = require(ProfilePlatformParent.SharedFlags)
-local FFlagFriendsCallingClientGate_DEV = SharedFlags.FFlagFriendsCallingClientGate_DEV
-local FFlagFriendsCallingServiceLuaMigration = SharedFlags.FFlagFriendsCallingServiceLuaMigration
+local FFlagFriendsCallingClientGate_DEV = require(ProfilePlatformParent.SharedFlags).FFlagFriendsCallingClientGate_DEV
 local var1 = require(ProfilePlatformParent.Loggers).Logger:new(script.Name)
 
 local ButtonVariant = Foundation.Enums.ButtonVariant
@@ -22,6 +20,7 @@ return {
         local tbl1 = {
             text = "Call",
             variant = ButtonVariant.Standard,
+            isDisabled = arg1.isCallButtonDisabled,
             onActivated = 0
         }
         local onActivated = {}
@@ -30,18 +29,6 @@ return {
                 arg1.analytics.fireAnalyticsEvent(EventNames.ContextualMenuButtonCall, { buttonSurface = arg1.buttonSurface })
             else
                 arg1.analytics.fireAnalyticsEvent(EventNames.CTAButtonCall, { buttonSurface = arg1.buttonSurface })
-            end
-
-            if not FFlagFriendsCallingServiceLuaMigration then
-                task.spawn(function()
-                    pcall(function()
-                        local var2 = arg1.callingService or game:GetService("CallingService")
-                        local tbl3 = { tonumber(arg1.profileId) }
-                        var2:CreateCallAsync(tbl3, "")
-                    end)
-                end)
-
-                return
             end
 
             local var2 = arg1.friendsCallingService or game:GetService("FriendsCallingService")

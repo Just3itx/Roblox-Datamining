@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T05:10:53Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:01:47Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
@@ -15,7 +15,6 @@ local useSceneOutfitMediaItem = require(script.Parent.useSceneOutfitMediaItem)
 local SceneOutfitPoster = require(script.Parent.SceneOutfitPoster)
 
 local MomentEngagementCount = require(script.Parent.MomentEngagementCount)
-local FFlagMomentsEngagementMetricsFeature = MomentsCommon.Flags.FFlagMomentsEngagementMetricsFeature
 local FFlagProfileMomentSceneOutfitPoster = require(ProfilePlatformParent.SharedFlags).FFlagProfileMomentSceneOutfitPoster
 local FFlagMomentsPostFeedback = require(ProfilePlatformParent.SharedFlags).FFlagMomentsPostFeedback
 local PostStatusBadge = require(ProfilePlatformParent.Moments.PostStatusBadge)
@@ -41,7 +40,7 @@ local function MomentGridItem(tbl1)
     local moment = tbl1.moment
     local onHoverChanged = tbl1.onHoverChanged
     local var1 = useTokens()
-    local bool1 = if FFlagMomentsEngagementMetricsFeature then useSignalState(GetMomentsCapabilities(false).getIsEngagementMetricsEnabled) else nil
+    local bool1 = useSignalState(GetMomentsCapabilities(false).getIsEngagementMetricsEnabled)
 
     React.useEffect(function()
         if not tbl1.userId or not moment.recommendationMetadata then
@@ -64,7 +63,7 @@ local function MomentGridItem(tbl1)
         onHoverChanged(hover == ControlState.Hover)
     end, { onHoverChanged })
 
-    if not FFlagMomentsEngagementMetricsFeature or bool1 then
+    if bool1 then
         if moment.metadata.likeCount == nil then
             bool1 = false
         else

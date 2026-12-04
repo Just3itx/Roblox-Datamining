@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T05:30:48Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:02:05Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
@@ -201,7 +201,6 @@ local function UserProfileHeader(arg1)
                 username = arg1.username,
                 isPremium = arg1.isPremium,
                 isVerified = arg1.isVerified,
-                isRobloxAdmin = arg1.isRobloxAdmin,
                 isEdited = arg1.isEdited,
                 openEditName = arg1.openEditName,
                 platformName = if FFlagAddPlatformNameToProfileHeader then arg1.platformName else nil

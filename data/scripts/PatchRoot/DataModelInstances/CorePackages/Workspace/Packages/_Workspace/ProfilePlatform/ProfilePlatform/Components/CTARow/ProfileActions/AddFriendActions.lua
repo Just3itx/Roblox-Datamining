@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T04:50:52Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:01:43Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
@@ -8,6 +8,8 @@ local HttpService = game:GetService("HttpService")
 local Foundation = require(ProfilePlatformParent.Foundation)
 local UIBlox = require(ProfilePlatformParent.UIBlox)
 local SocialCommon = require(ProfilePlatformParent.SocialCommon)
+local Promise = require(ProfilePlatformParent.Promise)
+local AppPage = require(ProfilePlatformParent.RobloxAppEnums).AppPage
 
 local Images = UIBlox.App.ImageSet.Images
 local ButtonVariant = Foundation.Enums.ButtonVariant
@@ -16,6 +18,7 @@ local SetCurrentToastMessage = require(ProfilePlatformParent.ToastRodux).Actions
 local NetworkingFriends = require(ProfilePlatform.Networking.NetworkingFriends)
 local refreshProfilePlatformActionInfo = require(ProfilePlatform.Networking.refreshProfilePlatformActionInfo)
 local refreshProfilePlatform = require(ProfilePlatform.Networking.refreshProfilePlatform)
+local SeededPymk = require(ProfilePlatform.Networking.SeededPymk)
 local Constants = require(ProfilePlatform.Common.Constants)
 local Enums = require(ProfilePlatform.Common.Enums)
 local _Types = require(ProfilePlatform.Components.CTARow.Types)
@@ -26,10 +29,20 @@ local FFlagMigrateFriendshipStatusesRemainingActions = require(ProfilePlatformPa
 local friendsStoreChallengeNetwork = require(ProfilePlatform.Networking.friendsStoreChallengeNetwork)
 
 local FFlagEnableFriendsStoreChallengeInterceptor = require(ProfilePlatformParent.SharedFlags).FFlagEnableFriendsStoreChallengeInterceptor
+local FFlagProfilePlatformSeededPymk = require(ProfilePlatformParent.SharedFlags).FFlagProfilePlatformSeededPymk
 local var1 = require(ProfilePlatformParent.DataHydration).Friends.FriendsStore.get()
 
 local USER_FRIENDING_ERRORS = Constants.USER_FRIENDING_ERRORS
 local STATUS_CODES = Constants.STATUS_CODES
+
+local function loadSeededPymkRow(arg1)
+    local profileSessionId = arg1.profileWrapperContext.profileSessionId
+    if arg1.buttonSurface ~= Enums.ButtonSurface.Actions or profileSessionId == nil then
+        return
+    end
+
+    Promise.try(SeededPymk.fetchSeededPymkPage, profileSessionId, arg1.profileId, AppPage.ProfilePlatform):catch(function() end)
+end
 
 local function setErrorToast(arg1, str1: string, arg2)
     local function getErrorToastMessage(statusCode, arg3)
@@ -127,6 +140,9 @@ module[Enums.ProfileActions.AddFriend] = function(arg1)
         end
 
         return var2:andThen(function()
+            if FFlagProfilePlatformSeededPymk then
+                loadSeededPymkRow(arg1)
+            end
             return arg1.dispatch(refreshProfilePlatformActionInfo(arg1.profileId, arg1.actionsComponentRequest))
         end):catch(function(arg2)
             setErrorToast(arg1, Enums.ProfileActions.AddFriend, arg2)

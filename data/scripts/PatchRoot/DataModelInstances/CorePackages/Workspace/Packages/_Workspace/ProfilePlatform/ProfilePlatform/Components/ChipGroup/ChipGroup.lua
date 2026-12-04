@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T04:41:23Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:01:40Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
@@ -28,10 +28,6 @@ function ChipGroup(tbl1)
         var8(var5 < var3)
     end, { var3, var5, tbl1.scrollingEnabledOverride })
 
-    if #tbl1.chips == 0 then
-        return nil
-    end
-
     local var9 = React.useMemo(function()
         local result = ({})
 
@@ -49,7 +45,8 @@ function ChipGroup(tbl1)
                 LayoutOrder = chip.layoutOrder or i,
                 size = chip.size or "Medium",
                 leading = chip.leading,
-                trailing = chip.trailing
+                trailing = chip.trailing,
+                testId = chip.testId
             }
             result[i] = React.createElement(Chip, tbl2)
         end
@@ -64,6 +61,10 @@ function ChipGroup(tbl1)
     local onAbsoluteSizeChanged = React.useCallback(function(arg1)
         var4(arg1.AbsoluteSize.X)
     end, {})
+
+    if #tbl1.chips == 0 then
+        return nil
+    end
 
     local createElement = React.createElement
     local tbl2 = {

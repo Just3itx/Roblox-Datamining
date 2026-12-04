@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T05:21:14Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:02:00Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
@@ -25,6 +25,8 @@ local ContextualPresence = require(script.Parent.ContextualPresence)
 local ContextualMutualFriends = require(script.Parent.ContextualMutualFriends)
 local ContextualPlayedTogether = require(script.Parent.ContextualPlayedTogether)
 
+local FFlagRemoveMutualFriendsContextualInfo = require(ProfilePlatform.Flags.FFlagRemoveMutualFriendsContextualInfo)
+
 local function ContextualInformationContainer(tbl1)
     local sourceInfo = useProfileWrapperContext().sourceInfo
 
@@ -49,7 +51,7 @@ local function ContextualInformationContainer(tbl1)
 
     if context == Enums.ContextualTypes.Presence then
         element = React.createElement(ContextualPresence)
-    elseif context == Enums.ContextualTypes.MutualFriends then
+    elseif not FFlagRemoveMutualFriendsContextualInfo and context == Enums.ContextualTypes.MutualFriends then
         local contextDetail = contextDetails[context]
 
         element = React.createElement(

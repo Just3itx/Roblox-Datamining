@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T05:10:58Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:01:50Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatformParent = script:FindFirstAncestor("ProfilePlatform").Parent
@@ -17,7 +17,6 @@ local useOpenBlockingModal = require(ProfilePlatformParent.MomentsCommon.useOpen
 
 local SharedFlags = require(ProfilePlatformParent.SharedFlags)
 local FFlagMomentsOptimisticProfilePending = SharedFlags.FFlagMomentsOptimisticProfilePending
-local FFlagEnableArgusImmersiveNav = SharedFlags.FFlagEnableArgusImmersiveNav
 local FFlagEnableMomentsCommentReporting = SharedFlags.FFlagEnableMomentsCommentReporting
 local FFlagEnableMomentsCommentBlocking = SharedFlags.FFlagEnableMomentsCommentBlocking
 local FFlagAbuseReportSubmissionTargetV4 = SharedFlags.FFlagAbuseReportSubmissionTargetV4
@@ -29,14 +28,8 @@ local SplitPaneStore = if FFlagProfileMomentsFeedAboveSplitPane then require(Pro
 local useSignalState = require(ProfilePlatformParent.SignalsReact).useSignalState
 
 local View = Foundation.View
-local IconButton = Foundation.IconButton
-local ButtonSize = Foundation.Enums.ButtonSize
-local FoundationProvider = Foundation.FoundationProvider
-local ColorMode = Foundation.Enums.ColorMode
 
 local useScreenSize = RobloxAppHooks.useScreenSize
-local useStatusBarHeight = RobloxAppHooks.useStatusBarHeight
-local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
 local AbuseVector = GenericAbuseReporting.Enums.AbuseVector
 local OpenDynamicAbuseReport = GenericAbuseReporting.Thunks.OpenDynamicAbuseReport
@@ -45,17 +38,14 @@ local fireAnalyticsEvent = MomentsCommon.Analytics.fireAnalyticsEvent
 local EventNames = MomentsCommon.Analytics.EventNames
 
 local useNavigation = Navigation.useNavigation
-local Feed = Moments.Feed
 local reportEdpVideo = Moments.reportEdpVideo
 
 local MomentsImmersivePresentation = Moments.MomentsImmersivePresentation
 local ImmersiveFeedKind = Moments.Constants.ImmersiveFeedKind
 
-local CreateUserMomentsFeedSource = require(ProfilePlatformParent.Moments.CreateUserMomentsFeedSource)
-
 local reportMoment = Moments.reportMoment
 
-return if FFlagEnableArgusImmersiveNav then function() -- name: MomentsFeedPageImmersive
+local function MomentsFeedPageImmersive()
     local var1 = useNavigation()
     local param = var1.getParam("extraProps")
 
@@ -210,62 +200,6 @@ return if FFlagEnableArgusImmersiveNav then function() -- name: MomentsFeedPageI
             openBlockUser = openBlockUser
         })
     })
-end else function() -- name: MomentsFeedPageLegacy
-    local var1 = useNavigation()
-    local param = var1.getParam("extraProps")
-
-    local var2 = if param and param.targetUserId then param.targetUserId else 0
-    local initialIndex = if param and param.initialIndex then param.initialIndex else 1
-    local initialMomentId = if FFlagMomentsOptimisticProfilePending and param ~= nil then param.initialMomentId else nil
-
-    local source = React.useMemo(function()
-        return CreateUserMomentsFeedSource(var2, { initialIndex = initialIndex, initialMomentId = initialMomentId })
-    end, { var2, initialIndex, initialMomentId })
-
-    local onActivated = React.useCallback(function()
-        fireAnalyticsEvent(EventNames.ProfileClosePressed, { userId = tostring(var2) })
-
-        var1.goBack()
-    end, { var1.goBack, var2 })
-
-    local var6 = useScreenSize()
-    local var7 = useSelector(function(arg1)
-        return arg1.GlobalGuiInset
-    end)
-
-    local var8 = useStatusBarHeight()
-
-    return React.createElement(View, {
-        Size = UDim2.fromOffset(var6.X, var6.Y),
-        padding = {
-            top = UDim.new(0, var7.top + var8),
-            bottom = UDim.new(0, var7.bottom),
-            left = UDim.new(0, var7.left),
-            right = UDim.new(0, var7.right)
-        },
-        backgroundStyle = FFlagProfileRenderAvatarMoments and { Transparency = 1 } or nil,
-        tag = {
-            ["bg-surface-0"] = not FFlagProfileRenderAvatarMoments
-        }
-    }, {
-        OnVideoUI = React.createElement(FoundationProvider, {
-            colorMode = ColorMode.Dark
-        }, {
-            Feed = React.createElement(Feed, { source = source, active = true, playbackActive = true, initialIndex = initialIndex }),
-            CloseButtonContainer = React.createElement(
-                View,
-                { tag = "position-top-left anchor-top-left auto-xy padding-large", ZIndex = 100000 },
-                {
-                    CloseButton = React.createElement(
-                        IconButton,
-                        {
-                            icon = "icons/navigation/close",
-                            size = ButtonSize.Medium,
-                            onActivated = onActivated
-                        }
-                    )
-                }
-            )
-        })
-    })
 end
+
+return MomentsFeedPageImmersive

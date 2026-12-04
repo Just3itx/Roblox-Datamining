@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T04:40:46Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:01:36Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
@@ -14,6 +14,7 @@ local sendUnifiedEventLog = AvatarExperienceAnalytics.sendUnifiedEventLog
 local sendPassthroughUnifiedEventLog = AvatarExperienceAnalytics.sendPassthroughUnifiedEventLog
 local FFlagAXUnifiedEventStrictPayloads = AvatarExperienceAnalytics.Flags.FFlagAXUnifiedEventStrictPayloads
 local UnifiedEventLogEnums = AvatarExperienceAnalytics.UnifiedEventLogEnums
+local UnifiedEventEnums = AvatarExperienceAnalytics.UnifiedEventEnums
 local _MarketplaceUnifiedAction = UnifiedEventLogEnums.MarketplaceUnifiedAction
 local UnifiedLoggingSurface = AvatarExperienceNavigation.Enums.UnifiedLoggingSurface
 
@@ -29,8 +30,8 @@ local function sendProfilePurchaseEvents(action, tbl1, community)
                 surface = surface,
                 itemId = value.itemId,
                 itemType = if bool1 then UnifiedEventLogEnums.MarketplaceUnifiedItemType.BUNDLE else UnifiedEventLogEnums.MarketplaceUnifiedItemType.ASSET,
-                assetType = if bool1 then nil else value.itemSubType,
-                bundleType = if bool1 then value.itemSubType else nil,
+                assetType = if bool1 then nil else UnifiedEventEnums.toAssetType(value.itemSubType),
+                bundleType = if bool1 then UnifiedEventEnums.toMarketplaceBundleType(value.itemSubType) else nil,
                 organicItemPrice = value.priceInRobux
             })
         else

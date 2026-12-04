@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T05:11:18Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:01:52Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
@@ -29,6 +29,7 @@ local ProfileCompletion = require(ProfilePlatform.Components.ProfileCompletion)
 local CurrentlyPlaying = require(ProfilePlatform.Components.CurrentlyPlaying)
 local CTARow = require(ProfilePlatform.Components.CTARow)
 local Moments = require(ProfilePlatform.Components.Moments)
+local SeededPymkCarouselContainer = require(ProfilePlatform.Components.SeededPymkCarousel.SeededPymkCarouselContainer)
 
 local Constants = require(ProfilePlatformParent.ProfilePlatform.Common.Constants)
 local Enums = require(ProfilePlatformParent.ProfilePlatform.Common.Enums)
@@ -50,6 +51,7 @@ local FFlagGroupForumsDiscoverySdui = require(ProfilePlatformParent.SharedFlags)
 local FFlagProfilePlatformAddCurrentlyPlaying = require(ProfilePlatform.Flags.FFlagProfilePlatformAddCurrentlyPlaying)
 local FFlagAboutBeforeActionClient = require(ProfilePlatform.Flags.FFlagAboutBeforeActionClient)
 local FFlagProfilePlatformEnableMoments = require(ProfilePlatform.Flags.FFlagProfilePlatformEnableMoments)
+local FFlagProfilePlatformSeededPymk = require(ProfilePlatformParent.SharedFlags).FFlagProfilePlatformSeededPymk
 
 local function orderWithAboutBeforeActions(tbl1)
     if not FFlagAboutBeforeActionClient then
@@ -168,6 +170,13 @@ if not FFlagProfilePlatformEnableMoments then
 end
 
 tbl1[Moments2] = Moments
+local SeededPymk = Enums.Components.SeededPymk
+
+if not FFlagProfilePlatformSeededPymk then
+    SeededPymkCarouselContainer = nil
+end
+
+tbl1[SeededPymk] = SeededPymkCarouselContainer
 
 local tbl2 = {
     [Enums.Components.CoverPhoto] = CoverPhoto,

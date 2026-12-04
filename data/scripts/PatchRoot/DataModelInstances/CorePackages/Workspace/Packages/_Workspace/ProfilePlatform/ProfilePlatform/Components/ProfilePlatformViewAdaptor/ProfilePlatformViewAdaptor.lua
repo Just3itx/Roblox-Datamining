@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T05:20:43Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:01:55Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
@@ -38,6 +38,7 @@ local isPeekViewStateFullyOpen = require(ProfilePlatform.Utils.isPeekViewStateFu
 local FFlagProfileInspectAvatarSlideIn = require(ProfilePlatformParent.SharedFlags).FFlagProfileInspectAvatarSlideIn
 local FFlagProfileInspectAvatarShopChip = require(ProfilePlatformParent.SharedFlags).FFlagProfileInspectAvatarShopChip
 local FFlagProfilePlatformNewProfileHeader = require(ProfilePlatformParent.SharedFlags).FFlagProfilePlatformNewProfileHeader
+local FFlagProfilePlatformSeededPymk = require(ProfilePlatformParent.SharedFlags).FFlagProfilePlatformSeededPymk
 
 local FFlagSwitchProfileWidthHookToSocialCommon = require(ProfilePlatformParent.SharedFlags).FFlagSwitchProfileWidthHookToSocialCommon
 local FFlagEnableMobileGameJoinCard = require(ProfilePlatformParent.SharedFlags).FFlagEnableMobileGameJoinCard
@@ -175,17 +176,26 @@ return function(_)
         fullViewContentHeight = UDim.new(1, 0),
         mountAsFullView = mountAsFullView,
         onClosed = onClosed,
-        onViewStateChanged = (FFlagProfileInspectAvatarSlideIn or FFlagProfileInspectAvatarShopChip) and function(arg1)
-            var3.setIsPeekViewFullyOpen(isPeekViewStateFullyOpen(arg1))
+        onViewStateChanged = (FFlagProfileInspectAvatarSlideIn or FFlagProfileInspectAvatarShopChip or FFlagProfilePlatformSeededPymk) and function(arg1)
+            if FFlagProfileInspectAvatarSlideIn or FFlagProfileInspectAvatarShopChip then
+                var3.setIsPeekViewFullyOpen(isPeekViewStateFullyOpen(arg1))
+            end
+
+            if FFlagProfilePlatformSeededPymk and var3.setPeekViewState then
+                var3.setPeekViewState(arg1)
+            end
         end or nil,
+        peekViewState = if FFlagProfilePlatformSeededPymk then var3.peekViewState else nil,
         topBarHeight = topBarHeight,
         topBarSlot = renderTopBar(),
         viewWidth = UDim.new(0, safeAreaSize.X.Offset),
-        transitionPercentCallback = function(num1: number)
-            var3.setPeekViewOpenPercent(num1)
-        end,
+        transitionPercentCallback = 0,
         profileType = 0
     }
+
+    function tbl2.transitionPercentCallback(num1: number)
+        var3.setPeekViewOpenPercent(num1)
+    end
     if not FFlagProfilePlatformNewProfileHeader then
         profileType = nil
     end

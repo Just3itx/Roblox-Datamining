@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T04:51:05Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:01:46Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
@@ -11,6 +11,8 @@ local ButtonVariant = Foundation.Enums.ButtonVariant
 
 local SetCurrentToastMessage = require(ProfilePlatformParent.ToastRodux).Actions.SetCurrentToastMessage
 local GroupsNetworking = require(ProfilePlatform.Networking.GroupsNetworking)
+local notifyCommunityMembershipChanged = require(ProfilePlatform.Utils.notifyCommunityMembershipChanged)
+local FFlagEnableGroupSidebarSdui = require(ProfilePlatformParent.SharedFlags).FFlagEnableGroupSidebarSdui
 local getProfilePlatform = require(ProfilePlatform.Networking.getProfilePlatform)
 local refreshProfilePlatformActionInfo = require(ProfilePlatform.Networking.refreshProfilePlatformActionInfo)
 local getAvailableCommunityComponents = require(ProfilePlatform.Hooks.getAvailableCommunityComponents)
@@ -83,6 +85,9 @@ module[Enums.ProfileActions.Follow] = function(arg1)
                     includeComponentOrdering = true
                 })
             )
+            if FFlagEnableGroupSidebarSdui then
+                notifyCommunityMembershipChanged()
+            end
         end)
     end
 
@@ -121,6 +126,9 @@ module[Enums.ProfileActions.Unfollow] = function(arg1): {onActivated: number, te
                         includeComponentOrdering = true
                     })
                 )
+                if FFlagEnableGroupSidebarSdui then
+                    notifyCommunityMembershipChanged()
+                end
             end
         )
     end

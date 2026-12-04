@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T04:40:54Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:01:38Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
@@ -46,7 +46,8 @@ return {
         Friends = "Friends",
         Moments = if FFlagProfilePlatformEnableMoments then "UserMoments" else "",
         Announcements = "Announcements",
-        GroupForumsDiscovery = "ForumsDiscovery"
+        GroupForumsDiscovery = "ForumsDiscovery",
+        SeededPymk = "DynamicPymk"
     },
     ProfileActions = not FFlagUseUserCtaCommonEnums
         and {

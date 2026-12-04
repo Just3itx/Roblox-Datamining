@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T05:30:53Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:02:06Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
@@ -28,8 +28,10 @@ local useProfileAnalyticsContext = require(ProfilePlatform.Contexts.useProfileAn
 local EventNames = require(ProfilePlatform.Analytics.EventNames)
 local TextKeys = require(ProfilePlatform.Common.TextKeys)
 local makeViewGroupPage = require(ProfilePlatform.Utils.makeViewGroupPage)
+local openViewGroupPage = require(ProfilePlatform.Utils.openViewGroupPage)
 local SharedFlags = require(ProfilePlatformParent.SharedFlags)
 local FFlagEnableGroupOverviewPane = SharedFlags.FFlagEnableGroupOverviewPane
+local FFlagEnableGroupSidebarSdui = SharedFlags.FFlagEnableGroupSidebarSdui
 local FFlagSignalsNavP3Dispatch = SharedFlags.FFlagSignalsNavP3Dispatch
 local NavigationCommands = if FFlagSignalsNavP3Dispatch then require(ProfilePlatformParent.RobloxAppNavigation).NavigationCommands else nil
 
@@ -98,11 +100,13 @@ function ViewFullProfile(arg1)
             }
             or makeViewGroupPage(profileId)
 
-        if FFlagSignalsNavP3Dispatch then
+        if FFlagEnableGroupSidebarSdui then
+            openViewGroupPage(var8, var4)
+        elseif FFlagSignalsNavP3Dispatch then
             NavigationCommands.down(NavigationCommands.fromLegacyPage(var8))
-            return
+        else
+            var4(NavigateDown(var8))
         end
-        var4(NavigateDown(var8))
     end
 
     local var8 = if FFlagEnableGroupOverviewPane then profileType else nil

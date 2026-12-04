@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T04:50:57Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:01:45Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
@@ -30,6 +30,9 @@ local Enums = require(ProfilePlatform.Common.Enums)
 local _Types = require(ProfilePlatform.Components.CTARow.Types)
 local EventNames = require(ProfilePlatform.Analytics.EventNames)
 local makeViewGroupPage = require(ProfilePlatform.Utils.makeViewGroupPage)
+local openViewGroupPage = require(ProfilePlatform.Utils.openViewGroupPage)
+local notifyCommunityMembershipChanged = require(ProfilePlatform.Utils.notifyCommunityMembershipChanged)
+local FFlagEnableGroupSidebarSdui = require(ProfilePlatformParent.SharedFlags).FFlagEnableGroupSidebarSdui
 local ProfileTypes = Enums.ProfileTypes
 
 local str1 = `{Url.BASE_URL}share/g/%s`
@@ -77,6 +80,9 @@ module[Enums.ProfileActions.JoinCommunity] = function(arg1)
                     includeComponentOrdering = true
                 })
             )
+            if FFlagEnableGroupSidebarSdui then
+                notifyCommunityMembershipChanged()
+            end
         end)
     end
 
@@ -143,11 +149,13 @@ module[Enums.ProfileActions.ViewCommunity] = function(arg1)
                 })
             )
         end)
-        if FFlagSignalsNavP3Dispatch then
+        if FFlagEnableGroupSidebarSdui then
+            openViewGroupPage(viewGroupPage, arg1.dispatch)
+        elseif FFlagSignalsNavP3Dispatch then
             NavigationCommands.down(NavigationCommands.fromLegacyPage(viewGroupPage))
-            return
+        else
+            arg1.dispatch(NavigateDown(viewGroupPage))
         end
-        arg1.dispatch(NavigateDown(viewGroupPage))
     end
 
     tbl1.onActivated = onActivated
@@ -225,6 +233,9 @@ module[Enums.ProfileActions.LeaveCommunity] = function(arg1): {onActivated: numb
                         includeComponentOrdering = true
                     })
                 )
+                if FFlagEnableGroupSidebarSdui then
+                    notifyCommunityMembershipChanged()
+                end
             end
         )
     end
@@ -257,6 +268,9 @@ module[Enums.ProfileActions.MakePrimaryCommunity] = function(arg1)
                     }
                 )
             )
+            if FFlagEnableGroupSidebarSdui then
+                notifyCommunityMembershipChanged()
+            end
         end)
     end
 
@@ -288,6 +302,9 @@ module[Enums.ProfileActions.RemovePrimaryCommunity] = function(arg1)
                     }
                 )
             )
+            if FFlagEnableGroupSidebarSdui then
+                notifyCommunityMembershipChanged()
+            end
         end)
     end
 

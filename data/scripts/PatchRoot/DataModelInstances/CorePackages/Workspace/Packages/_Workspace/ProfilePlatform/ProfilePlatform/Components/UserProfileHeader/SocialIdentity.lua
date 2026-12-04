@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T05:30:44Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:02:02Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
@@ -41,8 +41,6 @@ local FFlagProfilePlatformEnableClickToCopyUsername = require(ProfilePlatform.Fl
 
 local FFlagEnableFontStylisticAlternativesOnSocialScreens = require(ProfilePlatformParent.SharedFlags).FFlagEnableFontStylisticAlternativesOnSocialScreens
 local GetFFlagLuaAppEnableOpenTypeSupport = require(ProfilePlatformParent.SharedFlags).GetFFlagLuaAppEnableOpenTypeSupport
-
-local FFlagProfilePlatformEnableRobloxAdminBadge = require(ProfilePlatform.Flags.FFlagProfilePlatformEnableRobloxAdminBadge)
 local FFlagEnableBlackbirdCheck = require(ProfilePlatformParent.SharedFlags).FFlagEnableBlackbirdCheck
 local FFlagHidePremiumIconography = require(ProfilePlatformParent.SharedFlags).FFlagHidePremiumIconography
 local FFlagAddPlatformNameToProfileHeader = require(ProfilePlatformParent.SharedFlags).FFlagAddPlatformNameToProfileHeader
@@ -133,12 +131,7 @@ local function SocialIdentity(tbl1)
             LayoutOrder = 1,
             onActivated = onActivated
         }
-        local tbl7 = {
-            EditNameButton = 0,
-            PrimaryName = 0,
-            AdminTiltIcon = 0,
-            SubscriptionBadge = 0
-        }
+        local tbl7 = { EditNameButton = 0, PrimaryName = 0, SubscriptionBadge = 0 }
         local element
 
         if tbl1.openEditName then
@@ -175,15 +168,6 @@ local function SocialIdentity(tbl1)
             fontStyle = var1.Typography.HeadingSmall,
             LayoutOrder = 2
         })
-
-        tbl7.AdminTiltIcon = if FFlagProfilePlatformEnableRobloxAdminBadge and tbl1.isRobloxAdmin then React.createElement(
-            Foundation.Icon,
-            {
-                name = Foundation.Enums.IconName.Tilt,
-                size = Foundation.Enums.IconSize.Large,
-                LayoutOrder = 3
-            }
-        ) else nil
 
         tbl7.SubscriptionBadge = if FFlagEnableBlackbirdCheck and tbl1.isRobloxSubscriber == true then React.createElement(
             View,
@@ -224,12 +208,11 @@ local function SocialIdentity(tbl1)
             UIListLayout = React.createElement("UIListLayout", {
                 FillDirection = Enum.FillDirection.Horizontal,
                 HorizontalAlignment = Enum.HorizontalAlignment.Left,
-                VerticalAlignment = if FFlagProfilePlatformEnableRobloxAdminBadge and tbl1.isRobloxAdmin then Enum.VerticalAlignment.Center else Enum.VerticalAlignment.Bottom,
+                VerticalAlignment = Enum.VerticalAlignment.Bottom,
                 SortOrder = Enum.SortOrder.LayoutOrder
             }),
             EditNameButton = 0,
             PrimaryName = 0,
-            AdminTiltIcon = 0,
             SubscriptionBadge = 0
         }
         local element
@@ -270,34 +253,8 @@ local function SocialIdentity(tbl1)
         })
         local element2
 
-        if FFlagProfilePlatformEnableRobloxAdminBadge and tbl1.isRobloxAdmin then
-            element2 = React.createElement(
-                "Frame",
-                {
-                    AutomaticSize = Enum.AutomaticSize.XY,
-                    BackgroundTransparency = 1,
-                    LayoutOrder = 3
-                },
-                {
-                    UIPadding = React.createElement(
-                        "UIPadding",
-                        {
-                            PaddingLeft = UDim.new(0, var1.Gap.XXSmall),
-                            PaddingBottom = UDim.new(0, var1.Gap.XXSmall)
-                        }
-                    ),
-                    Icon = React.createElement(Foundation.Icon, { name = Foundation.Enums.IconName.Tilt, size = Foundation.Enums.IconSize.Large })
-                }
-            )
-        else
-            element2 = nil
-        end
-
-        tbl7.AdminTiltIcon = element2
-        local element3
-
         if FFlagEnableBlackbirdCheck and tbl1.isRobloxSubscriber == true then
-            element3 = React.createElement(
+            element2 = React.createElement(
                 "Frame",
                 {
                     AutomaticSize = Enum.AutomaticSize.XY,
@@ -322,10 +279,10 @@ local function SocialIdentity(tbl1)
                 }
             )
         else
-            element3 = nil
+            element2 = nil
         end
 
-        tbl7.SubscriptionBadge = element3
+        tbl7.SubscriptionBadge = element2
         tbl5.PrimaryNameFrameTouchable = createElement3(str4, tbl6, tbl7)
         var11 = createElement2(str3, tbl4, tbl5)
     end
