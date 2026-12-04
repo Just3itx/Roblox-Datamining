@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T06:00:58Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:01:58Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Analytics = require(script.Analytics)
@@ -26,13 +26,10 @@ local Performance = require(script.Performance)
 
 local GetFFlagEnableMomentTextGeneration = require(script.Flags.GetFFlagEnableMomentTextGeneration)
 local GetFFlagMomentsCreationSaveDraft = require(script.Flags.GetFFlagMomentsCreationSaveDraft)
-local GetFFlagMomentsNonInfiniteScroll = require(script.Flags.GetFFlagMomentsNonInfiniteScroll)
 local GetFFlagMomentsStickerButton = require(script.Flags.GetFFlagMomentsStickerButton)
 local GetFFlagMomentsUseUploadPostAsync = require(script.Flags.GetFFlagMomentsUseUploadPostAsync)
-local GetFFlagMomentsUseMomentsServiceForUpload = require(script.Flags.GetFFlagMomentsUseMomentsServiceForUpload)
 local FFlagMomentsFeedMediaLoadAttemptedEvent = require(script.Flags.FFlagMomentsFeedMediaLoadAttemptedEvent)
 local FFlagMomentsVideoPermissionContextFix = require(script.Flags.FFlagMomentsVideoPermissionContextFix)
-local FFlagMomentsEngagementMetricsFeature = require(script.Flags.FFlagMomentsEngagementMetricsFeature)
 local FFlagMomentTextGenerationFilteredSignal = require(script.Flags.FFlagMomentTextGenerationFilteredSignal)
 local FFlagMomentsCreationBackCta = require(script.Flags.FFlagMomentsCreationBackCta)
 local FFlagMomentsTextOverlayV2Redesign = require(script.Flags.FFlagMomentsTextOverlayV2Redesign)
@@ -68,11 +65,9 @@ end
 module.Flags = {
     GetFFlagEnableMomentTextGeneration = GetFFlagEnableMomentTextGeneration,
     GetFFlagMomentsCreationSaveDraft = GetFFlagMomentsCreationSaveDraft,
-    GetFFlagMomentsNonInfiniteScroll = GetFFlagMomentsNonInfiniteScroll,
     GetFFlagMomentsStickerButton = GetFFlagMomentsStickerButton,
     FFlagMomentsFeedMediaLoadAttemptedEvent = FFlagMomentsFeedMediaLoadAttemptedEvent,
     FFlagMomentsVideoPermissionContextFix = FFlagMomentsVideoPermissionContextFix,
-    FFlagMomentsEngagementMetricsFeature = FFlagMomentsEngagementMetricsFeature,
     FFlagMomentTextGenerationFilteredSignal = FFlagMomentTextGenerationFilteredSignal,
     FFlagMomentsCreationBackCta = FFlagMomentsCreationBackCta,
     FFlagMomentsTextOverlayV2Redesign = FFlagMomentsTextOverlayV2Redesign,
@@ -82,7 +77,6 @@ module.Flags = {
     FFlagMomentsTextOverlayChipGrowAboveKeyboard = FFlagMomentsTextOverlayChipGrowAboveKeyboard,
     FFlagMomentsTextOverlayEdgeClipFix = FFlagMomentsTextOverlayEdgeClipFix,
     GetFFlagMomentsUseUploadPostAsync = GetFFlagMomentsUseUploadPostAsync,
-    GetFFlagMomentsUseMomentsServiceForUpload = GetFFlagMomentsUseMomentsServiceForUpload,
     GetFFlagMomentsCoachmarkPersistence = GetFFlagMomentsCoachmarkPersistence,
     GetFIntMomentsCoachmarkMaxImpressions = GetFIntMomentsCoachmarkMaxImpressions,
     GetFIntMomentsCoachmarkAutoDismissSeconds = GetFIntMomentsCoachmarkAutoDismissSeconds

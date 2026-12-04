@@ -1,11 +1,11 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T06:01:18Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:02:08Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local RealtimeEventNames = require(script.Parent.RealtimeEventNames)
 local RealtimeTelemetryActionList = require(script.Parent.RealtimeTelemetryActionList)
 local realtimeTelemetryEmitter = require(script.Parent.realtimeTelemetryEmitter)
 
-local function emit(arg1, arg2, func1: ((...any) -> (...any))?) -- Luacid: Inlined by compiler; 21 call sites recovered
+local function emit(arg1, arg2, func1: ((...any) -> (...any))?) -- Luacid: Inlined by compiler; 23 call sites recovered
     (func1 or realtimeTelemetryEmitter.emit)(arg1, arg2)
 end
 
@@ -105,5 +105,11 @@ return {
             { query = query, status = status, statValue = statValue },
             func1
         )
+    end,
+    reportMomentsTimeLimitShown = function(state, func1: ((...any) -> (...any))?)
+        emit(RealtimeTelemetryActionList[RealtimeEventNames.MomentsTimeLimitShown], { state = state }, func1)
+    end,
+    reportMomentsEngagementToastShown = function(kind: string, func1: ((...any) -> (...any))?)
+        emit(RealtimeTelemetryActionList[RealtimeEventNames.MomentsEngagementToastShown], { kind = kind }, func1)
     end
 }

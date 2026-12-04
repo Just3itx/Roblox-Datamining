@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T07:31:15Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:02:23Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CaptureService = game:GetService("CaptureService")
@@ -14,7 +14,6 @@ local fireAnalyticsEvent = require(MomentsCreation.Analytics.fireAnalyticsEvent)
 local makeCreationEventFields = require(MomentsCreation.Analytics.makeCreationEventFields)
 local normalizeMomentMetadata = require(MomentsCreation.Utils.normalizeMomentMetadata)
 local GetFFlagMomentsUseUploadPostAsync = MomentsCommon.Flags.GetFFlagMomentsUseUploadPostAsync
-local GetFFlagMomentsUseMomentsServiceForUpload = MomentsCommon.Flags.GetFFlagMomentsUseMomentsServiceForUpload
 local makePostMetadata = require(MomentsCreation.Utils.makePostMetadata)
 local FFlagMomentsCreationSessionId = require(MomentsCreation.Flags.FFlagMomentsCreationSessionId)
 
@@ -40,18 +39,9 @@ local function createMoment(capture: Capture, arg1, feedRegistrationInfo, str1: 
     local success, result
 
     if GetFFlagMomentsUseUploadPostAsync() then
-        local postMetadata = makePostMetadata(
-            arg1,
-            if GetFFlagMomentsUseMomentsServiceForUpload() then capture else nil,
-            if FFlagMomentsCreationSessionId then str1 else nil
-        )
-
+        local postMetadata = makePostMetadata(arg1, capture, if FFlagMomentsCreationSessionId then str1 else nil)
         success, result = pcall(function()
-            if GetFFlagMomentsUseMomentsServiceForUpload() then
-                (arg2 or game:GetService("MomentsService")):CreatePostAsync(postMetadata)
-                return
-            end
-            CaptureService:UploadPostAsync(capture, postMetadata)
+            (arg2 or game:GetService("MomentsService")):CreatePostAsync(postMetadata)
         end)
     else
         success, result = pcall(function()

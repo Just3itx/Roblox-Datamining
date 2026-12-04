@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T06:50:46Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:02:17Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local MomentsCreation = script:FindFirstAncestor("MomentsCreation")
@@ -56,8 +56,6 @@ local FFlagMomentsTTSDraftRestore = require(MomentsCreation.Flags.FFlagMomentsTT
 
 local GetFFlagMomentsCreationCloseButtonZIndexFix = require(MomentsCreation.Flags.GetFFlagMomentsCreationCloseButtonZIndexFix)
 local FFlagMomentsCreationToolsIxpEnabled = require(MomentsCreation.Flags.FFlagMomentsCreationToolsIxpEnabled)
-
-local FFlagMomentsCreationMusicChipRemoveButton = require(MomentsCreation.Flags.FFlagMomentsCreationMusicChipRemoveButton)
 local FFlagMomentsCreationMusicEditorRedesign = require(MomentsCreation.Flags.FFlagMomentsCreationMusicEditorRedesign)
 local FFlagMomentsTextOverlayTopNav = require(MomentsCreation.Flags.FFlagMomentsTextOverlayTopNav)
 
@@ -219,7 +217,7 @@ local function CreationFlowContent(arg1)
         var3.beginTool("music")
     end, { var3 })
 
-    local var28 = useCallback(function()
+    local onRemove = useCallback(function()
         var3.updateCommittedEdit("music", nil)
     end, { var3 })
 
@@ -555,53 +553,29 @@ local function CreationFlowContent(arg1)
         ZIndex = 5
     }
 
-    local tbl13 = { OtherControls = 0, PlaybackControls = 0 }
-    local createElement7 = React.createElement
-    local var50 = View
-    local tbl14 = {
-        padding = {
-            bottom = UDim.new(0, var5.Padding.Large),
-            left = UDim.new(0, math.max(var4.left, var5.Padding.Large)),
-            right = UDim.new(0, math.max(var4.right, var5.Padding.Large))
-        },
-        tag = "size-full-0 auto-y",
-        LayoutOrder = 1
+    local tbl13 = {
+        OtherControls = React.createElement(View, {
+            padding = {
+                bottom = UDim.new(0, var5.Padding.Large),
+                left = UDim.new(0, math.max(var4.left, var5.Padding.Large)),
+                right = UDim.new(0, math.max(var4.right, var5.Padding.Large))
+            },
+            tag = "size-full-0 auto-y",
+            LayoutOrder = 1
+        }, {
+            MusicIndicator = if music
+                and (current == CreationFlowState.Preview or current == CreationFlowState.Description)
+                and not (FFlagMomentsTextOverlayDragToDeleteRefinement and var40) then React.createElement(
+                View,
+                { tag = "position-bottom-left anchor-bottom-left auto-xy" },
+                {
+                    MusicChip = React.createElement(MusicChip, { musicAssetId = music.assetId, onActivated = var2, onRemove = onRemove })
+                }
+            ) else nil
+        }),
+        PlaybackControls = 0
     }
-
-    local tbl15 = { MusicIndicator = 0 }
-    local var51
-
-    if music
-        and (current == CreationFlowState.Preview or current == CreationFlowState.Description)
-        and not (FFlagMomentsTextOverlayDragToDeleteRefinement and var40)
-    then
-        local createElement8 = React.createElement
-        local var52 = View
-        local tbl16 = { tag = "position-bottom-left anchor-bottom-left auto-xy" }
-
-        local tbl17 = { MusicChip = 0 }
-        local createElement9 = React.createElement
-        local var53 = MusicChip
-        local tbl18 = {
-            musicAssetId = music.assetId,
-            onActivated = var2,
-            onRemove = 0
-        }
-
-        if not FFlagMomentsCreationMusicChipRemoveButton then
-            var28 = nil
-        end
-
-        tbl18.onRemove = var28
-        tbl17.MusicChip = createElement9(var53, tbl18)
-        var51 = createElement8(var52, tbl16, tbl17)
-    else
-        var51 = nil
-    end
-
-    tbl15.MusicIndicator = var51
-    tbl13.OtherControls = createElement7(var50, tbl14, tbl15)
-    local var52
+    local var50
 
     if selectedCapture
         and selectedCapture.CaptureType == Enum.CaptureType.Video
@@ -611,10 +585,10 @@ local function CreationFlowContent(arg1)
         and (showText or GetFFlagMomentsTTSAudioOverlay and current == CreationFlowState.Voice)
         and not var40
     then
-        local createElement8 = React.createElement
-        local var53 = PlaybackControls
+        local createElement7 = React.createElement
+        local var51 = PlaybackControls
 
-        local tbl16 = {
+        local tbl14 = {
             layoutOrder = 2,
             preview = var3.preview,
             toggleFitMode = var7.toggle,
@@ -631,19 +605,19 @@ local function CreationFlowContent(arg1)
             end or nil else nil
         }
 
-        var52 = createElement8(var53, tbl16)
+        var50 = createElement7(var51, tbl14)
     else
-        var52 = nil
+        var50 = nil
     end
 
-    tbl13.PlaybackControls = var52
+    tbl13.PlaybackControls = var50
     tbl11.PreviewMediaOverlay = createElement6(var49, tbl12, tbl13)
-    local var53
+    local var51
 
     if current == CreationFlowState.Preview then
-        local createElement8 = React.createElement
-        local var54 = EditCTABar
-        local tbl16 = {
+        local createElement7 = React.createElement
+        local var52 = EditCTABar
+        local tbl14 = {
             tools = tools,
             onToolSelected = onToolSelected,
             showText = showText,
@@ -659,15 +633,15 @@ local function CreationFlowContent(arg1)
             var40 = nil
         end
 
-        tbl16.hidden = var40
+        tbl14.hidden = var40
 
-        tbl16.coachmark = if GetFFlagMomentsTTSAudioOverlay and GetFFlagMomentsTTSCoachmark() then require(script.Parent.makeVoiceCoachmarkConfig)(GetFFlagMomentsTTSAudioOverlay, GetFFlagMomentsTTSCoachmark()) else nil
-        var53 = createElement8(var54, tbl16)
+        tbl14.coachmark = if GetFFlagMomentsTTSAudioOverlay and GetFFlagMomentsTTSCoachmark() then require(script.Parent.makeVoiceCoachmarkConfig)(GetFFlagMomentsTTSAudioOverlay, GetFFlagMomentsTTSCoachmark()) else nil
+        var51 = createElement7(var52, tbl14)
     else
-        var53 = nil
+        var51 = nil
     end
 
-    tbl11.EditCTABar = var53
+    tbl11.EditCTABar = var51
     tbl9.PreviewContainer = createElement5(str1, tbl10, tbl11)
 
     tbl9.GalleryView = if current ~= CreationFlowState.Gallery then nil elseif captureSource ~= nil then React.createElement(
@@ -688,12 +662,12 @@ local function CreationFlowContent(arg1)
         hasMoreCaptures = false,
         onShowMore = nil
     })
-    local var54
+    local var52
 
     if current == CreationFlowState.Preview then
-        local createElement8 = React.createElement
-        local var55 = PreviewView
-        local tbl16 = {
+        local createElement7 = React.createElement
+        local var53 = PreviewView
+        local tbl14 = {
             layoutOrder = 2,
             onContinueCallback = onContinueCallback,
             onReturnToGalleryCallback = 0
@@ -703,35 +677,35 @@ local function CreationFlowContent(arg1)
             var29 = nil
         end
 
-        tbl16.onReturnToGalleryCallback = var29
-        var54 = createElement8(var55, tbl16)
+        tbl14.onReturnToGalleryCallback = var29
+        var52 = createElement7(var53, tbl14)
     else
-        var54 = nil
+        var52 = nil
     end
 
-    tbl9.PreviewView = var54
+    tbl9.PreviewView = var52
 
     tbl9.ActiveStepEditor = var36("Step")
-    local var55
+    local var53
 
     if current == CreationFlowState.Description then
-        local createElement8 = React.createElement
-        local var56 = DescriptionView
-        local tbl16 = { layoutOrder = 2, isPublishing = 0, onPublish = 0, onReturnToEditing = 0 }
+        local createElement7 = React.createElement
+        local var54 = DescriptionView
+        local tbl14 = { layoutOrder = 2, isPublishing = 0, onPublish = 0, onReturnToEditing = 0 }
 
         if not FFlagMomentsRenderCreatePostStatus then
             var18 = nil
         end
 
-        tbl16.isPublishing = var18
-        tbl16.onPublish = onPublish
-        tbl16.onReturnToEditing = onReturnToEditing
-        var55 = createElement8(var56, tbl16)
+        tbl14.isPublishing = var18
+        tbl14.onPublish = onPublish
+        tbl14.onReturnToEditing = onReturnToEditing
+        var53 = createElement7(var54, tbl14)
     else
-        var55 = nil
+        var53 = nil
     end
 
-    tbl9.DescriptionView = var55
+    tbl9.DescriptionView = var53
     tbl7.MainView = createElement4(var48, tbl8, tbl9)
 
     tbl7.MusicView = if FFlagMomentsCreationMusicEditorRedesign then React.createElement(DockedEditorContext.Provider, { value = var21 }, { MusicView = var36("Overlay") }) else var36("Overlay")

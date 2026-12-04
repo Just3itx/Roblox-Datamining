@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T07:31:21Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:02:24Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CaptureService = game:GetService("CaptureService")
@@ -18,7 +18,6 @@ local Logger = require(MomentsCreation.Logger)
 local FFlagMomentsTextOverlayV2Redesign = require(MomentsCreationParent.MomentsCommon).Flags.FFlagMomentsTextOverlayV2Redesign
 local GetFFlagMomentsUseUploadPostAsync = MomentsCommon.Flags.GetFFlagMomentsUseUploadPostAsync
 local bool1 = game:DefineFastFlag("MomentsPostUploadFailureReasons", false)
-local GetFFlagMomentsUseMomentsServiceForUpload = MomentsCommon.Flags.GetFFlagMomentsUseMomentsServiceForUpload
 local makePostMetadata = require(MomentsCreation.Utils.makePostMetadata)
 local FFlagMomentsCreationSessionId = require(MomentsCreation.Flags.FFlagMomentsCreationSessionId)
 
@@ -88,11 +87,7 @@ local function uploadMoment(arg1, arg2, arg3, localizations, uploadStore, toastS
         if GetFFlagMomentsUseUploadPostAsync() then
             Logger:debug("event=path_selected path=post_upload localId={}", (logValue(arg1.LocalId)))
 
-            local postMetadata = makePostMetadata(
-                if FFlagMomentsTextOverlayV2Redesign then arg2 else var2,
-                if GetFFlagMomentsUseMomentsServiceForUpload() then arg1 else nil,
-                creationSessionId
-            )
+            local postMetadata = makePostMetadata(if FFlagMomentsTextOverlayV2Redesign then arg2 else var2, arg1, creationSessionId)
 
             local var3 = fireAnalyticsEvent
             local editingFlowMomentPublished = EventNames.EditingFlowMomentPublished
@@ -102,10 +97,7 @@ local function uploadMoment(arg1, arg2, arg3, localizations, uploadStore, toastS
             var3(editingFlowMomentPublished, captureDescriptorFields)
 
             local success, result = pcall(function()
-                if GetFFlagMomentsUseMomentsServiceForUpload() then
-                    return (arg5 or game:GetService("MomentsService")):CreatePostAsync(postMetadata)
-                end
-                return var1:UploadPostAsync(arg1, postMetadata)
+                return (arg5 or game:GetService("MomentsService")):CreatePostAsync(postMetadata)
             end)
 
             if success then

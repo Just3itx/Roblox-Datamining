@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T05:40:48Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:01:51Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local MomentsParent = script:FindFirstAncestor("Moments").Parent
@@ -29,7 +29,14 @@ local function createNavBarChromeAdapter(tbl1)
                 return
             end
             var1.show()
+        end,
+        followDrag = function(num1: number)
+            local onTouchMoved = var1.onTouchMoved
+            if isEnabled and onTouchMoved ~= nil then
+                onTouchMoved(num1)
+            end
         end
     }
 end
+
 return createNavBarChromeAdapter

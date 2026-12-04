@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T06:01:11Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:02:06Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local MomentsCommon = script:FindFirstAncestor("MomentsCommon")
@@ -228,18 +228,33 @@ local function normalizeCommentTranslationShown(status: string): string -- Luaci
     return if status == "translated" or status == "original" then status else "unknown"
 end
 
-local function formatFeedOperationInfo(tbl14, func1: (...any) -> (...any)) -- Luacid: Inlined by compiler; 1 call site recovered
-    local tbl15 = {
-        status = tbl14.status,
-        feedType = tbl14.feedType
-    }
-    if tbl14.status == "failed" then
-        tbl15.failureReason = func1(tbl14.failureReason)
-    end
-    return tbl15
+local function normalizeTimeLimitState(state: string): string -- Luacid: Inlined by compiler; 1 call site recovered
+    return if state == "time_up" or state == "moments_off" then state else "unknown"
 end
 
 local tbl14 = {
+    comments = "comments",
+    reactionMilestone = "reactionMilestone",
+    likes = "likes",
+    rollup = "rollup"
+}
+
+local function normalizeEngagementToastKind(kind: string) -- Luacid: Inlined by compiler; 1 call site recovered
+    return tbl14[kind] or "unknown"
+end
+
+local function formatFeedOperationInfo(tbl15, func1: (...any) -> (...any)) -- Luacid: Inlined by compiler; 1 call site recovered
+    local tbl16 = {
+        status = tbl15.status,
+        feedType = tbl15.feedType
+    }
+    if tbl15.status == "failed" then
+        tbl16.failureReason = func1(tbl15.failureReason)
+    end
+    return tbl16
+end
+
+local tbl15 = {
     [RealtimeEventNames.MomentsFeedLoadAttempt] = Telemetry.new({
         name = RealtimeEventNames.MomentsFeedLoadAttempt,
         description = "Counts Moments feed load attempts in real time, providing the denominator for feed outcome rates.",
@@ -248,9 +263,9 @@ local tbl14 = {
         backendsList = {{
             type = SupportedTelemetryBackends.RobloxTelemetryCounter,
             incrementValue = 1,
-            format = function(tbl14)
+            format = function(tbl15)
                 return {
-                    feedType = tbl14.feedType
+                    feedType = tbl15.feedType
                 }
             end
         }}
@@ -258,7 +273,7 @@ local tbl14 = {
 }
 local MomentsFeedState = RealtimeEventNames.MomentsFeedState
 local new = Telemetry.new
-local tbl15 = {
+local tbl16 = {
     name = RealtimeEventNames.MomentsFeedState,
     description = "Counts completed Moments top-of-feed outcomes in real time, dimensioned by status, feed type, and bounded failure reason.",
     lastUpdated = { 2026, 7, 30 },
@@ -266,27 +281,27 @@ local tbl15 = {
     backendsList = 0
 }
 
-local tbl16 = {
+local tbl17 = {
     type = SupportedTelemetryBackends.RobloxTelemetryCounter,
     incrementValue = 1,
     format = 0
 }
-local function format(tbl17) -- Luacid: Inlined by compiler; 1 call site recovered
-    local tbl18 = {
-        status = tbl17.status,
-        feedType = tbl17.feedType
+local function format(tbl18) -- Luacid: Inlined by compiler; 1 call site recovered
+    local tbl19 = {
+        status = tbl18.status,
+        feedType = tbl18.feedType
     }
-    if tbl17.status == "failed" then
-        tbl18.failureReason = normalizeRequestFailureReason(tbl17.failureReason)
+    if tbl18.status == "failed" then
+        tbl19.failureReason = normalizeRequestFailureReason(tbl18.failureReason)
     end
-    return tbl18
+    return tbl19
 end
 
-tbl16.format = format
-tbl15.backendsList = { tbl16 }
-tbl14[MomentsFeedState] = new(tbl15)
+tbl17.format = format
+tbl16.backendsList = { tbl17 }
+tbl15[MomentsFeedState] = new(tbl16)
 
-tbl14[RealtimeEventNames.MomentsFeedLoadMore] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsFeedLoadMore] = Telemetry.new({
     name = RealtimeEventNames.MomentsFeedLoadMore,
     description = "Counts attempted and failed Moments pagination requests in real time.",
     lastUpdated = { 2026, 7, 30 },
@@ -294,13 +309,13 @@ tbl14[RealtimeEventNames.MomentsFeedLoadMore] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
-            return format(tbl17)
+        format = function(tbl18)
+            return format(tbl18)
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsFeedMediaLoad] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsFeedMediaLoad] = Telemetry.new({
     name = RealtimeEventNames.MomentsFeedMediaLoad,
     description = "Counts attempted and failed unique Moments media loads in the coordinator download window.",
     lastUpdated = { 2026, 7, 30 },
@@ -308,13 +323,13 @@ tbl14[RealtimeEventNames.MomentsFeedMediaLoad] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
-            return formatFeedOperationInfo(tbl17, normalizeMediaFailureReason)
+        format = function(tbl18)
+            return formatFeedOperationInfo(tbl18, normalizeMediaFailureReason)
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsSurfaceLoadAbort] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsSurfaceLoadAbort] = Telemetry.new({
     name = RealtimeEventNames.MomentsSurfaceLoadAbort,
     description = "Counts Moments surface loads that end before the first frame, dimensioned by bounded abort reason.",
     lastUpdated = { 2026, 7, 30 },
@@ -322,14 +337,14 @@ tbl14[RealtimeEventNames.MomentsSurfaceLoadAbort] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                reason = tbl17.reason
+                reason = tbl18.reason
             }
         end
     }}
 })
-tbl14[RealtimeEventNames.MomentsViewBegan] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsViewBegan] = Telemetry.new({
     name = RealtimeEventNames.MomentsViewBegan,
     description = "Counts Moments views in real time, dimensioned by a bounded source.",
     lastUpdated = { 2026, 7, 30 },
@@ -337,15 +352,15 @@ tbl14[RealtimeEventNames.MomentsViewBegan] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                source = normalizeViewSource(tbl17.source)
+                source = normalizeViewSource(tbl18.source)
             }
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsSessionStarted] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsSessionStarted] = Telemetry.new({
     name = RealtimeEventNames.MomentsSessionStarted,
     description = "Counts Moments session starts in real time, dimensioned by a bounded entry source.",
     lastUpdated = { 2026, 8, 1 },
@@ -353,15 +368,15 @@ tbl14[RealtimeEventNames.MomentsSessionStarted] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                source = normalizeViewSource(tbl17.source)
+                source = normalizeViewSource(tbl18.source)
             }
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsSessionEnded] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsSessionEnded] = Telemetry.new({
     name = RealtimeEventNames.MomentsSessionEnded,
     description = "Counts Moments session ends in real time, dimensioned by a bounded entry source.",
     lastUpdated = { 2026, 8, 1 },
@@ -369,15 +384,15 @@ tbl14[RealtimeEventNames.MomentsSessionEnded] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                source = normalizeViewSource(tbl17.source)
+                source = normalizeViewSource(tbl18.source)
             }
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsSessionHeartbeat] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsSessionHeartbeat] = Telemetry.new({
     name = RealtimeEventNames.MomentsSessionHeartbeat,
     description = "Counts periodic heartbeats emitted while a Moments session is active; multiply the per-second rate by the heartbeat interval to estimate concurrent sessions (CCU).",
     lastUpdated = { 2026, 8, 1 },
@@ -385,15 +400,15 @@ tbl14[RealtimeEventNames.MomentsSessionHeartbeat] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                source = normalizeViewSource(tbl17.source)
+                source = normalizeViewSource(tbl18.source)
             }
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsEngagement] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsEngagement] = Telemetry.new({
     name = RealtimeEventNames.MomentsEngagement,
     description = "Counts Moments engagement actions (reactions, shares, joins, report submissions, report clicks, experience-detail opens) in real time, dimensioned by a bounded action.",
     lastUpdated = { 2026, 10, 2 },
@@ -401,15 +416,15 @@ tbl14[RealtimeEventNames.MomentsEngagement] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                action = normalizeEngagementAction(tbl17.action)
+                action = normalizeEngagementAction(tbl18.action)
             }
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsCreationStep] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsCreationStep] = Telemetry.new({
     name = RealtimeEventNames.MomentsCreationStep,
     description = "Counts Moments creation-flow steps in real time, dimensioned by bounded step and (for upload) status.",
     lastUpdated = { 2026, 8, 1 },
@@ -417,23 +432,23 @@ tbl14[RealtimeEventNames.MomentsCreationStep] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
-            local tbl18 = {
-                step = normalizeCreationStep(tbl17.step)
+        format = function(tbl18)
+            local tbl19 = {
+                step = normalizeCreationStep(tbl18.step)
             }
-            if tbl17.status ~= nil then
-                tbl18.status = normalizeCreationStatus(tbl17.status)
+            if tbl18.status ~= nil then
+                tbl19.status = normalizeCreationStatus(tbl18.status)
             end
 
-            if tbl17.reason ~= nil then
-                tbl18.reason = normalizeUploadFailureReason(tbl17.reason)
+            if tbl18.reason ~= nil then
+                tbl19.reason = normalizeUploadFailureReason(tbl18.reason)
             end
-            return tbl18
+            return tbl19
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsFeedItemsReceived] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsFeedItemsReceived] = Telemetry.new({
     name = RealtimeEventNames.MomentsFeedItemsReceived,
     description = "Counts feed items received from the backend before client-side filtering; the denominator for the filtered-item rate.",
     lastUpdated = { 2026, 8, 5 },
@@ -441,15 +456,15 @@ tbl14[RealtimeEventNames.MomentsFeedItemsReceived] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                feedType = tbl17.feedType
+                feedType = tbl18.feedType
             }
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsFeedItemFiltered] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsFeedItemFiltered] = Telemetry.new({
     name = RealtimeEventNames.MomentsFeedItemFiltered,
     description = "Counts feed items the client dropped, dimensioned by bounded reason. deleted/moderated are dropped by the feed source's availability filter; malformed/duplicate are dropped by the feed store's dedupe. Denominator is MomentsFeedItemsReceived.",
     lastUpdated = { 2026, 8, 5 },
@@ -457,16 +472,16 @@ tbl14[RealtimeEventNames.MomentsFeedItemFiltered] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                reason = normalizeFilterReason(tbl17.reason),
-                feedType = tbl17.feedType
+                reason = normalizeFilterReason(tbl18.reason),
+                feedType = tbl18.feedType
             }
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsPublishedWithEdit] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsPublishedWithEdit] = Telemetry.new({
     name = RealtimeEventNames.MomentsPublishedWithEdit,
     description = "Counts published moments carrying each edit type (one increment per edit type present), dimensioned by bounded editType.",
     lastUpdated = { 2026, 8, 5 },
@@ -474,15 +489,15 @@ tbl14[RealtimeEventNames.MomentsPublishedWithEdit] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                editType = normalizePublishedEditType(tbl17.editType)
+                editType = normalizePublishedEditType(tbl18.editType)
             }
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsPublishedEditCount] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsPublishedEditCount] = Telemetry.new({
     name = RealtimeEventNames.MomentsPublishedEditCount,
     description = "Counts published moments by how many edit types they carry, dimensioned by a bounded bucket (0/1/2/3plus).",
     lastUpdated = { 2026, 8, 5 },
@@ -490,15 +505,15 @@ tbl14[RealtimeEventNames.MomentsPublishedEditCount] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                bucket = tbl17.bucket
+                bucket = tbl18.bucket
             }
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsPublishedByCaptureType] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsPublishedByCaptureType] = Telemetry.new({
     name = RealtimeEventNames.MomentsPublishedByCaptureType,
     description = "Counts published moments by bounded capture type (screenshot/video).",
     lastUpdated = { 2026, 8, 5 },
@@ -506,15 +521,15 @@ tbl14[RealtimeEventNames.MomentsPublishedByCaptureType] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                captureType = normalizeCaptureType(tbl17.captureType)
+                captureType = normalizeCaptureType(tbl18.captureType)
             }
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsEditToolOpened] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsEditToolOpened] = Telemetry.new({
     name = RealtimeEventNames.MomentsEditToolOpened,
     description = "Counts creation edit-tool opens, dimensioned by bounded tool (music/trim/text/sticker/generateText/voice).",
     lastUpdated = { 2026, 8, 5 },
@@ -522,15 +537,15 @@ tbl14[RealtimeEventNames.MomentsEditToolOpened] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                tool = normalizeEditTool(tbl17.tool)
+                tool = normalizeEditTool(tbl18.tool)
             }
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsEditToolAbandoned] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsEditToolAbandoned] = Telemetry.new({
     name = RealtimeEventNames.MomentsEditToolAbandoned,
     description = "Counts creation edit-tool cancels (Back without applying), dimensioned by bounded tool. Pairs with MomentsEditToolOpened for an open→apply conversion.",
     lastUpdated = { 2026, 8, 5 },
@@ -538,15 +553,15 @@ tbl14[RealtimeEventNames.MomentsEditToolAbandoned] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                tool = normalizeEditTool(tbl17.tool)
+                tool = normalizeEditTool(tbl18.tool)
             }
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsGenerateText] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsGenerateText] = Telemetry.new({
     name = RealtimeEventNames.MomentsGenerateText,
     description = "Counts AI generate-text attempts by bounded status (succeeded/failed/filtered).",
     lastUpdated = { 2026, 8, 17 },
@@ -554,15 +569,15 @@ tbl14[RealtimeEventNames.MomentsGenerateText] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                status = normalizeGenerateTextStatus(tbl17.status)
+                status = normalizeGenerateTextStatus(tbl18.status)
             }
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsCommentsListLoad] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsCommentsListLoad] = Telemetry.new({
     name = RealtimeEventNames.MomentsCommentsListLoad,
     description = "Counts Moments comment list requests in real time by bounded status, load type, surface and (failed only) failure reason. Mirrors the product list-load events.",
     lastUpdated = { 2026, 9, 29 },
@@ -570,22 +585,22 @@ tbl14[RealtimeEventNames.MomentsCommentsListLoad] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
-            local status = normalizeCommentsListLoadStatus(tbl17.status)
-            local tbl18 = {
+        format = function(tbl18)
+            local status = normalizeCommentsListLoadStatus(tbl18.status)
+            local tbl19 = {
                 status = status,
-                loadType = normalizeCommentsLoadType(tbl17.loadType),
-                surface = normalizeCommentsSurface(tbl17.surface)
+                loadType = normalizeCommentsLoadType(tbl18.loadType),
+                surface = normalizeCommentsSurface(tbl18.surface)
             }
             if status == "failed" then
-                tbl18.failureReason = normalizeCommentsFailureReason(tbl17.failureReason)
+                tbl19.failureReason = normalizeCommentsFailureReason(tbl18.failureReason)
             end
-            return tbl18
+            return tbl19
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsCommentPost] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsCommentPost] = Telemetry.new({
     name = RealtimeEventNames.MomentsCommentPost,
     description = "Counts Moments comment post requests and outcomes in real time by bounded status, surface and (rejected/failed/unknown only) failure reason. Mirrors the product post events.",
     lastUpdated = { 2026, 9, 29 },
@@ -593,21 +608,21 @@ tbl14[RealtimeEventNames.MomentsCommentPost] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
-            local status = normalizeCommentPostStatus(tbl17.status)
-            local tbl18 = {
+        format = function(tbl18)
+            local status = normalizeCommentPostStatus(tbl18.status)
+            local tbl19 = {
                 status = status,
-                surface = normalizeCommentsSurface(tbl17.surface)
+                surface = normalizeCommentsSurface(tbl18.surface)
             }
             if tbl11[status] then
-                tbl18.failureReason = normalizeCommentsFailureReason(tbl17.failureReason)
+                tbl19.failureReason = normalizeCommentsFailureReason(tbl18.failureReason)
             end
-            return tbl18
+            return tbl19
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsCommentReaction] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsCommentReaction] = Telemetry.new({
     name = RealtimeEventNames.MomentsCommentReaction,
     description = "Counts Moments comment reaction requests in real time, one attempt per network request including retries, by bounded status, action (add/remove), surface and (failed only) failure reason.",
     lastUpdated = { 2026, 10, 1 },
@@ -615,22 +630,22 @@ tbl14[RealtimeEventNames.MomentsCommentReaction] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
-            local status = normalizeCommentRequestStatus(tbl17.status)
-            local tbl18 = {
+        format = function(tbl18)
+            local status = normalizeCommentRequestStatus(tbl18.status)
+            local tbl19 = {
                 status = status,
-                action = normalizeCommentReactionAction(tbl17.action),
-                surface = normalizeCommentsSurface(tbl17.surface)
+                action = normalizeCommentReactionAction(tbl18.action),
+                surface = normalizeCommentsSurface(tbl18.surface)
             }
             if status == "failed" then
-                tbl18.failureReason = normalizeCommentsFailureReason(tbl17.failureReason)
+                tbl19.failureReason = normalizeCommentsFailureReason(tbl18.failureReason)
             end
-            return tbl18
+            return tbl19
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsCommentDelete] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsCommentDelete] = Telemetry.new({
     name = RealtimeEventNames.MomentsCommentDelete,
     description = "Counts Moments comment delete requests and outcomes in real time by bounded status (already_deleted = the server reported the comment gone), surface and (failed only) failure reason.",
     lastUpdated = { 2026, 10, 1 },
@@ -638,21 +653,21 @@ tbl14[RealtimeEventNames.MomentsCommentDelete] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
-            local status = normalizeCommentDeleteStatus(tbl17.status)
-            local tbl18 = {
+        format = function(tbl18)
+            local status = normalizeCommentDeleteStatus(tbl18.status)
+            local tbl19 = {
                 status = status,
-                surface = normalizeCommentsSurface(tbl17.surface)
+                surface = normalizeCommentsSurface(tbl18.surface)
             }
             if status == "failed" then
-                tbl18.failureReason = normalizeCommentsFailureReason(tbl17.failureReason)
+                tbl19.failureReason = normalizeCommentsFailureReason(tbl18.failureReason)
             end
-            return tbl18
+            return tbl19
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsCommentReport] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsCommentReport] = Telemetry.new({
     name = RealtimeEventNames.MomentsCommentReport,
     description = "Counts Moments comment report flow opens in real time by surface, including Block and Report. Counted at the same point as the product report-click event; submission happens in the host abuse-report flow.",
     lastUpdated = { 2026, 10, 1 },
@@ -660,16 +675,16 @@ tbl14[RealtimeEventNames.MomentsCommentReport] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                status = normalizeCommentReportStatus(tbl17.status),
-                surface = normalizeCommentsSurface(tbl17.surface)
+                status = normalizeCommentReportStatus(tbl18.status),
+                surface = normalizeCommentsSurface(tbl18.surface)
             }
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsCommentAuthorBlock] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsCommentAuthorBlock] = Telemetry.new({
     name = RealtimeEventNames.MomentsCommentAuthorBlock,
     description = "Counts blocks of a comment author started from a Moments comment in real time by bounded status (attempted on confirm, then succeeded/failed) and surface.",
     lastUpdated = { 2026, 10, 1 },
@@ -677,16 +692,16 @@ tbl14[RealtimeEventNames.MomentsCommentAuthorBlock] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                status = normalizeCommentRequestStatus(tbl17.status),
-                surface = normalizeCommentsSurface(tbl17.surface)
+                status = normalizeCommentRequestStatus(tbl18.status),
+                surface = normalizeCommentsSurface(tbl18.surface)
             }
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsPostInsightsRequest] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsPostInsightsRequest] = Telemetry.new({
     name = RealtimeEventNames.MomentsPostInsightsRequest,
     description = "Counts Post insights Creator Analytics (CAaaS) request outcomes in real time, once per query per page open, by bounded query (views series or one of the four lifetime totals) and status (success or failed).",
     lastUpdated = { 2026, 11, 10 },
@@ -694,32 +709,32 @@ tbl14[RealtimeEventNames.MomentsPostInsightsRequest] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                query = normalizePostInsightsQuery(tbl17.query),
-                status = normalizePostInsightsRequestStatus(tbl17.status)
+                query = normalizePostInsightsQuery(tbl18.query),
+                status = normalizePostInsightsRequestStatus(tbl18.status)
             }
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsPostInsightsRequestLatency] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsPostInsightsRequestLatency] = Telemetry.new({
     name = RealtimeEventNames.MomentsPostInsightsRequestLatency,
     description = "Post insights Creator Analytics (CAaaS) request latency in ms, as a stat (p50/p95/p99), by bounded query and status. Same requests as MomentsPostInsightsRequest: each query's first request on a cold page open, including the gateway's polling.",
     lastUpdated = { 2026, 11, 6 },
     throttlingThousandths = 10000,
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryStat,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                query = normalizePostInsightsQuery(tbl17.query),
-                status = normalizePostInsightsRequestStatus(tbl17.status)
+                query = normalizePostInsightsQuery(tbl18.query),
+                status = normalizePostInsightsRequestStatus(tbl18.status)
             }
         end
     }}
 })
 
-tbl14[RealtimeEventNames.MomentsCommentTranslationToggle] = Telemetry.new({
+tbl15[RealtimeEventNames.MomentsCommentTranslationToggle] = Telemetry.new({
     name = RealtimeEventNames.MomentsCommentTranslationToggle,
     description = "Counts taps on a Moments comment's translation toggle in real time by the text shown after the tap (translated/original) and surface. Counted at the same point as the product translation-toggled event.",
     lastUpdated = { 2026, 11, 5 },
@@ -727,13 +742,44 @@ tbl14[RealtimeEventNames.MomentsCommentTranslationToggle] = Telemetry.new({
     backendsList = {{
         type = SupportedTelemetryBackends.RobloxTelemetryCounter,
         incrementValue = 1,
-        format = function(tbl17)
+        format = function(tbl18)
             return {
-                status = normalizeCommentTranslationShown(tbl17.status),
-                surface = normalizeCommentsSurface(tbl17.surface)
+                status = normalizeCommentTranslationShown(tbl18.status),
+                surface = normalizeCommentsSurface(tbl18.surface)
             }
         end
     }}
 })
 
-return tbl14
+tbl15[RealtimeEventNames.MomentsTimeLimitShown] = Telemetry.new({
+    name = RealtimeEventNames.MomentsTimeLimitShown,
+    description = "Counts the parent-managed daily limit's screens in real time by state: time_up (today's limit is used up) or moments_off (the limit is 0). Counted at the same point as the product time-limit-shown event.",
+    lastUpdated = { 2026, 11, 12 },
+    throttlingThousandths = 10000,
+    backendsList = {{
+        type = SupportedTelemetryBackends.RobloxTelemetryCounter,
+        incrementValue = 1,
+        format = function(tbl18)
+            return {
+                state = normalizeTimeLimitState(tbl18.state)
+            }
+        end
+    }}
+})
+tbl15[RealtimeEventNames.MomentsEngagementToastShown] = Telemetry.new({
+    name = RealtimeEventNames.MomentsEngagementToastShown,
+    description = "Counts engagement toasts shown in Moments in real time by kind: comments, reactionMilestone, likes or rollup (a digest). Counted at the same point as the product engagement-toast-shown event.",
+    lastUpdated = { 2026, 11, 17 },
+    throttlingThousandths = 10000,
+    backendsList = {{
+        type = SupportedTelemetryBackends.RobloxTelemetryCounter,
+        incrementValue = 1,
+        format = function(tbl18)
+            return {
+                kind = normalizeEngagementToastKind(tbl18.kind)
+            }
+        end
+    }}
+})
+
+return tbl15

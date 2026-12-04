@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T06:01:04Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:02:01Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -104,6 +104,7 @@ return {
     MomentCommentDeleted = "MomentCommentDeleted",
     MomentCommentReportClicked = "MomentCommentReportClicked",
     MomentCommentTranslationToggled = "MomentCommentTranslationToggled",
+    MomentsTimeLimitShown = "MomentsTimeLimitShown",
     MomentCommentsSettingToggled = "MomentCommentsSettingToggled",
     MomentViewBegan = "MomentViewBegan",
     MomentsNavigationEvent = "MomentsNavigationEvent",
@@ -117,6 +118,9 @@ return {
     MomentPostStatusCardShown = "MomentPostStatusCardShown",
     MomentPostStatusCardShareTapped = "MomentPostStatusCardShareTapped",
     MomentPostStatusCardDismissed = "MomentPostStatusCardDismissed",
+    MomentEngagementToastShown = "MomentEngagementToastShown",
+    MomentEngagementToastTapped = "MomentEngagementToastTapped",
+    MomentEngagementToastDismissed = "MomentEngagementToastDismissed",
     UploadCaptureFailed = "UploadCaptureFailed",
     ExperienceDetailsOpened = "ExperienceDetailsOpened",
     ExperienceDetailsExposed = "ExperienceDetailsExposed",

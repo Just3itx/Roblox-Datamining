@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T07:31:14Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:02:21Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local MomentsCreation = script:FindFirstAncestor("MomentsCreation")
@@ -14,6 +14,7 @@ local makeCreationEventFields = require(MomentsCreation.Analytics.makeCreationEv
 local createAvatarMomentLook = require(MomentsCreation.Requests.createAvatarMomentLook)
 local makePostMetadata = require(MomentsCreation.Utils.makePostMetadata)
 local _CreationFlowTypes = require(MomentsCreation.Types.CreationFlowTypes)
+local FFlagMomentsAvatarPostEmoteName = require(MomentsCreation.Flags.FFlagMomentsAvatarPostEmoteName)
 
 local function fireAvatarMomentFailure(str1: string, str2: string, str3: string?)
     local tbl1 = {
@@ -32,7 +33,8 @@ local function postAvatarMoment(arg1, outfitId: number, edits, description: stri
     postMetadata.media = {{
         avatar = {
             outfitId = outfitId,
-            cameraData = arg1.AvatarPost.cameraData
+            cameraData = arg1.AvatarPost.cameraData,
+            emoteName = if FFlagMomentsAvatarPostEmoteName then arg1.SceneSpec.args.emote else nil
         }
     }}
 

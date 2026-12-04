@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T06:20:43Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:02:09Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local MomentsCommon = script:FindFirstAncestor("MomentsCommon")
@@ -11,7 +11,6 @@ local var1 = require(MomentsCommonParent.Loggers).Logger:new("Moments.Gating")
 
 local FFlagEnableArgus = SharedFlags.FFlagEnableArgus
 local FFlagArgoEnableMoments = SharedFlags.FFlagArgoEnableMoments
-local FFlagMomentsCreationFeatureGate = SharedFlags.FFlagMomentsCreationFeatureGate
 local bool1 = game:DefineFastFlag("DebugMomentsGating", false)
 local FFlagFlyoutRemoveMomentsForArgoEnabled = SharedFlags.FFlagFlyoutRemoveMomentsForArgoEnabled
 
@@ -24,12 +23,12 @@ local function useMomentsGating()
     local momentsCapabilities = GetMomentsCapabilities(false)
     local isAmpPolicyEnabled = useSignalState(momentsCapabilities.getHasMomentsAccess)
     local var4 = useSignalState(momentsCapabilities.getIsInfluencerContentEnabled)
-    local var5 = if FFlagMomentsCreationFeatureGate then useSignalState(momentsCapabilities.getCanCreateMoments) else nil
+
+    local var5 = useSignalState(momentsCapabilities.getCanCreateMoments)
     local isSupportedOnPlatform = if FFlagFlyoutRemoveMomentsForArgoEnabled then getIsSupportedOnPlatform() else false
     local var6 = isMasterEnabled and isAmpPolicyEnabled
 
-    local useMemo = React.useMemo
-    local function func1()
+    local var7 = React.useMemo(function()
         return {
             isMasterEnabled = isMasterEnabled,
             isAmpPolicyEnabled = isAmpPolicyEnabled,
@@ -37,36 +36,52 @@ local function useMomentsGating()
             isSupportedOnPlatform = isSupportedOnPlatform,
             isFlyoutEntryEnabled = var6,
             isTabEnabled = FFlagArgoEnableMoments and var6,
-            isCreationEnabled = var6 and (not FFlagMomentsCreationFeatureGate or var5),
+            isCreationEnabled = var6 and var5,
             platformIntegrationEnabled = var6,
             influencerUploadsEnabled = var6 and var4
         }
-    end
-
-    local var7 = if FFlagMomentsCreationFeatureGate then var5 else false
-    local var8 = useMemo(func1, { isMasterEnabled, isAmpPolicyEnabled, var6, isSupportedOnPlatform, isAmpPolicyEnabled, var4, var7 })
+    end, {
+        isMasterEnabled,
+        isAmpPolicyEnabled,
+        var6,
+        isSupportedOnPlatform,
+        isAmpPolicyEnabled,
+        var4,
+        var5
+    })
 
     React.useEffect(function()
         if not bool1 then
             return
         end
 
-        var1:debug(
+        local var8 = var1
+
+        local str1 = tostring(var7.isMasterEnabled)
+        local str2 = tostring(var7.isAmpPolicyEnabled)
+        local str3 = tostring(var7.isMomentsEnabled)
+        local str4 = tostring(var7.isSupportedOnPlatform)
+        local str5 = tostring(var7.platformIntegrationEnabled)
+        local str6 = tostring(var7.influencerUploadsEnabled)
+        local str7 = tostring(var7.isCreationEnabled)
+        local str8 = tostring(var7.isFlyoutEntryEnabled)
+        local isTabEnabled = var7.isTabEnabled
+        var8:debug(
             "Moments.Gating master={} ampPolicy={} moments={} supportedOnPlatform={} platformIntegration={} influencerUploads={} creation={} flyout={} tab={} forceAll={}",
-            tostring(var8.isMasterEnabled),
-            tostring(var8.isAmpPolicyEnabled),
-            tostring(var8.isMomentsEnabled),
-            tostring(var8.isSupportedOnPlatform),
-            tostring(var8.platformIntegrationEnabled),
-            tostring(var8.influencerUploadsEnabled),
-            tostring(var8.isCreationEnabled),
-            tostring(var8.isFlyoutEntryEnabled),
-            tostring(var8.isTabEnabled),
+            str1,
+            str2,
+            str3,
+            str4,
+            str5,
+            str6,
+            str7,
+            str8,
+            tostring(isTabEnabled),
             tostring(FFlagArgoEnableMoments)
         )
-    end, { bool1, var8 })
+    end, { bool1, var7 })
 
-    return var8
+    return var7
 end
 
 return useMomentsGating
