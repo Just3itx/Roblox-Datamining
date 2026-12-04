@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T17:41:17Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:41:56Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Groups = script:FindFirstAncestor("Groups")
@@ -14,8 +14,8 @@ local SduiSharedUtilities = require(GroupsParent.SduiSharedUtilities)
 local FFlagGroupSduiPublishContainerWidth = require(GroupsParent.SharedFlags).FFlagGroupSduiPublishContainerWidth
 
 local useGroupsWrapperContext = require(Groups.Contexts.useGroupsWrapperContext)
-local getGroupOverviewPaneConfig = require(Groups.Common.getGroupOverviewPaneConfig)
-local fetchGroupOverviewPane = require(Groups.Common.fetchGroupOverviewPane)
+local getGroupSduiPageConfig = require(Groups.Common.getGroupSduiPageConfig)
+local fetchGroupSduiPage = require(Groups.Common.fetchGroupSduiPage)
 
 local View = Foundation.View
 local SduiPageEntryPoint = SduiSharedUtilities.SduiPageEntryPoint
@@ -84,13 +84,13 @@ local function GroupOverviewPaneContent(tbl1)
     local pageTimer = var3 or var2
 
     React.useEffect(function()
-        fetchGroupOverviewPane(config, var2)
+        fetchGroupSduiPage(config, var2)
     end, { config, var2 })
 
     local refresh = React.useCallback(function()
         local pageTimer = createPageTimer(config, "refresh")
         var4(pageTimer)
-        fetchGroupOverviewPane(config, pageTimer, true)
+        fetchGroupSduiPage(config, pageTimer, true)
     end, { config })
 
     useFinishPageTimerWhenEmpty(config.configKey, pageTimer)
@@ -137,7 +137,7 @@ return React.memo(function(tbl1) -- name: GroupOverviewPane
     local goBack = if navigation then navigation.goBack else nil
     local var3 = useGroupsWrapperContext()
     local config = React.useMemo(function()
-        return getGroupOverviewPaneConfig(var3.userId, var1)
+        return getGroupSduiPageConfig.getGroupSduiPageConfig("overview", var3.userId, var1)
     end, { var3.userId, var1 })
 
     return React.createElement(View, {

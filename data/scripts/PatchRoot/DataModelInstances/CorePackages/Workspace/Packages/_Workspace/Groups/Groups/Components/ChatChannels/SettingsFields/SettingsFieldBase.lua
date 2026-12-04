@@ -1,14 +1,11 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T17:40:57Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:41:52Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GroupsParent = script:FindFirstAncestor("Groups").Parent
 
 local React = require(GroupsParent.React)
 local Foundation = require(GroupsParent.Foundation)
-
-local function escapeRichText(description: string) -- Luacid: Inlined by compiler; 1 call site recovered
-    return (description:gsub("[&<>]", { ["&"] = "&amp;", ["<"] = "&lt;", [">"] = "&gt;" }))
-end
+local escapeRichText = require(script.Parent.Parent.escapeRichText)
 
 local function SettingsFieldBase(tbl1)
     return React.createElement(Foundation.List.Item, {

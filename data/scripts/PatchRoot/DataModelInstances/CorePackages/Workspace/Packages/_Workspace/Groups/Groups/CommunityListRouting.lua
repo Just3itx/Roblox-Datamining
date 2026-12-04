@@ -1,7 +1,8 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T17:40:47Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:41:40Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
-local GroupsParent = script:FindFirstAncestor("Groups").Parent
+local Groups = script:FindFirstAncestor("Groups")
+local GroupsParent = Groups.Parent
 
 local Display = require(GroupsParent.Display)
 local Responsive = require(GroupsParent.Responsive)
@@ -37,5 +38,8 @@ return {
         end
 
         return getIsCompactTouch(false)
+    end,
+    isValidGroupId = function(arg1)
+        return require(Groups.Common.getGroupSduiPageConfig).isValidGroupId(arg1)
     end
 }
