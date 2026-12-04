@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T02:11:14Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:51:33Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local PhoneUpsell = script:FindFirstAncestor("PhoneUpsell")
@@ -11,9 +11,16 @@ local useStyle = UIBlox.Core.Style.useStyle
 local useLocalization = require(PhoneUpsellParent.Localization).Hooks.useLocalization
 
 local ButtonType = UIBlox.App.Button.Enum.ButtonType
-local TextInputBoxWithBorder = require(PhoneUpsellParent.AuthCommon).Components.TextInputBoxWithBorder
+local AuthCommon = require(PhoneUpsellParent.AuthCommon)
+local TextInputBoxWithBorder = AuthCommon.Components.TextInputBoxWithBorder
 local PartialPageModal = UIBlox.App.Dialog.Modal.PartialPageModal
 local getPartialPageModalMiddleContentWidth = UIBlox.App.Dialog.Modal.getPartialPageModalMiddleContentWidth
+local ScrollablePartialPageModal = AuthCommon.Components.ScrollablePartialPageModal
+
+if not require(PhoneUpsellParent.SharedFlags).FFlagScrollVerificationUpsellModalContent then
+    ScrollablePartialPageModal = PartialPageModal
+end
+
 local LinkButton = UIBlox.App.Button.LinkButton
 
 local GetFFlagDisableVerifyPhoneViewOnSuccess = require(PhoneUpsell.Flags.GetFFlagDisableVerifyPhoneViewOnSuccess)
@@ -98,7 +105,7 @@ local function VerifyPhoneView(tbl1)
     end
 
     local partialPageModalMiddleContentWidth = getPartialPageModalMiddleContentWidth(tbl1.screenSize.X)
-    return React.createElement(PartialPageModal, {
+    return React.createElement(ScrollablePartialPageModal, {
         title = var2.titleKey,
         screenSize = tbl1.screenSize,
         buttonStackProps = getButtonStackProps(

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T02:10:53Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:51:30Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local PhoneUpsell = script:FindFirstAncestor("PhoneUpsell")
@@ -23,6 +23,12 @@ local getPartialPageModalMiddleContentWidth = UIBlox.App.Dialog.Modal.getPartial
 local AuthCommon = require(PhoneUpsellParent.AuthCommon)
 local TextBoxStateWrapper = AuthCommon.Components.TextBoxStateWrapper
 local PhoneNumberTextBox = AuthCommon.Components.PhoneNumberTextBox
+local ScrollablePartialPageModal = AuthCommon.Components.ScrollablePartialPageModal
+
+if not require(PhoneUpsellParent.SharedFlags).FFlagScrollVerificationUpsellModalContent then
+    ScrollablePartialPageModal = PartialPageModal
+end
+
 local LinkButton = UIBlox.App.Button.LinkButton
 local mergeProps = require(PhoneUpsell.Utils.mergeProps)
 
@@ -103,7 +109,7 @@ local function AddPhoneView(tbl2)
             local isDisabled = var1.isDisabled or var1.requireLegalTextCheckbox and not isChecked
             local bool1 = var1.countryCode.prefix == "1" and not var1.disableLegalText
             local createElement = React.createElement
-            local var5 = PartialPageModal
+            local var5 = ScrollablePartialPageModal
             local tbl4 = {
                 title = arg2.titleKey,
                 screenSize = var1.screenSize,
