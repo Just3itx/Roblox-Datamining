@@ -1,10 +1,13 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T04:00:57Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:11:19Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
-local VideoPlayerParent = script:FindFirstAncestor("VideoPlayer").Parent
+local VideoPlayer = script:FindFirstAncestor("VideoPlayer")
+local VideoPlayerParent = VideoPlayer.Parent
 
 local React = require(VideoPlayerParent.React)
 local ArgCheck = require(VideoPlayerParent.ArgCheck)
+
+local FFlagLuaAppInterstitialAdVideoUsage = require(VideoPlayer.Flags.FFlagLuaAppInterstitialAdVideoUsage)
 
 local function VideoPlayerWrapper(tbl1)
     local videoContent = React.useMemo(function(): Content
@@ -56,6 +59,7 @@ local function VideoPlayerWrapper(tbl1)
         VideoContent = videoContent,
         Volume = if tbl1.muted then 0 else 1,
         Looping = tbl1.looped or false,
+        InternalVideoUsage = if FFlagLuaAppInterstitialAdVideoUsage then tbl1.internalVideoUsage else nil,
         [React.Event.DidLoop] = var2,
         [React.Event.DidEnd] = var3,
         ref = tbl1.videoPlayerRef

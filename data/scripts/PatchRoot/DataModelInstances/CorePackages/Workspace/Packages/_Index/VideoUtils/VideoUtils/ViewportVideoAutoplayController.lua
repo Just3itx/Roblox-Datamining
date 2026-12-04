@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T04:20:49Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:11:42Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CollectionService = game:GetService("CollectionService")
@@ -22,6 +22,9 @@ local resolveOneByOneHeight = ViewportAutoplayHelpers.resolveOneByOneHeight
 local getReadingOrderPositions = ViewportAutoplayHelpers.getReadingOrderPositions
 local isTilePinnedLeft = ViewportAutoplayHelpers.isTilePinnedLeft
 local computeRowAnchorOverrides = ViewportAutoplayHelpers.computeRowAnchorOverrides
+local findGridCell = ViewportAutoplayHelpers.findGridCell
+local getTopRowReadingOrderPositions = ViewportAutoplayHelpers.getTopRowReadingOrderPositions
+local ReadingOrderPosition = require(VideoUtils.ReadingOrderPosition)
 
 local FIntLuaAppGameTileVideoVisiblePercent = require(VideoUtilsParent.SharedFlags).FIntLuaAppGameTileVideoVisiblePercent
 
@@ -40,10 +43,14 @@ local FFlagMobileGameJoinCardVideo = require(VideoUtilsParent.SharedFlags).FFlag
 
 local FFlagLuaAppVideoAutoplayOneByTwoConcurrentPlayback = require(VideoUtilsParent.SharedFlags).FFlagLuaAppVideoAutoplayOneByTwoConcurrentPlayback
 local FFlagLuaAppVideoAutoplayElectOnNewCandidate = require(script.Parent.FFlagLuaAppVideoAutoplayElectOnNewCandidate)
+local FFlagLuaAppVideoAutoplayPause = require(VideoUtilsParent.SharedFlags).FFlagLuaAppVideoAutoplayPause
+local FFlagLuaAppSduiSearchResultsVideoPreview = require(VideoUtilsParent.SharedFlags).FFlagLuaAppSduiSearchResultsVideoPreview
 
 local num1 = game:DefineFastInt("LuaAppVideoAutoplayMaxDistanceToWinnerLinePercent", 50)
 
 local num2 = game:DefineFastInt("LuaAppVideoAutoplayScrollUpdateIntervalMs", 100)
+
+local FIntLuaAppVideoAutoplayWinnerLineOffsetFromTopBarPx = require(VideoUtilsParent.SharedFlags).FIntLuaAppVideoAutoplayWinnerLineOffsetFromTopBarPx
 
 local tbl1 = {
     instance = nil,
@@ -82,7 +89,7 @@ end
 local module = {}
 module.__index = module
 
-function module.new(coordinator, bool1: boolean?, bool2: boolean?, userIntentWithSelectiveAutoplay)
+function module.new(coordinator, bool1: boolean?, userIntentWithSelectiveAutoplay, electionOptions)
     local getWinnerState, setWinnerState = Signals.createSignal(tbl1, winnerStateEquals)
     local var3, var4
 
@@ -93,7 +100,7 @@ function module.new(coordinator, bool1: boolean?, bool2: boolean?, userIntentWit
         var4 = nil
     end
 
-    local tbl2 = {
+    local tbl3 = {
         coordinator = coordinator,
         mode = if FFlagLuaAppOneByTwoHoverIdleAutoplay then userIntentWithSelectiveAutoplay else nil,
         isScrolling = false,
@@ -101,9 +108,8 @@ function module.new(coordinator, bool1: boolean?, bool2: boolean?, userIntentWit
         pendingAdsUpdateTask = nil,
         viewPortBounds = nil,
         feedScopeRef = nil,
-        winnerLineOffsetFromTopBarPx = 0,
-        preferTallestWinner = if FFlagLuaAppVideoAutoplayFeedElection then bool1 == true else false,
-        electOnNewCandidate = if FFlagLuaAppVideoAutoplayFeedElection then bool2 == true else false,
+        winnerLineOffsetFromTopBarPx = if FFlagLuaAppSduiSearchResultsVideoPreview then nil else 0,
+        electOnNewCandidate = if FFlagLuaAppVideoAutoplayFeedElection then bool1 == true else false,
         playedVideoKeys = FFlagLuaAppOneByTwoHoverIdleAutoplay and {} or nil,
         suppressDetectorsDuringScroll = not FFlagLuaAppSuppressVideoDetectorDuringScroll and not FFlagLuaAppSduiSuppressVideoDetectorDuringScroll and nil,
         getWinnerState = getWinnerState,
@@ -111,21 +117,30 @@ function module.new(coordinator, bool1: boolean?, bool2: boolean?, userIntentWit
         adsPlaybackCoordinatorInfo = nil,
         isResettingPairedPlayback = not FFlagLuaAppVideoAutoplayOneByTwoConcurrentPlayback and nil,
         getDetectorsUnmounted = 0,
-        setDetectorsUnmounted = 0
+        setDetectorsUnmounted = 0,
+        electionOptions = 0,
+        isPaused = 0
     }
 
     if not FFlagLuaAppSduiSuppressVideoDetectorDuringScroll then
         var3 = nil
     end
 
-    tbl2.getDetectorsUnmounted = var3
+    tbl3.getDetectorsUnmounted = var3
 
     if not FFlagLuaAppSduiSuppressVideoDetectorDuringScroll then
         var4 = nil
     end
 
-    tbl2.setDetectorsUnmounted = var4
-    local self = setmetatable(tbl2, module)
+    tbl3.setDetectorsUnmounted = var4
+
+    if not FFlagLuaAppSduiSearchResultsVideoPreview then
+        electionOptions = nil
+    end
+
+    tbl3.electionOptions = electionOptions
+    tbl3.isPaused = not FFlagLuaAppVideoAutoplayPause and nil
+    local self = setmetatable(tbl3, module)
 
     if FFlagLuaAppVideoAutoplayOneByTwoConcurrentPlayback then
         function coordinator.onPlaybackReset(str1: string, str2: string?)
@@ -306,18 +321,31 @@ function module:_hasUsableViewportBounds(): boolean
     return self.viewPortBounds.max.X > self.viewPortBounds.min.X and self.viewPortBounds.max.Y > self.viewPortBounds.min.Y
 end
 
+function module:_getWinnerLineY(tbl2)
+    local electionOptions = self.electionOptions
+    local getWinnerLineOffsetPx = if electionOptions then electionOptions.getWinnerLineOffsetPx else nil
+    local current = if self.feedScopeRef then self.feedScopeRef.current else nil
+    local winnerLineOffsetPx = if getWinnerLineOffsetPx and current then getWinnerLineOffsetPx(tbl2, current) else nil
+    return tbl2.min.Y + (winnerLineOffsetPx or FIntLuaAppVideoAutoplayWinnerLineOffsetFromTopBarPx)
+end
+
+function module:_getVisibilityBounds(tbl2)
+    local electionOptions = self.electionOptions
+    local getVisibleTopY = if electionOptions then electionOptions.getVisibleTopY else nil
+    local visibleTopY = if getVisibleTopY then getVisibleTopY() else nil
+
+    if visibleTopY == nil then
+        return tbl2
+    end
+
+    return {
+        min = Vector2.new(tbl2.min.X, visibleTopY),
+        max = tbl2.max
+    }
+end
+
 function module:_maybeScheduleInitialWinnerUpdate()
-    if self.getWinnerState(false).instance ~= nil or self.isScrolling then
-        return
-    end
-
-    if not self:_hasUsableViewportBounds() then
-        return
-    end
-
-    if FFlagLuaAppVideoAutoplayFeedElection then
-        self:scheduleUpdateWinner("Y", nil, true, true)
-    else
+    if self.getWinnerState(false).instance == nil and not self.isScrolling and self:_hasUsableViewportBounds() then
         self:scheduleUpdateWinner("Y", nil, true)
     end
 end
@@ -372,13 +400,9 @@ function module:onCandidateRegistered(arg1)
     end)
 end
 
-function module.forceScheduleInitialWinnerUpdate(arg1)
-    arg1:_cancelPendingUpdate()
-    if FFlagLuaAppVideoAutoplayFeedElection then
-        arg1:scheduleUpdateWinner("Y", nil, true, true)
-        return
-    end
-    arg1:scheduleUpdateWinner("Y", nil, true)
+function module:forceScheduleInitialWinnerUpdate()
+    self:_cancelPendingUpdate()
+    self:scheduleUpdateWinner("Y", nil, true)
 end
 
 function module:setViewPortBounds(viewPortBounds)
@@ -421,7 +445,23 @@ function module:setViewPortBounds(viewPortBounds)
 end
 
 function module:setWinnerLineOffsetFromTopBarPx(winnerLineOffsetFromTopBarPx: number)
+    if FFlagLuaAppSduiSearchResultsVideoPreview then
+        return
+    end
     self.winnerLineOffsetFromTopBarPx = winnerLineOffsetFromTopBarPx
+end
+
+function module:setPaused(isPaused: boolean)
+    if not FFlagLuaAppVideoAutoplayPause or isPaused == self.isPaused then
+        return
+    end
+
+    self.isPaused = isPaused
+    if isPaused then
+        self:reset(VideoEndReason.ExitViewport)
+        return
+    end
+    self:forceScheduleInitialWinnerUpdate()
 end
 
 function module:setSuppressDetectorsDuringScroll(suppressDetectorsDuringScroll: boolean)
@@ -678,7 +718,7 @@ function module:onAdsCandidateRegistered(arg1)
     end
 end
 
-function module:scheduleUpdateWinner(str1: string, tbl2, bool1: boolean, bool2: boolean?)
+function module:scheduleUpdateWinner(str1: string, tbl2, bool1: boolean)
     if self.pendingUpdateTask ~= nil then
         return
     end
@@ -690,15 +730,15 @@ function module:scheduleUpdateWinner(str1: string, tbl2, bool1: boolean, bool2: 
             return
         end
 
-        self:_updateWinner(str1, tbl2, bool1, if FFlagLuaAppVideoAutoplayFeedElection then bool2 else nil)
+        self:_updateWinner(str1, tbl2, bool1)
     end)
 end
 
-function module:_updateWinner(str1: string, tbl2, shouldUseDwell: boolean, bool1: boolean?)
+function module:_updateWinner(str1: string, tbl2, shouldUseDwell: boolean)
     if FFlagLuaAppOneByTwoHoverIdleAutoplay and self:isUserIntentWithSelectiveAutoplay() then
         local winnerState = self.getWinnerState(false)
         local instance = winnerState.instance
-        local var1, isUserIntentWinner = self:_selectUserIntentOrAutoplayWinner(str1, tbl2, bool1)
+        local var1, isUserIntentWinner = self:_selectUserIntentOrAutoplayWinner(str1, tbl2)
         if var1 == instance and isUserIntentWinner == winnerState.isUserIntentWinner then
             return
         end
@@ -728,8 +768,7 @@ function module:_updateWinner(str1: string, tbl2, shouldUseDwell: boolean, bool1
     end
 
     local instance = self.getWinnerState(false).instance
-
-    local var1 = self:_selectWinner(str1, tbl2, bool1)
+    local var1 = self:_selectWinner(str1, tbl2)
 
     if (self.electOnNewCandidate or FFlagLuaAppVideoAutoplayElectOnNewCandidate) and instance ~= nil and var1 ~= instance then
         self.coordinator:reset(VideoEndReason.ExitViewport)
@@ -788,11 +827,11 @@ function module:_selectAdsWinner()
     local viewPortBounds = self.viewPortBounds
     local current = if self.feedScopeRef then self.feedScopeRef.current else nil
 
-    if not (adsPlaybackCoordinatorInfo and viewPortBounds and current) then
+    if not adsPlaybackCoordinatorInfo or not viewPortBounds or not current or FFlagLuaAppVideoAutoplayPause and self.isPaused then
         return nil
     end
 
-    local var1 = viewPortBounds.min.Y + self.winnerLineOffsetFromTopBarPx
+    local var1 = if FFlagLuaAppSduiSearchResultsVideoPreview then self:_getWinnerLineY(viewPortBounds) else viewPortBounds.min.Y + self.winnerLineOffsetFromTopBarPx
     local num3 = math.max(viewPortBounds.max.X - viewPortBounds.min.X, 1)
     local var2 = nil
     local huge = math.huge
@@ -800,14 +839,22 @@ function module:_selectAdsWinner()
     local bool1 = false
 
     for _, value in CollectionService:GetTagged(adsPlaybackCoordinatorInfo.candidateTag) do
-        if not (value:IsA("GuiObject")
-            and value:IsDescendantOf(current)
-            and getIsInstanceVisible(value, viewPortBounds, FIntLuaAppOneByTwoTileVideoVisiblePercent)) then
+        if not (value:IsA("GuiObject") and value:IsDescendantOf(current)) then
+            continue
+        end
+
+        local var3 = getIsInstanceVisible
+        local var4 = if FFlagLuaAppSduiSearchResultsVideoPreview then self:_getVisibilityBounds(viewPortBounds) else viewPortBounds
+
+        if not var3(value, var4, FIntLuaAppOneByTwoTileVideoVisiblePercent) then
             continue
         end
 
         local absolutePositionX = value.AbsolutePosition.X
-        local num4 = math.abs(value.AbsolutePosition.Y + absolutePositionX / num3 * value.AbsoluteSize.Y - var1)
+
+        local num4 = math.abs(
+            (if FFlagLuaAppSduiSearchResultsVideoPreview then ReadingOrderPosition.get(value.AbsolutePosition.Y, absolutePositionX, value.AbsoluteSize.Y, num3) else value.AbsolutePosition.Y + absolutePositionX / num3 * value.AbsoluteSize.Y) - var1
+        )
         local bool2 = false
         if num4 < huge or num4 == huge and absolutePositionX < huge2 then
             bool2 = true
@@ -826,7 +873,11 @@ function module:_selectAdsWinner()
     return var2
 end
 
-function module:_selectUserIntentOrAutoplayWinner(str1: string, tbl2, bool1: boolean?)
+function module:_selectUserIntentOrAutoplayWinner(str1: string, tbl2)
+    if FFlagLuaAppVideoAutoplayPause and self.isPaused then
+        return nil, false
+    end
+
     local var1 = self:_selectUserIntentWinner()
     if var1 then
         return var1, true
@@ -836,7 +887,7 @@ function module:_selectUserIntentOrAutoplayWinner(str1: string, tbl2, bool1: boo
     if playingVideoKey ~= nil then
         return self:_selectCurrentIdleWinner(playingVideoKey), false
     elseif not self.isScrolling or FFlagLuaAppHoverIdleAutoplayDuringScroll then
-        return self:_selectWinner(str1, tbl2, bool1, UserIntentModeAutoplayCandidateTag, true), false
+        return self:_selectWinner(str1, tbl2, UserIntentModeAutoplayCandidateTag, true), false
     end
 
     return nil, false
@@ -867,9 +918,11 @@ function module:_selectCurrentIdleWinner(str1: string)
             continue
         end
 
-        local var1 = if getTileRowSpan(value) == 2 and not self.preferTallestWinner then FIntLuaAppOneByTwoTileVideoVisiblePercent else FIntLuaAppGameTileVideoVisiblePercent
+        local var1 = if getTileRowSpan(value) == 2 then FIntLuaAppOneByTwoTileVideoVisiblePercent else FIntLuaAppGameTileVideoVisiblePercent
+        local var2 = getIsInstanceVisible
+        local var3 = if FFlagLuaAppSduiSearchResultsVideoPreview then self:_getVisibilityBounds(viewPortBounds) else viewPortBounds
 
-        if getIsInstanceVisible(value, viewPortBounds, var1) then
+        if var2(value, var3, var1) then
             return value
         end
     end
@@ -886,9 +939,9 @@ function module:_isCandidateEligibleForSelection(arg1, bool1: boolean?): boolean
     return typeof(var1) == "string" and not self.playedVideoKeys[var1]
 end
 
-function module:_selectWinner(str1: string, tbl2, bool1: boolean?, str2: string?, bool2: boolean?)
+function module:_selectWinner(str1: string, tbl2, str2: string?, bool1: boolean?)
     local viewPortBounds = self.viewPortBounds
-    if not viewPortBounds then
+    if not viewPortBounds or FFlagLuaAppVideoAutoplayPause and self.isPaused then
         return nil
     end
 
@@ -903,7 +956,7 @@ function module:_selectWinner(str1: string, tbl2, bool1: boolean?, str2: string?
         return nil
     end
 
-    local var1 = viewPortBounds.min.Y + self.winnerLineOffsetFromTopBarPx
+    local var1 = if FFlagLuaAppSduiSearchResultsVideoPreview then self:_getWinnerLineY(viewPortBounds) else viewPortBounds.min.Y + self.winnerLineOffsetFromTopBarPx
     local num3 = math.max(viewPortBounds.max.X - viewPortBounds.min.X, 1)
 
     local var2 = (viewPortBounds.max.Y - viewPortBounds.min.Y) * (num1 / 100)
@@ -911,30 +964,21 @@ function module:_selectWinner(str1: string, tbl2, bool1: boolean?, str2: string?
     local var3 = nil
     local huge = math.huge
     local huge2 = math.huge
-    local bool3 = false
-    local var4, huge3
+    local bool2 = false
 
-    if self.preferTallestWinner then
-        var4 = -1
-        huge3 = math.huge
-    else
-        var4 = nil
-        huge3 = nil
-    end
-
-    local function shouldReplaceByLeftmostX(absolutePositionX: number, arg1: Instance): boolean -- Luacid: Inlined by compiler; 6 call sites recovered
+    local function shouldReplaceByLeftmostX(absolutePositionX: number, arg1: Instance): boolean -- Luacid: Inlined by compiler; 5 call sites recovered
         if absolutePositionX < huge2 then
             return true
         end
 
-        if absolutePositionX == huge2 and not bool3 and var3 then
-            bool3 = true
+        if absolutePositionX == huge2 and not bool2 and var3 then
+            bool2 = true
             reportCandidateOverlap(var3, arg1, absolutePositionX)
         end
         return false
     end
 
-    local function considerFoldXCandidate(arg1: Instance, absolutePositionX: number, num4: number) -- Luacid: Inlined by compiler; 3 call sites recovered
+    local function considerFoldXCandidate(arg1: Instance, absolutePositionX: number, num4: number) -- Luacid: Inlined by compiler; 4 call sites recovered
         local num5 = math.abs(num4 - var1)
         if num5 < huge or num5 == huge and shouldReplaceByLeftmostX(absolutePositionX, arg1) then
             huge = num5
@@ -949,83 +993,55 @@ function module:_selectWinner(str1: string, tbl2, bool1: boolean?, str2: string?
     for _, value in tagged do
         if value:IsA("GuiObject")
             and value:IsDescendantOf(current)
-            and (not FFlagLuaAppOneByTwoHoverIdleAutoplay or self:_isCandidateEligibleForSelection(value, bool2))
+            and (not FFlagLuaAppOneByTwoHoverIdleAutoplay or self:_isCandidateEligibleForSelection(value, bool1))
         then
             table.insert(tbl3, value)
         end
     end
 
-    local var5 = computeRowAnchorOverrides(tbl3, num3)
+    local var4 = computeRowAnchorOverrides(tbl3, num3)
 
     for _, value in tagged do
         if not value:IsA("GuiObject")
             or not value:IsDescendantOf(current)
-            or FFlagLuaAppOneByTwoHoverIdleAutoplay and not self:_isCandidateEligibleForSelection(value, bool2)
+            or FFlagLuaAppOneByTwoHoverIdleAutoplay and not self:_isCandidateEligibleForSelection(value, bool1)
         then
             continue
         end
 
-        local var6 = if getTileRowSpan(value) == 2 and not self.preferTallestWinner then FIntLuaAppOneByTwoTileVideoVisiblePercent else FIntLuaAppGameTileVideoVisiblePercent
+        local var5 = if getTileRowSpan(value) == 2 then FIntLuaAppOneByTwoTileVideoVisiblePercent else FIntLuaAppGameTileVideoVisiblePercent
+        local var6 = getIsInstanceVisible
+        local var7 = if FFlagLuaAppSduiSearchResultsVideoPreview then self:_getVisibilityBounds(viewPortBounds) else viewPortBounds
 
-        if not getIsInstanceVisible(value, viewPortBounds, var6) then
+        if not var6(value, var7, var5) then
             continue
         end
 
         local absolutePositionX = value.AbsolutePosition.X
+        local tileRowSpan = getTileRowSpan(value)
+        local var8 = var4[value]
+        local electionOptions = self.electionOptions
+        local gridCell = if FFlagLuaAppSduiSearchResultsVideoPreview and electionOptions and electionOptions.scoreWideTilesByTopRow then findGridCell(value, current) else nil
+        local topRowReadingOrderPositions = if FFlagLuaAppSduiSearchResultsVideoPreview and gridCell then getTopRowReadingOrderPositions(gridCell, num3) else nil
 
-        if FFlagLuaAppVideoAutoplayFeedElection and self.preferTallestWinner then
-            local absolutePositionY = value.AbsolutePosition.Y
-            local var7 = value.AbsolutePosition.Y + value.AbsoluteSize.Y
-            local num4 = math.abs(math.clamp(var1, absolutePositionY, var7) - var1)
-
-            local absoluteSizeY = value.AbsoluteSize.Y
-            local num5 = math.abs(value.AbsolutePosition.Y + absolutePositionX / num3 * absoluteSizeY - var1)
-            local bool4 = false
-            if num4 < huge then
-                bool4 = true
-            elseif num4 == huge then
-                if var4 < absoluteSizeY then
-                    bool4 = true
-                elseif absoluteSizeY == var4 then
-                    if bool1 then
-                        if shouldReplaceByLeftmostX(absolutePositionX, value) then
-                            bool4 = true
-                        end
-                    elseif num5 < huge3 or num5 == huge3 and shouldReplaceByLeftmostX(absolutePositionX, value) then
-                        bool4 = true
-                    end
-                end
+        if topRowReadingOrderPositions then
+            for _, topRowReadingOrderPosition in topRowReadingOrderPositions do
+                considerFoldXCandidate(value, topRowReadingOrderPosition.absoluteX, topRowReadingOrderPosition.readingOrderPosition)
             end
-
-            if bool4 then
-                huge = num4
-
-                huge2 = absolutePositionX
-                var3 = value
-                huge3 = num5
-                var4 = absoluteSizeY
+        elseif tileRowSpan == 2 then
+            local var9 = resolveOneByOneHeight(value, tileRowSpan)
+            local readingOrderPositions = getReadingOrderPositions(value, absolutePositionX, num3, tileRowSpan, var9)
+            if var8 ~= nil then
+                readingOrderPositions[if isTilePinnedLeft(value) then 1 else tileRowSpan] = var8
             end
+            for _, readingOrderPosition in readingOrderPositions do
+                considerFoldXCandidate(value, absolutePositionX, readingOrderPosition)
+            end
+        elseif var8 ~= nil then
+            considerFoldXCandidate(value, absolutePositionX, var8)
         else
-            local tileRowSpan = getTileRowSpan(value)
-            local var7 = var5[value]
-            if tileRowSpan == 2 then
-                local var8 = resolveOneByOneHeight(value, tileRowSpan)
-                local readingOrderPositions = getReadingOrderPositions(value, absolutePositionX, num3, tileRowSpan, var8)
-                if var7 ~= nil then
-                    readingOrderPositions[if isTilePinnedLeft(value) then 1 else tileRowSpan] = var7
-                end
-                for _, readingOrderPosition in readingOrderPositions do
-                    considerFoldXCandidate(value, absolutePositionX, readingOrderPosition)
-                end
-            elseif var7 ~= nil then
-                considerFoldXCandidate(value, absolutePositionX, var7)
-            else
-                considerFoldXCandidate(
-                    value,
-                    absolutePositionX,
-                    value.AbsolutePosition.Y + absolutePositionX / num3 * value.AbsoluteSize.Y
-                )
-            end
+            local var9 = if FFlagLuaAppSduiSearchResultsVideoPreview then ReadingOrderPosition.get(value.AbsolutePosition.Y, absolutePositionX, value.AbsoluteSize.Y, num3) else value.AbsolutePosition.Y + absolutePositionX / num3 * value.AbsoluteSize.Y
+            considerFoldXCandidate(value, absolutePositionX, var9)
         end
     end
 

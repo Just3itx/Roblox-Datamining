@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T04:10:59Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:11:25Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local VideoUtils = script:FindFirstAncestor("VideoUtils")
@@ -11,11 +11,12 @@ local ViewportVideoAutoplayController = require(VideoUtils.ViewportVideoAutoplay
 
 local FFlagLuaAppVideoAutoplayFeedElection = require(VideoUtilsParent.SharedFlags).FFlagLuaAppVideoAutoplayFeedElection
 local FFlagLuaAppOneByTwoHoverIdleAutoplay = require(VideoUtilsParent.SharedFlags).FFlagLuaAppOneByTwoHoverIdleAutoplay
+local FFlagLuaAppSduiSearchResultsVideoPreview = require(VideoUtilsParent.SharedFlags).FFlagLuaAppSduiSearchResultsVideoPreview
 
 local module = {}
 module.__index = module
 
-function module.new(bool1: boolean?, bool2: boolean?, bool3: boolean?, arg1)
+function module.new(bool1: boolean?, bool2: boolean?, arg1, arg2)
     local videoPlaybackCoordinator = VideoPlaybackCoordinator.new()
     local var1 = nil
     if FFlagLuaAppOneByTwoHoverIdleAutoplay then
@@ -29,8 +30,8 @@ function module.new(bool1: boolean?, bool2: boolean?, bool3: boolean?, arg1)
     local viewportVideoAutoplayController = if FFlagLuaAppOneByTwoHoverIdleAutoplay and var1 ~= nil then ViewportVideoAutoplayController.new(
         videoPlaybackCoordinator,
         if FFlagLuaAppVideoAutoplayFeedElection then bool2 else nil,
-        if FFlagLuaAppVideoAutoplayFeedElection then bool3 else nil,
-        var1
+        var1,
+        if FFlagLuaAppSduiSearchResultsVideoPreview then arg2 else nil
     ) else nil
 
     if bool1 then
@@ -40,11 +41,12 @@ function module.new(bool1: boolean?, bool2: boolean?, bool3: boolean?, arg1)
             bool2 = nil
         end
 
-        if not FFlagLuaAppVideoAutoplayFeedElection then
-            bool3 = nil
+        local var2 = nil
+        if not FFlagLuaAppSduiSearchResultsVideoPreview then
+            arg2 = nil
         end
 
-        viewportVideoAutoplayController = new2(videoPlaybackCoordinator, bool2, bool3)
+        viewportVideoAutoplayController = new2(videoPlaybackCoordinator, bool2, var2, arg2)
     end
 
     local tbl1 = {

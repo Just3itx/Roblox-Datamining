@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T04:11:27Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:11:34Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local RunService = game:GetService("RunService")
@@ -27,7 +27,6 @@ local FFlagLuaAppVideoTileHideCenterPlayButton = require(VideoUtilsParent.Shared
 local FFlagLuaAppEdpConsoleMediaGalleryVideo = require(VideoUtilsParent.SharedFlags).FFlagLuaAppEdpConsoleMediaGalleryVideo
 local FFlagLuaAppMediaGalleryGamepadSupport = require(VideoUtilsParent.SharedFlags).FFlagLuaAppMediaGalleryGamepadSupport
 local FFlagLuaAppEnableNxMRoduxApportioning = require(VideoUtilsParent.SharedFlags).FFlagLuaAppEnableNxMRoduxApportioning
-local FFlagLuaAppSduiVideoThumbnail = require(VideoUtilsParent.SharedFlags).FFlagLuaAppSduiVideoThumbnail
 local FFlagLuaAppHomeMomentVideoFallback = require(VideoUtilsParent.SharedFlags).FFlagLuaAppHomeMomentVideoFallback
 local FFlagLuaAppVideoLoadFailureFallback = require(VideoUtilsParent.SharedFlags).FFlagLuaAppVideoLoadFailureFallback
 local FFlagLuaAppVideoPlayerTrimAndMusic = require(VideoUtilsParent.SharedFlags).FFlagLuaAppVideoPlayerTrimAndMusic
@@ -456,7 +455,7 @@ local function VideoPlayer(tbl1)
         accessContext = if FFlagLuaAppHomeMomentVideoFallback then tbl1.accessContext else nil,
         edits = if FFlagLuaAppVideoPlayerTrimAndMusic then var1 else nil,
         thumbnail = tbl1.thumbnail,
-        thumbnailComponentOverride = if FFlagLuaAppSduiVideoThumbnail then tbl1.thumbnailComponentOverride else nil,
+        thumbnailComponentOverride = tbl1.thumbnailComponentOverride,
         shouldStartPlayback = tbl1.shouldStartPlayback and (not FFlagLuaAppVideoPlayerTrimAndMusic or var2),
         muted = muted,
         looped = tbl1.looped,

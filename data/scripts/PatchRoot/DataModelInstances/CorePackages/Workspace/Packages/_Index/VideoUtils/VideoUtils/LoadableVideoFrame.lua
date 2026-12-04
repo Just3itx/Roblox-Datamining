@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T04:11:10Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:11:28Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ContentProvider = game:GetService("ContentProvider")
@@ -26,7 +26,6 @@ local FFlagLuaAppEdpConsoleMediaGalleryVideo = require(VideoUtilsParent.SharedFl
 local FFlagLuaAppEnableNxMRoduxApportioning = require(VideoUtilsParent.SharedFlags).FFlagLuaAppEnableNxMRoduxApportioning
 
 local FFlagLuaAppHomePageFirstImageLoadObserver = require(VideoUtilsParent.SharedFlags).FFlagLuaAppHomePageFirstImageLoadObserver
-local FFlagLuaAppSduiVideoThumbnail = require(VideoUtilsParent.SharedFlags).FFlagLuaAppSduiVideoThumbnail
 local FFlagLuaAppHomeMomentVideoFallback = require(VideoUtilsParent.SharedFlags).FFlagLuaAppHomeMomentVideoFallback
 local FFlagLuaAppVideoLoadFailureFallback = require(VideoUtilsParent.SharedFlags).FFlagLuaAppVideoLoadFailureFallback
 local FFlagLuaAppVideoPlayerTrimAndMusic = require(VideoUtilsParent.SharedFlags).FFlagLuaAppVideoPlayerTrimAndMusic
@@ -226,7 +225,7 @@ local function LoadableVideoFrame(tbl1, videoFrameRef)
     tbl3.VideoFrame = createElement2(var14, tbl4)
     local element
 
-    if FFlagLuaAppSduiVideoThumbnail and tbl1.thumbnailComponentOverride then
+    if tbl1.thumbnailComponentOverride then
         element = React.createElement(
             "Frame",
             {

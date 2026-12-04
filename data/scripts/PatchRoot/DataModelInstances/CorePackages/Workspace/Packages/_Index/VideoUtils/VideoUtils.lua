@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T04:10:48Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:11:24Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -11,6 +11,7 @@ local VideoPlaybackDetector = require(script.VideoPlaybackDetector)
 local ViewportVideoAutoplayController = require(script.ViewportVideoAutoplayController)
 local VideoPlayer = require(script.VideoPlayer)
 local EdpVideoBlockingConfig = require(script.EdpVideoBlockingConfig)
+local ReadingOrderPosition = require(script.ReadingOrderPosition)
 
 return {
     FeedVideoPlaybackContext = FeedVideoPlaybackContext,
@@ -30,6 +31,12 @@ return {
     useCanDevicePlayVideoPreview = require(script.useCanDevicePlayVideoPreview),
     useFeedVideoPlaybackContext = require(script.useFeedVideoPlaybackContext),
     useTagAsViewportAutoplayCandidate = require(script.useTagAsViewportAutoplayCandidate),
+    ReadingOrderPosition = ReadingOrderPosition,
+    ViewportAutoplayAnchorTileTag = require(script.ViewportAutoplayAnchorTileTag),
+    getViewportAutoplayAnchorTileTag = require(script.getViewportAutoplayAnchorTileTag),
+    ViewportAutoplayGridCellTag = require(script.ViewportAutoplayGridCellTag),
+    ViewportAutoplayColSpanAttribute = require(script.ViewportAutoplayColSpanAttribute),
+    ViewportAutoplayCellHorizontalPaddingAttribute = require(script.ViewportAutoplayCellHorizontalPaddingAttribute),
     EdpVideoBlockingConfig = EdpVideoBlockingConfig,
     VideoBlockingHelpers = require(script.VideoBlockingHelpers),
     ["jest.config"] = script["jest.config"]
