@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T08:01:15Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:51:50Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ExpChat = script:FindFirstAncestor("ExpChat")
@@ -15,6 +15,19 @@ local var1 = require(ExpChatParent.UserProfiles).Stores.VerifiedBadgeDisplayStor
 local FFlagEnableVerifiedBadgeStore = require(ExpChatParent.SharedFlags).FFlagEnableVerifiedBadgeStore
 local engineFeature = game:GetEngineFeature("EnableInExpChatRewrite")
 local FFlagExpChatRewriteInline = require(ExpChat.Flags.FFlagExpChatRewriteInline)
+local FFlagExpChatRenderHistoricalMessages = require(ExpChat.Flags.FFlagExpChatRenderHistoricalMessages)
+
+local function getHistoricalCount(messages): number -- Luacid: Inlined by compiler; 1 call site recovered
+    local num1 = 0
+    for _, value in ipairs(messages) do
+        if not value.isHistorical then
+            break
+        end
+
+        num1 += 1
+    end
+    return num1
+end
 
 local function createMessageChildren(tbl1)
     local messages = tbl1.messages
@@ -26,7 +39,9 @@ local function createMessageChildren(tbl1)
     local isSpatialUiEnabled = tbl1.isSpatialUIEnabled
     local onTextMessageLabelButtonActivated = tbl1.onTextMessageLabelButtonActivated
 
-    local var2 = Dictionary.map(messages, function(message, layoutOrder)
+    local num1 = if FFlagExpChatRenderHistoricalMessages then getHistoricalCount(messages) else 0
+
+    local var2 = Dictionary.map(messages, function(message, arg1)
         if not message.isVisibleInChatWindow then
             return nil, nil
         end
@@ -36,7 +51,7 @@ local function createMessageChildren(tbl1)
         local var3 = TranslatedTextMessage
         local tbl2 = {
             message = message,
-            LayoutOrder = layoutOrder,
+            LayoutOrder = arg1 - num1,
             isUserVerified = isUserVerified,
             textTransparency = textTransparency,
             transparencyValue = if engineFeature then transparencyValue else nil,

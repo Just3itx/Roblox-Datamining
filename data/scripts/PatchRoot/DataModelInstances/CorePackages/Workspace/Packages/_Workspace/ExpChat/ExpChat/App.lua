@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T07:30:39Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:51:41Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local TextChatService = game:GetService("TextChatService")
@@ -28,6 +28,9 @@ local ShortcutNavReceiver = require(script.Parent.ShortcutNav.ShortcutNavReceive
 
 local ExpChatPresetChatEmojiTabExperimentation = require(ExpChatParent.SocialExperiments).ExpChatPresetChatEmojiTabExperimentation
 local PresetChatEmojiTabExposureLogger = if ExpChatPresetChatEmojiTabExperimentation.isExperimentEnabled then require(script.Parent.PresetChat.PresetChatEmojiTabExposureLogger) else nil
+local FFlagExpChatOpenChatWindowHasChatAccessExposure = require(ExpChat.Flags.FFlagExpChatOpenChatWindowHasChatAccessExposure)
+local OpenChatWindowHasChatAccessExposureLogger = require(script.Parent.OpenChatWindowHasChatAccessExposureLogger)
+
 local getFFlagExpChatTelemetryEventTrigger = require(ExpChat.Flags.getFFlagExpChatTelemetryEventTrigger)
 
 local function computePresetBitmap(arg1)
@@ -100,6 +103,7 @@ function var1.render(arg1)
                 friendsChatEventReceiver = Roact.createElement(FriendsChatEventReceiverConnector),
                 shortcutNavReceiver = Roact.createElement(ShortcutNavReceiver),
                 presetChatEmojiTabExposureLogger = if ExpChatPresetChatEmojiTabExperimentation.isExperimentEnabled then Roact.createElement(PresetChatEmojiTabExposureLogger) else nil,
+                openChatWindowHasChatAccessExposureLogger = if FFlagExpChatOpenChatWindowHasChatAccessExposure then Roact.createElement(OpenChatWindowHasChatAccessExposureLogger) else nil,
                 container = Roact.createElement(AppContainer, {
                     isChatInputBarVisible = arg1.props.isChatInputBarVisible,
                     isChatWindowVisible = arg1.props.isChatWindowVisible,

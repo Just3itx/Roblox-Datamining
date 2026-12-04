@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T07:51:20Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:51:48Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ExpChat = script:FindFirstAncestor("ExpChat")
@@ -10,6 +10,7 @@ local Foundation = require(ExpChatParent.Foundation)
 local useAsync = require(ExpChatParent.ReactUtils).useAsync
 local SignalsReact = require(ExpChatParent.SignalsReact)
 local SetUIBloxToast = require(ExpChatParent.NotificationModalsManager).SetUIBloxToast
+local IXPServiceWrapper = require(ExpChatParent.IxpServiceWrapper).IXPServiceWrapper
 
 local LinkingProtocol = require(ExpChatParent.LinkingProtocol)
 local default = LinkingProtocol.LinkingProtocol.default
@@ -33,6 +34,10 @@ local FFlagExpChatDictationU13PolicyToast = require(ExpChat.Flags.FFlagExpChatDi
 local FFlagExpChatDictationMicToastFix = require(ExpChat.Flags.FFlagExpChatDictationMicToastFix)
 local FFlagExpChatDictationStopOnRateLimit = require(ExpChat.Flags.FFlagExpChatDictationStopOnRateLimit)
 local bool1 = game:DefineFastFlag("ExpChatDictationMicToastAnalytics", false)
+
+local FFlagExpChatContinuousDictationIxpExposure = require(ExpChat.Flags.FFlagExpChatContinuousDictationIxpExposure)
+
+local str1 = game:DefineFastString("ExpChatContinuousDictationIxpLayer", "UniverseChat.Dictation-Continuous-Follow-Ups")
 
 local tbl1 = { "CoreScripts.TextChat.ChatWindow.TranscriptionNoMicAccessToastBody", "CoreScripts.TextChat.ChatWindow.TranscriptionNoMicAccessToastBodyAlternate" }
 
@@ -172,9 +177,9 @@ local function useDictationInputBar(tbl2)
         tbl2.chatInputBarSettings.TextBox
     })
 
-    local var25 = React.useCallback(function(str2: string)
+    local var25 = React.useCallback(function(str3: string)
         local systemMessageChannelName = getSystemMessageChannelName(tbl2.targetTextChannel, tbl2.isGlobalChatTabActive)
-        GetMessagesStore(false).addSystemMessage(str2, systemMessageChannelName, "Roblox.Dictation.Error", nil, true)
+        GetMessagesStore(false).addSystemMessage(str3, systemMessageChannelName, "Roblox.Dictation.Error", nil, true)
     end, { tbl2.targetTextChannel, tbl2.isGlobalChatTabActive })
 
     local useCallback = React.useCallback
@@ -266,21 +271,21 @@ local function useDictationInputBar(tbl2)
         var8.logSpeechStarted()
     end, { var28, var8.logSpeechStarted })
 
-    local onTranscription = React.useCallback(function(str2: string, continuous)
+    local onTranscription = React.useCallback(function(str3: string, continuous)
         if continuous ~= DictationMode.Continuous then
             if not var4.current and tbl2.onTranscriptionStaged ~= nil then
-                tbl2.onTranscriptionStaged(str2, DictationAnalytics.Modes.Standard)
+                tbl2.onTranscriptionStaged(str3, DictationAnalytics.Modes.Standard)
             end
 
-            local var32 = var24(str2)
-            var8.logTranscription(str2, continuous, var32)
+            local var32 = var24(str3)
+            var8.logTranscription(str3, continuous, var32)
             if var32 and var4.current then
                 var4.current = false
                 tbl2.onSendRecordingTap({
                     mode = DictationAnalytics.Modes.Standard,
                     outcome = DictationAnalytics.Outcomes.Full,
-                    textStt = str2,
-                    textSent = str2
+                    textStt = str3,
+                    textSent = str3
                 })
             end
             return
@@ -289,20 +294,20 @@ local function useDictationInputBar(tbl2)
         if var29.current ~= nil then
             var28.commit(var29.current)
         end
-        local var32 = var24(str2)
-        var8.logTranscription(str2, continuous, var32)
+        local var32 = var24(str3)
+        var8.logTranscription(str3, continuous, var32)
         if not var32 then
             return
         end
 
         if FFlagExpChatDictationContinuousSafetyReminder then
-            DictationSafetyReminder.trackContinuousSend(str2)
+            DictationSafetyReminder.trackContinuousSend(str3)
         end
         tbl2.onSendRecordingTap({
             mode = DictationAnalytics.Modes.Continuous,
             outcome = DictationAnalytics.Outcomes.Full,
-            textStt = str2,
-            textSent = str2
+            textStt = str3,
+            textSent = str3
         })
     end, {
         var24,
@@ -380,6 +385,15 @@ local function useDictationInputBar(tbl2)
     local isListening = state == DictationState.Listening
 
     local startDictation = dictation.startDictation
+    if FFlagExpChatContinuousDictationIxpExposure then
+        local var38 = startDictation
+        startDictation = React.useCallback(function(continuous)
+            if continuous == DictationMode.Continuous then
+                IXPServiceWrapper:LogFlagLinkedUserLayerExposure(str1)
+            end
+            var38(continuous)
+        end, { var38 })
+    end
     local stopDictation = dictation.stopDictation
 
     if FFlagExpChatDictationStopOnSafetyIntervention then

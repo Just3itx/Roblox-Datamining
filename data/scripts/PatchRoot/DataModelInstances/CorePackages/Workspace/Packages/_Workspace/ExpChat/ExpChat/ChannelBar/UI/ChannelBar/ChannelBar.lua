@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T07:41:22Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:51:45Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local TextChatService = game:GetService("TextChatService")
@@ -29,9 +29,13 @@ local FFlagExpChatTabShortcutNav = require(ExpChatParent.SharedFlags).FFlagExpCh
 local ExpChatPerfTracker = require(ExpChatParent.ChatUIPrimitives).Telemetry.ExpChatPerfTracker
 local FFlagExpChatPerfTrackerTabName = require(ExpChatParent.ChatUIPrimitives).Flags.FFlagExpChatPerfTrackerTabName
 local FFlagGlobalTextChatAddPlaySessionField = require(ExpChat.Flags.FFlagGlobalTextChatAddPlaySessionField)
+local FFlagExpChatStickyTabs = require(ExpChatParent.SharedFlags).FFlagExpChatStickyTabs
+local FFlagExpChatStickyTabsLogExposure = require(ExpChat.Flags.FFlagExpChatStickyTabsLogExposure)
 local GetChatLayoutStore = require(ExpChat.Stores.GetChatLayoutStore)
+local FFlagExpChatMemoizeChannelBar = require(ExpChat.Flags.FFlagExpChatMemoizeChannelBar)
 
 local ChannelTab = require(script.Parent.Parent.ChannelTab)
+local logStickyTabsExposure = require(ExpChat.StickyTabs.logStickyTabsExposure)
 
 local var2 = Cryo.List.join(
     Analytics.DefaultStandardizedFields,
@@ -109,6 +113,10 @@ local function ChannelBar(tbl1)
 
     local yOffset = (num3 - var24) * 40
 
+    local var25 = if FFlagExpChatMemoizeChannelBar then React.useCallback(function(arg1)
+        return setTransparency(arg1, tbl1.transparencyValue)
+    end, { tbl1.transparencyValue }) else nil
+
     React.useEffect(function()
         if FFlagExpChatTabShortcutNav then
             var1.setTabBarVisible(tbl1.visible)
@@ -152,8 +160,8 @@ local function ChannelBar(tbl1)
                 return
             end
 
-            local var25 = if FFlagExpChatUseChannelTabsStore then allChannelTab.tabIndex else allChannelTab.TabIndex
-            var6(var24 < var25)
+            local var26 = if FFlagExpChatUseChannelTabsStore then allChannelTab.tabIndex else allChannelTab.TabIndex
+            var6(var24 < var26)
 
             local function superseded() -- Luacid: Inlined by compiler; 3 call sites recovered
                 return bool2 or var1.getTabNavFocusRequestTime(false) ~= tabNavFocusRequestTime
@@ -204,9 +212,9 @@ local function ChannelBar(tbl1)
             return
         end
 
-        local var25 = var20.current[var21]
-        if var25 then
-            var15(var25)
+        local var26 = var20.current[var21]
+        if var26 then
+            var15(var26)
             var22(nil)
         elseif tbl1.allChannelTabs[var21] == nil then
             var22(nil)
@@ -217,16 +225,65 @@ local function ChannelBar(tbl1)
         tbl1.allChannelTabs,
         var15
     })
-    local var25 = React.useMemo(function()
+    local var26 = React.useMemo(function()
         for _, allChannelTab in pairs(tbl1.allChannelTabs) do
-            local var25 = if FFlagExpChatUseChannelTabsStore then allChannelTab.tabIndex else allChannelTab.TabIndex
+            local var26 = if FFlagExpChatUseChannelTabsStore then allChannelTab.tabIndex else allChannelTab.TabIndex
 
-            if var24 < var25 and allChannelTab.HasUnreadMessages then
+            if var24 < var26 and allChannelTab.HasUnreadMessages then
                 return true
             end
         end
         return false
     end, { var24, tbl1.allChannelTabs })
+
+    local function handleTabSelected(str1: string)
+        local allChannelTab = tbl1.allChannelTabs[str1]
+        if allChannelTab == nil then
+            return
+        end
+
+        local index = if FFlagExpChatUseChannelTabsStore then allChannelTab.tabIndex else allChannelTab.TabIndex
+        local bool2 = index <= var24
+        local type = if FFlagExpChatUseChannelTabsStore then allChannelTab.type else allChannelTab.Type
+        ExpChatPerfTracker.cancelAll()
+        ExpChatPerfTracker.start(
+            ExpChatPerfTracker.Events.ChatWindowTabSwitchTTI,
+            { tabId = str1 },
+            FFlagExpChatPerfTrackerTabName and { tabName = str1 } or nil
+        )
+
+        if not bool2 and var13 and ref.current then
+            var15(ref.current)
+        end
+        Analytics:TelemetryLogEvent(Analytics.ExpChatTabClickedConfig, {
+            name = str1,
+            type = type or "Unknown",
+            index = index,
+            in_overflow = not bool2,
+            badge_count = if allChannelTab.HasUnreadMessages then 1 else 0,
+            previous_tab_name = tbl1.selectedTabName
+        }, var2)
+        if FFlagExpChatStickyTabs and FFlagExpChatStickyTabsLogExposure then
+            logStickyTabsExposure(str1, tbl1.selectedTabName)
+        end
+        tbl1.onTabSelected(tbl1.allTextChannels[str1], not bool2, str1, type)
+        var6(false)
+    end
+
+    local var27 = if FFlagExpChatMemoizeChannelBar then React.useRef(handleTabSelected) else nil
+
+    if var27 then
+        var27.current = handleTabSelected
+    end
+
+    local var28 = if FFlagExpChatMemoizeChannelBar then React.useCallback(function(str1: string)
+        assert(var27, "handleTabSelectedRef is set when channel bar memoization is on")
+        var27.current(str1)
+    end, {}) else nil
+
+    local var29 = if FFlagExpChatMemoizeChannelBar and FFlagExpChatTabShortcutNav then React.useCallback(function(arg1, str1: string)
+        var20.current[str1] = arg1
+    end, {}) else nil
 
     local tbl2 = ({})
     tbl2["$layout"] = React.createElement(
@@ -244,71 +301,49 @@ local function ChannelBar(tbl1)
             FillDirection = Enum.FillDirection.Vertical
         }
     )
-    for k, allChannelTab in pairs(tbl1.allChannelTabs) do
-        local var26 = if FFlagExpChatUseChannelTabsStore then allChannelTab.tabIndex else allChannelTab.TabIndex
-        local isTabVisibleToUser = var26 <= var24
-        local textChannel = tbl1.allTextChannels[k]
-        local var27 = if FFlagExpChatUseChannelTabsStore then allChannelTab.type else allChannelTab.Type
-        local createElement = React.createElement
-        local var28 = ChannelTab
+    for channelName, allChannelTab in pairs(tbl1.allChannelTabs) do
+        local var30 = if FFlagExpChatUseChannelTabsStore then allChannelTab.tabIndex else allChannelTab.TabIndex
+        local isTabVisibleToUser = var30 <= var24
+        local textChannel = tbl1.allTextChannels[channelName]
+        local tabType = if FFlagExpChatUseChannelTabsStore then allChannelTab.type else allChannelTab.Type
 
-        local tbl4 = {
+        local tabRef = if FFlagExpChatTabShortcutNav then not FFlagExpChatMemoizeChannelBar and function(arg1)
+            var20.current[channelName] = arg1
+        end or var29 else nil
+
+        local channelTab = React.createElement(ChannelTab, {
             channelTabsSettings = tbl1.channelTabsSettings,
-            channelName = k,
+            channelName = channelName,
             textChannel = textChannel,
-            tabType = var27,
+            tabType = tabType,
             hasUnreadMessages = allChannelTab.HasUnreadMessages,
-            isDividerVisible = if var26 < var24 or bool1 then var26 < num3 else bool1,
+            isDividerVisible = if var30 < var24 or bool1 then var30 < num3 else bool1,
             isTabCollapsed = not isTabVisibleToUser,
-            isTabSelected = tbl1.selectedTabName and tbl1.selectedTabName == k,
-            tabIndex = var26,
+            isTabSelected = tbl1.selectedTabName and tbl1.selectedTabName == channelName,
+            tabIndex = var30,
             isTabVisibleToUser = isTabVisibleToUser or var5,
             isLayoutReady = isLayoutReady,
-            tabRef = FFlagExpChatTabShortcutNav and function(arg1)
-                var20.current[k] = arg1
-            end or nil,
-            onTabSelected = 0,
-            setTransparency = 0
-        }
-
-        function tbl4.onTabSelected()
-            ExpChatPerfTracker.cancelAll()
-            ExpChatPerfTracker.start(
-                ExpChatPerfTracker.Events.ChatWindowTabSwitchTTI,
-                { tabId = k },
-                FFlagExpChatPerfTrackerTabName and { tabName = k } or nil
-            )
-
-            if not isTabVisibleToUser and var13 and ref.current then
-                var15(ref.current)
-            end
-            Analytics:TelemetryLogEvent(Analytics.ExpChatTabClickedConfig, {
-                name = k,
-                type = var27 or "Unknown",
-                index = var26,
-                in_overflow = not isTabVisibleToUser,
-                badge_count = if allChannelTab.HasUnreadMessages then 1 else 0,
-                previous_tab_name = tbl1.selectedTabName
-            }, var2)
-            tbl1.onTabSelected(textChannel, not isTabVisibleToUser, k, var27)
-            var6(false)
-        end
-        function tbl4.setTransparency(arg1)
-            return setTransparency(arg1, tbl1.transparencyValue)
-        end
-
-        local channelTab = createElement(var28, tbl4)
+            tabRef = tabRef,
+            onTabSelected = not FFlagExpChatMemoizeChannelBar and function()
+                handleTabSelected(channelName)
+            end or var28,
+            setTransparency = not FFlagExpChatMemoizeChannelBar and function(arg1)
+                return setTransparency(arg1, tbl1.transparencyValue)
+            end or var25
+        })
 
         if isTabVisibleToUser then
-            local createElement2 = React.createElement
-            local tbl5 = {
-                Size = UDim2.new(0, xOffset, 1, 0),
-                BackgroundTransparency = 1,
-                LayoutOrder = var26
-            }
-            tbl2[var26] = createElement2("Frame", tbl5, { ChannelTab = channelTab })
+            tbl2[var30] = React.createElement(
+                "Frame",
+                {
+                    Size = UDim2.new(0, xOffset, 1, 0),
+                    BackgroundTransparency = 1,
+                    LayoutOrder = var30
+                },
+                { ChannelTab = channelTab }
+            )
         else
-            local layoutOrder = var26 - var24
+            local layoutOrder = var30 - var24
             tbl3[layoutOrder] = React.createElement(
                 "Frame",
                 {
@@ -323,8 +358,13 @@ local function ChannelBar(tbl1)
 
     local channelTabsConfiguration = TextChatService:FindFirstChildOfClass("ChannelTabsConfiguration")
     local channelTabsSettings = tbl1.channelTabsSettings
-    local backgroundTransparency = useInterpolatedClientSettings(channelTabsSettings).BackgroundTransparency
-    local backgroundColor3 = useInterpolatedClientSettings(channelTabsSettings).BackgroundColor3
+    local var30 = useInterpolatedClientSettings(channelTabsSettings)
+    local backgroundTransparency = var30.BackgroundTransparency
+    if not FFlagExpChatMemoizeChannelBar then
+        var30 = useInterpolatedClientSettings(channelTabsSettings)
+    end
+
+    local backgroundColor3 = var30.BackgroundColor3
 
     local createElement = React.createElement
     local str1 = "Frame"
@@ -407,7 +447,7 @@ local function ChannelBar(tbl1)
         DropdownButton = 0,
         DropdownMenu = 0
     }
-    local var26
+    local var31
 
     if bool1 then
         local createElement2 = React.createElement
@@ -459,7 +499,7 @@ local function ChannelBar(tbl1)
                 BorderSizePixel = 0
             })
         })
-        tbl7.UnreadDot = var25
+        tbl7.UnreadDot = var26
             and React.createElement("Frame", {
                 Size = UDim2.new(0, 8, 0, 8),
                 Position = UDim2.new(0, 18, 0.5, -4),
@@ -470,12 +510,12 @@ local function ChannelBar(tbl1)
             }, {
                 UICorner = React.createElement("UICorner", { CornerRadius = UDim.new(1, 0) })
             })
-        var26 = createElement2("Frame", tbl6, tbl7)
+        var31 = createElement2("Frame", tbl6, tbl7)
     else
-        var26 = bool1
+        var31 = bool1
     end
 
-    tbl5.DropdownButton = var26
+    tbl5.DropdownButton = var31
     tbl5.DropdownMenu = bool1
         and React.createElement("Frame", {
             AnchorPoint = Vector2.new(1, 0),

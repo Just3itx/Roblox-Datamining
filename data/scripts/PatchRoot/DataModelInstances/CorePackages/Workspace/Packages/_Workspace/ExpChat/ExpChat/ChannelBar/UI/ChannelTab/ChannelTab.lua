@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T07:41:24Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:51:47Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Players = game:GetService("Players")
@@ -22,6 +22,7 @@ local getOtherDisplayNameInWhisperChannel = require(ExpChat.getOtherDisplayNameI
 local getUnreadIndicatorLayout = require(script.Parent.getUnreadIndicatorLayout)
 local useTabImpression = require(script.Parent.useTabImpression)
 local FFlagExpChatGlobalTabDefault = require(ExpChat.Flags.FFlagExpChatGlobalTabDefault)
+local FFlagExpChatMemoizeChannelBar = require(ExpChat.Flags.FFlagExpChatMemoizeChannelBar)
 local unreachable = ExpChatShared.TabTypes.unreachable
 
 local offset = if FFlagExpChatChannelTabSizingUpdate then 12 else 20
@@ -187,18 +188,30 @@ local function ChannelTab(tbl2)
         func1 = nil
     end
 
+    local var9 = if FFlagExpChatMemoizeChannelBar then React.useCallback(function()
+        if var1.onTabSelected then
+            var1.onTabSelected(var1.channelName)
+        end
+    end, { var1.onTabSelected, var1.channelName }) else var1.onTabSelected
+
+    local ref = if FFlagExpChatMemoizeChannelBar then React.useCallback(function(arg1)
+        if var1.tabRef then
+            var1.tabRef(arg1, var1.channelName)
+        end
+    end, { var1.tabRef, var1.channelName }) else var1.tabRef
+
     local createElement = React.createElement
-    local var9 = Interactable
+    local var11 = Interactable
     local tbl3 = {
         Size = UDim2.fromScale(1, 1),
         BackgroundTransparency = var1.isTabCollapsed and var1.setTransparency(var1.channelTabsSettings.BackgroundTransparency) or 1,
         BackgroundColor3 = var1.isTabCollapsed and var3 or var1.channelTabsSettings.BackgroundColor3,
         BorderSizePixel = 0,
-        ref = var1.tabRef,
+        ref = ref,
         SelectionImageObject = selectionImageObject,
-        onStateChanged = function() end,
+        onStateChanged = not FFlagExpChatMemoizeChannelBar and function() end or nil,
         [React.Change.AbsoluteSize] = func1,
-        [React.Event.Activated] = var1.onTabSelected
+        [React.Event.Activated] = var9
     }
 
     tbl3[React.Event.MouseEnter] = function()
@@ -257,7 +270,11 @@ local function ChannelTab(tbl2)
                 BorderSizePixel = 0
             })
     }
-    return createElement(var9, tbl3, tbl4)
+    return createElement(var11, tbl3, tbl4)
+end
+
+if FFlagExpChatMemoizeChannelBar then
+    return (React.memo(ChannelTab))
 end
 
 return ChannelTab

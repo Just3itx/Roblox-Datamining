@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T08:01:25Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:51:51Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local IXPService = game:GetService("IXPService")
@@ -29,6 +29,7 @@ local GetChannelTabsStore = require(ExpChat.Stores.GetChannelTabsStore)
 local UIBlox = require(ExpChatParent.UIBlox)
 local FFlagExpChatUseChannelTabsStore = SharedFlags.FFlagExpChatUseChannelTabsStore
 local FFlagExpChatReportHistoricalRenders = SharedFlags.FFlagExpChatReportHistoricalRenders
+local FFlagExpChatRenderHistoricalMessages = SharedFlags.FFlagExpChatRenderHistoricalMessages
 local useStore = require(ExpChatParent.RoactUtils).Hooks.RoactRodux.useStore
 local shouldSendHighFrequencyTelemetry = require(ExpChat.shouldSendHighFrequencyTelemetry)
 local ExpChatPerfTracker = require(ExpChatParent.ChatUIPrimitives).Telemetry.ExpChatPerfTracker
@@ -1001,10 +1002,11 @@ end, function(arg1, arg2) -- name: areEqual
                     or arg1.message.wasRewritten == arg2.message.wasRewritten and arg1.message.originalText == arg2.message.originalText)
                     and (not FFlagExpChatRewriteInline or arg1.chatWindowTransparencyBindable == arg2.chatWindowTransparencyBindable)
                     and (not FFlagEnableInExpChatSummaryOnLua or arg1.message.chatActionType == arg2.message.chatActionType)
+                    and (not FFlagExpChatPresetChatEnabled or arg1.message.presetId == arg2.message.presetId)
 
                 if bool2 then
-                    if FFlagExpChatPresetChatEnabled then
-                        return arg1.message.presetId == arg2.message.presetId
+                    if FFlagExpChatRenderHistoricalMessages and arg2.message.isHistorical then
+                        return arg1.LayoutOrder == arg2.LayoutOrder
                     end
 
                     bool2 = true

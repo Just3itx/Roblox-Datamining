@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T09:21:00Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:52:04Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ContextActionService = game:GetService("ContextActionService")
@@ -24,6 +24,7 @@ local GetFocusNavigationStore = require(ExpChat.Stores.GetFocusNavigationStore)
 local getAdjacentTabName = require(ExpChat.TabNavigation.getAdjacentTabName)
 local selectTabByType = require(ExpChat.TabNavigation.selectTabByType)
 local shouldNavigateTabs = require(ExpChat.TabNavigation.shouldNavigateTabs)
+local logStickyTabsExposure = require(ExpChat.StickyTabs.logStickyTabsExposure)
 
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 local useDispatch = RoactUtils.Hooks.RoactRodux.useDispatch
@@ -31,6 +32,8 @@ local useStore = RoactUtils.Hooks.RoactRodux.useStore
 
 local FFlagExpChatTabShortcutNav = SharedFlags.FFlagExpChatTabShortcutNav
 local FFlagExpChatUseChannelTabsStore = SharedFlags.FFlagExpChatUseChannelTabsStore
+local FFlagExpChatStickyTabs = SharedFlags.FFlagExpChatStickyTabs
+local FFlagExpChatStickyTabsLogExposure = require(ExpChat.Flags.FFlagExpChatStickyTabsLogExposure)
 
 local function getActiveTabState(arg1)
     if FFlagExpChatUseChannelTabsStore then
@@ -176,6 +179,9 @@ local function ShortcutNavReceiver(tbl2)
                 return false
             end
 
+            if FFlagExpChatStickyTabs and FFlagExpChatStickyTabsLogExposure then
+                logStickyTabsExposure(channelName, var8)
+            end
             selectTabByType(var5, { channelName = channelName, tabType = var10.type, shouldReorderTabs = false })
 
             focusNavigationStore.clearChatInputBarFocusRequest()

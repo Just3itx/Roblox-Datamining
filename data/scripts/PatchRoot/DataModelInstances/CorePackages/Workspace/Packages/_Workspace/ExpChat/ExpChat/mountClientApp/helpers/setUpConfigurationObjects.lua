@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T09:10:52Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:52:02Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local TextChatService = game:GetService("TextChatService")
@@ -44,7 +44,7 @@ local GetMessagesStore = require(ExpChat.Stores.GetMessagesStore)
 local ExpChatParent = ExpChat.Parent
 local GetFFlagTextChatEnableUniverseChatTabs = require(ExpChatParent.ExpChatShared).Flags.GetFFlagTextChatEnableUniverseChatTabs
 local SharedFlags = require(ExpChatParent.SharedFlags)
-local FFlagExpChatStickyTabs = SharedFlags.FFlagExpChatStickyTabs
+local isStickyTabRestoreEnabled = require(ExpChat.isStickyTabRestoreEnabled)
 local FFlagExpChatUseChannelTabsStore = SharedFlags.FFlagExpChatUseChannelTabsStore
 local FFlagExpChatUseChatConfigStore = SharedFlags.FFlagExpChatUseChatConfigStore
 local FFlagExpChatTabShortcutNav = SharedFlags.FFlagExpChatTabShortcutNav
@@ -146,7 +146,7 @@ return function(arg1, arg2)
                 bool2 = false
             end
 
-            if if FFlagExpChatStickyTabs then bool1 else FFlagExpChatGlobalTabDefault and bool1 and isGlobalTabFirst() then
+            if if isStickyTabRestoreEnabled() then bool1 else FFlagExpChatGlobalTabDefault and bool1 and isGlobalTabFirst() then
                 bool1 = false
                 local hasUserSelectedTab, selectedTabName
 
@@ -169,8 +169,8 @@ return function(arg1, arg2)
                     end
                 end
 
-                if if FFlagExpChatStickyTabs then hasUserSelectedTab or FFlagExpChatGlobalTabDefault and isGlobalTabFirst() and selectedTabName == "RBXGlobal" else not hasUserSelectedTab and selectedTabName == "RBXGlobal" then
-                    if FFlagExpChatStickyTabs then
+                if if isStickyTabRestoreEnabled() then hasUserSelectedTab or FFlagExpChatGlobalTabDefault and isGlobalTabFirst() and selectedTabName == "RBXGlobal" else not hasUserSelectedTab and selectedTabName == "RBXGlobal" then
+                    if isStickyTabRestoreEnabled() then
                         chatInputBarConfiguration.TargetTextChannel = if selectedTabName then arg1:getState().TextChannels.allTextChannels[selectedTabName] else nil
                     end
                     return
@@ -192,7 +192,7 @@ return function(arg1, arg2)
                     return
                 end
 
-                if FFlagExpChatStickyTabs then
+                if isStickyTabRestoreEnabled() then
                     bool1 = chatInputBarConfiguration.TargetTextChannel ~= rbxGeneral
                 elseif FFlagExpChatGlobalTabDefault then
                     bool1 = true
