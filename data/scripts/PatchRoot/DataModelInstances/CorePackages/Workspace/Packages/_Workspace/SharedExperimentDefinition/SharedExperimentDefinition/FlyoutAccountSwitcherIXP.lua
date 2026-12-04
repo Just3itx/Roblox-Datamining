@@ -1,6 +1,10 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:51:20Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:31:22Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
+local scriptParentParent = script.Parent.Parent
+
+local FFlagFlyoutKeepSwitchAccountBottomButton = require(scriptParentParent.SharedFlags).FFlagFlyoutKeepSwitchAccountBottomButton
+
 local bool1 = game:DefineFastFlag("EnableFlyoutUsernameAccountSwitcher", false)
 local bool2 = game:DefineFastFlag("FlyoutEnableSwitchAccountTooltip", false)
 local num1 = game:DefineFastInt("FlyoutUsernameAccountSwitcherVariant", 0)
@@ -24,7 +28,11 @@ return {
     end,
     isProfileHandleEnabled = isProfileHandleEnabled,
     isProfileIconButtonEnabled = isProfileIconButtonEnabled,
-    isBottomButtonEnabled = function(): boolean
+    isBottomButtonEnabled = function()
+        if bool1 and FFlagFlyoutKeepSwitchAccountBottomButton then
+            return true
+        end
+
         return (not isUsernameAccountSwitcherEnabled() or num1 ~= 1 or false) and not isProfileIconButtonEnabled()
     end,
     getClickSource = function(): string

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T14:41:31Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:31:48Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ShareSheetParent = script:FindFirstAncestor("ShareSheet").Parent
@@ -73,7 +73,7 @@ return React.memo(function() -- name: UniversalShareSheetHost
     tbl1.ShareSheet = element
 
     tbl1.ShareSendResultSnackbar = if var1 and var3 then ReactRoblox.createPortal(
-        React.createElement(Foundation.Snackbar, {
+        React.createElement(Foundation.Snackbar_DEPRECATED, {
             action = var2,
             AnchorPoint = Vector2.new(0.5, 1),
             Position = UDim2.new(0.5, 0, 1, -var4.Padding.XLarge),
