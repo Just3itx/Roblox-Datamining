@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T05:51:11Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:41:52Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -14,6 +14,8 @@ local FFlagLuaAppSortHeaderAnchorTag = require(DiscoveryTypesParent.SharedFlags)
 local FFlagLuaAppContinueSortInstantPlay = require(DiscoveryTypesParent.SharedFlags).FFlagLuaAppContinueSortInstantPlay
 local FFlagLuaAppSupportHomeBackToTop = require(DiscoveryTypesParent.SharedFlags).FFlagLuaAppSupportHomeBackToTop
 
+local FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint = require(DiscoveryTypesParent.SharedFlags).FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint
+
 local _RoduxTypes = require(script.Parent.RoduxTypes)
 
 return {
@@ -24,6 +26,7 @@ return {
         ShowBackToTop = if FFlagLuaAppSupportHomeBackToTop then "showBackToTop" else nil
     },
     TopicLayoutDataKeys = {
+        PersonalizedRecommendationsSurfaceKey = if FFlagLuaAppLegacyHomePersonalizedRecommendationsEntryPoint then "personalizedRecommendationsSurfaceKey" else nil,
         PYMKFindFriendsEnabled = "PYMKFindFriendsEnabled",
         PYMKSeeAllEnabled = "PYMKSeeAllEnabled",
         JYFFindFriendsEnabled = "JYFFindFriendsEnabled",

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T05:20:46Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:41:46Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local DataHydration = script:FindFirstAncestor("DataHydration")
@@ -323,8 +323,8 @@ local function createTrustedConnectionsStore()
 
     local function fetchTrustedFriendCandidatesPage(str1: string?, num5: number) -- Luacid: Inlined by compiler; 1 call site recovered
         return Requests.GetTrustedFriendCandidates(str1, num2):andThen(function(arg1)
-            local var4 = not (arg1 and arg1.data) and {} or arg1.data
-            local nextPageCursor = if arg1 then arg1.nextPageCursor else nil
+            local var4 = not (arg1 and arg1.PageItems) and {} or arg1.PageItems
+            local nextCursor = if arg1 then arg1.NextCursor else nil
             local candidates = {}
             local statuses = ({})
             for _, value in var4 do
@@ -333,11 +333,11 @@ local function createTrustedConnectionsStore()
                 statuses[id] = tbl1[value.state]
             end
 
-            if #candidates == 0 and nextPageCursor ~= nil and num5 > 1 then
-                return fetchTrustedFriendCandidatesPage(nextPageCursor, num5 - 1)
+            if #candidates == 0 and nextCursor ~= nil and num5 > 1 then
+                return fetchTrustedFriendCandidatesPage(nextCursor, num5 - 1)
             end
 
-            return { candidates = candidates, statuses = statuses, nextPageCursor = nextPageCursor }
+            return { candidates = candidates, statuses = statuses, nextPageCursor = nextCursor }
         end)
     end
 

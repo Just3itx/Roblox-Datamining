@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T05:51:05Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:41:51Z
 -- Luau bytecode version: 14 | Luau type version: 3
 local DiscoveryTypesParent = script:FindFirstAncestor("DiscoveryTypes").Parent
 local _React = require(DiscoveryTypesParent.React)
