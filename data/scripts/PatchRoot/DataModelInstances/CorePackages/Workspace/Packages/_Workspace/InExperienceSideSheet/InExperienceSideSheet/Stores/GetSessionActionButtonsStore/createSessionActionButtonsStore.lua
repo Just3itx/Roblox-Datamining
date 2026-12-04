@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T21:31:32Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:21:28Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local UserInputService = game:GetService("UserInputService")
@@ -19,14 +19,18 @@ local Constants = require(InExperienceSideSheet.Common.Constants)
 local _Types = require(InExperienceSideSheet.Common.Types)
 
 local isPioneerLaunch = require(InExperienceSideSheetParent.PioneerUtils).isPioneerLaunch
-local FFlagPioneerLeaveLogsOut = require(InExperienceSideSheetParent.SharedFlags).FFlagPioneerLeaveLogsOut
+local SharedFlags = require(InExperienceSideSheetParent.SharedFlags)
+local FFlagPioneerLeaveLogsOut = SharedFlags.FFlagPioneerLeaveLogsOut
+local FFlagShowSwitchServerButton = SharedFlags.FFlagShowSwitchServerButton
 local getPioneerLeaveCopy = require(InExperienceSideSheet.Common.getPioneerLeaveCopy)
 
 local GetSwitchServerStore = require(InExperienceSideSheetParent.SwitchServer).GetSwitchServerStore
 
 local GetActionBindingsStore = require(InExperienceSideSheet.Stores.GetActionBindingsStore)
-local FFlagPioneerLogoutButtonLabel = require(InExperienceSideSheet.Flags).FFlagPioneerLogoutButtonLabel
-local FFlagSideSheetEmphasizeLeave = require(InExperienceSideSheet.Flags).FFlagSideSheetEmphasizeLeave
+local Flags = require(InExperienceSideSheet.Flags)
+local FFlagPioneerLogoutButtonLabel = Flags.FFlagPioneerLogoutButtonLabel
+local FFlagPioneerSwitchServerNextToRespawn = Flags.FFlagPioneerSwitchServerNextToRespawn
+local FFlagSideSheetEmphasizeLeave = Flags.FFlagSideSheetEmphasizeLeave
 
 local ButtonWidth = Enums.ButtonWidth
 
@@ -53,7 +57,7 @@ local function createRespawnButtonConfig(sessionActionBindings, getShortcutIcon,
         setShortcutIcon = setShortcutIcon,
         getOnActivated = sessionActionBindings[Enums.ActionBinding.Respawn].getOnActivated,
         getIsEnabled = sessionActionBindings[Enums.ActionBinding.Respawn].getIsEnabled,
-        width = ButtonWidth.Full,
+        width = if FFlagShowSwitchServerButton or isPioneerLaunch() and FFlagPioneerSwitchServerNextToRespawn then ButtonWidth.Half else ButtonWidth.Full,
         testId = if FFlagSideSheetEmphasizeLeave then "--in-experience-side-sheet-button-respawn" else nil
     }
 end
@@ -68,7 +72,7 @@ local function createLeaveButtonConfig(sessionActionBindings, getShortcutIcon, s
         setShortcutIcon = setShortcutIcon,
         getOnActivated = sessionActionBindings[Enums.ActionBinding.Leave].getOnActivated,
         getIsEnabled = sessionActionBindings[Enums.ActionBinding.Leave].getIsEnabled,
-        width = if bool1 then ButtonWidth.Half else ButtonWidth.Full,
+        width = if bool1 and not (FFlagShowSwitchServerButton or FFlagPioneerSwitchServerNextToRespawn) then ButtonWidth.Half else ButtonWidth.Full,
         isEmphasized = isEmphasized,
         testId = if FFlagSideSheetEmphasizeLeave then "--in-experience-side-sheet-button-leave" else nil
     }
@@ -98,21 +102,35 @@ local function createSessionActionButtonsStore()
     local respawnButtonConfig = createRespawnButtonConfig(sessionActionBindings, getShortcutIcon2, var3)
 
     local sessionActionButtonConfigs = {}
-    if FFlagSideSheetEmphasizeLeave then
-        table.insert(sessionActionButtonConfigs, leaveButtonConfig)
-    else
-        table.insert(sessionActionButtonConfigs, respawnButtonConfig)
-    end
+    if FFlagShowSwitchServerButton or var1 and FFlagPioneerSwitchServerNextToRespawn then
+        if FFlagSideSheetEmphasizeLeave then
+            table.insert(sessionActionButtonConfigs, leaveButtonConfig)
+        end
 
-    if var1 then
         local switchServerButtonConfig = createSwitchServerButtonConfig(sessionActionBindings)
         table.insert(sessionActionButtonConfigs, switchServerButtonConfig)
-    end
-
-    if FFlagSideSheetEmphasizeLeave then
         table.insert(sessionActionButtonConfigs, respawnButtonConfig)
+
+        if not FFlagSideSheetEmphasizeLeave then
+            table.insert(sessionActionButtonConfigs, leaveButtonConfig)
+        end
     else
-        table.insert(sessionActionButtonConfigs, leaveButtonConfig)
+        if FFlagSideSheetEmphasizeLeave then
+            table.insert(sessionActionButtonConfigs, leaveButtonConfig)
+        else
+            table.insert(sessionActionButtonConfigs, respawnButtonConfig)
+        end
+
+        if var1 then
+            local switchServerButtonConfig = createSwitchServerButtonConfig(sessionActionBindings)
+            table.insert(sessionActionButtonConfigs, switchServerButtonConfig)
+        end
+
+        if FFlagSideSheetEmphasizeLeave then
+            table.insert(sessionActionButtonConfigs, respawnButtonConfig)
+        else
+            table.insert(sessionActionButtonConfigs, leaveButtonConfig)
+        end
     end
 
     local connection = nil
