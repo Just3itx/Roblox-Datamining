@@ -23474,7 +23474,7 @@
   "FFlagUseMobileRobuxUpsellFlowForPCGDK": "True",
   "FFlagUseModuleAuthEventsForMonolithAuthEvents": "True",
   "FFlagUseMultiPageSignupTextOnAddAuthMethodPage": "True",
-  "FFlagUseMultipleServerIdsForSwitchServer2_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-03T22:39:41",
+  "FFlagUseMultipleServerIdsForSwitchServer2": "True",
   "FFlagUseMultipleStrokes": "True",
   "FFlagUseNearestCageNormal2": "True",
   "FFlagUseNewBase64Module": "True",
