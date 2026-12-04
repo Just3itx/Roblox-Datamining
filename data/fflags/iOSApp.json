@@ -15768,6 +15768,7 @@
   "FFlagIASFuzzySinking": "True",
   "FFlagIASInputActionDisplayAPI": "True",
   "FFlagIASKeepEndedTouchForFrame": "True",
+  "FFlagIASKeepEndedTouchForFrame_Staged": "False;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-04T23:45:45",
   "FFlagIASListChangedEvents": "True",
   "FFlagIASLuaSchema": "True",
   "FFlagIASModifierKeys": "True",
