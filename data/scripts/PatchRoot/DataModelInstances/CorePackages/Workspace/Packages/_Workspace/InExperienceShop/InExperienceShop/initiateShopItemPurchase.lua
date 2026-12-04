@@ -1,47 +1,60 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T20:41:12Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:11:05Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
 local InExperienceShopParent = InExperienceShop.Parent
 
 local PurchasePrompt = require(InExperienceShopParent.PurchasePrompt)
+local PurchasePromptLite = require(InExperienceShopParent.PurchasePromptLite)
 local SharedFlags = require(InExperienceShopParent.SharedFlags)
 
 local getShopPurchasePayload = require(InExperienceShop.Utils.getShopPurchasePayload)
 local FFlagCategoryLoggingInShopPurchase = require(InExperienceShop.Flags.FFlagCategoryLoggingInShopPurchase)
+local FFlagEnableNotificationsBuyModalSurface = require(InExperienceShop.Flags.FFlagEnableNotificationsBuyModalSurface)
 
 local FFlagEnablePurchasePayloadInExperienceShop = SharedFlags.FFlagEnablePurchasePayloadInExperienceShop
-local FFlagPassShopPurchaseSurfaceToBuyModal = SharedFlags.FFlagPassShopPurchaseSurfaceToBuyModal
 local FFlagSkipBuyDelayForExperienceShop = SharedFlags.FFlagSkipBuyDelayForExperienceShop
 
 local _Types = require(InExperienceShop.Types)
 
-local function initiateShopItemPurchase(id: string, arg1, str2: string?, arg2)
+local function initiateShopItemPurchase(id: string, arg1, str2: string?, arg2, arg3)
     if tonumber(id) == nil then
         return
     end
 
-    local var1
+    local var1 = nil
+
+    if FFlagEnableNotificationsBuyModalSurface and arg3 == PurchasePromptLite.Enums.ProductPurchaseSurface.TopBarChip then
+        var1 = "topBarChip"
+    elseif FFlagEnableNotificationsBuyModalSurface and arg3 == PurchasePromptLite.Enums.ProductPurchaseSurface.Tooltip then
+        var1 = "tooltip"
+    end
+
+    local var2
 
     if FFlagEnablePurchasePayloadInExperienceShop then
-        local var2 = getShopPurchasePayload
-
+        local var3 = getShopPurchasePayload
         if not FFlagCategoryLoggingInShopPurchase then
             arg2 = nil
         end
 
-        var1 = var2(arg2)
+        var2 = var3(arg2, var1)
     else
-        var1 = nil
+        var2 = nil
     end
 
     local initiatePurchaseForProductPayload = PurchasePrompt.initiatePurchaseForProductPayload
-    if FFlagPassShopPurchaseSurfaceToBuyModal and str2 ~= nil then
-        local tbl1 = {
-            surface = require(InExperienceShop.Analytics.getShopPurchaseAnalyticsSurface)(str2)
-        }
-        initiatePurchaseForProductPayload = function(arg3)
-            PurchasePrompt.initiatePurchaseForProductPayload(arg3, tbl1)
+    local var3 = nil
+    if FFlagEnableNotificationsBuyModalSurface and arg3 ~= nil then
+        var3 = arg3
+    elseif str2 ~= nil then
+        var3 = require(InExperienceShop.Analytics.getShopPurchaseAnalyticsSurface)(str2)
+    end
+    if var3 ~= nil then
+        local tbl1 = { surface = var3 }
+
+        initiatePurchaseForProductPayload = function(arg4)
+            PurchasePrompt.initiatePurchaseForProductPayload(arg4, tbl1)
         end
     end
 
@@ -49,7 +62,7 @@ local function initiateShopItemPurchase(id: string, arg1, str2: string?, arg2)
         initiatePurchaseForProductPayload({
             id = id,
             kind = "Gamepass",
-            purchasePayload = var1,
+            purchasePayload = var2,
             isFromInExperienceShop = if FFlagSkipBuyDelayForExperienceShop then true else nil
         })
         return
@@ -62,7 +75,7 @@ local function initiateShopItemPurchase(id: string, arg1, str2: string?, arg2)
         id = id,
         kind = "Product",
         equipIfPurchased = false,
-        purchasePayload = var1,
+        purchasePayload = var2,
         isFromInExperienceShop = if FFlagSkipBuyDelayForExperienceShop then true else nil
     })
 end

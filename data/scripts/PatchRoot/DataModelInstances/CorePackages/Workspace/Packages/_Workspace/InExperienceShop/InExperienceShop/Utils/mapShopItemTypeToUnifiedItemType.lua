@@ -1,10 +1,11 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T20:51:18Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:11:11Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
 local InExperienceShopParent = InExperienceShop.Parent
 
 local _Types = require(InExperienceShop.Types)
+local _UnifiedEventEnums = require(InExperienceShopParent.UnifiedEventEnums)
 
 local function mapShopItemTypeToUnifiedItemType(arg1)
     local marketplaceUnifiedItemType = require(InExperienceShopParent.AvatarExperienceAnalytics).UnifiedEventLogEnums.MarketplaceUnifiedItemType

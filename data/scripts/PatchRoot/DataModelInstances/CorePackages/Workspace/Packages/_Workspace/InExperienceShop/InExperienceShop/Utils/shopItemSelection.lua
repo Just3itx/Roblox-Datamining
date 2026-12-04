@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T20:51:24Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:11:12Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
@@ -50,16 +50,16 @@ end
 return {
     findItemById = findItemById,
     findBonusItemById = findBonusItemById,
-    resolveItemForSelection = function(tbl1, id: string?, itemType, bool1: boolean)
+    resolveItemForSelection = function(tbl1, id: string?, itemType)
         local itemById = findItemById(tbl1, id, itemType)
         if itemById ~= nil then
             return itemById
-        elseif bool1 then
-            return (findBonusItemById(tbl1, id, itemType))
         end
-        return nil
+        return (findBonusItemById(tbl1, id, itemType))
     end,
-    isRobuxBonusOnlySelection = function(tbl1, id: string?, itemType, bool1: boolean): boolean
-        return if bool1 and id ~= nil and itemType ~= nil then findItemById(tbl1, id, itemType) == nil and findBonusItemById(tbl1, id, itemType) ~= nil else false
+    isRobuxBonusOnlySelection = function(tbl1, id: string?, itemType): boolean
+        return not (id == nil or itemType == nil)
+            and findItemById(tbl1, id, itemType) == nil
+            and findBonusItemById(tbl1, id, itemType) ~= nil
     end
 }

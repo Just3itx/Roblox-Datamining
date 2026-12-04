@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T20:41:08Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:11:02Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
@@ -7,19 +7,7 @@ local InExperienceShopParent = InExperienceShop.Parent
 local React = require(InExperienceShopParent.React)
 local Signal = require(InExperienceShopParent.AppCommonLib).Signal
 
-local FFlagEnableInExperienceShopUnifiedLogging = require(InExperienceShop.Flags.FFlagEnableInExperienceShopUnifiedLogging)
-
-local function onLayoutChange() end
-
 local function useShopImpressionsDetector(tbl1)
-    if not FFlagEnableInExperienceShopUnifiedLogging then
-        return {
-            gridRef = { current = nil },
-            onLayoutChange = onLayoutChange,
-            impressionsDetector = nil
-        }
-    end
-
     local requestImpressionsSignal = React.useMemo(function()
         return Signal.new()
     end, {})
@@ -41,7 +29,7 @@ local function useShopImpressionsDetector(tbl1)
         end
     end, { tbl1.externalScrollSignal, requestImpressionsSignal })
 
-    local var1 = React.useCallback(function()
+    local onLayoutChange = React.useCallback(function()
         requestImpressionsSignal:fire()
     end, { requestImpressionsSignal })
 
@@ -51,7 +39,7 @@ local function useShopImpressionsDetector(tbl1)
 
     return {
         gridRef = var2,
-        onLayoutChange = var1,
+        onLayoutChange = onLayoutChange,
         impressionsDetector = React.useMemo(function()
             local analytics = require(InExperienceShop.Analytics)
             local shopTagBasedImpressionsDetector = analytics.ShopTagBasedImpressionsDetector

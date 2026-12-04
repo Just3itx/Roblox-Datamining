@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T21:31:07Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:11:40Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceSideSheet = script:FindFirstAncestor("InExperienceSideSheet")
@@ -13,6 +13,7 @@ local SignalsReact = require(InExperienceSideSheetParent.SignalsReact)
 local View = Foundation.View
 
 local VerticalItem = require(InExperienceSideSheet.Components.VerticalItem)
+local Constants = require(InExperienceSideSheet.Common.Constants)
 local getDidSideSheetOpenWithPeoplePage = require(InExperienceSideSheet.Utils.getDidSideSheetOpenWithPeoplePage)
 local shouldShowInviteFriendsInSideSheet = require(InExperienceSideSheet.Utils.shouldShowInviteFriendsInSideSheet)
 
@@ -20,7 +21,9 @@ local SharedFlags = require(InExperienceSideSheetParent.SharedFlags)
 local FFlagAddInviteFriendsIntegration = SharedFlags.FFlagAddInviteFriendsIntegration
 local FFlagHidePeoplePageInviteFriends = SharedFlags.FFlagHidePeoplePageInviteFriends
 local FFlagSideSheetFocusNav = SharedFlags.FFlagSideSheetFocusNav
-local FFlagSideSheetOpenPeoplePage = require(InExperienceSideSheet.Flags).FFlagSideSheetOpenPeoplePage
+local Flags = require(InExperienceSideSheet.Flags)
+local FFlagKeepSideSheetOpenBesideMenu = Flags.FFlagKeepSideSheetOpenBesideMenu
+local FFlagSideSheetOpenPeoplePage = Flags.FFlagSideSheetOpenPeoplePage
 
 return React.memo(function(tbl1) -- name: VerticalList
     local integrationsGetter = tbl1.integrationsGetter
@@ -32,7 +35,12 @@ return React.memo(function(tbl1) -- name: VerticalList
     local num1 = 0
 
     for _, value in var1 do
-        if not shouldShowInviteFriendsInSideSheet(value.id, var2, bool1) then
+        if FFlagSideSheetOpenPeoplePage
+            and FFlagKeepSideSheetOpenBesideMenu
+            and bool1
+            and value.id == Constants.IntegrationIds.InviteFriends
+            or not shouldShowInviteFriendsInSideSheet(value.id, var2, bool1)
+        then
             continue
         end
 
@@ -41,6 +49,8 @@ return React.memo(function(tbl1) -- name: VerticalList
         local createElement = React.createElement
         local var3 = VerticalItem
         local tbl3 = {
+            integrationId = if FFlagKeepSideSheetOpenBesideMenu then value.id else nil,
+            sideSheetOpenBehavior = if FFlagKeepSideSheetOpenBesideMenu then value.integration.sideSheetOpenBehavior else nil,
             label = value.integration.label,
             layoutOrder = num1,
             onActivated = value.activated,

@@ -1,9 +1,10 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T21:31:06Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:11:39Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceSideSheet = script:FindFirstAncestor("InExperienceSideSheet")
 
 local InExperienceSideSheetParent = InExperienceSideSheet.Parent
+local _Chrome = require(InExperienceSideSheetParent.Chrome)
 local React = require(InExperienceSideSheetParent.React)
 local Foundation = require(InExperienceSideSheetParent.Foundation)
 
@@ -13,23 +14,79 @@ local FoundationText = Foundation.Text
 local AnalyticsConstants = require(InExperienceSideSheet.Analytics.AnalyticsConstants)
 local SidesheetAnalytics = require(InExperienceSideSheet.Analytics.SidesheetAnalytics)
 
+local Constants = require(InExperienceSideSheet.Common.Constants)
+local GetSideSheetConfigStore = require(InExperienceSideSheet.Stores.GetSideSheetConfigStore)
 local closePeoplePageOpenedWithSideSheet = require(InExperienceSideSheet.Utils.closePeoplePageOpenedWithSideSheet)
+local registerInGameMenuPeoplePageActions = require(InExperienceSideSheet.Utils.registerInGameMenuPeoplePageActions)
+local sideSheetBesideMenuPolicy = require(InExperienceSideSheet.Utils.sideSheetBesideMenuPolicy)
 local toggleSideSheet = require(InExperienceSideSheet.Utils.toggleSideSheet)
 
 local Flags = require(InExperienceSideSheet.Flags)
 local SharedFlags = require(InExperienceSideSheetParent.SharedFlags)
+local FFlagKeepSideSheetOpenBesideMenu = Flags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagSideSheetOpenPeoplePage = Flags.FFlagSideSheetOpenPeoplePage
 local FFlagSideSheetFocusNav = SharedFlags.FFlagSideSheetFocusNav
 
+local function isIntegrationShownBesideSideSheet(people: string?) -- Luacid: Inlined by compiler; 1 call site recovered
+    if people == nil then
+        return false
+    end
+
+    local sideSheetConfigStore = GetSideSheetConfigStore(false)
+    if sideSheetConfigStore.getWindowShownBesideSideSheet(false) == people then
+        return true
+    end
+    local var1 = FFlagSideSheetOpenPeoplePage
+    return var1 and people == Constants.IntegrationIds.People and sideSheetConfigStore.getIsPeoplePageOpen(false)
+end
+
+local function activateBesideSideSheet(integrationId: string?, sideSheetOpenBehavior, callback: (...any) -> (...any))
+    if isIntegrationShownBesideSideSheet(integrationId) then
+        if sideSheetBesideMenuPolicy.isWindowBesideSideSheet(sideSheetOpenBehavior) then
+            registerInGameMenuPeoplePageActions.closeWindowShownBesideSideSheet()
+            return
+        end
+        registerInGameMenuPeoplePageActions.closeMenuShownBesideSideSheet()
+
+        return
+    end
+
+    local sideSheetConfigStore = GetSideSheetConfigStore(false)
+
+    if FFlagSideSheetOpenPeoplePage then
+        sideSheetConfigStore.setDidSideSheetOpenWithPeoplePage(false)
+    end
+    registerInGameMenuPeoplePageActions.closeWindowShownBesideSideSheet()
+
+    local var1 = sideSheetBesideMenuPolicy.isWindowBesideSideSheet(sideSheetOpenBehavior)
+    if var1 then
+        sideSheetConfigStore.setWindowShownBesideSideSheet(integrationId)
+    end
+    callback()
+    if var1 then
+        registerInGameMenuPeoplePageActions.closeMenuShownBesideSideSheet()
+    end
+end
+
+local function activateAndCloseSideSheet(callback: (...any) -> (...any)) -- Luacid: Inlined by compiler; 1 call site recovered
+    callback()
+    if FFlagSideSheetOpenPeoplePage then
+        closePeoplePageOpenedWithSideSheet()
+    end
+    toggleSideSheet(false)
+    SidesheetAnalytics.logSidesheetClosed(AnalyticsConstants.Source.ItemSelected)
+end
+
 return React.memo(function(tbl1) -- name: VerticalItem
     local onActivated = React.useCallback(function()
-        tbl1.onActivated()
-        if FFlagSideSheetOpenPeoplePage then
-            closePeoplePageOpenedWithSideSheet()
+        if FFlagKeepSideSheetOpenBesideMenu
+            and not sideSheetBesideMenuPolicy.shouldCloseSideSheetOnItemActivated(tbl1.sideSheetOpenBehavior)
+        then
+            activateBesideSideSheet(tbl1.integrationId, tbl1.sideSheetOpenBehavior, tbl1.onActivated)
+            return
         end
-        toggleSideSheet(false)
-        SidesheetAnalytics.logSidesheetClosed(AnalyticsConstants.Source.ItemSelected)
-    end, { tbl1.onActivated })
+        activateAndCloseSideSheet(tbl1.onActivated)
+    end, FFlagKeepSideSheetOpenBesideMenu and { tbl1.onActivated, tbl1.sideSheetOpenBehavior } or { tbl1.onActivated })
 
     local var2 = if FFlagSideSheetFocusNav then React.useRef(nil) else nil
 

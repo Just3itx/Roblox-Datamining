@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T20:51:00Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:11:08Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
@@ -10,6 +10,7 @@ local NotificationsOrchestrator = require(InExperienceShopParent.NotificationsOr
 local MarketplaceUnifiedItemType = require(InExperienceShopParent.AvatarExperienceAnalytics).UnifiedEventLogEnums.MarketplaceUnifiedItemType
 
 local getInExperienceShopStore = require(InExperienceShop.Stores.getInExperienceShopStore)
+local FFlagEnableNotificationsBuyModalSurface = require(InExperienceShop.Flags.FFlagEnableNotificationsBuyModalSurface)
 local FFlagFreeTrialChipBuyAnimation = require(InExperienceShop.Flags.FFlagFreeTrialChipBuyAnimation)
 local FFlagTrialNotificationTopBarChipOnStudio = require(InExperienceShop.Flags.FFlagTrialNotificationTopBarChipOnStudio)
 local FIntFreeTrialUpsellTimerSecs = require(InExperienceShop.Flags.FIntFreeTrialUpsellTimerSecs)
@@ -431,7 +432,13 @@ return (setmetatable({
             return
         end
 
-        require(InExperienceShop.initiateShopItemPurchase)(var11, "GamePass")
+        require(InExperienceShop.initiateShopItemPurchase)(
+            var11,
+            "GamePass",
+            nil,
+            nil,
+            if FFlagEnableNotificationsBuyModalSurface then require(InExperienceShopParent.PurchasePromptLite).Enums.ProductPurchaseSurface.TopBarChip else nil
+        )
     end,
     dismissActiveForPurchasedGamePass = dismissActiveForPurchasedGamePass,
     reportMounted = function()

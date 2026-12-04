@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T20:50:50Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:11:06Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -55,6 +55,7 @@ local FStringExperienceShopLayer1 = require(InExperienceShop.Flags.FStringExperi
 local FStringExperienceShopLayer2 = require(InExperienceShop.Flags.FStringExperienceShopLayer2)
 local FFlagRefetchRobuxWidgetAfterPurchase = require(InExperienceShop.Flags.FFlagRefetchRobuxWidgetAfterPurchase)
 local FFlagRefetchShopWidgetsAfterPassPurchase = require(InExperienceShop.Flags.FFlagRefetchShopWidgetsAfterPassPurchase)
+local FFlagRefetchTrialsAfterGamePassPurchase = require(InExperienceShop.Flags.FFlagRefetchTrialsAfterGamePassPurchase)
 local FFlagSkipPaymentSessionForPlainRobux = require(InExperienceShop.Flags.FFlagSkipPaymentSessionForPlainRobux)
 local FFlagEnablePartialDisplayInExperienceShop = require(InExperienceShop.Flags.FFlagEnablePartialDisplayInExperienceShop)
 local _FFlagPromoteRobuxInTopPicks = require(InExperienceShop.Flags.FFlagPromoteRobuxInTopPicks)
@@ -310,6 +311,27 @@ local function createInExperienceShopStore()
         end
     end
 
+    local function reconcileTrials(arg1)
+        local var36 = getOwnership(false)
+        local available = table.clone(arg1.available)
+        local active = table.clone(arg1.active)
+        for value in getTrialAvailabilities(false).active do
+            if available[value] then
+                available[value] = nil
+                active[value] = true
+            end
+        end
+        for value in active do
+            if var36[value] then
+                active[value] = nil
+            end
+        end
+        return {
+            available = available,
+            active = active,
+            redeemed = arg1.redeemed
+        }
+    end
     hydrateGamePassTrialAvailabilities = function()
         if not FFlagLuaAppEnableGamePassFreeTrials or bool2 or bool1 then
             return
@@ -320,6 +342,9 @@ local function createInExperienceShopStore()
         local fetchGamePassTrialAvailabilities2 = if FFlagShopUseMockGamePassTrialAvailabilities then MockGamePassTrialAvailabilities.fetchGamePassTrialAvailabilities else fetchGamePassTrialAvailabilities.fetchGamePassTrialAvailabilities
 
         fetchGamePassTrialAvailabilities2(game.GameId):andThen(function(arg1)
+            if FFlagRefetchTrialsAfterGamePassPurchase then
+                arg1 = reconcileTrials(arg1)
+            end
             var20(arg1)
             bool2 = true
             if FFlagEnableGamePassTrialUnifiedLogging then
@@ -540,17 +565,20 @@ local function createInExperienceShopStore()
                 )
             end
 
-            if not FFlagLuaAppEnableGamePassFreeTrials or bool11 then
-                return
+            if FFlagLuaAppEnableGamePassFreeTrials and not bool11 then
+                var45(
+                    {
+                        gamePassId = gamePassId,
+                        errorCode = parseGamePassTrialRedeemErrorCode(arg1),
+                        purchaseContext = purchaseContext
+                    }
+                )
             end
 
-            var45(
-                {
-                    gamePassId = gamePassId,
-                    errorCode = parseGamePassTrialRedeemErrorCode(arg1),
-                    purchaseContext = purchaseContext
-                }
-            )
+            if FFlagRefetchTrialsAfterGamePassPurchase and not bool11 then
+                bool2 = false
+                hydrateGamePassTrialAvailabilities()
+            end
         end):finally(function()
             setGamePassTrialRedemptionInFlight(gamePassId, false)
         end)
@@ -1075,6 +1103,11 @@ local function createInExperienceShopStore()
                     return
                 end
                 writeOwnership(str1, bool11)
+                if FFlagRefetchTrialsAfterGamePassPurchase then
+                    var20((reconcileTrials(getTrialAvailabilities(false))))
+                    bool2 = false
+                    hydrateGamePassTrialAvailabilities()
+                end
                 if FFlagRefetchShopWidgetsAfterPassPurchase then
                     markWidgetDataStale()
                 end
