@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T02:11:07Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:01:22Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local UserList = script:FindFirstAncestor("UserList")
@@ -18,6 +18,7 @@ local FFlagEnableBlackbirdCheck = require(UserListParent.SharedFlags).FFlagEnabl
 local FFlagUserListCtaIntegrationEnabled = require(UserListParent.SharedFlags).FFlagUserListCtaIntegrationEnabled
 local FFlagUserListSurfaceExtensions = require(UserListParent.SharedFlags).FFlagUserListSurfaceExtensions
 local FFlagUserListInviteCta = require(UserListParent.SharedFlags).FFlagUserListInviteCta
+local FFlagProfilePlatformSeededPymk = require(UserListParent.SharedFlags).FFlagProfilePlatformSeededPymk
 
 local View = Foundation.View
 local Button = Foundation.Button
@@ -92,7 +93,8 @@ return React.memo(function(tbl2) -- name: BaseRow
             isContextualInfoLoading = tbl2.isContextualInfoLoading,
             avatarSize = if tbl2.layoutMode == Enums.RowLayoutMode.Compact then UDim2.new(0, var1.Size.Size_1400, 0, var1.Size.Size_1400) else nil,
             trustedConnectionIndicatorEnabled = tbl2.trustedConnectionIndicatorEnabled,
-            isRobloxSubscriber = if FFlagEnableBlackbirdCheck then tbl2.isRobloxSubscriber else nil
+            isRobloxSubscriber = if FFlagEnableBlackbirdCheck then tbl2.isRobloxSubscriber else nil,
+            customTextTruncation = if FFlagProfilePlatformSeededPymk then tbl2.textTruncation else nil
         })
     }
     tbl4.UserTileContainer = createElement2(var5, tbl5, tbl6)

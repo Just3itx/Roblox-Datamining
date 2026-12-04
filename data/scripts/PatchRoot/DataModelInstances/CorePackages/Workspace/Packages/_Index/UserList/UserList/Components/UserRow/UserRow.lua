@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T02:11:11Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:01:27Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local UserList = script:FindFirstAncestor("UserList")
@@ -16,6 +16,7 @@ local FFlagEnableBlackbirdCheck = require(UserListParent.SharedFlags).FFlagEnabl
 
 local FFlagUserListCtaIntegrationEnabled = require(UserListParent.SharedFlags).FFlagUserListCtaIntegrationEnabled
 local FFlagUserListSurfaceExtensions = require(UserListParent.SharedFlags).FFlagUserListSurfaceExtensions
+local FFlagProfilePlatformSeededPymk = require(UserListParent.SharedFlags).FFlagProfilePlatformSeededPymk
 
 return React.memo(function(tbl1) -- name: UserRow
     local var1 = useUserDataValues(tbl1.entityId)
@@ -61,7 +62,8 @@ return React.memo(function(tbl1) -- name: UserRow
         trustedConnectionIndicatorEnabled = not (FFlagUserListSurfaceExtensions and tbl1.configs and tbl1.configs.showTrustedFriendIndicator == false)
             and tbl1.layoutMode == Enums.RowLayoutMode.Wide,
         isRobloxSubscriber = 0,
-        disableRowActivation = 0
+        disableRowActivation = 0,
+        textTruncation = 0
     }
 
     if not FFlagEnableBlackbirdCheck then
@@ -70,5 +72,7 @@ return React.memo(function(tbl1) -- name: UserRow
 
     tbl2.isRobloxSubscriber = var2
     tbl2.disableRowActivation = if FFlagUserListSurfaceExtensions and tbl1.configs then tbl1.configs.disableRowActivation else nil
+
+    tbl2.textTruncation = if FFlagProfilePlatformSeededPymk and tbl1.configs then tbl1.configs.textTruncation else nil
     return createElement(var10, tbl2)
 end)

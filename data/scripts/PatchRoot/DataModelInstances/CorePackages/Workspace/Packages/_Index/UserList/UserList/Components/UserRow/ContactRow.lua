@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T02:11:08Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:01:24Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local UserList = script:FindFirstAncestor("UserList")
@@ -11,6 +11,7 @@ local BaseRow = require(script.Parent.BaseRow)
 local useContactsData = require(UserList.Hooks.useContactsData)
 
 local FFlagUserListSurfaceExtensions = require(UserListParent.SharedFlags).FFlagUserListSurfaceExtensions
+local FFlagProfilePlatformSeededPymk = require(UserListParent.SharedFlags).FFlagProfilePlatformSeededPymk
 
 return React.memo(function(tbl1) -- name: ContactRow
     local var1 = useContactsData(tbl1.entityId)
@@ -33,6 +34,7 @@ return React.memo(function(tbl1) -- name: ContactRow
         secondaryCta = tbl1.secondaryCta,
         trailingContent = tbl1.trailingContent,
         layoutOrder = tbl1.layoutOrder,
-        disableRowActivation = if FFlagUserListSurfaceExtensions and tbl1.configs then tbl1.configs.disableRowActivation else nil
+        disableRowActivation = if FFlagUserListSurfaceExtensions and tbl1.configs then tbl1.configs.disableRowActivation else nil,
+        textTruncation = if FFlagProfilePlatformSeededPymk and tbl1.configs then tbl1.configs.textTruncation else nil
     })
 end)

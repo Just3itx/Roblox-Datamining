@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T03:01:15Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:01:45Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local UserSearch = script:FindFirstAncestor("UserSearch")
@@ -6,7 +6,6 @@ local UserSearchParent = UserSearch.Parent
 
 local React = require(UserSearchParent.React)
 local Dash = require(UserSearchParent.Dash)
-local useProfileInsightsFetch = require(script.Parent.useProfileInsightsFetch)
 local useMatchSearchPagination = require(UserSearch.Utils.useMatchSearchPagination)
 
 local ProfileInsights = require(UserSearchParent.ProfileInsights)
@@ -14,8 +13,6 @@ local SignalsReact = require(UserSearchParent.SignalsReact)
 
 local _LocalTypes = require(UserSearch.Common.LocalTypes)
 local _GraphQLServer = require(UserSearchParent.GraphQLServer)
-
-local GetFFlagEnableProfileInsightsApolloMigration = require(UserSearchParent.SharedFlags).GetFFlagEnableProfileInsightsApolloMigration
 
 local FFlagPlayerSearchEnableOnlineFrequents = require(UserSearchParent.SharedFlags).FFlagPlayerSearchEnableOnlineFrequents
 local FFlagUserSearchClassmatesInsight = require(UserSearchParent.SharedFlags).FFlagUserSearchClassmatesInsight
@@ -41,28 +38,16 @@ return function(tbl1)
         end)
     end, { var2 })
 
-    local var4
+    local var4 = ProfileInsights.ProfileInsightsStore(false).getProfileInsightsByPage({
+        pageId = func2(tbl1.searchKeyword),
+        userIds = userIds,
+        rankingStrategy = if FFlagPlayerSearchEnableOnlineFrequents then tbl1.rankingStrategy else nil,
+        count = if FFlagUserSearchClassmatesInsight and FFlagPlayerSearchEnableOnlineFrequents then if tbl1.rankingStrategy then 3 else nil else nil
+    })
 
-    if GetFFlagEnableProfileInsightsApolloMigration() then
-        local var5 = ProfileInsights.ProfileInsightsStore(false).getProfileInsightsByPage({
-            pageId = func2(tbl1.searchKeyword),
-            userIds = userIds,
-            rankingStrategy = if FFlagPlayerSearchEnableOnlineFrequents then tbl1.rankingStrategy else nil,
-            count = if FFlagUserSearchClassmatesInsight and FFlagPlayerSearchEnableOnlineFrequents then if tbl1.rankingStrategy then 3 else nil else nil
-        })
-
-        var4 = SignalsReact.useSignalState(var5(false).data.getProfileInsights)
-    else
-        local var5 = useProfileInsightsFetch(
-            userIds,
-            tbl1.searchKeyword,
-            if FFlagPlayerSearchEnableOnlineFrequents then tbl1.rankingStrategy else nil
-        )
-
-        var4 = not (var5.data and var5.data.profilesInsights) and {} or var5.data.profilesInsights.profileInsights
-    end
+    local var5 = SignalsReact.useSignalState(var4(false).data.getProfileInsights)
 
     return (React.useMemo(function()
-        return func1(var4)
-    end, { var4 }))
+        return func1(var5)
+    end, { var5 }))
 end

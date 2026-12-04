@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T02:11:10Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:01:25Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local UserList = script:FindFirstAncestor("UserList")
@@ -51,6 +51,12 @@ return React.memo(function(tbl1) -- name: EntityRow
         presence = tbl1.presence,
         shouldShowNewIndicator = tbl1.shouldShowNewIndicator,
         trailingContent = tbl1.trailingContent,
-        configs = tbl1.configs
+        configs = tbl1.configs,
+        primaryCtaEnum = tbl1.primaryCtaEnum,
+        secondaryCtaEnum = tbl1.secondaryCtaEnum,
+        onCtaSuccess = tbl1.onCtaSuccess,
+        contextualInfoSource = tbl1.contextualInfoSource,
+        onCtaToast = tbl1.onCtaToast,
+        friendshipOriginSourceType = tbl1.friendshipOriginSourceType
     })
 end)
