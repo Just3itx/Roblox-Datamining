@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T23:40:52Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:21:30Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParentParent = script.Parent.Parent.Parent
@@ -45,6 +45,7 @@ local _Types = require(scriptParentParentParent.Types)
 local useAnalytics = require(scriptParentParentParent.Analytics.useAnalytics)
 
 local FFlagUseMediaPlayerInCarousel = require(scriptParentParentParentParent.SharedFlags).FFlagUseMediaPlayerInCarousel
+local FFlagCapturesCarouselMomentsButton = require(scriptParentParentParent.Flags.FFlagCapturesCarouselMomentsButton)
 local FStringSocialCaptureTakenIXPLayer = require(scriptParentParentParentParent.SharedFlags).FStringSocialCaptureTakenIXPLayer
 
 local uDim2 = UDim2.fromOffset(32, 32)
@@ -83,10 +84,14 @@ return function(_)
         return arg1[Constants.RoduxKey].Carousel.IsDeleteWarningModalOpen
     end)
 
-    local var8 = useRef(Signal.new())
-    local isDisabled, var10 = useState(false)
-    local visible, var12 = useState(false)
-    local var13 = useScreenSize()
+    local var8 = if FFlagCapturesCarouselMomentsButton then useSelector(function(arg1)
+        return arg1[Constants.RoduxKey].MomentsCreationFlow.IsOpen
+    end) else false
+
+    local var9 = useRef(Signal.new())
+    local isDisabled, var11 = useState(false)
+    local visible, var13 = useState(false)
+    local var14 = useScreenSize()
 
     useEffectOnce(function()
         IXPServiceWrapper:LogUserLayerExposure(FStringSocialCaptureTakenIXPLayer)
@@ -96,35 +101,37 @@ return function(_)
         var2(ToastTriggered(CapturesToastType.None))
     end, { var5 })
 
-    local var14 = useCallback(function()
-        var10(false)
+    local var15 = useCallback(function()
+        var11(false)
         var1.fireEvent(EventNames.CapturesCarouselClosed)
         var2(CarouselClosed())
     end, {})
 
-    local var15 = useCallback(function()
-        var10(false)
+    local var16 = useCallback(function()
+        var11(false)
         var1.fireEvent(EventNames.CapturesCarouselClosedByKeyboard)
         var2(CarouselClosed())
     end, {})
 
     local openPermissionModal = useCallback(function()
-        var12(true)
+        var13(true)
     end, {})
 
     local closeModal = useCallback(function()
-        var12(false)
+        var13(false)
     end, {})
 
     local deleteItem = useCallback(function()
-        var10(true)
+        var11(true)
 
-        local var18 = var4[var6]
-        var8.current:fire(function()
-            var2(DeleteCapture(var18))
-            var10(false)
+        local var19 = var4[var6]
+        var9.current:fire(function()
+            var2(DeleteCapture(var19))
+            var11(false)
         end)
     end, { var4, var6 })
+
+    local var20 = if FFlagCapturesCarouselMomentsButton then var8 else nil
 
     useEffect(function()
         if not var5 or var7 then
@@ -132,26 +139,35 @@ return function(_)
         end
 
         ContextActionService:BindCoreAction("CapturesCarouselCloseShortcutAction", function(_, userInputState)
+            if var20 then
+                return
+            end
+
             if userInputState == Enum.UserInputState.End then
-                var15()
+                var16()
             end
         end, false, Enum.KeyCode.Escape)
 
         return function()
             ContextActionService:UnbindCoreAction("CapturesCarouselCloseShortcutAction")
         end
-    end, { var5, var7, var15 })
-
+    end, {
+        var5,
+        var7,
+        var16,
+        var20
+    })
     if not var5 then
         return nil
     end
 
-    local maxHeight = var13.Y - 32 - 40 - 8 - 16 - 16
+    local maxHeight = var14.Y - 32 - 40 - 8 - 16 - 16
 
-    local var20 = var4[var6]
-    local title = getTitle(var20)
+    local var22 = var4[var6]
+    local title = getTitle(var22)
 
     local createElement = React.createElement
+    local str1 = "Frame"
     local tbl1 = {
         Active = true,
         BackgroundColor3 = var3.Theme.BackgroundContrast.Color,
@@ -167,6 +183,7 @@ return function(_)
         ToastsFrame = 0
     }
     local createElement2 = React.createElement
+    local str2 = "Frame"
     local tbl3 = {
         BackgroundTransparency = 1,
         Size = UDim2.fromScale(1, 1)
@@ -201,7 +218,7 @@ return function(_)
             ImageTransparency = var3.Theme.IconEmphasis.Transparency,
             Position = UDim2.new(0, 42, 0.5, 0),
             Size = uDim2,
-            [React.Event.Activated] = var14
+            [React.Event.Activated] = var15
         }),
         DropShadow = React.createElement("TextLabel", {
             AnchorPoint = Vector2.new(0.5, 0.5),
@@ -245,13 +262,26 @@ return function(_)
     }
     tbl4.TitleFrame = createElement3("Frame", tbl5, tbl6)
 
-    tbl4.CapturesCarousel = React.createElement(CapturesCarousel, {
-        deleteItemSignal = var8.current,
-        isDisabled = isDisabled,
+    local createElement4 = React.createElement
+    local var23 = CapturesCarousel
+    local tbl7 = {
+        deleteItemSignal = var9.current,
+        isDisabled = if FFlagCapturesCarouselMomentsButton then isDisabled or var8 else isDisabled,
+        isPlaybackPaused = 0,
         LayoutOrder = 2,
-        maxHeight = maxHeight,
-        ZIndex = if FFlagUseMediaPlayerInCarousel then 2 else 1
-    })
+        maxHeight = 0,
+        ZIndex = 0
+    }
+
+    if not FFlagCapturesCarouselMomentsButton then
+        var8 = nil
+    end
+
+    tbl7.isPlaybackPaused = var8
+
+    tbl7.maxHeight = maxHeight
+    tbl7.ZIndex = if FFlagUseMediaPlayerInCarousel then 2 else 1
+    tbl4.CapturesCarousel = createElement4(var23, tbl7)
 
     tbl4.CTAContainer = React.createElement(CarouselCTAContainer, {
         deleteItem = deleteItem,
@@ -261,7 +291,7 @@ return function(_)
         openPermissionModal = openPermissionModal,
         ZIndex = if FFlagUseMediaPlayerInCarousel then 1 else 2
     })
-    tbl2.CarouselContainer = createElement2("Frame", tbl3, tbl4)
+    tbl2.CarouselContainer = createElement2(str2, tbl3, tbl4)
 
     tbl2.DeleteWarningModal = React.createElement(DeleteWarningModal, { deleteItem = deleteItem, zIndex = 3 })
 
@@ -279,5 +309,5 @@ return function(_)
             ToastContainer = React.createElement(ToastContainer)
         }
     )
-    return createElement("Frame", tbl1, tbl2)
+    return createElement(str1, tbl1, tbl2)
 end

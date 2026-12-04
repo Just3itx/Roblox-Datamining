@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T23:41:19Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:21:33Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParentParent = script.Parent.Parent.Parent
@@ -53,6 +53,7 @@ local useTopbarInset = require(scriptParentParentParent.Hooks.useTopbarInset)
 
 local bool1 = game:DefineFastFlag("DebugOverrideCaptureControlsVideoGuacPolicy", false)
 local FStringSocialCaptureIXPLayer = require(scriptParentParentParentParent.SharedFlags).FStringSocialCaptureIXPLayer
+local FFlagKeepSideSheetOpenBesideMenu = require(scriptParentParentParentParent.SharedFlags).FFlagKeepSideSheetOpenBesideMenu
 local FFlagCapturesControlsUseBuilderIcons = require(scriptParentParentParent.Flags.FFlagCapturesControlsUseBuilderIcons)
 local FFlagCapturesControlsGalleryButton = require(scriptParentParentParent.Flags.FFlagCapturesControlsGalleryButton)
 
@@ -161,6 +162,7 @@ end)(function(tbl2)
     local tbl3 = {
         Position = UDim2.fromOffset(0, -var9.Height),
         Size = UDim2.new(1, 0, 1, var9.Height),
+        Visible = if FFlagKeepSideSheetOpenBesideMenu and tbl2.isHidden then if var11 then nil else false else nil,
         tag = "padding-x-large padding-y-medium",
         ZIndex = Constants.ZIndex.Entrypoint
     }

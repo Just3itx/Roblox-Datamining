@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T23:40:50Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:21:29Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParentParent = script.Parent.Parent.Parent
@@ -24,6 +24,7 @@ local _Types = require(scriptParentParentParent.Types)
 
 local FFlagUseMediaPlayerInCarousel = require(scriptParentParentParentParent.SharedFlags).FFlagUseMediaPlayerInCarousel
 local FFlagUseRbxstorageInGallery = require(scriptParentParentParent.Flags.FFlagUseRbxstorageInGallery)
+local FFlagCapturesCarouselMomentsButton = require(scriptParentParentParent.Flags.FFlagCapturesCarouselMomentsButton)
 
 local FFlagEnableCapturesGalleryRetrievalCoreScript = require(scriptParentParentParent.Flags.FFlagEnableCapturesGalleryRetrievalCoreScript)
 
@@ -72,7 +73,7 @@ return function(tbl1)
     local var2 = useStyle()
 
     local itemSize = tbl1.itemSize
-    local absoluteXPosition, var4 = React.useBinding(0)
+    local var3, var4 = React.useBinding(0)
     local var5, var6 = React.useState(Vector2.new(0, 0))
     local var7 = useScreenSize()
     local videoRef = React.useRef(nil)
@@ -216,8 +217,59 @@ return function(tbl1)
 
     local bool1 = if FFlagEnableCapturesGalleryRetrievalCoreScript then tbl1.capture.CaptureType == Enum.CaptureType.Screenshot else tbl1.capture.type == CaptureType.Screenshot
     local bool2 = if FFlagEnableCapturesGalleryRetrievalCoreScript then tbl1.capture.CaptureType == Enum.CaptureType.Video else tbl1.capture.type == CaptureType.Video
-    local var22 = if FFlagEnableCapturesGalleryRetrievalCoreScript then getContentFromObject(tbl1.capture) else tbl1.capture.contentId
-    local var23 = if FFlagEnableCapturesGalleryRetrievalCoreScript then tbl1.capture else tbl1.capture.videoCapture
+    local var22 = FFlagCapturesCarouselMomentsButton and tbl1.isPlaybackPaused == true
+    local var23
+
+    if FFlagCapturesCarouselMomentsButton and FFlagUseMediaPlayerInCarousel then
+        local isHeld, var25 = React.useBinding(false)
+
+        local var26 = React.useRef(false)
+
+        var23 = React.useMemo(function()
+            return React.joinBindings({ isHeld = isHeld, xPos = var3 }):map(function(tbl2): boolean
+                if tbl2.isHeld then
+                    return false
+                end
+
+                local _, var27 = var14(tbl2.xPos)
+                return var27 < 0.5
+            end)
+        end, { var3, var14, isHeld })
+
+        React.useEffect(function()
+            if var22 then
+                local current = videoRef.current
+                local var27 = var26
+                var27.current = not (current == nil) and current.Playing
+                var25(true)
+            elseif var26.current or not tbl1.isSelected then
+                var26.current = false
+                var25(false)
+            end
+        end, { var22, tbl1.isSelected })
+
+        React.useEffect(function()
+            local current = videoRef.current
+            if var22 or current == nil then
+                return
+            end
+
+            local connection = current:GetPropertyChangedSignal("Playing"):Connect(function()
+                if current.Playing then
+                    var25(false)
+                end
+            end)
+
+            return function()
+                connection:Disconnect()
+            end
+        end, { var22 })
+    else
+        var23 = nil
+    end
+
+    local var24 = if FFlagEnableCapturesGalleryRetrievalCoreScript then getContentFromObject(tbl1.capture) else tbl1.capture.contentId
+    local var25 = if FFlagEnableCapturesGalleryRetrievalCoreScript then tbl1.capture else tbl1.capture.videoCapture
     local createElement = React.createElement
     local str1 = "Frame"
     local tbl2 = {
@@ -237,8 +289,8 @@ return function(tbl1)
     local tbl4 = {
         AnchorPoint = Vector2.new(0.5, 0.5),
         BackgroundTransparency = 1,
-        Position = if var10 then UDim2.fromScale(0.5, 0.5) else absoluteXPosition:map(var16),
-        Size = if var10 then getFullScreenSize(var5, var7) else absoluteXPosition:map(var15)
+        Position = if var10 then UDim2.fromScale(0.5, 0.5) else var3:map(var16),
+        Size = if var10 then getFullScreenSize(var5, var7) else var3:map(var15)
     }
 
     local tbl5 = {
@@ -248,7 +300,7 @@ return function(tbl1)
         TransitionOverlay = 0,
         FullScreenBackground = 0
     }
-    local var24
+    local var26
 
     if bool1 then
         local createElement3 = React.createElement
@@ -258,7 +310,7 @@ return function(tbl1)
             BackgroundColor3 = var2.Theme.BackgroundContrast.Color,
             BackgroundTransparency = if FFlagEnableCapturesGalleryRetrievalCoreScript then 0 else 1,
             BorderSizePixel = 0,
-            Image = if FFlagEnableCapturesGalleryRetrievalCoreScript then nil else var22,
+            Image = if FFlagEnableCapturesGalleryRetrievalCoreScript then nil else var24,
             ImageContent = 0,
             Position = 0,
             ScaleType = 0,
@@ -268,28 +320,28 @@ return function(tbl1)
         }
 
         if not FFlagEnableCapturesGalleryRetrievalCoreScript then
-            var22 = nil
+            var24 = nil
         end
 
-        tbl6.ImageContent = var22
+        tbl6.ImageContent = var24
         tbl6.Position = UDim2.fromScale(0.5, 0.5)
         tbl6.ScaleType = if FFlagEnableCapturesGalleryRetrievalCoreScript then Enum.ScaleType.Fit else Enum.ScaleType.Crop
 
         tbl6.Size = if tbl1.fadeOutBinding then tbl1.fadeOutBinding:map(getCapturesItemSize) else UDim2.fromScale(1, 1)
 
         tbl6.Visible = var5 ~= Vector2.new(0, 0)
-        var24 = createElement3(str3, tbl6)
+        var26 = createElement3(str3, tbl6)
     else
-        var24 = nil
+        var26 = nil
     end
 
-    tbl5.CaptureImage = var24
-    local var25
+    tbl5.CaptureImage = var26
+    local var27
 
     if bool2 then
         if FFlagUseMediaPlayerInCarousel then
             local createElement3 = React.createElement
-            local var26 = MediaPlayer
+            local var28 = MediaPlayer
 
             local tbl6 = {
                 AnchorPoint = Vector2.new(0.5, 0.5),
@@ -302,19 +354,19 @@ return function(tbl1)
                 onExpandCallback = onExpandCallback,
                 onMuteCallback = onMuteCallback,
                 onLoaded = onLoaded,
-                Playing = tbl1.isSelected and absoluteXPosition:map(function(arg1): boolean
-                    local _, var27 = var14(arg1)
-                    return var27 < 0.5
-                end),
+                Playing = tbl1.isSelected and (var23 or var3:map(function(arg1): boolean
+                    local _, var29 = var14(arg1)
+                    return var29 < 0.5
+                end)),
                 Position = UDim2.fromScale(0.5, 0.5),
                 renderOnFailed = renderOnFailed,
                 Size = if tbl1.fadeOutBinding then tbl1.fadeOutBinding:map(getCapturesItemSize) else UDim2.fromScale(1, 1),
-                VideoContent = getContentFromObject(var23),
+                VideoContent = getContentFromObject(var25),
                 videoRef = videoRef,
                 ZIndex = if var10 then 5 else 1
             }
 
-            var25 = createElement3(var26, tbl6)
+            var27 = createElement3(var28, tbl6)
         else
             local createElement3 = React.createElement
             local str3 = "VideoFrame"
@@ -322,9 +374,9 @@ return function(tbl1)
             local tbl6 = {
                 AnchorPoint = Vector2.new(0.5, 0.5),
                 BackgroundTransparency = 1,
-                Playing = absoluteXPosition:map(function(arg1): boolean
-                    local _, var26 = var14(arg1)
-                    return var26 < 0.5
+                Playing = not (FFlagCapturesCarouselMomentsButton and var22) and var3:map(function(arg1): boolean
+                    local _, var28 = var14(arg1)
+                    return var28 < 0.5
                 end),
                 Position = UDim2.fromScale(0.5, 0.5),
                 Looped = true,
@@ -336,18 +388,18 @@ return function(tbl1)
                 [React.Event.Loaded] = onLoaded
             }
 
-            var25 = createElement3(str3, tbl6)
+            var27 = createElement3(str3, tbl6)
         end
     else
-        var25 = nil
+        var27 = nil
     end
 
-    tbl5.CaptureVideo = var25
+    tbl5.CaptureVideo = var27
 
     tbl5.Overlay = React.createElement("Frame", {
         AnchorPoint = Vector2.new(0.5, 0.5),
         BackgroundColor3 = var2.Theme.Overlay.Color,
-        BackgroundTransparency = React.joinBindings({ absoluteXPosition = absoluteXPosition, fadeOutBinding = tbl1.fadeOutBinding }):map(var18),
+        BackgroundTransparency = React.joinBindings({ absoluteXPosition = var3, fadeOutBinding = tbl1.fadeOutBinding }):map(var18),
         BorderSizePixel = 0,
         Position = UDim2.fromScale(0.5, 0.5),
         Size = if tbl1.fadeOutBinding then tbl1.fadeOutBinding:map(getCapturesItemSize) else UDim2.fromScale(1, 1),

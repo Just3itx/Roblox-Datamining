@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T23:41:14Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:21:32Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParentParent = script.Parent.Parent.Parent
@@ -38,15 +38,17 @@ local _Types = require(scriptParentParentParent.Types)
 
 local ToastController = require(script.Parent.ToastController)
 
-local SharedFlags = require(scriptParentParentParentParent.SharedFlags)
-local FFlagBuildExperienceInGameCaptureToChat = SharedFlags.FFlagBuildExperienceInGameCaptureToChat
-local FFlagMomentsCreationFeatureGate = SharedFlags.FFlagMomentsCreationFeatureGate
+local FFlagBuildExperienceInGameCaptureToChat = require(scriptParentParentParentParent.SharedFlags).FFlagBuildExperienceInGameCaptureToChat
 local GetMomentsCapabilities = require(scriptParentParentParentParent.MomentsCommon).Stores.GetMomentsCapabilities
 local FFlagCreateMomentsToast = require(scriptParentParentParent.Flags.FFlagCreateMomentsToast)
 
 local FFlagCapturesInExpMomentsToastDownloadButton = require(scriptParentParentParent.Flags.FFlagCapturesInExpMomentsToastDownloadButton)
 
 local FFlagEnableCapturesGalleryRetrievalCoreScript = require(scriptParentParentParent.Flags.FFlagEnableCapturesGalleryRetrievalCoreScript)
+local FFlagCapturesOmitToastContentDuration = require(scriptParentParentParent.Flags.FFlagCapturesOmitToastContentDuration)
+local FFlagCapturesCarouselMomentsButton = require(scriptParentParentParent.Flags.FFlagCapturesCarouselMomentsButton)
+
+local Captures = require(scriptParentParentParentParent.MomentsCommon).Analytics.FunnelEventNames.CreationIntentSource.Captures
 
 local bool1 = UserInputService:GetPlatform() == Enum.Platform.Windows or UserInputService:GetPlatform() == Enum.Platform.OSX
 
@@ -196,7 +198,7 @@ return function(_)
         return if arg1 then var3[arg1] else nil
     end)
 
-    local toastContent = React.useMemo(function()
+    local var8 = React.useMemo(function()
         if var4 == CapturesToastType.None then
             return nil
         end
@@ -235,74 +237,113 @@ return function(_)
         })
     end, { var4, var5 })
 
-    if not toastContent
-        or FFlagMomentsCreationFeatureGate
-            and var4 == CapturesToastType.CaptureTakenWithMomentsCTA
-            and not GetMomentsCapabilities(false).getCanCreateMoments(false)
-    then
-        return nil
-    elseif FFlagCreateMomentsToast then
-        if var4 == CapturesToastType.CaptureTakenWithMomentsCTA then
-            return React.createElement(ToastController, {
-                title = var7("momentsTitle"),
-                text = var7("discoverPostWatch"),
-                icon = "icons/brands/moments_large",
-                actionText = var7("createAction"),
-                onAction = function()
-                    if var5 and var5.captureInfo then
-                        local creationSessionId = HttpService:GenerateGUID(false)
-                        var2(StartMomentsCreationFlow(var5.captureInfo, creationSessionId))
-                        var1.fireEvent(EventNames.XExpMomentCreationStarted, { creationSessionId = creationSessionId })
-                    end
-
-                    var1.fireEvent(EventNames.CapturesCreateMomentToastButtonActivated)
-                end,
-                iconAction = FFlagCapturesInExpMomentsToastDownloadButton and {
-                    icon = IconName.ArrowDownToLine,
-                    onActivated = function()
-                        if var5 and var5.captureInfo then
-                            getSaveToStoragePermission({ var5.captureInfo }, nil, var2)
-                        end
-                        var1.fireEvent(EventNames.CapturesCreateMomentToastDownloadActivated)
-                    end
-                } or nil,
-                onDismissed = function()
-                    var2(ToastVanished())
-                end,
-                duration = toastContent.duration,
-                show = not var6
-            })
-        elseif var4 == CapturesToastType.MomentProcessing then
-            return React.createElement(ToastController, {
-                title = var7("momentProcessingTitle"),
-                text = var7("momentProcessingDescription"),
-                icon = "icons/brands/moments_large",
-                onDismissed = function()
-                    var2(ToastVanished())
-                end,
-                duration = toastContent.duration,
-                show = not var6
-            })
-        elseif var4 == CapturesToastType.MomentFailed then
-            return React.createElement(React.Fragment, {}, {
-                [var4] = React.createElement(ToastController, {
-                    title = var7("momentFailedTitle"),
-                    text = var7("momentFailedDescription"),
-                    icon = "icons/brands/moments_large",
-                    onDismissed = function()
-                        var2(ToastVanished())
-                    end,
-                    duration = toastContent.duration,
-                    show = not var6
-                })
-            })
+    local var9 = if FFlagCapturesOmitToastContentDuration then React.useMemo(function()
+        if var8 == nil then
+            return nil
         end
-        return React.createElement(React.Fragment, {}, {
-            [var4] = React.createElement(Toast, { duration = toastContent.duration, show = not var6, toastContent = toastContent })
-        })
-    else
-        return React.createElement(React.Fragment, {}, {
-            [var4] = React.createElement(Toast, { duration = toastContent.duration, show = not var6, toastContent = toastContent })
+        return Dash.join(var8, { duration = Dash.None })
+    end, { var8 }) else nil
+
+    if not var8 then
+        return nil
+    end
+
+    if var4 == CapturesToastType.CaptureTakenWithMomentsCTA and not GetMomentsCapabilities(false).getCanCreateMoments(false) then
+        return nil
+    end
+
+    if not FFlagCreateMomentsToast then
+        local createElement = React.createElement
+        local fragment = React.Fragment
+        local tbl2 = {}
+        local tbl3 = {}
+        local createElement2 = React.createElement
+        local var10 = Toast
+        local tbl4 = {
+            duration = var8.duration,
+            show = not var6,
+            toastContent = if FFlagCapturesOmitToastContentDuration then var9 or var8 else var8
+        }
+        tbl3[var4] = createElement2(var10, tbl4)
+        return createElement(fragment, tbl2, tbl3)
+    end
+
+    if var4 == CapturesToastType.CaptureTakenWithMomentsCTA then
+        return React.createElement(ToastController, {
+            title = var7("momentsTitle"),
+            text = var7("discoverPostWatch"),
+            icon = "icons/brands/moments_large",
+            actionText = var7("createAction"),
+            onAction = function()
+                if var5 and var5.captureInfo then
+                    local creationSessionId = HttpService:GenerateGUID(false)
+                    var2(StartMomentsCreationFlow(var5.captureInfo, creationSessionId))
+                    var1.fireEvent(
+                        EventNames.XExpMomentCreationStarted,
+                        {
+                            creationSessionId = creationSessionId,
+                            source = if FFlagCapturesCarouselMomentsButton then Captures else nil
+                        }
+                    )
+                end
+
+                var1.fireEvent(EventNames.CapturesCreateMomentToastButtonActivated)
+            end,
+            iconAction = FFlagCapturesInExpMomentsToastDownloadButton and {
+                icon = IconName.ArrowDownToLine,
+                onActivated = function()
+                    if var5 and var5.captureInfo then
+                        getSaveToStoragePermission({ var5.captureInfo }, nil, var2)
+                    end
+                    var1.fireEvent(EventNames.CapturesCreateMomentToastDownloadActivated)
+                end
+            } or nil,
+            onDismissed = function()
+                var2(ToastVanished())
+            end,
+            duration = var8.duration,
+            show = not var6
         })
     end
+
+    if var4 == CapturesToastType.MomentProcessing then
+        return React.createElement(ToastController, {
+            title = var7("momentProcessingTitle"),
+            text = var7("momentProcessingDescription"),
+            icon = "icons/brands/moments_large",
+            onDismissed = function()
+                var2(ToastVanished())
+            end,
+            duration = var8.duration,
+            show = not var6
+        })
+    end
+
+    if var4 == CapturesToastType.MomentFailed then
+        return React.createElement(React.Fragment, {}, {
+            [var4] = React.createElement(ToastController, {
+                title = var7("momentFailedTitle"),
+                text = var7("momentFailedDescription"),
+                icon = "icons/brands/moments_large",
+                onDismissed = function()
+                    var2(ToastVanished())
+                end,
+                duration = var8.duration,
+                show = not var6
+            })
+        })
+    end
+    local createElement = React.createElement
+    local fragment = React.Fragment
+    local tbl2 = {}
+    local tbl3 = {}
+    local createElement2 = React.createElement
+    local var10 = Toast
+    local tbl4 = {
+        duration = var8.duration,
+        show = not var6,
+        toastContent = if FFlagCapturesOmitToastContentDuration then var9 or var8 else var8
+    }
+    tbl3[var4] = createElement2(var10, tbl4)
+    return createElement(fragment, tbl2, tbl3)
 end

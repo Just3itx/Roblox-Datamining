@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T23:40:46Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:21:26Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParentParent = script.Parent.Parent.Parent
@@ -29,6 +29,7 @@ local useAnalytics = require(scriptParentParentParent.Analytics.useAnalytics)
 local useCarouselController = require(scriptParentParentParent.Hooks.useCarouselController)
 
 local FFlagUseRbxstorageInGallery = require(scriptParentParentParent.Flags.FFlagUseRbxstorageInGallery)
+local FFlagCapturesCarouselMomentsButton = require(scriptParentParentParent.Flags.FFlagCapturesCarouselMomentsButton)
 
 local FFlagEnableCapturesGalleryRetrievalCoreScript = require(scriptParentParentParent.Flags.FFlagEnableCapturesGalleryRetrievalCoreScript)
 
@@ -136,18 +137,21 @@ return function(tbl1)
         var1.fireEvent(EventNames.CapturesCarouselVideoShrank)
     end, { var4 })
 
+    local isPlaybackPaused = if FFlagCapturesCarouselMomentsButton then tbl1.isPlaybackPaused == true else nil
+
     local var20 = React.useCallback(function(capture, itemIndex: number)
         if var10 + 3 < itemIndex or itemIndex < var10 - 3 then
             return nil
         end
 
-        local bool4 = itemIndex == var10 - 1 or var10 == 1 and itemIndex == 2
+        local bool5 = itemIndex == var10 - 1 or var10 == 1 and itemIndex == 2
         return React.createElement(CarouselItem, {
             capture = capture,
             fadeOutBinding = if itemIndex == var9 then selectedItemFadeOutBinding else nil,
-            transitionBinding = if itemIndex == var9 then selectedItemFadeOutBinding elseif bool4 then postDeletionItemBinding else nil,
+            transitionBinding = if itemIndex == var9 then selectedItemFadeOutBinding elseif bool5 then postDeletionItemBinding else nil,
             imagePadding = imagePadding,
             isDisabled = if FFlagUseRbxstorageInGallery then tbl1.isDisabled and var9 == itemIndex else nil,
+            isPlaybackPaused = isPlaybackPaused,
             isSelected = var9 == itemIndex,
             itemIndex = itemIndex,
             itemSize = vector2,
@@ -164,7 +168,8 @@ return function(tbl1)
         onMuteCallback,
         postDeletionItemBinding,
         var9,
-        selectedItemFadeOutBinding
+        selectedItemFadeOutBinding,
+        isPlaybackPaused
     })
 
     local var21 = React.useMemo(function()

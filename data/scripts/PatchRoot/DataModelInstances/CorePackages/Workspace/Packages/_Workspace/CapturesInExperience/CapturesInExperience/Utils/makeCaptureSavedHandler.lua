@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T00:11:27Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:21:42Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParent = script.Parent.Parent
@@ -23,9 +23,7 @@ local getCaptureObject = require(scriptParentParent.Utils.getCaptureObject)
 local pendingCaptureToastAction = require(scriptParentParent.Utils.pendingCaptureToastAction)
 local waitForFlashOverlay = require(scriptParentParent.Utils.waitForFlashOverlay)
 
-local SharedFlags = require(scriptParentParentParent.SharedFlags)
-local FFlagBuildExperienceInGameCaptureToChat = SharedFlags.FFlagBuildExperienceInGameCaptureToChat
-local FFlagMomentsCreationFeatureGate = SharedFlags.FFlagMomentsCreationFeatureGate
+local FFlagBuildExperienceInGameCaptureToChat = require(scriptParentParentParent.SharedFlags).FFlagBuildExperienceInGameCaptureToChat
 local GetMomentsCapabilities = require(scriptParentParentParent.MomentsCommon).Stores.GetMomentsCapabilities
 
 local FFlagCapturesControlsGalleryButton = require(scriptParentParent.Flags.FFlagCapturesControlsGalleryButton)
@@ -108,7 +106,7 @@ local function makeCaptureSavedHandler(arg1, _, callback: (...any) -> (...any))
 
         local bool2 = false
         local gameId = if FFlagCreateMomentsToast then game.GameId else nil
-        local var3 = not FFlagMomentsCreationFeatureGate or GetMomentsCapabilities(false).getCanCreateMoments(false)
+        local var3 = GetMomentsCapabilities(false).getCanCreateMoments(false)
 
         if FFlagCreateMomentsToast and engineFeature and var3 then
             local bool3 = not (captureObject == nil) and captureObject.CaptureType == Enum.CaptureType.Video

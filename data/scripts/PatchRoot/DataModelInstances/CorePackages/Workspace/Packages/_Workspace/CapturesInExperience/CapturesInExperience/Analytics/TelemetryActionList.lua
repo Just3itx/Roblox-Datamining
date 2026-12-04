@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T23:31:29Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:21:24Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParentParent = script.Parent.Parent.Parent
@@ -427,6 +427,9 @@ return {
             dynamicCustomFields = {
                 creationSessionId = function<T>(arg1: T): T
                     return arg1
+                end,
+                source = function<T>(arg1: T): T
+                    return arg1
                 end
             }
         }}
@@ -520,6 +523,18 @@ return {
             staticCustomFields = {
                 eventContext = Contexts.Captures,
                 btn = EventNames.CapturesCreateMomentToastButtonActivated
+            }
+        }}
+    },
+    [EventNames.CapturesCarouselCreateMomentActivated] = {
+        backendsList = {{
+            type = SupportedTelemetryBackends.EventIngest,
+            overrideName = function()
+                return EventTypes.ButtonClick
+            end,
+            staticCustomFields = {
+                eventContext = Contexts.Captures,
+                btn = EventNames.CapturesCarouselCreateMomentActivated
             }
         }}
     },

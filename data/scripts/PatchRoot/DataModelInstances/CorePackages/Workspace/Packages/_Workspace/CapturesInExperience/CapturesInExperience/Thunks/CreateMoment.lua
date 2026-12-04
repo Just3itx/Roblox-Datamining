@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T00:01:33Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:21:38Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CaptureService = game:GetService("CaptureService")
@@ -34,7 +34,6 @@ local _MomentsTypes = require(scriptParentParentParent.MomentsTypes)
 local normalizeMomentMetadata = require(scriptParentParent.Utils.normalizeMomentMetadata)
 
 local GetFFlagMomentsUseUploadPostAsync = MomentsCommon.Flags.GetFFlagMomentsUseUploadPostAsync
-local GetFFlagMomentsUseMomentsServiceForUpload = MomentsCommon.Flags.GetFFlagMomentsUseMomentsServiceForUpload
 local makePostMetadata = MomentsCreation.makePostMetadata
 
 return function(capture: Capture, arg1, feedRegistrationInfo, arg2)
@@ -42,13 +41,9 @@ return function(capture: Capture, arg1, feedRegistrationInfo, arg2)
         local momentMetadata = normalizeMomentMetadata(arg1)
 
         if GetFFlagMomentsUseUploadPostAsync() then
-            local postMetadata = makePostMetadata(arg1, if GetFFlagMomentsUseMomentsServiceForUpload() then capture else nil)
+            local postMetadata = makePostMetadata(arg1, capture)
             pcall(function()
-                if GetFFlagMomentsUseMomentsServiceForUpload() then
-                    (arg2 or game:GetService("MomentsService")):CreatePostAsync(postMetadata)
-                    return
-                end
-                CaptureService:UploadPostAsync(capture, postMetadata)
+                (arg2 or game:GetService("MomentsService")):CreatePostAsync(postMetadata)
             end)
         else
             pcall(function()
