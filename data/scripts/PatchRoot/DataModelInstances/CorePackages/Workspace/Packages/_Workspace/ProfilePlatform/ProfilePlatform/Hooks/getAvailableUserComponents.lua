@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T05:50:46Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:11:17Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
@@ -25,6 +25,7 @@ local FFlagEnableProfileCompletion = require(ProfilePlatformParent.SharedFlags).
 
 local FFlagProfilePlatformRefreshActionsRespectPolicies = require(ProfilePlatform.Flags.FFlagProfilePlatformRefreshActionsRespectPolicies)
 local FFlagProfilePlatformGracefulVisibility = require(ProfilePlatform.Flags.FFlagProfilePlatformGracefulVisibility)
+local FFlagProfilePlatformSeededPymk = require(ProfilePlatformParent.SharedFlags).FFlagProfilePlatformSeededPymk
 
 local tbl1 = {
     [SocialCommon.Enums.ContextualInfoTypes.MutualFriends] = Enums.ContextualTypes.MutualFriends,
@@ -164,6 +165,10 @@ return function(arg1, tbl2)
 
     if FFlagProfilePlatformEnableMoments then
         table.insert(tbl3, { component = Enums.Components.Moments })
+    end
+
+    if FFlagProfilePlatformSeededPymk then
+        table.insert(tbl3, { component = Enums.Components.SeededPymk })
     end
 
     return tbl3

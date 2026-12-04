@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T07:00:42Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:11:56Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local PurchasePrompt = script:FindFirstAncestor("PurchasePrompt")
@@ -33,6 +33,7 @@ local useVIPServerJoinViewModel = require(script.Parent.useVIPServerJoinViewMode
 local function VIPServerConfiguration(tbl1)
     local var1 = useVIPServerConfigurationViewModel({
         defaultServerName = tbl1.serverName,
+        gameName = tbl1.gameName,
         price = tbl1.price,
         offerType = tbl1.offerType,
         generateLink = tbl1.generateLink,
@@ -108,6 +109,7 @@ local function VIPServerPostPurchase(tbl1)
 
     return React.createElement(VIPServerConfiguration, {
         serverName = tbl1.serverName,
+        gameName = tbl1.gameName,
         price = tbl1.price,
         offerType = tbl1.offerType,
         generateLink = tbl1.generateLink,

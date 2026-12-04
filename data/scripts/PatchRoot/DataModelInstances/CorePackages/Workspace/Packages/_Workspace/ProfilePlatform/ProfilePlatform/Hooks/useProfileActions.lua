@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T05:51:12Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:11:19Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfilePlatform = script:FindFirstAncestor("ProfilePlatform")
@@ -33,6 +33,8 @@ local useShortUrl = ProfileShareLinks.Hooks.useShortUrl
 local useGetOrGenerateLinkUrl = ProfileShareLinks.Hooks.useGetOrGenerateLinkUrl
 local useEffectOnce = RoactUtils.Hooks.useEffectOnce
 
+local FFlagFriendsCallingClientGate_DEV = SharedFlags.FFlagFriendsCallingClientGate_DEV
+local useIsCallButtonDisabled = if FFlagFriendsCallingClientGate_DEV then require(ProfilePlatformParent.FriendsCalling.useIsCallButtonDisabled) else nil
 local FFlagProfilePlatformAddTC = SharedFlags.FFlagProfilePlatformAddTC
 
 local FFlagEnablePlatformProfileContextualMenuOption = require(ProfilePlatformParent.SharedFlags).FFlagEnablePlatformProfileContextualMenuOption
@@ -185,7 +187,8 @@ return function(buttonSurface)
     local var12 = if FFlagProfilePlatformRefreshActionsRespectPolicies then useActionsComponentRequest() else nil
     local var13 = if FFlagHideLeaveFromOpenCommunityOwner then useProfileJson() else nil
     local var1 = if FFlagHideLeaveFromOpenCommunityOwner and profileType == Enums.ProfileTypes.Community then viewerOwnsOpenCommunity(var13, localUserId) else false
-    local var15 = useJoinUserInExperience
+    local var15 = if FFlagFriendsCallingClientGate_DEV then useIsCallButtonDisabled() else false
+    local var16 = useJoinUserInExperience
     local tbl2 = {
         isHomePageCarousel = profileWrapperContext.sourceInfo.source == Enums.Sources.HomepageFriendsCarousel,
         homepageCarouselAbsolutePosition = profileWrapperContext.sourceInfo.homepageCarouselAbsolutePosition,
@@ -198,7 +201,7 @@ return function(buttonSurface)
     end
 
     tbl2.presence = var11
-    local experienceUtilities = var15(profileId, tbl2)
+    local experienceUtilities = var16(profileId, tbl2)
 
     local qRCodePage = profileWrapperContext.navigateTo.qRCodePage
     local editUsername = profileWrapperContext.navigateTo.editUsername
@@ -225,17 +228,24 @@ return function(buttonSurface)
         aboutSections = if FFlagProfilePlatformNewProfileHeader then aboutSections else nil,
         aboutProfileName = if FFlagProfileAboutDetailsUseSheet then profileName else nil,
         actionsComponentRequest = if FFlagProfilePlatformRefreshActionsRespectPolicies then var12 else nil,
-        viewerOwnsOpenCommunity = var1
+        viewerOwnsOpenCommunity = var1,
+        isCallButtonDisabled = 0
     }
+
+    if not FFlagFriendsCallingClientGate_DEV then
+        var15 = nil
+    end
+
+    tbl3.isCallButtonDisabled = var15
 
     local useMemo = React.useMemo
 
     local function func1()
         local result = ({})
         for k, profileAction in ProfileActions do
-            local var18 = profileAction(tbl3)
-            if var18 ~= nil then
-                result[k] = var18
+            local var19 = profileAction(tbl3)
+            if var19 ~= nil then
+                result[k] = var19
             end
         end
         return result

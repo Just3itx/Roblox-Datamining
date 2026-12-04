@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T06:40:44Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:11:49Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local script2 = script
@@ -29,14 +29,13 @@ local SetPurchaseAnalyticsMetadata = require(script2.Actions.SetPurchaseAnalytic
 
 local FFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow = require(script2.Parent.SharedFlags).FFlagAXSupportRentalPurchaseInUnifiedProductPurchaseFlow
 local FFlagEnablePurchasePayloadInExperienceShop = SharedFlags.FFlagEnablePurchasePayloadInExperienceShop
-local FFlagPassShopPurchaseSurfaceToBuyModal = SharedFlags.FFlagPassShopPurchaseSurfaceToBuyModal
 local FFlagSkipBuyDelayForExperienceShop = require(script2.Flags.FFlagSkipBuyDelayForExperienceShop)
 local _types = require(script2.types)
 
 local FFlagPurchasePromptSubtitleForTimedOptions = require(script2.Parent.SharedFlags).FFlagPurchasePromptSubtitleForTimedOptions
 local FFlagAXMISWithBlackbird = SharedFlags.FFlagAXMISWithBlackbird
 local FFlagEnableRobuxInExperienceShop = SharedFlags.FFlagEnableRobuxInExperienceShop
-local bool1 = game:DefineFastFlag("PurchasePromptElevateDisplayOrder", false)
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 
 local WindowState = require(script2.Enums.WindowState)
 local PromptState = require(script2.Enums.PromptState)
@@ -107,7 +106,7 @@ local function initiatePurchaseForProductPayload(arg1, arg2)
         store:dispatch(SetProductPayload(arg1))
     end
 
-    if FFlagPassShopPurchaseSurfaceToBuyModal and arg2 then
+    if arg2 then
         store:dispatch(SetPurchaseAnalyticsMetadata({ surface = arg2.surface, productUniverseId = arg2.productUniverseId }))
     end
 
@@ -142,8 +141,9 @@ function module.mountPurchasePrompt()
 
     local tbl1 = { AutoLocalize = false, IgnoreGuiInset = true }
 
-    if bool1 then
-        tbl1.DisplayOrder = 10
+    tbl1.DisplayOrder = 10
+    if FFlagKeepSideSheetOpenBesideMenu then
+        tbl1.DisplayOrder = require(script2Parent.InExperienceSideSheetStore.Constants).PurchasePromptDisplayOrder
     end
 
     local element = Roact.createElement("ScreenGui", tbl1, { Roact.createElement(PurchasePromptApp, { store = store, network = var2 }) })

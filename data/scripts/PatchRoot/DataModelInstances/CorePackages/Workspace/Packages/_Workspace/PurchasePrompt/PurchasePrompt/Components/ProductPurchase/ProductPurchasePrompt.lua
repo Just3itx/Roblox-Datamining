@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T06:51:21Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:11:51Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local PurchasePrompt = script:FindFirstAncestor("PurchasePrompt")
@@ -129,6 +129,14 @@ local function getPurchaseErrorText(arg1, purchaseError)
 
     if FFlagLuaAppsEnablePromptVIPServerPurchase and purchaseError == PurchaseError.UnsupportedInStudio then
         return arg1.PurchaseErrorUnsupportedInStudioText
+    end
+
+    if FFlagLuaAppsEnablePromptVIPServerPurchase and purchaseError == PurchaseError.VIPServerTooManyFreeServersOnGame then
+        return arg1.PurchaseErrorVIPServerTooManyFreeServersOnGameText
+    end
+
+    if FFlagLuaAppsEnablePromptVIPServerPurchase and purchaseError == PurchaseError.VIPServerTooManyTotalActiveFreeServers then
+        return arg1.PurchaseErrorVIPServerTooManyTotalActiveFreeServersText
     end
 
     return arg1.PurchaseErrorUnknownFailureNoItemNameText
@@ -309,6 +317,8 @@ local function ProductPurchasePrompt(tbl1)
         PurchaseErrorPremiumOnlyText = "CoreScripts.PurchasePrompt.PurchaseFailed.PremiumOnly",
         PurchaseErrorVIPServerUnavailableText = "Feature.PrivateServers.Description.VipServersNotSupported",
         PurchaseErrorUnsupportedInStudioText = "Feature.PrivateServers.Description.PrivateServerPurchaseUnavailableInStudio",
+        PurchaseErrorVIPServerTooManyFreeServersOnGameText = if FFlagLuaAppsEnablePromptVIPServerPurchase then "Feature.VIPServer.Message.TooManyFreeServersOnGame" else nil,
+        PurchaseErrorVIPServerTooManyTotalActiveFreeServersText = if FFlagLuaAppsEnablePromptVIPServerPurchase then "Feature.VIPServer.Message.TooManyTotalActiveFreeServers" else nil,
         DevProductPendingProductsLimitExceededTitleText = if FFlagEnableDevProductPendingProductsLimitExceededInUnifiedPurchase then "Purchasing.PurchaseDialog.Heading.PendingDeveloperProductLimitReached" else nil,
         DevProductPendingProductsLimitExceededMessageText = if FFlagEnableDevProductPendingProductsLimitExceededInUnifiedPurchase then "Purchasing.PurchaseDialog.Message.PendingDeveloperProductLimitReached" else nil,
         MultiItemPurchaseCompleteBody = "IAPExperience.PurchasePrompt.Body.PurchaseItemsSuccess"

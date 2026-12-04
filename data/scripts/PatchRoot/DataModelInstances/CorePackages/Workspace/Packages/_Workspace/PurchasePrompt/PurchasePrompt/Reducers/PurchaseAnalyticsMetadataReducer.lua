@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T07:31:02Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:12:03Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local PurchasePrompt = script:FindFirstAncestor("PurchasePrompt")
@@ -8,7 +8,6 @@ local Rodux = require(PurchasePromptParent.PurchasePromptDeps).Rodux
 
 local SetPurchaseAnalyticsMetadata = require(PurchasePrompt.Actions.SetPurchaseAnalyticsMetadata)
 local CompleteRequest = require(PurchasePrompt.Actions.CompleteRequest)
-local FFlagPassShopPurchaseSurfaceToBuyModal = require(PurchasePromptParent.SharedFlags).FFlagPassShopPurchaseSurfaceToBuyModal
 
 local tbl1 = {}
 
@@ -29,8 +28,8 @@ tbl2[SetPurchaseAnalyticsMetadata.name] = function(_, arg1)
     }
 end
 
-tbl2[CompleteRequest.name] = function(arg1, _)
-    return if FFlagPassShopPurchaseSurfaceToBuyModal then tbl1 else arg1
+tbl2[CompleteRequest.name] = function(_, _)
+    return tbl1
 end
 
 return (createReducer(tbl1, tbl2))

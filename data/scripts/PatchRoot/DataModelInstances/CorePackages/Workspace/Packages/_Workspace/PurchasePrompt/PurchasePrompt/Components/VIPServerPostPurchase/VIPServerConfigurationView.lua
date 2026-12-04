@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T06:51:33Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:11:54Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local PurchasePromptParent = script:FindFirstAncestor("PurchasePrompt").Parent
@@ -9,6 +9,7 @@ local Foundation = require(PurchasePromptParent.Foundation)
 local View = Foundation.View
 local FoundationText = Foundation.Text
 local Avatar = Foundation.Avatar
+local Icon = Foundation.Icon
 local Button = Foundation.Button
 local TextInput = Foundation.TextInput
 local SearchInput = Foundation.SearchInput
@@ -22,34 +23,37 @@ local AvatarSize = Foundation.Enums.AvatarSize
 local ButtonVariant = Foundation.Enums.ButtonVariant
 local FillBehavior = Foundation.Enums.FillBehavior
 local IconName = Foundation.Enums.IconName
+local IconSize = Foundation.Enums.IconSize
 local InputFocusBehavior = Foundation.Enums.InputFocusBehavior
 local InputSize = Foundation.Enums.InputSize
 
-local function renderPlayerRow(viewProps, tbl1, layoutOrder: number)
+local snapPoints = { 0.5, 0.9 }
+
+local function renderPlayerRow(viewProps, tbl2, layoutOrder: number)
     local createElement = React.createElement
     local var1 = View
-    local tbl2 = {
+    local tbl3 = {
         tag = "row align-y-center gap-medium size-full-0 auto-y",
         LayoutOrder = layoutOrder
     }
-    local tbl3 = {
-        Avatar = React.createElement(Avatar, { userId = tbl1.userId, size = AvatarSize.Small, LayoutOrder = 1 }),
+    local tbl4 = {
+        Avatar = React.createElement(Avatar, { userId = tbl2.userId, size = AvatarSize.Small, LayoutOrder = 1 }),
         Name = React.createElement(FoundationText, {
-            Text = tbl1.displayName,
+            Text = tbl2.displayName,
             tag = "fill auto-xy text-body-medium text-align-x-left text-truncate-end content-default",
             LayoutOrder = 2
         }),
         AddButton = React.createElement(Button, {
-            testId = `--purchase-prompt-button-add-player-{tbl1.userId}`,
+            testId = `--purchase-prompt-button-add-player-{tbl2.userId}`,
             text = viewProps.locales.add,
-            icon = if tbl1.isAdded then IconName.Check else IconName.PlusLarge,
-            variant = if tbl1.isAdded then ButtonVariant.SoftEmphasis else ButtonVariant.Standard,
+            icon = if tbl2.isAdded then IconName.Check else IconName.PlusLarge,
+            variant = if tbl2.isAdded then ButtonVariant.SoftEmphasis else ButtonVariant.Standard,
             size = InputSize.Small,
-            onActivated = tbl1.onToggleAdded,
+            onActivated = tbl2.onToggleAdded,
             LayoutOrder = 3
         })
     }
-    return createElement(var1, tbl2, tbl3)
+    return createElement(var1, tbl3, tbl4)
 end
 
 local function renderPlayerList(viewProps)
@@ -77,10 +81,10 @@ local function renderAddedPlayerChips(viewProps)
         return nil
     end
 
-    local tbl1 = ({})
+    local tbl2 = ({})
     for layoutOrder, addedPlayer in viewProps.addedPlayers do
         local str1 = `Added{addedPlayer.userId}`
-        tbl1[str1] = React.createElement(Chip, {
+        tbl2[str1] = React.createElement(Chip, {
             testId = `--purchase-prompt-chip-added-player-{addedPlayer.userId}`,
             text = addedPlayer.displayName,
             leading = {
@@ -94,11 +98,11 @@ local function renderAddedPlayerChips(viewProps)
             LayoutOrder = layoutOrder
         })
     end
-    return React.createElement(View, { tag = "row wrap gap-small size-full-0 auto-y", LayoutOrder = 3 }, tbl1)
+    return React.createElement(View, { tag = "row wrap gap-small size-full-0 auto-y", LayoutOrder = 3 }, tbl2)
 end
 
-local function PeopleSearch(tbl1)
-    local viewProps = tbl1.viewProps
+local function PeopleSearch(tbl2)
+    local viewProps = tbl2.viewProps
     local var1 = React.useRef(nil)
     local offset, var2 = React.useState(0)
     local var3, var4 = React.useState(nil)
@@ -153,7 +157,7 @@ local function PeopleSearch(tbl1)
         tag = "size-full-0 auto-y",
         ref = var1,
         onAbsoluteSizeChanged = onAbsoluteSizeChanged,
-        LayoutOrder = tbl1.LayoutOrder
+        LayoutOrder = tbl2.LayoutOrder
     }, {
         Search = React.createElement(SearchInput, {
             testId = "--purchase-prompt-searchinput-people",
@@ -178,9 +182,9 @@ end
 local function renderPrivateServerLink(viewProps)
     local createElement = React.createElement
     local var1 = View
-    local tbl1 = { tag = "col gap-small size-full-0 auto-y", LayoutOrder = 4 }
+    local tbl2 = { tag = "col gap-small size-full-0 auto-y", LayoutOrder = 4 }
 
-    local tbl2 = {
+    local tbl3 = {
         Header = React.createElement(View, {
             tag = "row align-y-center gap-medium size-full-0 auto-y",
             LayoutOrder = 1
@@ -190,7 +194,7 @@ local function renderPrivateServerLink(viewProps)
                     FoundationText,
                     {
                         Text = viewProps.locales.privateServerLink,
-                        tag = "auto-xy text-heading-small content-emphasis",
+                        tag = "auto-xy text-title-large content-emphasis",
                         LayoutOrder = 1
                     }
                 ),
@@ -218,7 +222,7 @@ local function renderPrivateServerLink(viewProps)
 
     local createElement2 = React.createElement
     local var2 = TextInput
-    local tbl3 = {
+    local tbl4 = {
         testId = "--purchase-prompt-textinput-link",
         label = "",
         text = viewProps.linkText,
@@ -233,8 +237,8 @@ local function renderPrivateServerLink(viewProps)
         width = UDim.new(1, 0),
         LayoutOrder = 2
     }
-    tbl2.Field = createElement2(var2, tbl3)
-    return createElement(var1, tbl1, tbl2)
+    tbl3.Field = createElement2(var2, tbl4)
+    return createElement(var1, tbl2, tbl3)
 end
 
 local function VIPServerConfigurationView(viewProps)
@@ -242,19 +246,21 @@ local function VIPServerConfigurationView(viewProps)
 
     local createElement = React.createElement
     local root = Sheet.Root
-    local tbl1 = {
+    local tbl2 = {
         onClose = viewProps.onDismiss,
         preferCenterSheet = true,
+        snapPoints = snapPoints,
+        defaultSnapPointIndex = #snapPoints,
         ref = viewProps.focusRootRef,
         testId = "VIPServerConfigurationView"
     }
-    local tbl2 = {
+    local tbl3 = {
         Header = React.createElement(Sheet.Header, {}, {
             Title = React.createElement(
                 FoundationText,
                 {
                     Text = viewProps.locales.title,
-                    tag = "auto-xy text-heading-small text-align-x-left content-default"
+                    tag = "auto-xy text-heading-small text-align-x-left content-emphasis"
                 }
             )
         }),
@@ -264,10 +270,22 @@ local function VIPServerConfigurationView(viewProps)
 
     local createElement2 = React.createElement
     local content = Sheet.Content
-    local tbl3 = { LayoutOrder = 2 }
+    local tbl4 = { LayoutOrder = 2 }
 
-    local tbl4 = {
+    local tbl5 = {
         Body = React.createElement(View, { tag = "col gap-large size-full-0 auto-y" }, {
+            Purchased = React.createElement(View, {
+                tag = "row align-y-center gap-small size-full-0 auto-y",
+                LayoutOrder = 0
+            }, {
+                Icon = React.createElement(Icon, { name = IconName.CircleCheck, size = IconSize.Small, LayoutOrder = 1 }),
+                Text = React.createElement(FoundationText, {
+                    testId = "--purchase-prompt-text-purchased",
+                    Text = viewProps.locales.purchased,
+                    tag = "fill auto-y text-body-medium text-wrap text-align-x-left content-default",
+                    LayoutOrder = 2
+                })
+            }),
             ServerName = React.createElement(TextInput, {
                 testId = "--purchase-prompt-textinput-server-name",
                 label = viewProps.locales.serverName,
@@ -284,7 +302,7 @@ local function VIPServerConfigurationView(viewProps)
                     FoundationText,
                     {
                         Text = viewProps.locales.whoCanJoin,
-                        tag = "auto-xy text-heading-small content-emphasis",
+                        tag = "auto-xy text-title-large content-emphasis",
                         LayoutOrder = 1
                     }
                 ),
@@ -354,9 +372,9 @@ local function VIPServerConfigurationView(viewProps)
             }) else nil
         })
     }
-    tbl2.Content = createElement2(content, tbl3, tbl4)
+    tbl3.Content = createElement2(content, tbl4, tbl5)
 
-    tbl2.Actions = React.createElement(Sheet.Actions, { LayoutOrder = 3 }, {
+    tbl3.Actions = React.createElement(Sheet.Actions, { LayoutOrder = 3 }, {
         Continue = React.createElement(Button, {
             testId = "--purchase-prompt-button-continue",
             text = viewProps.locales.continue,
@@ -366,7 +384,7 @@ local function VIPServerConfigurationView(viewProps)
             isLoading = viewProps.isSaving
         })
     })
-    return createElement(root, tbl1, tbl2)
+    return createElement(root, tbl2, tbl3)
 end
 
 return VIPServerConfigurationView

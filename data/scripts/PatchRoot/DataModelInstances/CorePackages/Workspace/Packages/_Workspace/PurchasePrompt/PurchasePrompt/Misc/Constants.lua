@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T07:11:20Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:12:01Z
 -- Luau bytecode version: 14 | Luau type version: 3
 local scriptParentParent = script.Parent.Parent
 
@@ -34,6 +34,16 @@ return strict({
         },
         "Constants.ProductType"
     ),
+    SaleLocationType = strict({
+        Invalid = "Invalid",
+        ShopOnly = "ShopOnly",
+        MyExperiencesOnly = "MyExperiencesOnly",
+        ShopAndMyExperiences = "ShopAndMyExperiences",
+        ExperiencesById = "ExperiencesById",
+        ShopAndAllExperiences = "ShopAndAllExperiences",
+        ExperiencesDevApiOnly = "ExperiencesDevApiOnly",
+        ShopAndExperiencesById = "ShopAndExperiencesById"
+    }, "Constants.SaleLocationType"),
     Currency = strict({ Robux = 1 }, "Constants.Currency"),
     TermsOfUse = strict({
         DMCCAUrl = "https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use#robux-and-premium-membership"

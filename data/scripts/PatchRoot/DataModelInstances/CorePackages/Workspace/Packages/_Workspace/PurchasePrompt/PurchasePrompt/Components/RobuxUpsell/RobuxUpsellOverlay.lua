@@ -1,8 +1,9 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T06:51:25Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:11:52Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Players = game:GetService("Players")
 local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
 
 local PurchasePrompt = script:FindFirstAncestor("PurchasePrompt")
 local PurchasePromptParent = PurchasePrompt.Parent
@@ -13,6 +14,11 @@ local IAPExperience = PurchasePromptDeps.IAPExperience
 local RobuxUpsellFlow = IAPExperience.PurchaseFlow.RobuxUpsellFlow
 local RobuxUpsellFlowState = IAPExperience.PurchaseFlow.RobuxUpsellFlowState
 local U13ConfirmType = IAPExperience.PurchaseFlow.U13ConfirmType
+local ManageRecommendationsInputOwner = IAPExperience.ManageRecommendationsInputOwner
+
+local FFlagPurchasePromptVLOPUpsellSettingsEntryPoint = IAPExperience.Flags.FFlagPurchasePromptVLOPUpsellSettingsEntryPoint
+
+local FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint = IAPExperience.Flags.FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint
 local PurchaseErrorType = IAPExperience.PurchaseFlow.PurchaseErrorType
 local _RobuxUpsell = require(PurchasePrompt.Models.RobuxUpsell)
 
@@ -27,6 +33,7 @@ local GetFFlagDisablePurchasePromptFunctionForMaquettes = require(PurchasePrompt
 local PaymentPlatform = require(PurchasePrompt.Enums.PaymentPlatform)
 local getPaymentPlatform = require(PurchasePrompt.Utils.getPaymentPlatform)
 local getUnifiedPurchaseModalType = require(PurchasePrompt.Utils.getUnifiedPurchaseModalType)
+local isAvatarItemPurchase = require(PurchasePrompt.Utils.isAvatarItemPurchase)
 local emitPerformanceMetrics = require(PurchasePrompt.Utils.emitPerformanceMetrics)
 local ExternalSettings = require(PurchasePrompt.Services.ExternalSettings)
 local UnifiedPurchaseTelemetry = require(PurchasePrompt.Events.UnifiedPurchaseTelemetry)
@@ -158,14 +165,26 @@ end
 
 function var1.didMount(arg1)
     ContextActionService:BindCoreAction("ProductPurchaseConfirmButtonBind", function(_, userInputState, _)
+        if (FFlagPurchasePromptVLOPUpsellSettingsEntryPoint or FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint)
+            and ManageRecommendationsInputOwner.ownsInput(GuiService.SelectedCoreObject)
+        then
+            return Enum.ContextActionResult.Pass
+        end
         if userInputState == Enum.UserInputState.Begin then
             arg1.confirmButtonPressed()
         end
+        return Enum.ContextActionResult.Sink
     end, false, Enum.KeyCode.ButtonA)
     ContextActionService:BindCoreAction("ProductPurchaseCancelButtonBind", function(_, userInputState, _)
+        if (FFlagPurchasePromptVLOPUpsellSettingsEntryPoint or FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint)
+            and ManageRecommendationsInputOwner.isOpen()
+        then
+            return Enum.ContextActionResult.Pass
+        end
         if userInputState == Enum.UserInputState.Begin then
             arg1.cancelButtonPressed()
         end
+        return Enum.ContextActionResult.Sink
     end, false, Enum.KeyCode.ButtonB)
 end
 
@@ -377,6 +396,7 @@ function var1.render(arg1)
         unifiedProductPurchaseModalType = getUnifiedPurchaseModalType(props.requestType),
         onBuyItemButtonMounted = arg1.onBuyItemButtonMounted,
         hideUserRobuxBalance = if FFlagUnifiedPurchaseFlowMarketplaceUIImprovements then props.purchaseAnalyticsMetadata and props.purchaseAnalyticsMetadata.surface == "Catalog" else nil,
+        isMarketplacePurchase = if FFlagPurchasePromptVLOPAppUpsellSettingsEntryPoint then isAvatarItemPurchase(props.requestType) else nil,
         cartPricingResponse = props.cartPricingResponse,
         collectibleItemId = props.collectibleItemId,
         isCartPricingLoading = props.isCartPricingLoading,
