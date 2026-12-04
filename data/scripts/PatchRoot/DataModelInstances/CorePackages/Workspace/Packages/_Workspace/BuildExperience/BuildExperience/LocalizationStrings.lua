@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T20:51:24Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:02:22Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local LocalizationService = game:GetService("LocalizationService")
@@ -291,6 +291,8 @@ return {
     ARCHIVE_GAME_DESCRIPTION = "Feature.Build.Description.ArchiveRemoval",
     ARCHIVE_GAME_TITLE = "Feature.Build.Title.ArchiveThisGame",
     BUILD_ASSISTANT_FALLBACK_NAME = "Feature.Build.Action.Build",
+    BUILD_COMING_SOON_DESCRIPTION = "Feature.Build.Message.MakeGamesByChatting",
+    BUILD_COMING_SOON_TITLE = "Feature.Build.Title.BuildComingSoon",
     BUILD_ELIGIBILITY_DIALOG_ACTION = "Feature.Build.Action.OK",
     BUILD_ELIGIBILITY_ERROR_DESCRIPTION = "Feature.Build.Message.TryAgain",
     BUILD_ELIGIBILITY_ERROR_TITLE = "Feature.Build.Title.GenericError",
@@ -301,6 +303,7 @@ return {
     BUILD_HEADER_TITLE = "Feature.Build.Action.Build",
     BUILD_HOME_TAB_GAMES = "Feature.Build.Label.GamesTab",
     BUILD_HOME_TAB_PREVIEWS = "Feature.Build.Label.PreviewsTab",
+    BUILD_HOME_TAB_INSPIRATION = "Feature.Build.Label.InspirationTab",
     BUILD_SEARCH_PLACEHOLDER = "Feature.Build.Label.SearchGames",
     BUILD_SUBLINE = "Feature.Build.Message.WhatToCreate",
     BUILD_MENU_AUDIENCE = "Feature.Build.Title.Audience",
@@ -451,12 +454,15 @@ return {
     CHAT_REVERT_TO_VERSION = "Feature.Build.Description.RevertToVersion",
     CHAT_REVERT_FAILURE = if FFlagEnableTeamTestLua then "Feature.Build.Message.RevertVersionFail" else "Feature.Build.Message.PublishNotReverted",
     CHAT_SEND_UNCONFIRMED = "Feature.Build.Message.BuildSendUnconfirmed",
+    CHAT_STEP_FOR_MINUTES_SECONDS = "Feature.Build.Message.StepForMinutesSeconds",
+    CHAT_STEP_FOR_SECONDS = "Feature.Build.Message.StepForSeconds",
     CHAT_STOP_CONFIRMATION_ACTION = "Feature.Build.Action.Stop",
     CHAT_STOP_CONFIRMATION_CANCEL = "Feature.Build.Action.KeepBuilding",
     CHAT_STOP_CONFIRMATION_DESCRIPTION = "Feature.Build.Description.StopBuild",
     CHAT_STOP_CONFIRMATION_TITLE = "Feature.Build.Title.StopBuild",
     CHAT_TOOL = "Feature.Build.Label.Tool",
     CHAT_TOOL_FAILED = "Feature.Build.Message.FailedTitle",
+    CHAT_TOOL_FAILED_WITH_TITLE = "Feature.Build.Message.FailedWithTitle",
     CHAT_TOOL_FINISHED = "Feature.Build.Message.FinishedTitle",
     CHAT_TOOL_RUNNING = "Feature.Build.Message.RunningTitle",
     CHAT_TASKS_COMPLETED = "Feature.Build.Message.TasksCompleted",
@@ -656,6 +662,9 @@ return {
     AD_CAMPAIGN_SHEET_INSUFFICIENT_FUNDS_ERROR = "Feature.Build.Error.AdInsufficientFunds",
     AD_CAMPAIGN_SHEET_INTERNAL_ERROR = "Feature.Build.Error.AdInternalError",
     AD_CAMPAIGN_SHEET_MISSING_THUMBNAIL_ERROR = "Feature.Build.Error.AdMissingThumbnail",
+    AD_CAMPAIGN_SHEET_FUNDED_NOT_CREATED_TITLE = "Feature.Build.Title.AdNotCreated",
+    AD_CAMPAIGN_SHEET_FUNDED_NOT_CREATED_DESCRIPTION = "Feature.Build.Description.AdCreditsSavedForRetry",
+    AD_CAMPAIGN_SHEET_RETRY = "Feature.Build.Action.Retry",
     TWO_OPTIONS_AD_CAMPAIGN_SHEET_TITLE = "Feature.Build.Title.CreateYourAd",
     TWO_OPTIONS_AD_CAMPAIGN_SHEET_INTRODUCTION = "Feature.Build.Description.ChooseAdCampaignLength",
     TWO_OPTIONS_AD_CAMPAIGN_SHEET_CAMPAIGN_PICKER_TITLE = "Feature.Build.Title.PickCampaign",

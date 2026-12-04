@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T20:10:46Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:01:40Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -11,6 +11,7 @@ local React = require(BuildExperienceParent.React)
 local useStore = require(BuildExperienceParent.RoactUtils).Hooks.RoactRodux.useStore
 
 local descriptionWithGroupIcon = require(BuildExperience.utils.descriptionWithGroupIcon)
+local FFlagBuildUpdatedSearchUXForGA = require(BuildExperience.Flags.FFlagBuildUpdatedSearchUXForGA)
 local getGameDetailsNavigation = require(BuildExperience.utils.getGameDetailsNavigation)
 local LocalizationStrings = require(BuildExperience.LocalizationStrings)
 local _PreviewsTabView = require(script.Parent.PreviewsTabView)
@@ -25,12 +26,12 @@ local useNavigation = Navigation.useNavigation
 local function usePreviewsTabViewModel(tbl1)
     local var1 = useNavigation()
     local var2 = useStore()
-    local var3 = useLocalization(
-        {
-            loadError = LocalizationStrings.MY_CREATIONS_LOAD_ERROR,
-            noGames = LocalizationStrings.MY_CREATIONS_NO_GAMES
-        }
-    )
+    local var3 = useLocalization({
+        loadError = LocalizationStrings.MY_CREATIONS_LOAD_ERROR,
+        noGames = LocalizationStrings.MY_CREATIONS_NO_GAMES,
+        noSearchResults = if FFlagBuildUpdatedSearchUXForGA then LocalizationStrings.LIBRARY_SEARCH_EMPTY else nil
+    })
+
     local results = tbl1.results
     local loadMore = results.loadMore
 
@@ -83,7 +84,7 @@ local function usePreviewsTabViewModel(tbl1)
         refresh = results.refresh,
         loadMoreIfNeeded = loadMoreIfNeeded,
         retryLoadMore = loadMore,
-        emptyText = var3.noGames
+        emptyText = if FFlagBuildUpdatedSearchUXForGA and results.query ~= "" then var3.noSearchResults else var3.noGames
     }
 end
 

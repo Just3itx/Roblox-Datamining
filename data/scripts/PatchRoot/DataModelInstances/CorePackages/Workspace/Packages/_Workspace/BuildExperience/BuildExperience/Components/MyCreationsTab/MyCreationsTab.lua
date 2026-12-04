@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T20:01:37Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:01:36Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -11,6 +11,7 @@ local FFlagBuildExperienceMyCreationsCreateGameButton = require(BuildExperience.
 local FFlagBuildExperienceMyCreationsLongPressMenu = require(BuildExperience.Flags.FFlagBuildExperienceMyCreationsLongPressMenu)
 local FFlagBuildWithGroups = require(BuildExperience.Flags.FFlagBuildWithGroups)
 local FFlagBuildExperienceEventContextTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceEventContextTelemetry)
+local FFlagBuildUpdatedSearchUXForGA = require(BuildExperience.Flags.FFlagBuildUpdatedSearchUXForGA)
 
 local Foundation = require(BuildExperienceParent.Foundation)
 local Localization = require(BuildExperienceParent.Localization)
@@ -59,6 +60,7 @@ local function MyCreationsTab(tbl1)
         loadError = LocalizationStrings.MY_CREATIONS_LOAD_ERROR,
         newGame = LocalizationStrings.MY_CREATIONS_NEW_GAME,
         noGames = LocalizationStrings.MY_CREATIONS_NO_GAMES,
+        noSearchResults = if FFlagBuildUpdatedSearchUXForGA then LocalizationStrings.LIBRARY_SEARCH_EMPTY else nil,
         private = LocalizationStrings.MY_CREATIONS_PRIVATE,
         public = LocalizationStrings.MY_CREATIONS_PUBLIC,
         publiclyUnavailable = LocalizationStrings.MY_CREATIONS_PUBLICLY_UNAVAILABLE,
@@ -75,9 +77,8 @@ local function MyCreationsTab(tbl1)
     local ref = React.useRef(nil)
     local var4 = React.useRef(false)
     useScrollPerformanceTracker("LuaApp_Build_Home_Scroll", ref)
-
-    local var5 = searchQueryStore.useShowEmptyState()
-    local var6 = if FFlagBuildWithGroups or FFlagBuildExperienceMyCreationsCreateGameButton then searchQueryStore.useIsSearchActive() else false
+    local var5 = if FFlagBuildUpdatedSearchUXForGA then nil else searchQueryStore.useShowEmptyState()
+    local var6 = if FFlagBuildUpdatedSearchUXForGA or FFlagBuildWithGroups or FFlagBuildExperienceMyCreationsCreateGameButton then searchQueryStore.useIsSearchActive() else false
     local var7 = searchQueryStore.useDraftQuery()
     local filterStore = if FFlagBuildWithGroups then tbl1.filterStore or GetMyCreationsFilterStore() else nil
     local var9 = if FFlagBuildWithGroups then filterStore.useFilter() else nil
@@ -89,12 +90,13 @@ local function MyCreationsTab(tbl1)
         searchStore = tbl1.searchStore,
         searchQueryStore = searchQueryStore,
         appLifecycleObserverService = tbl1.appLifecycleObserverService,
+        isActiveTab = if FFlagBuildUpdatedSearchUXForGA then tbl1.isActiveTab else nil,
         isFocused = isFocused,
         pollingIntervalSeconds = tbl1.pollingIntervalSeconds,
         userId = tbl1.userId,
         filter = 0
     }
-    if var6 then
+    if not FFlagBuildUpdatedSearchUXForGA and var6 then
         var9 = nil
     end
 
@@ -122,6 +124,11 @@ local function MyCreationsTab(tbl1)
             FFlagBuildExperienceEventContextTelemetry and (if arg1 == "auto_new_game" then "auto_new_game" else "new_game") or nil
         )
     end, { tbl1.onOpenChat })
+
+    local var13 = if FFlagBuildUpdatedSearchUXForGA and FFlagBuildExperienceEventContextTelemetry then React.useCallback(function(arg1)
+        tbl1.onOpenChat(arg1, if var11.query ~= "" then "search_results" else nil)
+    end, { tbl1.onOpenChat, var11.query }) else nil
+
     local hasCompletedFocusedRefresh = var11.hasCompletedFocusedRefresh
 
     if hasCompletedFocusedRefresh then
@@ -172,20 +179,20 @@ local function MyCreationsTab(tbl1)
 
     local tbl3
 
-    if var5 then
+    if not FFlagBuildUpdatedSearchUXForGA and var5 then
         tbl3 = {
             SearchEmptyState = React.createElement(SearchEmptyState, { testId = "MyCreationsTab.SearchEmptyState" })
         }
     elseif hasDisplayedResult and not hasPendingSummary and #displayedItems == 0 then
         tbl3 = { EmptyContent = 0 }
         local createElement = React.createElement
-        local var15 = View
+        local var16 = View
         local tbl4 = { tag = "col size-full" }
 
         local tbl5 = { CreateList = 0, EmptyState = 0 }
         local element
 
-        if FFlagBuildExperienceMyCreationsCreateGameButton then
+        if FFlagBuildExperienceMyCreationsCreateGameButton or FFlagBuildUpdatedSearchUXForGA and var6 then
             element = nil
         else
             element = React.createElement(List.Root, {
@@ -209,7 +216,7 @@ local function MyCreationsTab(tbl1)
         tbl5.CreateList = element
 
         local createElement2 = React.createElement
-        local var16 = View
+        local var17 = View
         local tbl6 = {
             LayoutOrder = 2,
             tag = "col align-x-center align-y-center fill size-full-0 padding-large",
@@ -218,34 +225,47 @@ local function MyCreationsTab(tbl1)
 
         local tbl7 = { Content = 0 }
         local createElement3 = React.createElement
-        local var17 = BuildEmptyState
+        local var18 = BuildEmptyState
         local tbl8 = { message = 0 }
-        if not FFlagBuildWithGroups then
+        if FFlagBuildUpdatedSearchUXForGA and var11.query ~= "" then
+            noGames = var2.noSearchResults
+        elseif not FFlagBuildWithGroups then
             noGames = nil
         end
 
         tbl8.message = noGames
-        tbl7.Content = createElement3(var17, tbl8)
-        tbl5.EmptyState = createElement2(var16, tbl6, tbl7)
-        tbl3.EmptyContent = createElement(var15, tbl4, tbl5)
+        tbl7.Content = createElement3(var18, tbl8)
+        tbl5.EmptyState = createElement2(var17, tbl6, tbl7)
+        tbl3.EmptyContent = createElement(var16, tbl4, tbl5)
     else
-        tbl3 = {
-            ExperienceList = React.createElement(ExperienceResultsList, {
-                items = items,
-                hasDisplayedItems = #displayedItems > 0,
-                hasDisplayedResult = hasDisplayedResult,
-                hasPendingSummary = hasPendingSummary,
-                listStatus = listStatus,
-                failedLoadMore = failedLoadMore,
-                retryLoadMore = retryLoadMore,
-                loadError = loadError,
-                onOpenChat = tbl1.onOpenChat,
-                onOpenConfigurationPage = tbl1.onOpenConfigurationPage,
-                leadingItems = leadingItems,
-                firstResultLayoutOrder = 2,
-                testIdPrefix = "MyCreationsTab"
-            })
+        tbl3 = { ExperienceList = 0 }
+        local createElement = React.createElement
+        local var16 = ExperienceResultsList
+        local tbl4 = {
+            items = items,
+            hasDisplayedItems = #displayedItems > 0,
+            hasDisplayedResult = hasDisplayedResult,
+            hasPendingSummary = hasPendingSummary,
+            listStatus = listStatus,
+            failedLoadMore = failedLoadMore,
+            retryLoadMore = retryLoadMore,
+            loadError = loadError,
+            onOpenChat = 0,
+            onOpenConfigurationPage = 0,
+            leadingItems = 0,
+            firstResultLayoutOrder = 2,
+            testIdPrefix = "MyCreationsTab"
         }
+
+        if not (FFlagBuildUpdatedSearchUXForGA and FFlagBuildExperienceEventContextTelemetry) then
+            var13 = tbl1.onOpenChat
+        end
+
+        tbl4.onOpenChat = var13
+
+        tbl4.onOpenConfigurationPage = tbl1.onOpenConfigurationPage
+        tbl4.leadingItems = leadingItems
+        tbl3.ExperienceList = createElement(var16, tbl4)
     end
 
     local contentBody = React.createElement(
@@ -295,19 +315,19 @@ local function MyCreationsTab(tbl1)
             return results
         end
         local createElement = React.createElement
-        local var15 = View
+        local var16 = View
         local tbl4 = {
             LayoutOrder = tbl1.LayoutOrder,
             tag = "col fill size-full"
         }
         local tbl5 = { Filter = 0, Results = 0 }
-        if var6 then
+        if not FFlagBuildUpdatedSearchUXForGA and var6 then
             element3 = nil
         end
 
         tbl5.Filter = element3
         tbl5.Results = results
-        return createElement(var15, tbl4, tbl5)
+        return createElement(var16, tbl4, tbl5)
     end
 
     local createGameBody = React.createElement(
@@ -326,13 +346,13 @@ local function MyCreationsTab(tbl1)
     )
 
     local createElement = React.createElement
-    local var15 = View
+    local var16 = View
     local tbl4 = {
         LayoutOrder = tbl1.LayoutOrder,
         tag = "col fill size-full"
     }
     local tbl5 = { Filter = 0, Results = 0, CreateGameFooter = 0 }
-    if var6 then
+    if not FFlagBuildUpdatedSearchUXForGA and var6 then
         element3 = nil
     end
 
@@ -343,7 +363,7 @@ local function MyCreationsTab(tbl1)
         tag = { ["composition-layout-detail"] = true, ["size-full-0 auto-y"] = true },
         testId = "MyCreationsTab.CreateGameLayout"
     }, { CreateGameBody = createGameBody })
-    return createElement(var15, tbl4, tbl5)
+    return createElement(var16, tbl4, tbl5)
 end
 
 return MyCreationsTab

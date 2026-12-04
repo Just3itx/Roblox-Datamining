@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T20:01:41Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:01:37Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -12,6 +12,7 @@ local FIntMyCreationsSessionListPollingIntervalSeconds = require(BuildExperience
 local FFlagBuildExperienceMyCreationsFindSessionsByUniverse = require(BuildExperience.Flags.FFlagBuildExperienceMyCreationsFindSessionsByUniverse)
 local FFlagBuildWithGroups = require(BuildExperience.Flags.FFlagBuildWithGroups)
 local FFlagBuildExperienceCursorSearchPages = require(BuildExperience.Flags.FFlagBuildExperienceCursorSearchPages)
+local FFlagBuildUpdatedSearchUXForGA = require(BuildExperience.Flags.FFlagBuildUpdatedSearchUXForGA)
 
 local Localization = require(BuildExperienceParent.Localization)
 local Promise = require(BuildExperienceParent.Promise)
@@ -30,6 +31,7 @@ local UniverseSearch = require(BuildExperienceParent.DataHydration.UniverseSearc
 local PrivacyType = UniverseConfiguration.PrivacyType
 
 local thumbForUniverseId = require(BuildExperience.utils.thumbForUniverseId)
+local useActiveTabQuery = require(BuildExperience.utils.useActiveTabQuery)
 local useCursorSearchPages = require(BuildExperience.utils.useCursorSearchPages)
 
 local GetBuildExperienceRefreshStore = require(BuildExperience.Stores.GetBuildExperienceRefreshStore)
@@ -714,7 +716,7 @@ local function useMyCreationsResults(tbl3)
     local var7 = tbl3.appLifecycleObserverService or AppLifecycleObserverService
     local current = tbl3.isFocused ~= false
     local hasCompletedFocusedRefresh, var9 = React.useState(false)
-    local var10 = searchQueryStore.useDebouncedQuery()
+    local var10 = if FFlagBuildUpdatedSearchUXForGA then useActiveTabQuery(searchQueryStore, tbl3.isActiveTab ~= false) else searchQueryStore.useDebouncedQuery()
     local var8 = useSignalState(buildExperienceRefreshStore.getRefreshTick)
     local var12 = if FFlagBuildExperienceMyCreationsFindSessionsByUniverse then React.useRef(var8) else nil
     local var13 = if FFlagBuildExperienceMyCreationsFindSessionsByUniverse then React.useRef(current) else nil

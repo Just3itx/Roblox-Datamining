@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T20:10:44Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:01:38Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -13,9 +13,13 @@ local SignalsReact = require(BuildExperienceParent.SignalsReact)
 local CreatorGroups = require(BuildExperienceParent.DataHydration.CreatorGroups)
 local UniverseSearch = require(BuildExperienceParent.DataHydration.UniverseSearch)
 
+local FFlagBuildUpdatedSearchUXForGA = require(BuildExperience.Flags.FFlagBuildUpdatedSearchUXForGA)
 local GamesFilter = require(BuildExperience.Stores.GetMyCreationsFilterStore.GamesFilter)
 local _GetMyCreationsFilterStore = require(BuildExperience.Stores.GetMyCreationsFilterStore)
+local GetSearchQueryStore = require(BuildExperience.Stores.GetSearchQueryStore)
+local _createSearchQueryStore = require(BuildExperience.Stores.GetSearchQueryStore.createSearchQueryStore)
 local thumbForUniverseId = require(BuildExperience.utils.thumbForUniverseId)
+local useActiveTabQuery = require(BuildExperience.utils.useActiveTabQuery)
 local useCursorSearchPages = require(BuildExperience.utils.useCursorSearchPages)
 
 local DataStatus = DataHydration.DataStatus
@@ -37,28 +41,41 @@ local function toPreviewItem(arg1)
     }
 end
 
-local function createSource(creators)
+local function createSource(creators, search: string)
     local var1 = table.create(#creators)
     for k, creator in creators do
         var1[k] = `{creator.creatorType}:{creator.creatorTargetId}`
     end
+    local str2 = table.concat(var1, ",")
 
-    return {
-        key = table.concat(var1, ","),
-        params = {
-            creators = creators,
-            surface = "BuildPreview",
-            isArchived = false,
-            sortParam = "LastUpdated",
-            sortOrder = "Desc",
-            pageSize = 15
-        }
+    local tbl4 = { key = 0, params = 0 }
+    if FFlagBuildUpdatedSearchUXForGA then
+        str2 = `{search}\000{str2}`
+    end
+
+    tbl4.key = str2
+    local params = {
+        creators = creators,
+        surface = "BuildPreview",
+        isArchived = false,
+        sortParam = "LastUpdated",
+        sortOrder = "Desc",
+        pageSize = 15,
+        search = 0
     }
+
+    if not FFlagBuildUpdatedSearchUXForGA or search == "" then
+        search = nil
+    end
+
+    params.search = search
+    tbl4.params = params
+    return tbl4
 end
 
 local function ignorePromiseRejection() end
 
-local function usePreviewSources(arg1, creatorTargetId: number, arg2)
+local function usePreviewSources(arg1, creatorTargetId: number, arg2, str1: string)
     local var1 = React.useMemo(function()
         return (arg1.getAndFetchGroups("BuildPreview"))
     end, { arg1 })
@@ -69,7 +86,8 @@ local function usePreviewSources(arg1, creatorTargetId: number, arg2)
     local games = arg2.games
     local groupId = arg2.groupId
 
-    return (React.useMemo(function()
+    local useMemo = React.useMemo
+    local function func1()
         if var2 == nil and games ~= GamesFilter.SharedGames then
             return {
                 sources = nil,
@@ -94,12 +112,18 @@ local function usePreviewSources(arg1, creatorTargetId: number, arg2)
             end
 
             if #tbl5 > 0 then
-                table.insert(sources, (createSource(tbl5)))
+                table.insert(sources, (createSource(tbl5, if FFlagBuildUpdatedSearchUXForGA then str1 else nil)))
             end
         end
 
         if games ~= GamesFilter.GroupGames then
-            table.insert(sources, (createSource({{ creatorType = "Team", creatorTargetId = creatorTargetId }})))
+            table.insert(
+                sources,
+                (createSource(
+                    {{ creatorType = "Team", creatorTargetId = creatorTargetId }},
+                    if FFlagBuildUpdatedSearchUXForGA then str1 else nil
+                ))
+            )
         end
 
         return {
@@ -107,13 +131,10 @@ local function usePreviewSources(arg1, creatorTargetId: number, arg2)
             previewGroups = var4,
             status = DataStatus.Ready
         }
-    end, {
-        games,
-        groupId,
-        var2,
-        var3,
-        creatorTargetId
-    }))
+    end
+
+    local var4 = if FFlagBuildUpdatedSearchUXForGA then str1 else nil
+    return (useMemo(func1, { games, groupId, var2, var3, creatorTargetId, var4 }))
 end
 
 local function usePreviewResults(tbl4)
@@ -121,13 +142,14 @@ local function usePreviewResults(tbl4)
     local creatorGroupsStore = tbl4.creatorGroupsStore or CreatorGroups.getCreatorGroupsStore()
     local var2 = tbl4.userId or (if Players.LocalPlayer then Players.LocalPlayer.UserId else 0)
     local current = tbl4.isFocused ~= false
+    local var3 = if FFlagBuildUpdatedSearchUXForGA then useActiveTabQuery(tbl4.searchQueryStore or GetSearchQueryStore(), current and tbl4.isActiveTab ~= false) else nil
+    local var4 = tbl4.filter or tbl1
+    local var5 = usePreviewSources(creatorGroupsStore, var2, var4, if FFlagBuildUpdatedSearchUXForGA then var3 else nil)
 
-    local var3 = tbl4.filter or tbl1
-    local var4 = usePreviewSources(creatorGroupsStore, var2, var3)
-    local var5 = useCursorSearchPages({ searchStore = searchStore, sources = var4.sources })
+    local var6 = useCursorSearchPages({ searchStore = searchStore, sources = var5.sources })
 
-    local refresh = var5.refresh
-    local games = var3.games
+    local refresh = var6.refresh
+    local games = var4.games
     local var1 = React.useCallback(function()
         if games ~= GamesFilter.SharedGames then
             creatorGroupsStore.fetchGroups("BuildPreview")
@@ -135,37 +157,51 @@ local function usePreviewResults(tbl4)
         return refresh()
     end, { creatorGroupsStore, games, refresh })
 
-    local var7 = React.useRef(false)
+    local var8 = React.useRef(false)
     React.useEffect(function()
-        local current2 = var7.current
-        var7.current = current
+        local current2 = var8.current
+        var8.current = current
         if current and not current2 then
             var1():catch(ignorePromiseRejection)
         end
     end, { current, var1 })
 
     local items = React.useMemo(function()
-        if #var5.items == 0 then
+        if #var6.items == 0 then
             return tbl3
         end
 
-        local var8 = table.create(#var5.items)
-        for _, item in var5.items do
-            table.insert(var8, (toPreviewItem(item)))
+        local var9 = table.create(#var6.items)
+        for _, item in var6.items do
+            table.insert(var9, (toPreviewItem(item)))
         end
-        return var8
-    end, { var5.items })
+        return var9
+    end, { var6.items })
 
-    return {
+    local tbl5 = {
         items = items,
-        status = if var4.sources == nil then var4.status else var5.status,
-        hasPreviews = #items > 0,
-        previewGroups = var4.previewGroups,
-        isLoadingMore = var5.isLoadingMore,
-        failedLoadMore = var5.failedLoadMore,
-        refresh = var1,
-        loadMore = var5.loadMore
+        status = if var5.sources == nil then var5.status else var6.status,
+        query = 0,
+        hasPreviews = 0,
+        previewGroups = 0,
+        isLoadingMore = 0,
+        failedLoadMore = 0,
+        refresh = 0,
+        loadMore = 0
     }
+
+    if not FFlagBuildUpdatedSearchUXForGA then
+        var3 = nil
+    end
+
+    tbl5.query = var3
+    tbl5.hasPreviews = #items > 0
+    tbl5.previewGroups = var5.previewGroups
+    tbl5.isLoadingMore = var6.isLoadingMore
+    tbl5.failedLoadMore = var6.failedLoadMore
+    tbl5.refresh = var1
+    tbl5.loadMore = var6.loadMore
+    return tbl5
 end
 
 return usePreviewResults

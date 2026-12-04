@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T20:01:04Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:01:31Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -39,7 +39,7 @@ local _types = require(script.Parent.types)
 local FFlagMediaSelectorErrorLogging = require(BuildExperience.Flags.FFlagMediaSelectorErrorLogging)
 
 local formatError = require(BuildExperience.utils.formatError)
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 
 local function IconThumbnailsEditor(tbl1)
     local var1 = useCompositionLayout()
@@ -608,7 +608,7 @@ local function IconThumbnailsEditor(tbl1)
             View,
             { tag = "row align-x-center size-full-0 auto-y padding-x-large", LayoutOrder = 0 },
             {
-                Snackbar = React.createElement(Snackbar, { title = title, onClose = onClose, testId = "MediaSelector.error-snackbar" })
+                Snackbar = React.createElement(Snackbar_DEPRECATED, { title = title, onClose = onClose, testId = "MediaSelector.error-snackbar" })
             }
         ) else nil,
         Preview = React.createElement(View, {

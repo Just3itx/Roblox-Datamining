@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T20:01:26Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:01:34Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -19,6 +19,7 @@ local formatError = require(BuildExperience.utils.formatError)
 local FFlagBuildExperienceMonetizationNativeUI = require(BuildExperience.Flags.FFlagBuildExperienceMonetizationNativeUI)
 local FFlagBuildExperienceMonetizationMultiKind = require(BuildExperience.Flags.FFlagBuildExperienceMonetizationMultiKind)
 local FFlagBuildExperienceDeveloperProductContext = require(BuildExperience.Flags.FFlagBuildExperienceDeveloperProductContext)
+local FFlagBuildExperienceSingleLineComposer = require(BuildExperience.Flags.FFlagBuildExperienceSingleLineComposer)
 local FFlagBuildCheckGamePermissions = require(BuildExperience.Flags.FFlagBuildCheckGamePermissions)
 
 local FFlagBuildExperienceMonetizationProductEditing = require(BuildExperience.Flags.FFlagBuildExperienceMonetizationProductEditing)
@@ -1510,6 +1511,7 @@ local function useMonetizationPageViewModel(tbl5)
                 isAssistantResponding = false,
                 canSendWhileResponding = false,
                 allowImageAttachments = false,
+                isSingleLine = if FFlagBuildExperienceSingleLineComposer then true else nil,
                 tracksExternalText = true,
                 onSend = onSend,
                 onStop = function() end,
