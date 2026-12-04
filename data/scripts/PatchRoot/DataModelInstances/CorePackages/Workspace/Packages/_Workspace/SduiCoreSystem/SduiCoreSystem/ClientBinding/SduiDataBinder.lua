@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T09:51:16Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:01:44Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local LocalizationService = game:GetService("LocalizationService")
@@ -32,13 +32,14 @@ local FFlagSduiMarketplaceCatalogSortSupport = SharedFlags.FFlagSduiMarketplaceC
 local FFlagSduiAddMarketplaceEntityDataHydration = SharedFlags.FFlagSduiAddMarketplaceEntityDataHydration
 local FFlagSduiAddCollectibleItemDataHydration = SharedFlags.FFlagSduiAddCollectibleItemDataHydration
 local FFlagSduiLeaderboardComponent = SharedFlags.FFlagSduiLeaderboardComponent
-local FFlagSduiDevStoreSeeAllSupport = SharedFlags.FFlagSduiDevStoreSeeAllSupport
 local FFlagSduiCapabilityBindings = SharedFlags.FFlagSduiCapabilityBindings
 local FFlagSduiSupportRatingNoPercent = SharedFlags.FFlagSduiSupportRatingNoPercent
 local FFlagSduiNotificationBadgeHydration = SharedFlags.FFlagSduiNotificationBadgeHydration
 
 local FFlagSduiAddMarketplaceItemFavoriteHydration = require(SduiCoreSystem.FFlagSduiAddMarketplaceItemFavoriteHydration)
 local FFlagSduiBuyRobuxHydration = SharedFlags.FFlagSduiBuyRobuxHydration
+local FFlagSduiToggleGamePassVote = SharedFlags.FFlagSduiToggleGamePassVote
+local FFlagEnableGroupSidebarSdui = SharedFlags.FFlagEnableGroupSidebarSdui
 
 local DataStatus = DataHydration.DataHydrationTypes.DataStatus
 
@@ -116,6 +117,20 @@ local function updateGamePassStore(gamePass) -- Luacid: Inlined by compiler; 1 c
     DataHydration.Game.getGamePassStore(false).updateGamePassInfos(gamePass)
 end
 
+local function updateGamePassVoteStore(gamePassVote)
+    local tbl1 = ({})
+    for value, value2 in gamePassVote do
+        local tbl2 = {
+            totalUpVotes = tonumber(value2.totalUpVotes) or 0,
+            totalDownVotes = tonumber(value2.totalDownVotes) or 0,
+            userVote = value2.userVote
+        }
+        tbl1[value] = tbl2
+    end
+
+    DataHydration.Game.getGamePassVoteStore(false).updateGamePassVotes(tbl1)
+end
+
 local function updatePlayabilityStore(playability) -- Luacid: Inlined by compiler; 1 call site recovered
     DataHydration.Game.getPlayabilityStore(false).updatePlayabilities(playability)
 end
@@ -183,6 +198,10 @@ end
 
 local function updateCommunityUserMembershipStore(communityUserMembership) -- Luacid: Inlined by compiler; 1 call site recovered
     DataHydration.CommunityUserMembership.getCommunityUserMembershipStore(false).updateMemberships(communityUserMembership)
+end
+
+local function updateGroupInfoStore(community) -- Luacid: Inlined by compiler; 1 call site recovered
+    DataHydration.Group.getGroupInfoStore(false).updateGroupInfos(community)
 end
 
 local function calculateBadgeDerivedField(str1: string, arg1, _)
@@ -305,6 +324,10 @@ local function getDataObjectSignal(arg1, _, str1: string, bool1: boolean?)
         end
         return DataHydration.Game.getUserVoteFeedbackMetadataStore(false).getUserVoteFeedbackMetadata(tostring(str1))
     else
+        if FFlagEnableGroupSidebarSdui and arg1 == SduiDataBindingContentType.community then
+            return DataHydration.Group.getGroupInfoStore(false).getGroupInfo(str1)
+        end
+
         if FFlagSduiCommunitySectionSupport then
             if arg1 == SduiDataBindingContentType.community then
                 return DataHydration.Community.getCommunityInfoStore(false).getCommunityInfo(str1)
@@ -315,7 +338,11 @@ local function getDataObjectSignal(arg1, _, str1: string, bool1: boolean?)
         end
         if arg1 == "gamePass" then
             return DataHydration.Game.getGamePassStore(false).getGamePassInfo(tostring(str1))
-        elseif arg1 == "event" then
+        end
+        if FFlagSduiToggleGamePassVote and arg1 == SduiDataBindingContentType.gamePassVote then
+            return DataHydration.Game.getGamePassVoteStore(false).getGamePassVote(tostring(str1))
+        end
+        if arg1 == "event" then
             return DataHydration.ExperienceEvents.getExperienceEventInfoStore(false).getExperienceEventInfo(str1)
         end
         if FFlagSduiMarketplaceCatalogCategorySupport and arg1 == "marketplaceCatalogCategory" then
@@ -360,12 +387,10 @@ local function getDataObjectSignal(arg1, _, str1: string, bool1: boolean?)
         if FFlagSduiLeaderboardComponent and arg1 == "leaderboardStats" then
             return DataHydration.LeaderboardStats.getLeaderboardStatsStore(false).getLeaderboardStats(tostring(str1))
         end
-        if FFlagSduiDevStoreSeeAllSupport then
-            if arg1 == "gameDeveloperProduct" then
-                return DataHydration.Game.getGameDeveloperProductStore(false).getGameDeveloperProductInfo(tostring(str1))
-            elseif arg1 == "gameSubscription" then
-                return DataHydration.Game.getGameSubscriptionStore(false).getGameSubscriptionInfo(tostring(str1))
-            end
+        if arg1 == "gameDeveloperProduct" then
+            return DataHydration.Game.getGameDeveloperProductStore(false).getGameDeveloperProductInfo(tostring(str1))
+        elseif arg1 == "gameSubscription" then
+            return DataHydration.Game.getGameSubscriptionStore(false).getGameSubscriptionInfo(tostring(str1))
         end
         if FFlagSduiNotificationBadgeHydration and arg1 == "notificationBadge" then
             return DataHydration.NotificationBadge.getNotificationBadgeStore(false).getNotificationBadge(tostring(str1))
@@ -495,24 +520,27 @@ local function getFieldValueForClientContentType(arg1, tbl2, arg2, arg3)
     return nil
 end
 
-local function calculateDerivedFieldValue(universeUserVoteFeedbackMetadata, str1: string, arg1, arg2)
-    if universeUserVoteFeedbackMetadata == "badge" then
-        return (calculateBadgeDerivedField(str1, arg1, arg2))
-    elseif universeUserVoteFeedbackMetadata == "universe" then
-        return calculateUniverseDerivedField(str1, arg1, arg2)
-    elseif universeUserVoteFeedbackMetadata == "ageRecommendation" then
-        return (calculateAgeRecommendationDerivedField(str1, arg1, arg2))
+local function calculateDerivedFieldValue(arg1, str1: string, arg2, arg3)
+    if arg1 == "badge" then
+        return (calculateBadgeDerivedField(str1, arg2, arg3))
+    elseif arg1 == "universe" then
+        return calculateUniverseDerivedField(str1, arg2, arg3)
+    elseif arg1 == "ageRecommendation" then
+        return (calculateAgeRecommendationDerivedField(str1, arg2, arg3))
     end
-    if universeUserVoteFeedbackMetadata == SduiDataBindingContentType.universeUserVoteFeedbackMetadata then
-        return DataHydration.Game.getUserVoteFeedbackMetadataStore(false).calculateDerivedField(str1, arg1, arg2)
+    if arg1 == SduiDataBindingContentType.universeUserVoteFeedbackMetadata then
+        return DataHydration.Game.getUserVoteFeedbackMetadataStore(false).calculateDerivedField(str1, arg2, arg3)
     end
-    if universeUserVoteFeedbackMetadata ~= "event" then
+    if FFlagSduiToggleGamePassVote and arg1 == SduiDataBindingContentType.gamePassVote then
+        return DataHydration.Game.getGamePassVoteStore(false).calculateDerivedField(str1, arg2, arg3)
+    end
+    if arg1 ~= "event" then
         return nil
     end
 
     local experienceEventInfoStore = DataHydration.ExperienceEvents.getExperienceEventInfoStore(false)
     local localization = getSduiServiceDependenciesStore().getDependencies("SduiDataBinder").localization
-    return experienceEventInfoStore.calculateDerivedField(str1, arg1, arg2, localization)
+    return experienceEventInfoStore.calculateDerivedField(str1, arg2, arg3, localization)
 end
 
 local function getUniverseIcon(str1: string, arg1, arg2)
@@ -542,12 +570,12 @@ local function getUniverseVoteRatingText(str1: string, arg1, bool1: boolean?)
     ), var3
 end
 
-local function resolveFieldFromData(universeUserVoteFeedbackMetadata, tbl2, arg1, arg2) -- Luacid: Inlined by compiler; 1 call site recovered
-    if arg1 == nil then
+local function resolveFieldFromData(arg1, tbl2, arg2, arg3) -- Luacid: Inlined by compiler; 1 call site recovered
+    if arg2 == nil then
         return false, nil
     end
 
-    local var1, var2 = tryGetPathFromData(arg1, tbl2, 2)
+    local var1, var2 = tryGetPathFromData(arg2, tbl2, 2)
     if var1 then
         return true, var2
     end
@@ -556,23 +584,23 @@ local function resolveFieldFromData(universeUserVoteFeedbackMetadata, tbl2, arg1
         return false, nil
     end
 
-    local derivedFieldValue = calculateDerivedFieldValue(universeUserVoteFeedbackMetadata, tbl2[2], arg1, arg2)
+    local derivedFieldValue = calculateDerivedFieldValue(arg1, tbl2[2], arg2, arg3)
     return derivedFieldValue ~= nil, derivedFieldValue
 end
 
-local function getDataHydrationField(universeUserVoteFeedbackMetadata, tbl2, str1: string, arg1, bool1: boolean?)
+local function getDataHydrationField(arg1, tbl2, str1: string, arg2, bool1: boolean?)
     if #tbl2 < 2 then
         return nil, nil
     end
 
-    local dataObjectSignal = getDataObjectSignal(universeUserVoteFeedbackMetadata, tbl2, str1, bool1)
+    local dataObjectSignal = getDataObjectSignal(arg1, tbl2, str1, bool1)
     if not dataObjectSignal then
         local str2 = table.concat(tbl2, ".")
-        error(`No available data object for {universeUserVoteFeedbackMetadata} {str2} for id: {str1}`)
+        error(`No available data object for {arg1} {str2} for id: {str1}`)
     end
 
-    local var1 = dataObjectSignal.data(arg1)
-    local var2 = dataObjectSignal.status(arg1)
+    local var1 = dataObjectSignal.data(arg2)
+    local var2 = dataObjectSignal.status(arg2)
     if not var1 then
         return nil, var2
     end
@@ -587,35 +615,35 @@ local function getDataHydrationField(universeUserVoteFeedbackMetadata, tbl2, str
     end
 
     local var5 = tbl2[2]
-    return calculateDerivedFieldValue(universeUserVoteFeedbackMetadata, var5, var1, arg1), var2
+    return calculateDerivedFieldValue(arg1, var5, var1, arg2), var2
 end
 
 local tbl2 = {
     badge = getDataHydrationField,
     creator = getDataHydrationField,
-    universe = function(universeUserVoteFeedbackMetadata, tbl2, str1: string, arg1, bool1: boolean?) -- name: resolveUniverseField
+    universe = function(arg1, tbl2, str1: string, arg2, bool1: boolean?) -- name: resolveUniverseField
         if #tbl2 == 2 then
             if tbl2[2] == "icon" then
-                return getUniverseIcon(str1, arg1)
+                return getUniverseIcon(str1, arg2)
             elseif tbl2[2] == "largeIcon" then
-                return getUniverseIcon(str1, arg1, DataHydration.Game.GameIconSize.Large)
+                return getUniverseIcon(str1, arg2, DataHydration.Game.GameIconSize.Large)
             elseif tbl2[2] == "rating_text_formatted_brief" then
-                return getUniverseVoteRatingText(str1, arg1)
+                return getUniverseVoteRatingText(str1, arg2)
             end
             if FFlagSduiSupportRatingNoPercent and tbl2[2] == "rating_text_no_percent" then
-                return getUniverseVoteRatingText(str1, arg1, true)
+                return getUniverseVoteRatingText(str1, arg2, true)
             end
         end
 
         if not bool1 then
-            return getDataHydrationField(universeUserVoteFeedbackMetadata, tbl2, str1, arg1, bool1)
+            return getDataHydrationField(arg1, tbl2, str1, arg2, bool1)
         end
 
         local gameInfoStore = DataHydration.Game.getGameInfoStore(false)
         local var1, var2 = gameInfoStore.getGameInfo(str1)
-        local var3 = var1.data(arg1)
-        local var4 = var1.status(arg1)
-        local bool2, var5 = resolveFieldFromData(universeUserVoteFeedbackMetadata, tbl2, var3, arg1)
+        local var3 = var1.data(arg2)
+        local var4 = var1.status(arg2)
+        local bool2, var5 = resolveFieldFromData(arg1, tbl2, var3, arg2)
 
         if bool2 then
             return var5, var4
@@ -643,15 +671,16 @@ local tbl2 = {
     leaderboardStats = if FFlagSduiLeaderboardComponent then getDataHydrationField else nil,
     song = getDataHydrationField,
     gamePass = getDataHydrationField,
-    gameDeveloperProduct = if FFlagSduiDevStoreSeeAllSupport then getDataHydrationField else nil,
-    gameSubscription = if FFlagSduiDevStoreSeeAllSupport then getDataHydrationField else nil,
+    gamePassVote = if FFlagSduiToggleGamePassVote then getDataHydrationField else nil,
+    gameDeveloperProduct = getDataHydrationField,
+    gameSubscription = getDataHydrationField,
     playability = getDataHydrationField,
     universeUserVote = getDataHydrationField,
     universeUserFavorite = getDataHydrationField,
     universeUserFollow = getDataHydrationField,
     universeUserVoteFeedbackMetadata = getDataHydrationField,
     userProfile = DataHydration.UserProfile and DataHydration.UserProfile.resolveField,
-    community = if FFlagSduiCommunitySectionSupport then getDataHydrationField else nil,
+    community = if FFlagSduiCommunitySectionSupport then getDataHydrationField elseif FFlagEnableGroupSidebarSdui then getDataHydrationField else nil,
     communityUserMembership = if FFlagSduiCommunitySectionSupport then getDataHydrationField else nil,
     notificationBadge = if FFlagSduiNotificationBadgeHydration then getDataHydrationField else nil,
     buyRobuxOneTimeProduct = if FFlagSduiBuyRobuxHydration then getDataHydrationField else nil,
@@ -701,8 +730,14 @@ return {
                 updateCommunityUserMembershipStore(tbl3.communityUserMembership)
             end
         end
+        if FFlagEnableGroupSidebarSdui and tbl3.community then
+            updateGroupInfoStore(tbl3.community)
+        end
         if tbl3.gamePass then
             updateGamePassStore(tbl3.gamePass)
+        end
+        if FFlagSduiToggleGamePassVote and tbl3.gamePassVote then
+            updateGamePassVoteStore(tbl3.gamePassVote)
         end
         if tbl3.event then
             updateExperienceEventInfoStore(tbl3.event)
@@ -741,13 +776,11 @@ return {
         if FFlagSduiLeaderboardComponent and tbl3.leaderboardStats then
             updateLeaderboardStatsStore(tbl3.leaderboardStats)
         end
-        if FFlagSduiDevStoreSeeAllSupport then
-            if tbl3.gameDeveloperProduct then
-                updateGameDeveloperProductStore(tbl3.gameDeveloperProduct)
-            end
-            if tbl3.gameSubscription then
-                updateGameSubscriptionStore(tbl3.gameSubscription)
-            end
+        if tbl3.gameDeveloperProduct then
+            updateGameDeveloperProductStore(tbl3.gameDeveloperProduct)
+        end
+        if tbl3.gameSubscription then
+            updateGameSubscriptionStore(tbl3.gameSubscription)
         end
         if FFlagSduiNotificationBadgeHydration and tbl3.notificationBadge then
             updateNotificationBadgeStore(tbl3.notificationBadge)

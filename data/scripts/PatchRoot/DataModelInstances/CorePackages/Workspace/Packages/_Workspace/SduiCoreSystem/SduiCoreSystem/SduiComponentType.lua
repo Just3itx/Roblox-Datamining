@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T10:01:13Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:01:53Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -50,11 +50,13 @@ return {
     ExperienceDetailsShareChip = "ExperienceDetailsShareChip",
     ExperienceDetailsVoteChip = "ExperienceDetailsVoteChip",
     FilterPillsCarousel = "FilterPillsCarousel",
+    FloatingBanner = "FloatingBanner",
     FocusNavActions = "FocusNavActions",
     Fragment = "Fragment",
     FriendCarousel = "FriendCarousel",
     FriendRequestButton = "FriendRequestButton",
     FriendsOwnedChip = "FriendsOwnedChip",
+    FullBleedHero = "FullBleedHero",
     PymkCarousel = "PymkCarousel",
     VirtualGameItemText = "VirtualGameItemText",
     GameSortDropDown = "GameSortDropDown",
@@ -69,6 +71,7 @@ return {
     IconButton = "IconButton",
     GroupForumPostPreview = "GroupForumPostPreview",
     GroupSection = "GroupSection",
+    GroupSidebar = "GroupSidebar",
     Image = "Image",
     VerticalListWithImpressions = "VerticalListWithImpressions",
     InfoTable = "InfoTable",
@@ -93,6 +96,7 @@ return {
     PlayWithReward = "PlayWithReward",
     PlayButtonContextualMessage = "PlayButtonContextualMessage",
     PlusEarlyAccessUpsell = "PlusEarlyAccessUpsell",
+    Rating = "Rating",
     Reactions = "Reactions",
     RevealRowsButtonWithDivider = "RevealRowsButtonWithDivider",
     RevealText = "RevealText",
@@ -106,6 +110,8 @@ return {
     SongTile = "SongTile",
     SponsoredOneByTwoTile = "SponsoredOneByTwoTile",
     SponsoredTwoByOneTile = "SponsoredTwoByOneTile",
+    StatusBadge = "StatusBadge",
+    StatusIndicator = "StatusIndicator",
     SubscriptionCell = "SubscriptionCell",
     SystemBanner = "SystemBanner",
     Text = "Text",

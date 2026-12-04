@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T09:41:13Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:01:40Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -10,10 +10,10 @@ local SduiDataBindingContentType = require(SduiCoreSystem.ClientBinding.SduiData
 local SharedFlags = require(SduiCoreSystemParent.SharedFlags)
 local FFlagSduiMarketplaceCatalogCategorySupport = SharedFlags.FFlagSduiMarketplaceCatalogCategorySupport
 local FFlagSduiMarketplaceCatalogSortSupport = SharedFlags.FFlagSduiMarketplaceCatalogSortSupport
-local FFlagSduiDevStoreSeeAllSupport = SharedFlags.FFlagSduiDevStoreSeeAllSupport
 local FFlagSduiAddCollectibleItemDataHydration = SharedFlags.FFlagSduiAddCollectibleItemDataHydration
 local FFlagSduiLeaderboardComponent = SharedFlags.FFlagSduiLeaderboardComponent
 local FFlagSduiBuyRobuxHydration = SharedFlags.FFlagSduiBuyRobuxHydration
+local FFlagSduiToggleGamePassVote = SharedFlags.FFlagSduiToggleGamePassVote
 
 return {
     [SduiDataBindingContentType.badge] = { "badge_id" },
@@ -25,8 +25,9 @@ return {
     [SduiDataBindingContentType.song] = { "song_id" },
     [SduiDataBindingContentType.marketplaceCatalogSort] = FFlagSduiMarketplaceCatalogSortSupport and { "catalog_sort_id" } or nil,
     [SduiDataBindingContentType.gamePass] = { "game_pass_id" },
-    [SduiDataBindingContentType.gameDeveloperProduct] = FFlagSduiDevStoreSeeAllSupport and { "developer_product_id" } or nil,
-    [SduiDataBindingContentType.gameSubscription] = FFlagSduiDevStoreSeeAllSupport and { "subscription_id" } or nil,
+    [SduiDataBindingContentType.gamePassVote] = FFlagSduiToggleGamePassVote and { "game_pass_id" } or nil,
+    [SduiDataBindingContentType.gameDeveloperProduct] = { "developer_product_id" },
+    [SduiDataBindingContentType.gameSubscription] = { "subscription_id" },
     [SduiDataBindingContentType.playability] = { "universe_id" },
     [SduiDataBindingContentType.universeUserVoteFeedbackMetadata] = { "root_place_id" },
     [SduiDataBindingContentType.userProfile] = { "user_id" },

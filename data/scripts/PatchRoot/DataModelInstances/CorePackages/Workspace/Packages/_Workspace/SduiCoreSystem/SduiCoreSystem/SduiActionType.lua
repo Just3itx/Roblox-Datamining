@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T10:01:08Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:01:52Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -12,6 +12,7 @@ return {
     RefreshFromApi = "RefreshFromApi",
     RefreshHome = "RefreshHome",
     RefreshChartsSortDetail = "RefreshChartsSortDetail",
+    RefreshSearchResultsGuidedPill = "RefreshSearchResultsGuidedPill",
     RefreshDeveloperProducts = "RefreshDeveloperProducts",
     RefreshOmniRecommendationFeedItem = "RefreshOmniRecommendationFeedItem",
     RefreshGamePasses = "RefreshGamePasses",
@@ -24,6 +25,7 @@ return {
     OpenExperienceLeaderboardSeeAll = "OpenExperienceLeaderboardSeeAll",
     OpenExperienceStoreSeeAll = "OpenExperienceStoreSeeAll",
     OpenGameFeedbackForm = "OpenGameFeedbackForm",
+    OpenGameItemDetails = "OpenGameItemDetails",
     AiOverviewFeedback = "AiOverviewFeedback",
     OpenProfileFramesEditor = "OpenProfileFramesEditor",
     OpenProfile = "OpenProfile",
@@ -51,6 +53,7 @@ return {
     SetMilestoneCount = "SetMilestoneCount",
     UpdateUserSettings = "UpdateUserSettings",
     RemoveBadgeFromInventory = "RemoveBadgeFromInventory",
+    RemoveGamePassFromInventory = "RemoveGamePassFromInventory",
     OpenTooltip = "OpenTooltip",
     Share = "Share",
     OpenAmpWizard = "OpenAmpWizard",
@@ -61,6 +64,7 @@ return {
     ToggleExperienceFavorite = "ToggleExperienceFavorite",
     ToggleExperienceFollow = "ToggleExperienceFollow",
     ToggleExperienceVote = "ToggleExperienceVote",
+    ToggleGamePassVote = "ToggleGamePassVote",
     ToggleContentReaction = "ToggleContentReaction",
     OpenFacialAgeEstimation = "OpenFacialAgeEstimation",
     OpenAddConnectionsPage = "OpenAddConnectionsPage",
@@ -104,6 +108,8 @@ return {
     JoinCommunity = "JoinCommunity",
     ClaimEventItem = "ClaimEventItem",
     OpenGroupPane = "OpenGroupPane",
+    OpenBuildChatWithPrompt = "OpenBuildChatWithPrompt",
+    OpenBuildInspirationSeeMore = "OpenBuildInspirationSeeMore",
     OpenAccountSettings = "OpenAccountSettings",
     ActionSequence = "ActionSequence",
     SubmitCustomFormResponse = "SubmitCustomFormResponse",

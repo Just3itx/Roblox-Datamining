@@ -1,9 +1,10 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T09:41:12Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:01:39Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SduiCoreSystem = script:FindFirstAncestor("SduiCoreSystem")
 local SduiCoreSystemParent = SduiCoreSystem.Parent
 local FFlagSduiErrorPaths = require(SduiCoreSystemParent.SharedFlags).FFlagSduiErrorPaths
+local FFlagSduiSignalStateNoStaleRead = require(SduiCoreSystemParent.SharedFlags).FFlagSduiSignalStateNoStaleRead
 local React = require(SduiCoreSystemParent.React)
 local Signals = require(SduiCoreSystemParent.Signals)
 local SignalsReact = require(SduiCoreSystemParent.SignalsReact)
@@ -16,6 +17,7 @@ local _SduiConfigTypes = require(SduiCoreSystem.SduiConfigTypes)
 local _SduiComponentType = require(SduiCoreSystem.SduiComponentType)
 local getSduiComponentRegistry = require(SduiCoreSystem.getSduiComponentRegistry)
 local validateInterface = require(SduiCoreSystem.validateInterface)
+local useCurrentSignalState = require(SduiCoreSystem.useCurrentSignalState)
 local createSduiErrorLogger = require(SduiCoreSystem.createSduiErrorLogger)
 
 local function SduiErrorComponent(_)
@@ -196,7 +198,7 @@ local function createSduiClientBindingWrappers(func1: (...any) -> (...any))
                 arg1.componentConfig.componentType
             })
 
-            local var2 = SignalsReact.useSignalState(var1)
+            local var2 = if FFlagSduiSignalStateNoStaleRead then useCurrentSignalState(var1) else SignalsReact.useSignalState(var1)
 
             if var2.__isComponentFiltered == true then
                 return nil

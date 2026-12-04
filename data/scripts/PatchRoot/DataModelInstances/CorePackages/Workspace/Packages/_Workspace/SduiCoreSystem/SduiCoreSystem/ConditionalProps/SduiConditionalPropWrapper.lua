@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T09:51:37Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:01:50Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SduiCoreSystem = script:FindFirstAncestor("SduiCoreSystem")
@@ -14,6 +14,10 @@ local SduiResponsiveDetector = require(SduiCoreSystem.ConditionalProps.SduiRespo
 local SduiPresenceDetector = require(SduiCoreSystem.ConditionalProps.SduiPresenceDetector)
 local GetDisplayStore = require(SduiCoreSystemParent.Display).GetDisplayStore
 
+local UniversalAppPolicy = require(SduiCoreSystemParent.UniversalAppPolicy)
+
+local FFlagSduiConditionalPropsAppPolicyCondition = require(SduiCoreSystemParent.SharedFlags).FFlagSduiConditionalPropsAppPolicyCondition
+local checkAppPolicyCondition = require(SduiCoreSystem.ConditionalProps.checkAppPolicyCondition)
 local checkPresenceConditions = require(SduiCoreSystem.ConditionalProps.checkPresenceConditions)
 local checkResponsiveConditions = require(SduiCoreSystem.SduiResponsiveHelpers).checkResponsiveConditions
 local SduiConditionalPropTypes = require(SduiCoreSystem.ConditionalProps.SduiConditionalPropTypes)
@@ -108,9 +112,22 @@ return React.memo(function(tbl2) -- name: SduiConditionalPropWrapper
             return false
         end
         if arg1.conditions then
-            for k, condition in arg1.conditions do
-                if SduiResponsiveKey[k] == nil and k ~= SduiConditionKey.friendInGame then
-                    return not not (var2 and var2[k] == condition)
+            local condition = if FFlagSduiConditionalPropsAppPolicyCondition then arg1.conditions[SduiConditionKey.appPolicy] else nil
+
+            if condition ~= nil and not checkAppPolicyCondition(UniversalAppPolicy.getAppFeaturePolicies(), condition) then
+                return false
+            end
+
+            for k, condition2 in arg1.conditions do
+                if SduiResponsiveKey[k] ~= nil or k == SduiConditionKey.friendInGame then
+                    continue
+                end
+                if not FFlagSduiConditionalPropsAppPolicyCondition or condition == nil then
+                    return not not (var2 and var2[k] == condition2)
+                end
+
+                if k ~= SduiConditionKey.appPolicy and (not var2 or var2[k] ~= condition2) then
+                    return false
                 end
             end
         end

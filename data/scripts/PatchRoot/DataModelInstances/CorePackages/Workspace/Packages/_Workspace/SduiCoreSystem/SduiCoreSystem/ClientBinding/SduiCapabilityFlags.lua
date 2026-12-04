@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T09:51:12Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:01:43Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SduiCoreSystemParent = script:FindFirstAncestor("SduiCoreSystem").Parent
@@ -16,7 +16,7 @@ return {
     CAPABILITY_SUPPORTS_EDP_PERSISTENT_ACTION_BAR_PLAY_BUTTON = SharedFlags.FFlagSduiEdpPersistentActionBarPlayButton,
     CAPABILITY_SUPPORTS_EDP_COMMUNITY_SECTION = SharedFlags.FFlagSduiCommunitySectionSupport,
     CAPABILITY_SUPPORTS_EDP_BUILD_TAG = SharedFlags.FFlagLuaAppEdpShowBuildTag,
-    CAPABILITY_SUPPORTS_OPEN_EXPERIENCE_STORE_SEE_ALL_WITH_WEBVIEW_FALLBACK_ACTION = SharedFlags.FFlagSduiCapabilityDevStoreSeeAllWebviewFallback,
+    CAPABILITY_SUPPORTS_OPEN_EXPERIENCE_STORE_SEE_ALL_WITH_WEBVIEW_FALLBACK_ACTION = true,
     CAPABILITY_SUPPORTS_PIN_SHORTCUT_ACTION = (function(): boolean -- name: isPinShortcutAvailable
         if not SharedFlags.FFlagSduiPinShortcutAction then
             return false
@@ -40,7 +40,7 @@ return {
     end)(),
     CAPABILITY_SUPPORTS_EVENT_RSVP_FACE_PILE = SharedFlags.FFlagSduiEventRsvpFacePile,
     CAPABILITY_SUPPORTS_SCALED_PLAY_BUTTON_AND_IMAGE_SIZES = SharedFlags.FFlagSduiScalePlayButtonAndImageSizes,
-    CAPABILITY_SUPPORTS_EXTENDED_CLIENT_CAPABILITIES = SharedFlags.FFlagSduiAdvertiseRuntimeSupportSets,
+    CAPABILITY_SUPPORTS_EXTENDED_CLIENT_CAPABILITIES = true,
     CAPABILITY_SUPPORTS_PREFERRED_TEXT_SIZE_LINE_BUDGETS = SharedFlags.FFlagSduiPreferredTextSizeLineBudgets,
     CAPABILITY_SUPPORTS_CONTAINER_QUERIES = SharedFlags.FFlagSduiContainerQueries,
     CAPABILITY_SUPPORTS_EDP_EARLY_ACCESS_UPSELL = SharedFlags.FFlagEnableGameJoinEarlyAccess,
@@ -55,6 +55,12 @@ return {
     CAPABILITY_SUPPORTS_EDP_MEDIA_GALLERY_MOMENT_VIDEO = SharedFlags.FFlagLuaAppEdpMomentVideo and SharedFlags.FFlagLuaAppVideoPlayerTrimAndMusic,
     CAPABILITY_SUPPORTS_SAFETY_RESOURCE_BANNER = SharedFlags.FFlagSafetyResourceBannerTelemetry and SharedFlags.FFlagLuaAppSduiOpenExternalLinkAction,
     CAPABILITY_SUPPORTS_LAUNCH_EXPERIENCE_PLAYABILITY_CHECK = SharedFlags.FFlagSduiLaunchExperienceCheckPlayabilityBeforeLaunch,
+    CAPABILITY_SUPPORTS_SEARCH_VIDEO_PREVIEW = SharedFlags.FFlagLuaAppSduiSearchResultsVideoPreview,
     CAPABILITY_SUPPORTS_UNIVERSE_ITEM_CONNECTIONS_PLAYED = SharedFlags.FFlagSduiUniverseItemConnectionsPlayed,
-    CAPABILITY_SUPPORTS_GAME_TILE_FOOTER_TRAILING_COMPONENT = SharedFlags.FFlagLuaAppSduiGameTileFooterTrailingComponent
+    CAPABILITY_SUPPORTS_GAME_TILE_FOOTER_TRAILING_COMPONENT = SharedFlags.FFlagLuaAppSduiGameTileFooterTrailingComponent,
+    CAPABILITY_SUPPORTS_PERSONALIZED_RECOMMENDATIONS_ENTRY_POINT = SharedFlags.FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint,
+    CAPABILITY_SUPPORTS_FULL_BLEED_HERO = SharedFlags.FFlagLuaAppSduiFullBleedHero,
+    CAPABILITY_SUPPORTS_OPEN_GAME_ITEM_DETAILS_ACTION = SharedFlags.FFlagEnableOpenGameItemDetailsAction
+        and SharedFlags.FFlagSduiToggleGamePassVote
+        and SharedFlags.FFlagSduiRemoveGamePassFromInventory
 }

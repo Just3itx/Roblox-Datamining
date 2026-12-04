@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T09:40:53Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:01:38Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SduiActionType = require(script.SduiActionType)
@@ -11,6 +11,7 @@ local _SduiDataStoreTypes = require(script.SduiDataStoreTypes)
 local _SduiFocusNavigationTypes = require(script.SduiFocusNavigationTypes)
 local _SduiPoolStoreTypes = require(script.ClientBinding.SduiPoolStoreTypes)
 local SduiErrors = require(script.SduiErrors)
+local getSduiClientPageScope = require(script.ClientBinding.getSduiClientPageScope)
 
 return {
     ["jest.config"] = script["jest.config"],
@@ -47,6 +48,7 @@ return {
     recordTemplateUsage = require(script.Analytics.recordTemplateUsage),
     recordV1ComponentUsage = require(script.Analytics.recordV1ComponentUsage),
     recordV1RegisteredTemplates = require(script.Analytics.recordV1RegisteredTemplates),
+    useCurrentSignalState = require(script.useCurrentSignalState),
     useUidRefString = require(script.useUidRefString),
     validateInterface = require(script.validateInterface),
     validateSduiComponentConfig = require(script.validateSduiComponentConfig),
@@ -87,7 +89,7 @@ return {
         return require(script.ClientBinding.getSduiPolicyStore)()
     end,
     getSduiComponentRegistry = require(script.getSduiComponentRegistry),
-    getSduiClientPageScope = require(script.ClientBinding.getSduiClientPageScope),
+    getSduiClientPageScope = getSduiClientPageScope,
     usePageScopeRef = require(script.ClientBinding.usePageScopeRef),
     SduiCapabilities = require(script.ClientBinding.SduiCapabilities)
 }

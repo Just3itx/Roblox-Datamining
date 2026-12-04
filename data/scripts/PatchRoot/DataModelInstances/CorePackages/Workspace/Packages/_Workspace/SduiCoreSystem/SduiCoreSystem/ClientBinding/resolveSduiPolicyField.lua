@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T09:51:10Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:01:42Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SduiCoreSystem = script:FindFirstAncestor("SduiCoreSystem")
@@ -6,7 +6,31 @@ local SduiCoreSystemParent = SduiCoreSystem.Parent
 local SduiPolicyFieldKey = require(SduiCoreSystem.ClientBinding.SduiPolicyFieldKey)
 local _UniversalAppPolicy = require(SduiCoreSystemParent.UniversalAppPolicy)
 
+local FFlagSduiConditionalPropsAppPolicyCondition = require(SduiCoreSystemParent.SharedFlags).FFlagSduiConditionalPropsAppPolicyCondition
+
 local function resolveSduiPolicyField(arg1, str1: string)
+    if FFlagSduiConditionalPropsAppPolicyCondition then
+        if str1 == SduiPolicyFieldKey.showInContextPersonalizedRecommendationsSearchOmnisearchExperiences then
+            return true, arg1.getShowInContextPersonalizedRecommendationsSearchOmnisearchExperiences()
+        end
+
+        if str1 == SduiPolicyFieldKey.showInContextPersonalizedRecommendationsSearchPowerSearch then
+            return true, arg1.getShowInContextPersonalizedRecommendationsSearchPowerSearch()
+        end
+
+        if str1 == SduiPolicyFieldKey.showInContextPersonalizedRecommendationsSearchMarketplace then
+            return true, arg1.getShowInContextPersonalizedRecommendationsSearchMarketplace()
+        end
+
+        if str1 == SduiPolicyFieldKey.showInContextPersonalizedRecommendationsSearchOmnisearchGameItems then
+            return true, arg1.getShowInContextPersonalizedRecommendationsSearchOmnisearchGameItems()
+        end
+
+        if str1 == SduiPolicyFieldKey.showInContextPersonalizedRecommendationsSettings then
+            return true, arg1.getShowInContextPersonalizedRecommendationsSettings()
+        end
+    end
+
     if str1 == SduiPolicyFieldKey.SearchBar then
         return true, arg1.getSearchBar()
     elseif str1 == SduiPolicyFieldKey.GameDetailsMorePage then

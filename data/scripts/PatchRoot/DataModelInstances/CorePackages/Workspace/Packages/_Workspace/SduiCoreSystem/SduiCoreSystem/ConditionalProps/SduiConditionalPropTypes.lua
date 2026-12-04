@@ -1,10 +1,37 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T09:51:36Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:01:49Z
 -- Luau bytecode version: 14 | Luau type version: 3
 local SduiCoreSystemParent = script:FindFirstAncestor("SduiCoreSystem").Parent
 local t = require(SduiCoreSystemParent.t)
 
+local FFlagSduiConditionalPropsAppPolicyCondition = require(SduiCoreSystemParent.SharedFlags).FFlagSduiConditionalPropsAppPolicyCondition
+
+local SduiConditionKey = {
+    appPolicy = "appPolicy",
+    friendInGame = "friendInGame",
+    imageQualityLevel = "imageQualityLevel",
+    isPortrait = "isPortrait",
+    lastInput = "lastInput",
+    maxScreenWidth = "maxScreenWidth",
+    minScreenWidth = "minScreenWidth",
+    performanceLevel = "performanceLevel",
+    preferredInput = "preferredInput",
+    isSpatial = "isSpatial"
+}
+
+local SduiResponsiveKey = {
+    imageQualityLevel = "imageQualityLevel",
+    isPortrait = "isPortrait",
+    lastInput = "lastInput",
+    maxScreenWidth = "maxScreenWidth",
+    minScreenWidth = "minScreenWidth",
+    performanceLevel = "performanceLevel",
+    preferredInput = "preferredInput",
+    isSpatial = "isSpatial"
+}
+
 local var1 = t.union(t.literal("Touch"), t.literal("Pointer"), t.literal("Directional"))
 local var2 = t.interface({
+    appPolicy = if FFlagSduiConditionalPropsAppPolicyCondition then t.optional(t.array(t.string)) else nil,
     imageQualityLevel = t.optional(t.string),
     isPortrait = t.optional(t.boolean),
     isSpatial = t.optional(t.boolean),
@@ -15,27 +42,8 @@ local var2 = t.interface({
     preferredInput = t.optional(var1)
 })
 return {
-    SduiConditionKey = {
-        friendInGame = "friendInGame",
-        imageQualityLevel = "imageQualityLevel",
-        isPortrait = "isPortrait",
-        lastInput = "lastInput",
-        maxScreenWidth = "maxScreenWidth",
-        minScreenWidth = "minScreenWidth",
-        performanceLevel = "performanceLevel",
-        preferredInput = "preferredInput",
-        isSpatial = "isSpatial"
-    },
-    SduiResponsiveKey = {
-        imageQualityLevel = "imageQualityLevel",
-        isPortrait = "isPortrait",
-        lastInput = "lastInput",
-        maxScreenWidth = "maxScreenWidth",
-        minScreenWidth = "minScreenWidth",
-        performanceLevel = "performanceLevel",
-        preferredInput = "preferredInput",
-        isSpatial = "isSpatial"
-    },
+    SduiConditionKey = SduiConditionKey,
+    SduiResponsiveKey = SduiResponsiveKey,
     ConditionalPropsInterface = {
         propOverrides = t.table,
         conditions = t.optional(var2)
