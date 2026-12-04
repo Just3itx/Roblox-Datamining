@@ -19062,6 +19062,7 @@
   "FFlagLuauTrackUniqueness": "True",
   "FFlagLuauTransitiveSubtyping": "True",
   "FFlagLuauTraverseScopeToFunction2": "True",
+  "FFlagLuauTraverseScopeToFunction2_Staged": "False;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-04T19:53:34",
   "FFlagLuauTryFindSubstitutionReturnOptional": "True",
   "FFlagLuauTryToOptimizeSetTypeUnification": "False",
   "FFlagLuauTweakAccessViolationReporting": "True",
