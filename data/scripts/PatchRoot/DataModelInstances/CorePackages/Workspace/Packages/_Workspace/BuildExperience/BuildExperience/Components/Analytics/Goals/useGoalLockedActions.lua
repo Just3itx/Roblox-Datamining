@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:11:49Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:42:08Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -15,8 +15,10 @@ local GoalLockedActionId = require(BuildExperience.Analytics.Goals.GoalLockedAct
 local _GoalTypes = require(BuildExperience.Analytics.Goals.GoalTypes)
 local _chatTypes = require(BuildExperience.Chat.chatTypes)
 local FFlagBuildAdsManagerUniverseUrl = require(BuildExperience.Flags.FFlagBuildAdsManagerUniverseUrl)
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceAdsAndRobuxTelemetry)
 local FFlagBuildExperienceMonetizationNativeUI = require(BuildExperience.Flags.FFlagBuildExperienceMonetizationNativeUI)
 local FFlagEnablePaidAds = require(BuildExperience.Flags.FFlagEnablePaidAds)
+local FFlagBuildAdsFundedNotCreatedError = require(BuildExperienceParent.SharedFlags).FFlagBuildAdsFundedNotCreatedError
 local adCampaignEligibilityUtils = require(BuildExperience.Components.Ads.adCampaignEligibilityUtils)
 local adCampaignScheduleUtils = require(BuildExperience.Components.Ads.adCampaignScheduleUtils)
 local AdCampaignCreatedToast = require(BuildExperience.Components.Ads.AdCampaignCreatedToast)
@@ -45,6 +47,7 @@ local function useCreateAdAction(num1: number)
     local current, var4 = useGetAdCampaignEligibility(if FFlagEnablePaidAds then num1 else nil)
     local var5 = useCreateAdCampaign(num1)
     local clearCreateError = var5.clearCreateError
+    local dismissCreateError = var5.dismissCreateError
     local createCampaign = var5.createCampaign
     local isCreatePending = var5.isCreatePending
     local hasCreateError = var5.hasCreateError
@@ -93,8 +96,12 @@ local function useCreateAdAction(num1: number)
 
     local onClose = React.useCallback(function()
         var7(false)
+        if FFlagBuildAdsFundedNotCreatedError then
+            dismissCreateError()
+            return
+        end
         clearCreateError()
-    end, { clearCreateError })
+    end, { clearCreateError, dismissCreateError })
 
     local onCreate = React.useCallback(function(arg1)
         var14.current = current
@@ -141,7 +148,7 @@ local function useCreateAdAction(num1: number)
         local var24 = nil
         local tbl1 = {
             Sheet = React.createElement(CreateAdCampaignSheetContainer, {
-                universeId = if FFlagBuildAdsManagerUniverseUrl then num1 else nil,
+                universeId = if FFlagBuildAdsManagerUniverseUrl then num1 elseif FFlagBuildExperienceAdsAndRobuxTelemetry then num1 else nil,
                 isOpen = isOpen,
                 onClose = onClose,
                 onCreate = onCreate,

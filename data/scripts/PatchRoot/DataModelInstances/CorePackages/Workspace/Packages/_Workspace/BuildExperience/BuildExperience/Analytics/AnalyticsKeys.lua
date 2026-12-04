@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T18:41:27Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:41:41Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -17,6 +17,8 @@ return {
     ANALYTICS_ACQUISITION_SOURCE_SEARCH_ADS = "CreatorDashboard.Analytics.Label.Dimension.AcquisitionSource.SearchAds",
     ANALYTICS_ACQUISITION_SOURCE_SPONSORED_ADS = "CreatorDashboard.Analytics.Label.Dimension.AcquisitionSource.SponsoredAds",
     ANALYTICS_ANALYZE_CHAT_PROMPT = "Feature.Build.Analytics.AnalyzeChatPrompt",
+    ANALYTICS_ADD_FUNNEL_TRACKING = "Feature.Build.Analytics.Action.AddFunnelTracking",
+    ANALYTICS_FUNNEL_TRACKING_PROMPT = "Feature.Build.Analytics.FunnelTrackingPrompt",
     ANALYTICS_DURATION_MINUTES_TEMPLATE = "Feature.Build.Analytics.DurationMinutes",
     ANALYTICS_DURATION_TEMPLATE = "Feature.Build.Analytics.DurationHours",
     ANALYTICS_GOAL_ACTION_CREATE_AD = "Feature.Build.Analytics.Goal.Action.CreateAd",

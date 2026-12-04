@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:01:17Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:41:51Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -13,9 +13,10 @@ local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExpe
 
 local FIntBuildPromptChipEditDebounceMs = require(BuildExperience.Flags.FIntBuildPromptChipEditDebounceMs)
 
-local FFlagBuildExperienceFTUXChipExhaustedTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceFTUXChipExhaustedTelemetry)
-
 local FFlagBuildExperienceEventContextTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceEventContextTelemetry)
+
+local FFlagBuildExperienceFTUXChipExhaustedTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceFTUXChipExhaustedTelemetry)
+local FFlagBuildFTUXChipInfiniteScroll = require(BuildExperience.Flags.FFlagBuildFTUXChipInfiniteScroll)
 
 local PROMPT_CHIPS_STATUS = promptChipsStatus.PROMPT_CHIPS_STATUS
 local var1 = FIntBuildPromptChipEditDebounceMs / 1000
@@ -30,6 +31,18 @@ local function getChipClickParameters(arg1, prompt: string, selectedChip)
     }
 end
 
+local function createChipLoadCallback(telemetryGranularity, bool1: boolean) -- Luacid: Inlined by compiler; 2 call sites recovered
+    local startTime = os.clock()
+    return function(arg1)
+        local num1 = math.max(0, math.round((os.clock() - startTime) * 1000))
+        sendBuildExperienceEvent("CHIP_LOAD", telemetryGranularity, {
+            elapsedMs = tostring(num1),
+            succeeded = tostring(arg1),
+            isContinuation = if FFlagBuildFTUXChipInfiniteScroll then tostring(bool1) else nil
+        })
+    end
+end
+
 local function useBuildPromptChipRequests(arg1, tbl1)
     local isActive = tbl1.isActive
     local var2 = React.useRef(nil)
@@ -40,6 +53,10 @@ local function useBuildPromptChipRequests(arg1, tbl1)
     local telemetryGranularity = tbl1.telemetryGranularity
 
     local var7 = React.useCallback(function(tbl2, func1: ((...any) -> (...any))?)
+        if FFlagBuildFTUXChipInfiniteScroll then
+            arg1.requestChips(tbl2, func1, (createChipLoadCallback(telemetryGranularity, false)))
+            return
+        end
         local startTime = os.clock()
         arg1.requestChips(tbl2, func1, function(arg2)
             local num1 = math.max(0, math.round((os.clock() - startTime) * 1000))
@@ -47,7 +64,15 @@ local function useBuildPromptChipRequests(arg1, tbl1)
         end)
     end, { arg1, telemetryGranularity })
 
-    local var8 = React.useCallback(function()
+    local var8 = if FFlagBuildFTUXChipInfiniteScroll then React.useCallback(function(callback: (...any) -> (...any))
+        local chipLoadCallback = createChipLoadCallback(telemetryGranularity, true)
+        arg1.requestNextPage(function(arg2)
+            chipLoadCallback(arg2)
+            callback(arg2)
+        end)
+    end, { arg1, telemetryGranularity }) else nil
+
+    local var9 = React.useCallback(function()
         local current = var2.current
         if current ~= nil then
             task.cancel(current)
@@ -61,7 +86,7 @@ local function useBuildPromptChipRequests(arg1, tbl1)
             return
         end
 
-        var8()
+        var9()
         var3.current = nil
         var4.current = nil
         var5.current = nil
@@ -70,7 +95,7 @@ local function useBuildPromptChipRequests(arg1, tbl1)
             var6.current = false
             arg1.reset()
         end
-    end, { arg1, isActive, var8 })
+    end, { arg1, isActive, var9 })
 
     React.useEffect(function()
         if not isActive then
@@ -78,7 +103,7 @@ local function useBuildPromptChipRequests(arg1, tbl1)
         end
 
         if var5.current ~= nil and var5.current ~= tbl1.sessionKey then
-            var8()
+            var9()
             var3.current = nil
             var4.current = nil
             arg1.reset()
@@ -89,7 +114,7 @@ local function useBuildPromptChipRequests(arg1, tbl1)
             return
         end
 
-        var8()
+        var9()
         var4.current = tbl1.sessionKey
         var3.current = ""
         var7({ prompt = "" })
@@ -98,31 +123,31 @@ local function useBuildPromptChipRequests(arg1, tbl1)
         isActive,
         tbl1.sessionKey,
         tbl1.shouldRequestInitialChips,
-        var8,
+        var9,
         var7
     })
 
     React.useEffect(function()
         return function()
-            var8()
+            var9()
             var3.current = nil
             var4.current = nil
             var5.current = nil
             var6.current = false
             arg1.reset()
         end
-    end, { arg1, var8 })
+    end, { arg1, var9 })
 
     local requestChipsForEdit = React.useCallback(function(str1: string)
         if not isActive then
             return
         end
 
-        var8()
+        var9()
 
-        local var9 = string.match(str1, "^%s*(.-)%s*$") or ""
+        local var10 = string.match(str1, "^%s*(.-)%s*$") or ""
 
-        if var9 == var3.current then
+        if var10 == var3.current then
             local status = arg1.getStatus()
             if status ~= PROMPT_CHIPS_STATUS.Idle and status ~= PROMPT_CHIPS_STATUS.Failed then
                 return
@@ -131,15 +156,15 @@ local function useBuildPromptChipRequests(arg1, tbl1)
 
         var2.current = task.delay(var1, function()
             var2.current = nil
-            var3.current = var9
+            var3.current = var10
 
             sendBuildExperienceEvent("CHIP_PROMPT_EDIT", telemetryGranularity)
-            var7({ prompt = var9 })
+            var7({ prompt = var10 })
         end)
     end, {
         arg1,
         isActive,
-        var8,
+        var9,
         var7,
         telemetryGranularity
     })
@@ -149,7 +174,7 @@ local function useBuildPromptChipRequests(arg1, tbl1)
             return
         end
 
-        var8()
+        var9()
         var3.current = nil
         sendBuildExperienceEvent(
             "CHIP_CLICK",
@@ -160,14 +185,21 @@ local function useBuildPromptChipRequests(arg1, tbl1)
         var7({ prompt = prompt, selectedChip = selectedChip }, func2)
     end
 
-    local var10 = if FFlagBuildExperienceEventContextTelemetry then arg1 else nil
-    local requestChipsForSelection = useCallback(func1, { isActive, var8, var7, telemetryGranularity, var10 })
+    local var11 = if FFlagBuildExperienceEventContextTelemetry then arg1 else nil
+    local requestChipsForSelection = useCallback(func1, { isActive, var9, var7, telemetryGranularity, var11 })
 
-    local onChipExhausted = if FFlagBuildExperienceFTUXChipExhaustedTelemetry then React.useCallback(function()
-        if isActive then
+    local onChipExhausted = if FFlagBuildExperienceFTUXChipExhaustedTelemetry or FFlagBuildFTUXChipInfiniteScroll then React.useCallback(function(func2: (...any) -> (...any))
+        if not isActive then
+            return
+        end
+
+        if FFlagBuildExperienceFTUXChipExhaustedTelemetry then
             sendBuildExperienceEvent("CHIP_EXHAUSTED", telemetryGranularity)
         end
-    end, { isActive, telemetryGranularity }) else nil
+        if FFlagBuildFTUXChipInfiniteScroll and var8 ~= nil then
+            var8(func2)
+        end
+    end, { isActive, telemetryGranularity, var8 }) else nil
 
     return {
         requestChipsForEdit = requestChipsForEdit,

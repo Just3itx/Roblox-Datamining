@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:10:43Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:41:52Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -7,6 +7,7 @@ local React = require(BuildExperienceParent.React)
 local Foundation = require(BuildExperienceParent.Foundation)
 local InlineLayout = require(BuildExperienceParent.InlineLayout)
 
+local Alert = Foundation.Alert
 local Button = Foundation.Button
 local Chip = Foundation.Chip
 local Icon = Foundation.Icon
@@ -20,8 +21,12 @@ local LinkElement = InlineLayout.Components.InlineLayoutElements.LinkElement
 local TextElement = InlineLayout.Components.InlineLayoutElements.TextElement
 
 local CreateAdCampaignSheetConfig = require(script.Parent.CreateAdCampaignSheetConfig)
+local FundedErrorDialogContainer = require(script.Parent.FundedErrorDialog.FundedErrorDialogContainer)
 local FFlagBuildAdsUiPolish = require(BuildExperience.Flags.FFlagBuildAdsUiPolish)
+local FFlagBuildAdsFundedNotCreatedError = require(BuildExperienceParent.SharedFlags).FFlagBuildAdsFundedNotCreatedError
 
+local AlertSeverity = Foundation.Enums.AlertSeverity
+local AlertVariant = Foundation.Enums.AlertVariant
 local ButtonVariant = Foundation.Enums.ButtonVariant
 local ChipSize = Foundation.Enums.ChipSize
 local ChipVariant = Foundation.Enums.ChipVariant
@@ -270,7 +275,7 @@ end
 local function CreateAdCampaignSheetView(arg1)
     local var1 = useTokens()
     local bool1 = arg1.variant == "twoOptions"
-
+    local selectedOption = if FFlagBuildAdsFundedNotCreatedError and bool1 and arg1.isOptionLocked then arg1.selectedOption else nil
     local yOffset = math.ceil(var1.Typography.CaptionSmall.FontSize * var1.Typography.CaptionSmall.LineHeight * 2)
 
     local yOffset2 = math.ceil(var1.Typography.CaptionMedium.FontSize * var1.Typography.CaptionMedium.LineHeight * 2)
@@ -420,22 +425,67 @@ local function CreateAdCampaignSheetView(arg1)
             Selectable = not arg1.isCreatePending,
             testId = "two-options-ad-campaign-options"
         }
-        local tbl15 = {
-            Feedback = if arg1.feedbackOption == nil then nil else React.createElement(CampaignOptionItem, {
+        local tbl15 = { Feedback = 0, Plays = 0 }
+        local var6
+
+        if arg1.feedbackOption == nil then
+            var6 = nil
+        else
+            local createElement8 = React.createElement
+            local func1 = CampaignOptionItem
+            local tbl16 = {
                 LayoutOrder = 1,
                 option = arg1.feedbackOption,
                 optionRef = if arg1.selectedOption == arg1.feedbackOption.value then arg1.defaultOptionRef else nil,
-                isInteractionDisabled = arg1.isCreatePending,
+                isInteractionDisabled = 0,
                 testId = "two-options-ad-campaign-feedback-option"
-            }),
-            Plays = if arg1.playsOption == nil then nil else React.createElement(CampaignOptionItem, {
+            }
+
+            local isCreatePending = arg1.isCreatePending
+
+            if not isCreatePending then
+                if selectedOption == nil then
+                    isCreatePending = false
+                else
+                    isCreatePending = selectedOption ~= arg1.feedbackOption.value
+                end
+            end
+
+            tbl16.isInteractionDisabled = isCreatePending
+            var6 = createElement8(func1, tbl16)
+        end
+
+        tbl15.Feedback = var6
+        local var7
+
+        if arg1.playsOption == nil then
+            var7 = nil
+        else
+            local createElement8 = React.createElement
+            local func1 = CampaignOptionItem
+            local tbl16 = {
                 LayoutOrder = 2,
                 option = arg1.playsOption,
                 optionRef = if arg1.selectedOption == arg1.playsOption.value then arg1.defaultOptionRef else nil,
-                isInteractionDisabled = arg1.isCreatePending,
+                isInteractionDisabled = 0,
                 testId = "two-options-ad-campaign-plays-option"
-            })
-        }
+            }
+
+            local isCreatePending = arg1.isCreatePending
+
+            if not isCreatePending then
+                if selectedOption == nil then
+                    isCreatePending = false
+                else
+                    isCreatePending = selectedOption ~= arg1.playsOption.value
+                end
+            end
+
+            tbl16.isInteractionDisabled = isCreatePending
+            var7 = createElement8(func1, tbl16)
+        end
+
+        tbl15.Plays = var7
         tbl13.Options = createElement7(root2, tbl14, tbl15)
         element3 = createElement6(var5, tbl12, tbl13)
     else
@@ -546,8 +596,19 @@ local function CreateAdCampaignSheetView(arg1)
     local var6 = View
     local tbl13 = { tag = "col gap-medium size-full-0 auto-y" }
 
-    local tbl14 = {
-        Error = if arg1.hasCreateError then React.createElement(FoundationText, {
+    local tbl14 = { Error = 0, AdCredits = 0, Create = 0, Moderation = 0 }
+    local element5
+
+    if arg1.hasCreateError and FFlagBuildAdsFundedNotCreatedError then
+        element5 = React.createElement(Alert, {
+            LayoutOrder = 0,
+            variant = AlertVariant.Feedback,
+            severity = AlertSeverity.Error,
+            text = arg1.createErrorText,
+            testId = `{str1}-create-error`
+        })
+    elseif arg1.hasCreateError then
+        element5 = React.createElement(FoundationText, {
             LayoutOrder = 0,
             Text = arg1.createErrorText,
             Size = if bool1 then UDim2.new(1, 0, 0, yOffset2) else nil,
@@ -556,11 +617,12 @@ local function CreateAdCampaignSheetView(arg1)
                 ["size-full-0 auto-y text-caption-medium text-wrap text-align-x-left content-system-alert"] = not bool1
             },
             testId = `{str1}-create-error`
-        }) else nil,
-        AdCredits = 0,
-        Create = 0,
-        Moderation = 0
-    }
+        })
+    else
+        element5 = nil
+    end
+
+    tbl14.Error = element5
     local element6
 
     if bool1 and arg1.showAdCreditsCallout then
@@ -628,7 +690,16 @@ local function CreateAdCampaignSheetView(arg1)
     })
     tbl12.Footer = createElement7(var6, tbl13, tbl14)
     tbl4.Actions = createElement6(actions, var5, tbl12)
-    return createElement(root, tbl3, tbl4)
+    local sheet = createElement(root, tbl3, tbl4)
+
+    if not FFlagBuildAdsFundedNotCreatedError then
+        return sheet
+    end
+
+    return React.createElement(React.Fragment, nil, {
+        Sheet = sheet,
+        FundedErrorDialog = if bool1 and arg1.fundedErrorDialog ~= nil then React.createElement(FundedErrorDialogContainer, arg1.fundedErrorDialog) else nil
+    })
 end
 
 return CreateAdCampaignSheetView

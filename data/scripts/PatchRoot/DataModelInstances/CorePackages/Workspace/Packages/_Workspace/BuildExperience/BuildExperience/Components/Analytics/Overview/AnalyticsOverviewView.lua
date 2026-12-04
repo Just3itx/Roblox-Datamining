@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:20:48Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:42:12Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -64,6 +64,7 @@ local function AnalyticsOverviewView(tbl1)
             Cards = if FFlagBuildAnalyticsGoals then nil else React.createElement(StatsCardContainer, { layoutOrder = 3, cards = tbl1.statsCards }),
             Goals = if FFlagBuildAnalyticsGoals then React.createElement(GoalsSection, {
                 onOpenChat = tbl1.onOpenChat,
+                onOpenFunnelChat = tbl1.onOpenFunnelChat,
                 universeId = tbl1.universeId,
                 window = tbl1.window,
                 layoutOrder = 4,

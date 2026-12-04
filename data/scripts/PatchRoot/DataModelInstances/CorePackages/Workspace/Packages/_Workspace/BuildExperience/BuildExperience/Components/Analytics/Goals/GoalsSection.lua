@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:11:44Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:42:06Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -17,6 +17,7 @@ local useGoalClickTelemetry = require(script.Parent.useGoalClickTelemetry)
 local useGoalsSectionTelemetry = require(script.Parent.useGoalsSectionTelemetry)
 local useGoalsSectionViewModel = require(script.Parent.useGoalsSectionViewModel)
 local _GoalTypes = require(BuildExperience.Analytics.Goals.GoalTypes)
+local FFlagBuildAnalyticsFunnelTrackingCTA = require(BuildExperience.Flags.FFlagBuildAnalyticsFunnelTrackingCTA)
 local MetricDetailSheet = require(BuildExperience.Components.Analytics.MetricDetailSheet.MetricDetailSheet)
 
 local tbl1 = {}
@@ -70,6 +71,7 @@ local function GoalsSection(tbl3)
     useGoalsSectionTelemetry(universeId, id, var11, var9)
 
     local goals = React.createElement(GoalsSectionView, {
+        onOpenChat = if FFlagBuildAnalyticsFunnelTrackingCTA then tbl3.onOpenFunnelChat else nil,
         entries = not var11 and {} or var9,
         universeId = tbl3.universeId,
         window = tbl3.window,

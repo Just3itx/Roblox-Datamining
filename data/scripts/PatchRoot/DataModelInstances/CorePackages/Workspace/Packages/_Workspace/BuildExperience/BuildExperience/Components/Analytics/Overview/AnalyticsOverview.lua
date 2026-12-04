@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:20:47Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:42:11Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -12,6 +12,7 @@ local _AnalyticsPageEvents = require(BuildExperience.Analytics.AnalyticsPageEven
 local AnalyticsWindow = require(BuildExperience.Analytics.AnalyticsWindow)
 local FFlagBuildCheckGamePermissions = require(BuildExperience.Flags.FFlagBuildCheckGamePermissions)
 local FFlagBuildExperienceEventContextTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceEventContextTelemetry)
+local FFlagBuildAnalyticsFunnelTrackingCTA = require(BuildExperience.Flags.FFlagBuildAnalyticsFunnelTrackingCTA)
 local AnalyticsOverviewView = require(script.Parent.AnalyticsOverviewView)
 local useAnalyticsOverviewViewModel = require(script.Parent.useAnalyticsOverviewViewModel)
 local useGamePermissions = require(BuildExperience.useGamePermissions)
@@ -41,7 +42,9 @@ local function AnalyticsOverview(tbl1)
         onOpenChat = nil
     end
 
-    local element = React.createElement(AnalyticsOverviewView, {
+    local createElement = React.createElement
+    local var9 = AnalyticsOverviewView
+    local tbl2 = {
         overviewTitle = var6.overviewTitle,
         keyStatsTitle = var6.keyStatsTitle,
         instantStats = var6.instantStats,
@@ -54,9 +57,20 @@ local function AnalyticsOverview(tbl1)
         sheet = var6.sheet,
         onSheetClose = onSheetClose,
         onOpenChat = onOpenChat,
-        layoutOrder = tbl1.layoutOrder,
-        testId = tbl1.testId
-    })
+        onOpenFunnelChat = 0,
+        layoutOrder = 0,
+        testId = 0
+    }
+
+    if not FFlagBuildAnalyticsFunnelTrackingCTA then
+        onOpenChat = nil
+    end
+
+    tbl2.onOpenFunnelChat = onOpenChat
+    tbl2.layoutOrder = tbl1.layoutOrder
+    tbl2.testId = tbl1.testId
+    local element = createElement(var9, tbl2)
+
     if value ~= nil then
         return (React.createElement(AnalyticsEventContext.Provider, { value = value }, element))
     end

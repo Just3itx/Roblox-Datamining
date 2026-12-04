@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T18:51:07Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:41:42Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -62,6 +62,7 @@ local useScrollPerformanceTracker = require(script.Parent.Telemetry.useScrollPer
 
 local snapPoints = { 0.5, 1 }
 local FFlagBuildAdUpsell = require(script.Parent.Flags.FFlagBuildAdUpsell)
+local FFlagBuildInspirationTab = require(script.Parent.Flags.FFlagBuildInspirationTab)
 local FFlagEnableBuildAdPromotion = require(script.Parent.Flags.FFlagEnableBuildAdPromotion)
 
 local _createBuildOverflowMenuStore = require(script.Parent.Stores.GetBuildOverflowMenuStore.createBuildOverflowMenuStore)
@@ -79,10 +80,16 @@ local FFlagBuildExperienceEventContextTelemetry = require(script.Parent.Flags.FF
 
 local FFlagBuildExperienceMyCreationsLongPressMenu = require(script.Parent.Flags.FFlagBuildExperienceMyCreationsLongPressMenu)
 local FFlagBuildExperiencePreviewsTab = require(script.Parent.Flags.FFlagBuildExperiencePreviewsTab)
+local FFlagBuildUpdatedSearchUXForGA = require(script.Parent.Flags.FFlagBuildUpdatedSearchUXForGA)
+local GetBuildHomeTabStore = if FFlagBuildExperiencePreviewsTab then require(script.Parent.Stores.GetBuildHomeTabStore) else nil
 local FFlagAppThemeHalloween2026BuildBackground = require(script.Parent.Flags.FFlagAppThemeHalloween2026BuildBackground)
 local useThemeBackground = require(BuildExperienceParent.ThemeBackground).useThemeBackground
 local FFlagBuildWithGroups = require(script.Parent.Flags.FFlagBuildWithGroups)
 local BuildHomeTabsContainer = if FFlagBuildExperiencePreviewsTab then require(script.Parent.Components.BuildHomeTabs.BuildHomeTabsContainer) else nil
+local BUILD_HOME_TAB = if FFlagBuildInspirationTab then require(script.Parent.Stores.GetBuildHomeTabStore.createBuildHomeTabStore).BUILD_HOME_TAB else nil
+local BuildInspirationConstants = if FFlagBuildInspirationTab then require(script.Parent.Inspiration.BuildInspirationConstants) else nil
+local BuildInspirationSeeMorePage = if FFlagBuildInspirationTab then require(script.Parent.Inspiration.BuildInspirationSeeMorePage) else nil
+local registerBuildSduiActions = if FFlagBuildInspirationTab then require(script.Parent.registerBuildSduiActions) else nil
 local FFlagEnableBuildTabOverride = SharedFlags.FFlagEnableBuildTabOverride
 local FFlagBuildExperienceHomeTelemetry = require(script.Parent.Flags.FFlagBuildExperienceHomeTelemetry)
 local FFlagBuildExperienceAnalytics = SharedFlags.FFlagBuildExperienceAnalytics
@@ -97,17 +104,21 @@ local var1 = FFlagBuildAdUpsell or FFlagBuildExperienceMonetizationNativeUI
 local bool1 = not FFlagEnableBuildTabOverride
 local BuildEligibilityDialog = require(script.Parent.Components.BuildEligibilityDialog)
 local useBuildPageEligibility = require(script.Parent.useBuildPageEligibility)
+local BuildComingSoonView = require(script.Parent.Components.BuildComingSoon.BuildComingSoonView)
+local UniversalAppPolicy = require(BuildExperienceParent.UniversalAppPolicy)
+local FFlagBuildComingSoon = require(script.Parent.Flags.FFlagBuildComingSoon)
 local PublishSheetController = if FFlagBuildPublishNavigationSheet then require(script.Parent.Components.PublishSheet.PublishSheetController) else nil
 local useTTINavigationTracking = require(BuildExperienceParent.TTINavigationTracking).useTTINavigationTracking
 
 local tbl2 = {
-    BuildHome = "BuildHome",
+    BuildHome = BuildNavigationParams.BUILD_HOME_SCREEN,
     BuildChat = BuildNavigationParams.BUILD_CHAT_SCREEN,
     BuildSearch = "BuildSearch",
     BuildAgents = "BuildAgents",
     BuildAgentDetails = "BuildAgentDetails",
     BuildCreatorCredit = "BuildCreatorCredit",
-    BuildGetUsers = "BuildGetUsers"
+    BuildGetUsers = "BuildGetUsers",
+    BuildInspirationSeeMore = if FFlagBuildInspirationTab then BuildInspirationConstants.SeeMoreScreen else nil
 }
 
 local function shouldShowSearchEmptyState(query: string, tbl3) -- Luacid: Inlined by compiler; 2 call sites recovered
@@ -246,6 +257,196 @@ local function BuildMonetizationScreen(tbl3)
     })
 end
 
+local function BuildHomeScreen(tbl3)
+    local var2 = tbl3.screenProps or {}
+    local navigation = tbl3.navigation
+    local var3 = useBuildPageLayout()
+    local isFocused = useNavigationFocus()
+    local tokens = var3.tokens
+    local fallbackExperienceName = useLocalization({ fallbackExperienceName = LocalizationStrings.BUILD_ASSISTANT_FALLBACK_NAME }).fallbackExperienceName
+
+    local onOpenChat = useOpenBuildChat(navigation, if FFlagBuildExperienceEventContextTelemetry then "my_creations" else nil)
+    local var6 = if FFlagBuildExperienceMyCreationsLongPressMenu then useHomeConfigurationPages(navigation) else nil
+    local publishSheetTarget = if var6 == nil then nil else var6.publishSheetTarget
+    local bool2 = if FFlagAppThemeHalloween2026BuildBackground then useThemeBackground() ~= nil else false
+    local useEffect = React.useEffect
+    local function func1()
+        if FFlagBuildAdUpsell then
+            local adsCampaignDeepLinkStore = GetAdsCampaignDeepLinkStore(false)
+            if var2.resumeRequestId then
+                local universeId = if var2.adsCampaignIntent then var2.universeId else nil
+
+                if adsCampaignDeepLinkStore.begin(var2.resumeRequestId, universeId) and universeId ~= nil then
+                    sendBuildExperienceEvent(
+                        "AD_CAMPAIGN_DEEP_LINK_RECEIVED",
+                        {
+                            universeId = var2.universeId
+                        },
+                        {
+                            requestId = var2.resumeRequestId
+                        }
+                    )
+                end
+            else
+                local request = adsCampaignDeepLinkStore.getRequest(false)
+                if request ~= nil then
+                    adsCampaignDeepLinkStore.finish(request.id)
+                end
+            end
+        end
+        return resumeBuildChat({
+            universeId = var2.universeId,
+            sessionId = var2.sessionId,
+            creatorAgentChatStore = var2.creatorAgentChatStore,
+            configurationStore = var2.configurationStore,
+            fallbackExperienceName = fallbackExperienceName,
+            onOpenChat = FFlagBuildExperienceEventContextTelemetry and function(arg1)
+                onOpenChat(arg1, "deep_link")
+            end or onOpenChat
+        })
+    end
+
+    local universeId = var2.universeId
+    local sessionId = var2.sessionId
+    local resumeRequestId = var2.resumeRequestId
+    local adsCampaignIntent = if FFlagBuildAdUpsell then var2.adsCampaignIntent else nil
+    useEffect(func1, {
+        onOpenChat,
+        universeId,
+        sessionId,
+        resumeRequestId,
+        adsCampaignIntent,
+        var2.creatorAgentChatStore,
+        var2.configurationStore,
+        fallbackExperienceName
+    })
+
+    local searchQueryStore = var2.searchQueryStore or GetSearchQueryStore()
+    local bool3 = if FFlagBuildUpdatedSearchUXForGA and FFlagBuildExperiencePreviewsTab then GetBuildHomeTabStore().useTab() == "Games" else nil
+
+    local onOpenSearch = React.useCallback(function()
+        local var4 = searchQueryStore
+        if FFlagBuildExperienceHomeTelemetry then
+            sendBuildExperienceEvent("SEARCH_OPEN", {}, { context = "home_header" })
+        end
+
+        var4.beginSearch()
+        if not FFlagBuildUpdatedSearchUXForGA then
+            navigation.navigate(tbl2.BuildSearch, { searchQueryStore = var4 })
+        end
+    end, { navigation, searchQueryStore })
+
+    local bool4, var8
+
+    if FFlagBuildInspirationTab then
+        bool4 = GetBuildHomeTabStore().useTab() == BUILD_HOME_TAB.Games
+
+        var8 = React.useCallback(function(sort: string)
+            navigation.navigate(tbl2.BuildInspirationSeeMore, { sort = sort })
+        end, { navigation })
+    else
+        var8 = nil
+        bool4 = true
+    end
+
+    local createElement = React.createElement
+    local var9 = MyCreationsTab
+    local tbl4 = {
+        LayoutOrder = 3,
+        creatorAgentChatStore = var2.creatorAgentChatStore,
+        configurationStore = var2.configurationStore,
+        searchStore = var2.searchStore,
+        searchQueryStore = var2.searchQueryStore,
+        isActiveTab = 0,
+        isFocused = 0,
+        autoOpenNewGame = 0,
+        onOpenChat = 0,
+        onOpenConfigurationPage = 0
+    }
+
+    if not (FFlagBuildUpdatedSearchUXForGA and FFlagBuildExperiencePreviewsTab) then
+        bool3 = nil
+    end
+
+    tbl4.isActiveTab = bool3
+
+    tbl4.isFocused = isFocused
+    if var2.universeId ~= nil or var2.sessionId ~= nil then
+        bool4 = false
+    end
+
+    tbl4.autoOpenNewGame = bool4
+    tbl4.onOpenChat = onOpenChat
+    tbl4.onOpenConfigurationPage = if var6 == nil then nil else var6.onOpenConfigurationPage
+    local element = createElement(var9, tbl4)
+
+    local createElement2 = React.createElement
+    local var10 = FullscreenPageWithSafeArea
+    local tbl5 = {
+        BackgroundColor3 = tokens.Color.Surface.Surface_0.Color3,
+        BackgroundTransparency = if bool2 then 1 else tokens.Color.Surface.Surface_0.Transparency,
+        includeBottomBar = var3.shouldIncludeBottomBar,
+        includeStatusBar = true
+    }
+    local tbl6 = { Page = 0, PublishSheet = 0 }
+    local createElement3 = React.createElement
+    local var11 = View
+    local tbl7 = {
+        tag = FFlagAppThemeHalloween2026BuildBackground and {
+            ["col align-x-center size-full"] = true,
+            ["bg-surface-0"] = not bool2
+        }
+            or "col align-x-center size-full bg-surface-0"
+    }
+
+    local tbl8 = {
+        Header = React.createElement(BuildPageHeader, {
+            LayoutOrder = 1,
+            height = var3.topBarHeight,
+            isFocused = if FFlagBuildUpdatedSearchUXForGA then isFocused else nil,
+            searchQueryStore = searchQueryStore,
+            onOpenSearch = onOpenSearch
+        }),
+        Content = 0
+    }
+    local createElement4 = React.createElement
+    local var12 = View
+    local tbl9 = {
+        LayoutOrder = 2,
+        ZIndex = 4,
+        tag = "col align-x-center fill gap-small size-full-0"
+    }
+
+    local tbl10 = { SearchBarContainer = nil, MyCreations = 0 }
+
+    if FFlagBuildExperiencePreviewsTab then
+        element = React.createElement(BuildHomeTabsContainer, {
+            LayoutOrder = 3,
+            gamesContent = element,
+            isFocused = isFocused,
+            searchStore = var2.searchStore,
+            searchQueryStore = searchQueryStore,
+            onOpenChat = if FFlagBuildInspirationTab then onOpenChat else nil,
+            onOpenInspirationSeeMore = var8
+        })
+    end
+
+    tbl10.MyCreations = element
+    tbl8.Content = createElement4(var12, tbl9, tbl10)
+    tbl6.Page = createElement3(var11, tbl7, tbl8)
+
+    tbl6.PublishSheet = if FFlagBuildPublishNavigationSheet and var6 ~= nil and publishSheetTarget ~= nil and publishSheetTarget.universeId ~= nil then React.createElement(
+        PublishSheetController,
+        {
+            isOpen = var6.isPublishSheetOpen,
+            target = publishSheetTarget,
+            onClose = var6.onClosePublishSheet,
+            navigateToSubPage = var6.navigateToPublishSubPage
+        }
+    ) else nil
+    return createElement2(var10, tbl5, tbl6)
+end
+
 local function BuildSearchResults(tbl3)
     local var2 = tbl3.searchQueryStore.useDraftQuery()
     local current = tbl3.closingSnapshot.current
@@ -360,6 +561,31 @@ local function BuildSearchScreen(tbl3)
     })
 end
 
+local function BuildInspirationSeeMoreScreen(tbl3)
+    local navigation = tbl3.navigation
+    local var2 = useBuildPageLayout()
+    local onOpenChat = useOpenBuildChat(navigation)
+    local onClose = React.useCallback(function()
+        navigation.goBack()
+    end, { navigation })
+
+    return React.createElement(FullscreenPageWithSafeArea, {
+        BackgroundColor3 = var2.tokens.Color.Surface.Surface_0.Color3,
+        BackgroundTransparency = var2.tokens.Color.Surface.Surface_0.Transparency,
+        includeBottomBar = var2.shouldIncludeBottomBar,
+        includeStatusBar = true
+    }, {
+        Page = React.createElement(
+            BuildInspirationSeeMorePage,
+            {
+                sort = navigation.getParam("sort"),
+                onClose = onClose,
+                onOpenChat = onOpenChat
+            }
+        )
+    })
+end
+
 local function BuildGetUsersScreen(arg1)
     local navigation = arg1.navigation
     local var2 = useBuildPageLayout()
@@ -458,160 +684,14 @@ end
 
 local tbl3 = {
     [tbl2.BuildHome] = {
-        screen = function(tbl3) -- name: BuildHomeScreen
-            local var2 = tbl3.screenProps or {}
-            local navigation = tbl3.navigation
-            local var3 = useBuildPageLayout()
-            local isFocused = useNavigationFocus()
-            local tokens = var3.tokens
-            local fallbackExperienceName = useLocalization({ fallbackExperienceName = LocalizationStrings.BUILD_ASSISTANT_FALLBACK_NAME }).fallbackExperienceName
-
-            local onOpenChat = useOpenBuildChat(navigation, if FFlagBuildExperienceEventContextTelemetry then "my_creations" else nil)
-            local var6 = if FFlagBuildExperienceMyCreationsLongPressMenu then useHomeConfigurationPages(navigation) else nil
-            local publishSheetTarget = if var6 == nil then nil else var6.publishSheetTarget
-            local bool2 = if FFlagAppThemeHalloween2026BuildBackground then useThemeBackground() ~= nil else false
-            local useEffect = React.useEffect
-            local function func1()
-                if FFlagBuildAdUpsell then
-                    local adsCampaignDeepLinkStore = GetAdsCampaignDeepLinkStore(false)
-                    if var2.resumeRequestId then
-                        local universeId = if var2.adsCampaignIntent then var2.universeId else nil
-
-                        if adsCampaignDeepLinkStore.begin(var2.resumeRequestId, universeId) and universeId ~= nil then
-                            sendBuildExperienceEvent(
-                                "AD_CAMPAIGN_DEEP_LINK_RECEIVED",
-                                {
-                                    universeId = var2.universeId
-                                },
-                                {
-                                    requestId = var2.resumeRequestId
-                                }
-                            )
-                        end
-                    else
-                        local request = adsCampaignDeepLinkStore.getRequest(false)
-                        if request ~= nil then
-                            adsCampaignDeepLinkStore.finish(request.id)
-                        end
-                    end
-                end
-                return resumeBuildChat({
-                    universeId = var2.universeId,
-                    sessionId = var2.sessionId,
-                    creatorAgentChatStore = var2.creatorAgentChatStore,
-                    configurationStore = var2.configurationStore,
-                    fallbackExperienceName = fallbackExperienceName,
-                    onOpenChat = FFlagBuildExperienceEventContextTelemetry and function(arg1)
-                        onOpenChat(arg1, "deep_link")
-                    end or onOpenChat
-                })
+        screen = FFlagBuildComingSoon and function(tbl3) -- name: BuildHomeOrComingSoonScreen
+            if UniversalAppPolicy.useAppPolicy(function(arg1)
+                return arg1.getCanViewBuildComingSoon()
+            end) then
+                return React.createElement(BuildComingSoonView)
             end
-
-            local universeId = var2.universeId
-            local sessionId = var2.sessionId
-            local resumeRequestId = var2.resumeRequestId
-            local adsCampaignIntent = if FFlagBuildAdUpsell then var2.adsCampaignIntent else nil
-            useEffect(func1, {
-                onOpenChat,
-                universeId,
-                sessionId,
-                resumeRequestId,
-                adsCampaignIntent,
-                var2.creatorAgentChatStore,
-                var2.configurationStore,
-                fallbackExperienceName
-            })
-
-            local searchQueryStore = var2.searchQueryStore or GetSearchQueryStore()
-
-            local onOpenSearch = React.useCallback(function()
-                local var4 = searchQueryStore
-                if FFlagBuildExperienceHomeTelemetry then
-                    sendBuildExperienceEvent("SEARCH_OPEN", {}, { context = "home_header" })
-                end
-
-                var4.beginSearch()
-                navigation.navigate(tbl2.BuildSearch, { searchQueryStore = var4 })
-            end, { navigation, searchQueryStore })
-
-            local element = React.createElement(MyCreationsTab, {
-                LayoutOrder = 3,
-                creatorAgentChatStore = var2.creatorAgentChatStore,
-                configurationStore = var2.configurationStore,
-                searchStore = var2.searchStore,
-                searchQueryStore = var2.searchQueryStore,
-                isFocused = isFocused,
-                autoOpenNewGame = var2.universeId == nil and var2.sessionId == nil,
-                onOpenChat = onOpenChat,
-                onOpenConfigurationPage = if var6 == nil then nil else var6.onOpenConfigurationPage
-            })
-
-            local createElement = React.createElement
-            local var8 = FullscreenPageWithSafeArea
-            local tbl4 = {
-                BackgroundColor3 = tokens.Color.Surface.Surface_0.Color3,
-                BackgroundTransparency = if bool2 then 1 else tokens.Color.Surface.Surface_0.Transparency,
-                includeBottomBar = var3.shouldIncludeBottomBar,
-                includeStatusBar = true
-            }
-            local tbl5 = { Page = 0, PublishSheet = 0 }
-            local createElement2 = React.createElement
-            local var9 = View
-            local tbl6 = {
-                tag = FFlagAppThemeHalloween2026BuildBackground and {
-                    ["col align-x-center size-full"] = true,
-                    ["bg-surface-0"] = not bool2
-                }
-                    or "col align-x-center size-full bg-surface-0"
-            }
-
-            local tbl7 = {
-                Header = React.createElement(
-                    BuildPageHeader,
-                    {
-                        LayoutOrder = 1,
-                        height = var3.topBarHeight,
-                        searchQueryStore = searchQueryStore,
-                        onOpenSearch = onOpenSearch
-                    }
-                ),
-                Content = 0
-            }
-            local createElement3 = React.createElement
-            local var10 = View
-            local tbl8 = {
-                LayoutOrder = 2,
-                ZIndex = 4,
-                tag = "col align-x-center fill gap-small size-full-0"
-            }
-
-            local tbl9 = { SearchBarContainer = nil, MyCreations = 0 }
-
-            if FFlagBuildExperiencePreviewsTab then
-                element = React.createElement(BuildHomeTabsContainer, {
-                    LayoutOrder = 3,
-                    gamesContent = element,
-                    isFocused = isFocused,
-                    searchStore = var2.searchStore,
-                    searchQueryStore = searchQueryStore
-                })
-            end
-
-            tbl9.MyCreations = element
-            tbl7.Content = createElement3(var10, tbl8, tbl9)
-            tbl5.Page = createElement2(var9, tbl6, tbl7)
-
-            tbl5.PublishSheet = if FFlagBuildPublishNavigationSheet and var6 ~= nil and publishSheetTarget ~= nil and publishSheetTarget.universeId ~= nil then React.createElement(
-                PublishSheetController,
-                {
-                    isOpen = var6.isPublishSheetOpen,
-                    target = publishSheetTarget,
-                    onClose = var6.onClosePublishSheet,
-                    navigateToSubPage = var6.navigateToPublishSubPage
-                }
-            ) else nil
-            return createElement(var8, tbl4, tbl5)
-        end
+            return React.createElement(BuildHomeScreen, tbl3)
+        end or BuildHomeScreen
     }
 }
 
@@ -658,7 +738,7 @@ local tbl4 = {
                 if FFlagBuildWithGroups and target ~= nil and target.isNewGameTarget == true and target.universeId ~= nil then
                     require(script.Parent.Stores.GetMyCreationsFilterStore)().setFilter({ games = "MyGames" })
                     if FFlagBuildExperiencePreviewsTab then
-                        require(script.Parent.Stores.GetBuildHomeTabStore)().setTab("Games")
+                        GetBuildHomeTabStore().setTab("Games")
                     end
                 end
 
@@ -968,12 +1048,21 @@ if FFlagEnableBuildAdPromotion then
     table.insert(tbl15, { [tbl2.BuildGetUsers] = { screen = BuildGetUsersScreen } })
 end
 
+if FFlagBuildInspirationTab then
+    table.insert(tbl15, { [tbl2.BuildInspirationSeeMore] = { screen = BuildInspirationSeeMoreScreen } })
+end
+
 table.insert(tbl15, { [tbl2.BuildSearch] = { screen = BuildSearchScreen } })
 
 local robloxStackNavigator = RoactNavigation.createRobloxStackNavigator(tbl15, { initialRouteName = tbl2.BuildHome })
 
 local function BuildPage(tbl16)
     useTTINavigationTracking("NavigateTo_" .. tbl16.navigation.state.routeName)
+    if FFlagBuildInspirationTab then
+        React.useEffect(function()
+            registerBuildSduiActions()
+        end, {})
+    end
 
     local screenProps = tbl16.navigation.getParam("extraProps", {})
     local var2 = useBuildPageEligibility.useBuildPageEligibility(bool1)

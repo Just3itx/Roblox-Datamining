@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:11:04Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:42:02Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -19,6 +19,7 @@ local FFlagBuildAgentAdCampaignToolCallStatusFallback = require(BuildExperience.
 local useRefreshAdsData = require(script.Parent.useRefreshAdsData)
 local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 local FFlagEnablePaidAds = require(BuildExperience.Flags.FFlagEnablePaidAds)
+local FFlagBuildAdsFundedNotCreatedError = require(BuildExperienceParent.SharedFlags).FFlagBuildAdsFundedNotCreatedError
 
 local asPromise = HttpClient.asPromise
 local classifyAdCampaignFailure = CreatorAgentChat.classifyAdCampaignFailure
@@ -30,10 +31,13 @@ local function useCreateAdCampaign(universeId: number?, conversationId: string?,
     local isCreatePending, var3 = React.useState(false)
     local hasCreateError, var5 = React.useState(false)
     local var6 = React.useRef(nil)
-    local var7, var8, var9, var10
+    local var7 = nil
+    local var8, var9, var10
 
     if FFlagEnablePaidAds then
-        var7, var8 = React.useState(nil)
+        local var11
+        var11, var8 = React.useState(nil)
+        var7 = var11
 
         var9 = React.useRef(nil)
 
@@ -42,16 +46,24 @@ local function useCreateAdCampaign(universeId: number?, conversationId: string?,
         var8 = nil
         var9 = nil
         var10 = nil
-        var7 = nil
     end
 
-    local var11 = React.useRef(false)
-    local var12 = React.useRef(true)
+    local var11, var12
+
+    if FFlagBuildAdsFundedNotCreatedError then
+        var11, var12 = React.useState(nil)
+    else
+        var12 = nil
+        var11 = nil
+    end
+
+    local var13 = React.useRef(false)
+    local var14 = React.useRef(true)
 
     React.useEffect(function()
-        var12.current = true
+        var14.current = true
         return function()
-            var12.current = false
+            var14.current = false
         end
     end, {})
 
@@ -60,7 +72,17 @@ local function useCreateAdCampaign(universeId: number?, conversationId: string?,
         if FFlagEnablePaidAds then
             var8(nil)
         end
+        if FFlagBuildAdsFundedNotCreatedError then
+            var12(nil)
+        end
     end, {})
+
+    local dismissCreateError = if FFlagBuildAdsFundedNotCreatedError then React.useCallback(function()
+        if hasCreateError and var7 == "funded_not_created" then
+            return
+        end
+        clearCreateError()
+    end, { hasCreateError, var7, clearCreateError }) else clearCreateError
 
     React.useEffect(function()
         var6.current = nil
@@ -80,7 +102,7 @@ local function useCreateAdCampaign(universeId: number?, conversationId: string?,
 
     local tbl3 = {
         createCampaign = React.useCallback(function(arg1, callback: ((...any) -> (...any))?, toolCallId: string?, tbl3)
-            if universeId == nil or universeId == 0 or var11.current or FFlagEnablePaidAds and arg1 == nil then
+            if universeId == nil or universeId == 0 or var13.current or FFlagEnablePaidAds and arg1 == nil then
                 return
             end
 
@@ -97,15 +119,18 @@ local function useCreateAdCampaign(universeId: number?, conversationId: string?,
             end
             if var6.current == nil then
                 local generateIdempotencyKey = tbl2.generateIdempotencyKey
-                local var15 = var6
-                var15.current = if generateIdempotencyKey ~= nil then generateIdempotencyKey() else HttpService:GenerateGUID(false)
+                local var18 = var6
+                var18.current = if generateIdempotencyKey ~= nil then generateIdempotencyKey() else HttpService:GenerateGUID(false)
             end
 
             if FFlagEnablePaidAds then
                 var9.current = arg1
             end
+            if FFlagBuildAdsFundedNotCreatedError then
+                var12(arg1)
+            end
 
-            var11.current = true
+            var13.current = true
             var3(true)
             var5(false)
 
@@ -119,14 +144,14 @@ local function useCreateAdCampaign(universeId: number?, conversationId: string?,
             if FFlagBuildAgentAdCampaignToolCallStatusFallback and toolCallId ~= nil and toolCallId ~= "" then
                 tbl4.toolCallId = toolCallId
             end
-            local var15 = tbl2.createCampaignAsync or function(arg2)
+            local var18 = tbl2.createCampaignAsync or function(arg2)
                 return asPromise(CreatorAgentChat.getCreatorAgentChatStore(false).adCampaignCreate(arg2))
             end
 
             local idempotencyKey = tbl4.idempotencyKey
-            local var16 = if FFlagBuildAgentAdCampaignCard and tbl4.selectedOption ~= nil then table.clone(tbl4.selectedOption) else nil
+            local var19 = if FFlagBuildAgentAdCampaignCard and tbl4.selectedOption ~= nil then table.clone(tbl4.selectedOption) else nil
 
-            var15(tbl4):andThen(function(arg2)
+            var18(tbl4):andThen(function(arg2)
                 var1(
                     "AD_CAMPAIGN_CREATE_SUCCESS",
                     { universeId = universeId, conversationId = conversationId },
@@ -140,12 +165,15 @@ local function useCreateAdCampaign(universeId: number?, conversationId: string?,
                     var10.current = false
                 end
                 refresh()
-                var11.current = false
-                if var12.current then
+                var13.current = false
+                if var14.current then
                     var3(false)
+                    if FFlagBuildAdsFundedNotCreatedError then
+                        var12(nil)
+                    end
                 end
                 if FFlagBuildAgentAdCampaignCard and callback ~= nil then
-                    pcall(callback, arg2.campaignId, idempotencyKey, var16)
+                    pcall(callback, arg2.campaignId, idempotencyKey, var19)
                 end
             end):catch(function(arg2)
                 var1(
@@ -156,16 +184,23 @@ local function useCreateAdCampaign(universeId: number?, conversationId: string?,
                     }
                 )
 
-                var11.current = false
+                var13.current = false
                 local kind = if FFlagEnablePaidAds then classifyAdCampaignFailure(arg2).kind else nil
 
                 if FFlagEnablePaidAds and kind == "unknown" then
                     var10.current = true
                 end
-                if var12.current then
+
+                if FFlagBuildAdsFundedNotCreatedError and kind == "funded_not_created" then
+                    var10.current = true
+                end
+                if var14.current then
                     var5(true)
                     if FFlagEnablePaidAds then
                         var8(kind)
+                    end
+                    if FFlagBuildAdsFundedNotCreatedError and kind ~= "funded_not_created" then
+                        var12(nil)
                     end
                     var3(false)
                 end
@@ -182,17 +217,19 @@ local function useCreateAdCampaign(universeId: number?, conversationId: string?,
             tbl2.generateIdempotencyKey
         }),
         clearCreateError = clearCreateError,
+        dismissCreateError = dismissCreateError,
         refresh = refresh,
         isCreatePending = isCreatePending,
         hasCreateError = hasCreateError,
-        createErrorKind = 0
+        createErrorKind = if FFlagEnablePaidAds then var7 else nil,
+        attemptedOption = 0
     }
 
-    if not FFlagEnablePaidAds then
-        var7 = nil
+    if not FFlagBuildAdsFundedNotCreatedError then
+        var11 = nil
     end
 
-    tbl3.createErrorKind = var7
+    tbl3.attemptedOption = var11
     return tbl3
 end
 

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:11:35Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:42:03Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -13,6 +13,7 @@ local FoundationText = Foundation.Text
 
 local _CreatorAnalytics = require(BuildExperienceParent.DataHydration.CreatorAnalytics)
 local _AnalyticsWindow = require(BuildExperience.Analytics.AnalyticsWindow)
+local FFlagBuildAnalyticsFunnelTrackingCTA = require(BuildExperience.Flags.FFlagBuildAnalyticsFunnelTrackingCTA)
 local _GoalTypes = require(BuildExperience.Analytics.Goals.GoalTypes)
 local GoalLockedContent = require(script.Parent.GoalLockedContent)
 local GoalMetricRow = require(script.Parent.GoalMetricRow)
@@ -35,6 +36,7 @@ local function GoalCard(tbl1)
         local latestAvailableTime = if tbl1.latestByMetric == nil then nil else tbl1.latestByMetric[summary.source.query.metric]
         local id = summary.id
         tbl3[id] = React.createElement(GoalMetricRow, {
+            onOpenChat = if FFlagBuildAnalyticsFunnelTrackingCTA then tbl1.onOpenChat else nil,
             title = var1[summary.id],
             universeId = tbl1.universeId,
             summary = summary,

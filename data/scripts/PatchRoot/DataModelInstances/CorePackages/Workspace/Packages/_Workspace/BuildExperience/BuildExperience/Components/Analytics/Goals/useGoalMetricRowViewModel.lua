@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:11:52Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:42:09Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -13,6 +13,8 @@ local _AnalyticsWindow = require(BuildExperience.Analytics.AnalyticsWindow)
 local _GoalTypes = require(BuildExperience.Analytics.Goals.GoalTypes)
 local useGoalMetricSummary = require(BuildExperience.Analytics.Goals.useGoalMetricSummary)
 local AnalyticsUnit = require(BuildExperience.Analytics.AnalyticsUnit)
+local AnalyticsKeys = require(BuildExperience.Analytics.AnalyticsKeys)
+local FFlagBuildAnalyticsFunnelTrackingCTA = require(BuildExperience.Flags.FFlagBuildAnalyticsFunnelTrackingCTA)
 local formatStatNumber = require(BuildExperience.Analytics.formatStatNumber)
 local FFlagBuildAnalyticsTwoDecimalPlaces = require(BuildExperience.Flags.FFlagBuildAnalyticsTwoDecimalPlaces)
 local metricValueRoundsToZero = require(BuildExperience.Analytics.metricValueRoundsToZero)
@@ -119,7 +121,12 @@ local function useGoalMetricRowViewModel(tbl1)
     local numberDelta = if value == nil or summary.kind ~= "number" then nil else getNumberDelta(summary, value)
     local deltaText = numberDelta == nil and { type = "empty" } or getDeltaValueText(numberDelta)
 
-    local var4 = useLocalization((buildLocalizationRequest({ valueText = var2, deltaText = deltaText })))
+    local localizationRequest = buildLocalizationRequest({ valueText = var2, deltaText = deltaText })
+    if FFlagBuildAnalyticsFunnelTrackingCTA then
+        localizationRequest.addFunnelTracking = AnalyticsKeys.ANALYTICS_ADD_FUNNEL_TRACKING
+        localizationRequest.funnelTrackingPrompt = AnalyticsKeys.ANALYTICS_FUNNEL_TRACKING_PROMPT
+    end
+    local var4 = useLocalization(localizationRequest)
     local valueText = if var2.type == "empty" then noDataPlaceholder elseif var2.type == "raw" then var2.value else var4.valueText
     local var6 = nil
     if deltaText.type == "raw" then
@@ -128,7 +135,24 @@ local function useGoalMetricRowViewModel(tbl1)
         var6 = var4.deltaText
     end
 
+    local var7 = nil
+    if FFlagBuildAnalyticsFunnelTrackingCTA and summary.id == "TopDropOffStep" then
+        local onOpenChat = tbl1.onOpenChat
+        local bool3 = tbl1.metadataStatus == DataStatus.Ready and (not bool1 or var1.status == DataStatus.Ready) and value == nil
+
+        if bool3 and onOpenChat ~= nil then
+            local funnelTrackingPrompt = var4.funnelTrackingPrompt
+            var7 = {
+                text = var4.addFunnelTracking,
+                onActivated = function()
+                    onOpenChat(funnelTrackingPrompt)
+                end
+            }
+        end
+    end
+
     return {
+        emptyStateAction = var7,
         title = tbl1.title,
         valueText = valueText,
         icon = if summary.kind == "number" then summary.icon else nil,

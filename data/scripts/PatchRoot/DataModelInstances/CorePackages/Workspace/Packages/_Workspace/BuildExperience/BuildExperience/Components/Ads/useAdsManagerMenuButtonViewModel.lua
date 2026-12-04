@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T19:11:01Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:41:59Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -15,8 +15,10 @@ local _AdsManagerMenuButtonView = require(script.Parent.AdsManagerMenuButtonView
 local LocalizationStrings = require(BuildExperience.LocalizationStrings)
 local useOpenWebViewWithResumeRefresh = require(BuildExperience.utils.useOpenWebViewWithResumeRefresh)
 local useRefreshAdsData = require(script.Parent.useRefreshAdsData)
+local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 
 local FFlagBuildAdsManagerUniverseUrl = require(BuildExperience.Flags.FFlagBuildAdsManagerUniverseUrl)
+local FFlagBuildExperienceAdsAndRobuxTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceAdsAndRobuxTelemetry)
 
 local IconName = Foundation.Enums.IconName
 local InputSize = Foundation.Enums.InputSize
@@ -53,8 +55,12 @@ local function useAdsManagerMenuButtonViewModel(tbl1)
 
     local var6 = React.useCallback(function()
         var2(false)
+        if FFlagBuildExperienceAdsAndRobuxTelemetry then
+            sendBuildExperienceEvent("ADS_MANAGER_OPEN_CLICK", { universeId = universeId }, { context = "get_users_menu" })
+        end
+
         var5()
-    end, { var5 })
+    end, { var5, if FFlagBuildExperienceAdsAndRobuxTelemetry then universeId else nil })
 
     local onItemActivated = React.useCallback(function(arg1)
         if arg1 == "ads-manager" then
