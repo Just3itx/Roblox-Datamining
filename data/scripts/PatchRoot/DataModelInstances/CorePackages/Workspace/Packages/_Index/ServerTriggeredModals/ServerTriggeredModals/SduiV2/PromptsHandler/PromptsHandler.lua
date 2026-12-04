@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T15:41:15Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:31:51Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ServerTriggeredModals = script:FindFirstAncestor("ServerTriggeredModals")
@@ -54,7 +54,6 @@ local FFlagSduiSurfaceBannerAlwaysMounted = SharedFlags.FFlagSduiSurfaceBannerAl
 local FFlagAppIaScrollAway = SharedFlags.FFlagAppIaScrollAway
 local FFlagSduiDismissPromptAction = SharedFlags.FFlagSduiDismissPromptAction
 local FFlagHomepagePromptsPaddingFix = SharedFlags.FFlagHomepagePromptsPaddingFix
-local FFlagHomepagePromptsHandlerPassClientAttributes = SharedFlags.FFlagHomepagePromptsHandlerPassClientAttributes
 local FFlagPromptsEdpOpenReplaceOnFetch = SharedFlags.FFlagPromptsEdpOpenReplaceOnFetch
 local FFlagPromptsHandlerFetchOncePerSession = SharedFlags.FFlagPromptsHandlerFetchOncePerSession
 local FIntPromptsHandlerSessionTimeoutMs = SharedFlags.FIntPromptsHandlerSessionTimeoutMs
@@ -84,11 +83,11 @@ local function claimAppSessionRequest(chatLandingOpen, configKey: string): boole
     return true
 end
 
-local function forwardsClientAttributes(chatLandingOpen) -- Luacid: Inlined by compiler; 2 call sites recovered
+local function forwardsClientAttributes(chatLandingOpen) -- Luacid: Inlined by compiler; 1 call site recovered
     return if FFlagEdpGameLeavePromptsHandlerEnabled or FFlagEdpOpenPromptsHandlerEnabled then true else FFlagChatPushUpsellPromptsEnabled and chatLandingOpen == PromptsEntryPoint.ChatLandingOpen
 end
 
-local function getHomepagePromptStyles(homepageLaunch) -- Luacid: Inlined by compiler; 2 call sites recovered
+local function getHomepagePromptStyles(homepageLaunch) -- Luacid: Inlined by compiler; 1 call site recovered
     if homepageLaunch ~= PromptsEntryPoint.HomepageLaunch then
         return nil
     end
@@ -121,96 +120,46 @@ local var1 = React.memo(function(tbl3) -- name: PromptsHandler
     local var7 = SignalsReact.useSignalState(modalSignalStore.getHasShownGetter(entryPoint))
     local var8 = SignalsReact.useSignalState(modalSignalStore.getMetadataGetter(entryPoint))
 
-    local var9 = nil
-    local var10
-
-    if FFlagHomepagePromptsHandlerPassClientAttributes then
-        var9 = React.useMemo(function()
-            if var1 then
-                return tbl3.clientAttributes
-            elseif FFlagPushNotificationsUpsellPassClientAttributesToPrompts
-                and entryPoint == PromptsEntryPoint.HomepageLaunch
-                and (not (FFlagEdpGameLeavePromptsHandlerEnabled or FFlagEdpOpenPromptsHandlerEnabled) or tbl3.clientAttributes == nil)
-            then
-                return var5
-            elseif forwardsClientAttributes(entryPoint) and tbl3.clientAttributes ~= nil then
-                return tbl3.clientAttributes
-            elseif entryPoint == PromptsEntryPoint.HomepageLaunch then
-                return getHomepagePromptsClientAttributes.get()
-            end
-            return nil
-        end, {
-            entryPoint,
-            var5,
-            tbl3.clientAttributes,
-            var1
-        })
-
-        local useMemo = React.useMemo
-        local function func1()
-            return {
-                entryPoint = entryPoint,
-                surfaceKey = surfaceConfig.surfaceKey,
-                configKey = surfaceConfig.configKey,
-                clearOnEmptyResponse = true,
-                allowNoConfigsBuilt = if FFlagSduiAllowNoConfigsBuilt then true else nil,
-                loadTimer = SduiLoadTimer.createLoadTimer(surfaceConfig.configKey),
-                clientAttributes = var9,
-                replaceOnFetch = if FFlagPromptsEdpOpenReplaceOnFetch then replaceOnFetch else nil,
-                promptStyles = if fFlagLuaAppEnableSduiHomePage then getHomepagePromptStyles(entryPoint) else nil
-            }
-        end
-
-        local var11 = var9
-        local var12 = if FFlagPromptsEdpOpenReplaceOnFetch then replaceOnFetch else nil
-        var10 = useMemo(func1, { entryPoint, surfaceConfig, var11, fFlagLuaAppEnableSduiHomePage, var12 })
-    else
-        local useMemo = React.useMemo
-        local function func1()
-            return {
-                entryPoint = entryPoint,
-                surfaceKey = surfaceConfig.surfaceKey,
-                configKey = surfaceConfig.configKey,
-                clearOnEmptyResponse = true,
-                allowNoConfigsBuilt = if FFlagSduiAllowNoConfigsBuilt then true else nil,
-                loadTimer = SduiLoadTimer.createLoadTimer(surfaceConfig.configKey),
-                clientAttributes = if forwardsClientAttributes(entryPoint) or var1 then tbl3.clientAttributes else nil,
-                replaceOnFetch = if FFlagPromptsEdpOpenReplaceOnFetch then replaceOnFetch else nil,
-                promptStyles = if fFlagLuaAppEnableSduiHomePage then getHomepagePromptStyles(entryPoint) else nil
-            }
-        end
-
-        local tbl4
-
-        if FFlagEdpGameLeavePromptsHandlerEnabled
-            or FFlagEdpOpenPromptsHandlerEnabled
-            or FFlagChatPushUpsellPromptsEnabled
-            or FFlagNotificationStreamPromptsHandlerEnabled
+    local clientAttributes = React.useMemo(function()
+        if var1 then
+            return tbl3.clientAttributes
+        elseif FFlagPushNotificationsUpsellPassClientAttributesToPrompts
+            and entryPoint == PromptsEntryPoint.HomepageLaunch
+            and (not (FFlagEdpGameLeavePromptsHandlerEnabled or FFlagEdpOpenPromptsHandlerEnabled) or tbl3.clientAttributes == nil)
         then
-            local clientAttributes = tbl3.clientAttributes
-            local var11 = if FFlagPromptsEdpOpenReplaceOnFetch then replaceOnFetch else nil
-            tbl4 = {
-                entryPoint,
-                surfaceConfig,
-                clientAttributes,
-                fFlagLuaAppEnableSduiHomePage,
-                var11,
-                var1
-            }
-        else
-            local var11 = if FFlagPromptsEdpOpenReplaceOnFetch then replaceOnFetch else nil
-            tbl4 = {
-                entryPoint,
-                surfaceConfig,
-                fFlagLuaAppEnableSduiHomePage,
-                var11
-            }
+            return var5
+        elseif forwardsClientAttributes(entryPoint) and tbl3.clientAttributes ~= nil then
+            return tbl3.clientAttributes
+        elseif entryPoint == PromptsEntryPoint.HomepageLaunch then
+            return getHomepagePromptsClientAttributes.get()
         end
+        return nil
+    end, {
+        entryPoint,
+        var5,
+        tbl3.clientAttributes,
+        var1
+    })
 
-        var10 = useMemo(func1, tbl4)
+    local useMemo = React.useMemo
+    local function func1()
+        return {
+            entryPoint = entryPoint,
+            surfaceKey = surfaceConfig.surfaceKey,
+            configKey = surfaceConfig.configKey,
+            clearOnEmptyResponse = true,
+            allowNoConfigsBuilt = if FFlagSduiAllowNoConfigsBuilt then true else nil,
+            loadTimer = SduiLoadTimer.createLoadTimer(surfaceConfig.configKey),
+            clientAttributes = clientAttributes,
+            replaceOnFetch = if FFlagPromptsEdpOpenReplaceOnFetch then replaceOnFetch else nil,
+            promptStyles = if fFlagLuaAppEnableSduiHomePage then getHomepagePromptStyles(entryPoint) else nil
+        }
     end
 
-    local var11 = React.useRef(os.clock() + FIntPromptsHandlerSessionTimeoutMs / 1000)
+    local var10 = if FFlagPromptsEdpOpenReplaceOnFetch then replaceOnFetch else nil
+    local var11 = useMemo(func1, { entryPoint, surfaceConfig, clientAttributes, fFlagLuaAppEnableSduiHomePage, var10 })
+
+    local var12 = React.useRef(os.clock() + FIntPromptsHandlerSessionTimeoutMs / 1000)
 
     if FFlagPushNotificationsUpsellPassClientAttributesToPrompts then
         React.useEffect(function()
@@ -218,33 +167,33 @@ local var1 = React.memo(function(tbl3) -- name: PromptsHandler
                 and not ((FFlagEdpGameLeavePromptsHandlerEnabled or FFlagEdpOpenPromptsHandlerEnabled) and tbl3.clientAttributes ~= nil)
             local sessionClientAttribute = if bool1 then getHomepagePromptsClientAttributes.sessionClientAttribute else nil
 
-            if bool1 and var9 == nil and (not FFlagPromptsHandlerFetchOncePerSession or sessionClientAttribute == nil) then
+            if bool1 and clientAttributes == nil and (not FFlagPromptsHandlerFetchOncePerSession or sessionClientAttribute == nil) then
                 return
             end
 
             if not FFlagPromptsHandlerFetchOncePerSession or sessionClientAttribute == nil then
-                if claimAppSessionRequest(entryPoint, var10.configKey) then
+                if claimAppSessionRequest(entryPoint, var11.configKey) then
                     local bool2 = if FFlagEdpOpenPromptsHandlerEnabled then bool1 or entryPoint == PromptsEntryPoint.ExperienceDetailsPageOpen else nil
 
                     if var1 or not FFlagEdpOpenPromptsHandlerEnabled and bool1 or FFlagEdpOpenPromptsHandlerEnabled and bool2 then
-                        fetchPrompts(var10, true)
+                        fetchPrompts(var11, true)
                         return
                     end
-                    fetchPrompts(var10)
+                    fetchPrompts(var11)
                 end
 
                 return
             end
 
-            local configKey = var10.configKey
-            local var12 = if var9 then var9[sessionClientAttribute] else nil
+            local configKey = var11.configKey
+            local var13 = if clientAttributes then clientAttributes[sessionClientAttribute] else nil
 
-            if var12 ~= nil then
+            if var13 ~= nil then
                 if tbl1[configKey] == false then
-                    tbl1[configKey] = var12
-                elseif tbl1[configKey] ~= var12 then
-                    tbl1[configKey] = var12
-                    fetchPrompts(var10, true)
+                    tbl1[configKey] = var13
+                elseif tbl1[configKey] ~= var13 then
+                    tbl1[configKey] = var13
+                    fetchPrompts(var11, true)
                 end
 
                 return
@@ -254,45 +203,51 @@ local var1 = React.memo(function(tbl3) -- name: PromptsHandler
                 return
             end
 
-            local var13 = task.delay(math.max(0, var11.current - os.clock()), function()
+            local var14 = task.delay(math.max(0, var12.current - os.clock()), function()
                 if tbl1[configKey] == nil then
                     tbl1[configKey] = false
-                    fetchPrompts(var10, true)
+                    fetchPrompts(var11, true)
                 end
             end)
             return function()
-                task.cancel(var13)
+                task.cancel(var14)
             end
         end, {
             entryPoint,
-            var10,
+            var11,
             tbl3.clientAttributes,
-            var9,
+            clientAttributes,
             var1
         })
     else
-        React.useEffect(function()
-            if not claimAppSessionRequest(entryPoint, var10.configKey) then
+        local useEffect = React.useEffect
+        local function func2()
+            if not claimAppSessionRequest(entryPoint, var11.configKey) then
                 return
             end
 
             local bool1 = if FFlagEdpOpenPromptsHandlerEnabled then entryPoint == PromptsEntryPoint.ExperienceDetailsPageOpen else nil
-            fetchPrompts(
-                var10,
-                if var1 then true elseif FFlagEdpOpenPromptsHandlerEnabled then if bool1 then true else nil else nil
-            )
-        end, { var10, if FFlagEdpOpenPromptsHandlerEnabled then entryPoint elseif FFlagChatPushUpsellPromptsEnabled then entryPoint else nil, var1 })
+
+            if var1 or FFlagEdpOpenPromptsHandlerEnabled and bool1 then
+                fetchPrompts(var11, true)
+                return
+            end
+            fetchPrompts(var11)
+        end
+
+        local var13 = if FFlagEdpOpenPromptsHandlerEnabled then entryPoint elseif FFlagChatPushUpsellPromptsEnabled then entryPoint else nil
+        useEffect(func2, { var11, var13, var1 })
     end
 
-    local var12 = usePromptEntries(surfaceConfig.configKey, PromptStyle.Modal)
-    local var13 = var12[1]
-    local var14 = if FFlagSduiDismissPromptAction then React.useRef(nil) else nil
+    local var13 = usePromptEntries(surfaceConfig.configKey, PromptStyle.Modal)
+    local var14 = var13[1]
     local var15 = if FFlagSduiDismissPromptAction then React.useRef(nil) else nil
+    local var16 = if FFlagSduiDismissPromptAction then React.useRef(nil) else nil
     local useEffect = React.useEffect
-    local function func1()
+    local function func2()
         if var7 then
             if FFlagPromptsModalSkipTelemetry then
-                logPromptModalSkipped.logAll(logPromptModalSkipped.Reason.AlreadyShown, entryPoint, var12)
+                logPromptModalSkipped.logAll(logPromptModalSkipped.Reason.AlreadyShown, entryPoint, var13)
             end
 
             return
@@ -300,20 +255,20 @@ local var1 = React.memo(function(tbl3) -- name: PromptsHandler
 
         if var8 then
             if FFlagPromptsModalSkipTelemetry then
-                logPromptModalSkipped.logAll(logPromptModalSkipped.Reason.LegacyMetadata, entryPoint, var12)
+                logPromptModalSkipped.logAll(logPromptModalSkipped.Reason.LegacyMetadata, entryPoint, var13)
             end
 
             return
         end
 
-        if var13 == nil
-            or var13.config == nil
-            or var13.identifier == nil
-            or var13.robloxComponentType == nil
-            or var13.title == nil
+        if var14 == nil
+            or var14.config == nil
+            or var14.identifier == nil
+            or var14.robloxComponentType == nil
+            or var14.title == nil
         then
-            if FFlagPromptsModalSkipTelemetry and var13 ~= nil then
-                logPromptModalSkipped.log(logPromptModalSkipped.Reason.IncompleteEntry, entryPoint, var13)
+            if FFlagPromptsModalSkipTelemetry and var14 ~= nil then
+                logPromptModalSkipped.log(logPromptModalSkipped.Reason.IncompleteEntry, entryPoint, var14)
             end
 
             return
@@ -321,41 +276,41 @@ local var1 = React.memo(function(tbl3) -- name: PromptsHandler
 
         modalSignalStore.setHasShown(entryPoint, true)
         if FFlagPromptsModalSkipTelemetry then
-            logPromptModalSkipped.markShown(entryPoint, var13)
+            logPromptModalSkipped.markShown(entryPoint, var14)
         end
         var2(
             SetCentralOverlay(CentralOverlayType.SduiPromptModal, {
                 configKey = surfaceConfig.configKey,
                 appPage = surfaceConfig.appPage,
-                modalId = var13.identifier,
-                modalType = if FFlagPromptsImpressionUsesTitle then var13.title else var13.robloxComponentType
+                modalId = var14.identifier,
+                modalType = if FFlagPromptsImpressionUsesTitle then var14.title else var14.robloxComponentType
             })
         )
 
         if FFlagSduiDismissPromptAction then
-            var14.current = var13.title
-            var15.current = var13.identifier
+            var15.current = var14.title
+            var16.current = var14.identifier
         end
     end
 
-    local var16 = if FFlagPromptsModalSkipTelemetry then var12 else nil
-    useEffect(func1, { var7, var8, var2, modalSignalStore, var13, surfaceConfig, entryPoint, var16 })
+    local var17 = if FFlagPromptsModalSkipTelemetry then var13 else nil
+    useEffect(func2, { var7, var8, var2, modalSignalStore, var14, surfaceConfig, entryPoint, var17 })
 
     if FFlagSduiDismissPromptAction then
         React.useEffect(function()
-            local current = var14.current
+            local current = var15.current
             if current == nil then
                 return
             end
-            for _, value in var12 do
+            for _, value in var13 do
                 if value.title == current then
                     return
                 end
             end
 
-            local current2 = var15.current
-            var14.current = nil
+            local current2 = var16.current
             var15.current = nil
+            var16.current = nil
             local centralOverlay = var3:getState().CentralOverlay
             if centralOverlay ~= nil
                 and centralOverlay.OverlayType == CentralOverlayType.SduiPromptModal
@@ -364,7 +319,7 @@ local var1 = React.memo(function(tbl3) -- name: PromptsHandler
             then
                 var2(SetCentralOverlay())
             end
-        end, { var12, var2, var3 })
+        end, { var13, var2, var3 })
     end
 
     if FFlagPlusUpsellSheetHomePrompt then
@@ -378,33 +333,33 @@ local var1 = React.memo(function(tbl3) -- name: PromptsHandler
     end
 
     local bool1 = promptStyle == PromptStyle.SurfaceBanner
-    local var17 = usePromptEntries(surfaceConfig.configKey, PromptStyle.SurfaceBanner)
-    local var18 = if bool1 then var17[1] else nil
-    local identifier = if var18 then var18.identifier or nil else nil
-    local var19 = if var18 then if FFlagPromptsImpressionUsesTitle then var18.title else var18.robloxComponentType else nil
+    local var18 = usePromptEntries(surfaceConfig.configKey, PromptStyle.SurfaceBanner)
+    local var19 = if bool1 then var18[1] else nil
+    local identifier = if var19 then var19.identifier or nil else nil
+    local var20 = if var19 then if FFlagPromptsImpressionUsesTitle then var19.title else var19.robloxComponentType else nil
     local bool2 = promptStyle == PromptStyle.InlineBanner
-    local var20 = usePromptEntries(surfaceConfig.configKey, PromptStyle.InlineBanner)
-    local var21 = if bool2 then var20[1] else nil
-    local identifier2 = if var21 then var21.identifier or nil else nil
-    local var22 = if var21 then if FFlagPromptsImpressionUsesTitle then var21.title else var21.robloxComponentType else nil
+    local var21 = usePromptEntries(surfaceConfig.configKey, PromptStyle.InlineBanner)
+    local var22 = if bool2 then var21[1] else nil
+    local identifier2 = if var22 then var22.identifier or nil else nil
+    local var23 = if var22 then if FFlagPromptsImpressionUsesTitle then var22.title else var22.robloxComponentType else nil
 
     React.useEffect(function()
-        if identifier and var19 then
-            reportPromptImpression(var19, identifier):catch(function()
+        if identifier and var20 then
+            reportPromptImpression(var20, identifier):catch(function()
                 Logger:warning("Failed to report prompt impression")
             end)
-            sendModalImpressionEvent(identifier, var19)
+            sendModalImpressionEvent(identifier, var20)
         end
-    end, { identifier, var19 })
+    end, { identifier, var20 })
 
     React.useEffect(function()
-        if identifier2 and var22 then
-            reportPromptImpression(var22, identifier2):catch(function()
+        if identifier2 and var23 then
+            reportPromptImpression(var23, identifier2):catch(function()
                 Logger:warning("Failed to report prompt impression")
             end)
-            sendModalImpressionEvent(identifier2, var22)
+            sendModalImpressionEvent(identifier2, var23)
         end
-    end, { identifier2, var22 })
+    end, { identifier2, var23 })
 
     local bool3 = false
     if FFlagPromptsHandlerCoachmarkEnabled then
@@ -418,17 +373,17 @@ local var1 = React.memo(function(tbl3) -- name: PromptsHandler
 
     local scrollAwayEnabled = FFlagSduiSurfaceBannerScrollAwaySticky and FFlagAppIaScrollAway and AppNavBar.getScrollAwayEnabled()
 
-    local var23 = var18 ~= nil or FFlagSduiSurfaceBannerAlwaysMounted
-    local var24 = nil
+    local var24 = var19 ~= nil or FFlagSduiSurfaceBannerAlwaysMounted
+    local var25 = nil
     if bool1 then
-        if FFlagSduiSystemBannerComponent and var23 and scrollAwayEnabled then
-            var24 = React.createElement(SurfaceBanner, {
-                identifier = if var18 then var18.identifier else nil,
+        if FFlagSduiSystemBannerComponent and var24 and scrollAwayEnabled then
+            var25 = React.createElement(SurfaceBanner, {
+                identifier = if var19 then var19.identifier else nil,
                 configKey = surfaceConfig.configKey,
                 appPage = surfaceConfig.appPage,
                 surfaceBannerContent = tbl3.surfaceBannerContent
             })
-        elseif FFlagSduiSystemBannerComponent and var23 then
+        elseif FFlagSduiSystemBannerComponent and var24 then
             local createElement = React.createElement
             local str1 = "Frame"
             local tbl4 = {
@@ -446,28 +401,28 @@ local var1 = React.memo(function(tbl3) -- name: PromptsHandler
                 SurfaceBanner = 0,
                 ContentContainer = 0
             }
-            local var25
+            local var26
 
-            if var18 then
+            if var19 then
                 local createElement2 = React.createElement
-                local var26 = SduiFeatureEntryPoint
+                local var27 = SduiFeatureEntryPoint
                 local tbl6 = {
                     configKey = surfaceConfig.configKey,
-                    identifier = var18.identifier,
+                    identifier = var19.identifier,
                     appPage = surfaceConfig.appPage,
                     additionalAnalyticsData = if FFlagPromptsActionEventLogging then {
-                        promptInstanceId = if var18.identifier then var18.identifier else nil
+                        promptInstanceId = if var19.identifier then var19.identifier else nil
                     } else nil,
                     shouldDisplayLoading = false,
                     shouldDisplayError = false,
                     LayoutOrder = 1
                 }
-                var25 = createElement2(var26, tbl6)
+                var26 = createElement2(var27, tbl6)
             else
-                var25 = nil
+                var26 = nil
             end
 
-            tbl5.SurfaceBanner = var25
+            tbl5.SurfaceBanner = var26
 
             tbl5.ContentContainer = React.createElement(
                 "Frame",
@@ -481,54 +436,54 @@ local var1 = React.memo(function(tbl3) -- name: PromptsHandler
                     Content = tbl3.surfaceBannerContent
                 }
             )
-            var24 = createElement(str1, tbl4, tbl5)
+            var25 = createElement(str1, tbl4, tbl5)
         else
-            var24 = tbl3.surfaceBannerContent
+            var25 = tbl3.surfaceBannerContent
         end
     elseif bool2 then
-        if var21 then
+        if var22 then
             local createElement = React.createElement
-            local var25 = SduiFeatureEntryPoint
+            local var26 = SduiFeatureEntryPoint
             local tbl4 = {
                 configKey = surfaceConfig.configKey,
-                identifier = var21.identifier,
+                identifier = var22.identifier,
                 appPage = surfaceConfig.appPage,
                 additionalAnalyticsData = if FFlagPromptsActionEventLogging then {
-                    promptInstanceId = if var21.identifier then var21.identifier else nil
+                    promptInstanceId = if var22.identifier then var22.identifier else nil
                 } else nil,
                 shouldDisplayLoading = false,
                 shouldDisplayError = false
             }
-            var24 = createElement(var25, tbl4)
+            var25 = createElement(var26, tbl4)
         else
-            var24 = tbl3.inlineBannerFallback
+            var25 = tbl3.inlineBannerFallback
         end
     end
 
     if (FFlagHomepagePromptsPaddingFix or var1) and bool2 then
-        local bool4 = var17[1] ~= nil
-        if var24 ~= nil then
+        local bool4 = var18[1] ~= nil
+        if var25 ~= nil then
             local bool5 = bool4 and tbl3.topPadding ~= nil
             local bool6 = tbl3.bottomPadding ~= nil
-            var24 = React.createElement(View, {
+            var25 = React.createElement(View, {
                 Size = UDim2.new(1, 0, 0, 0),
                 AutomaticSize = Enum.AutomaticSize.Y,
                 padding = {
                     top = if bool5 then UDim.new(0, tbl3.topPadding) else nil,
                     bottom = if bool6 then UDim.new(0, tbl3.bottomPadding) else nil
                 }
-            }, { InlineBanner = var24 })
+            }, { InlineBanner = var25 })
         elseif bool4 and tbl3.topPadding then
-            var24 = React.createElement("Frame", { Size = UDim2.new(1, 0, 0, tbl3.topPadding), BackgroundTransparency = 1 })
+            var25 = React.createElement("Frame", { Size = UDim2.new(1, 0, 0, tbl3.topPadding), BackgroundTransparency = 1 })
         end
     end
 
     if not (FFlagPromptsHandlerCoachmarkEnabled and bool3) then
-        return var24
+        return var25
     end
 
     return React.createElement(React.Fragment, nil, {
-        Slot = var24,
+        Slot = var25,
         Coachmarks = React.createElement(CoachmarkRenderer, { surfaceConfig = surfaceConfig, hasShownKey = entryPoint })
     })
 end)

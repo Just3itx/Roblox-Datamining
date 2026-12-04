@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T15:40:59Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:31:45Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ServerTriggeredModalsParent = script:FindFirstAncestor("ServerTriggeredModals").Parent
@@ -13,6 +13,7 @@ local PromptsEntryPoint = require(script.Parent.PromptsEntryPoint)
 local isPinShortcutAvailable = require(script.Parent.isPinShortcutAvailable)
 local isCustomAppEntryPointAutoJoinAvailable = require(script.Parent.isCustomAppEntryPointAutoJoinAvailable)
 local isRecentInstall = require(script.Parent.isRecentInstall)
+local getOsInfo = require(script.Parent.getOsInfo)
 local useLocalUserId = require(ServerTriggeredModalsParent.RobloxAppHooks).useLocalUserId
 local getAppFeaturePolicies = UniversalAppPolicy.getAppFeaturePolicies
 
@@ -27,6 +28,7 @@ local bool1 = game:DefineFastFlag("AvoidShowingMobileUpsellDialogOnDesktopHackyL
 
 local bool2 = game:DefineFastFlag("PassInPinShortcutTargetDestinationToUpsellResolver", false)
 local FFlagEdpGameLeavePromptsPassIsRecentInstall = SharedFlags.FFlagEdpGameLeavePromptsPassIsRecentInstall
+local FFlagEdpGameLeavePromptsPassOsVersion = SharedFlags.FFlagEdpGameLeavePromptsPassOsVersion
 
 local function EdpGameLeavePromptsHandler(tbl1)
     local var1, var2 = React.useState(0)
@@ -35,8 +37,9 @@ local function EdpGameLeavePromptsHandler(tbl1)
         return FFlagEdpGameLeavePromptsPassCustomAppEntryPointAutoJoin and isCustomAppEntryPointAutoJoinAvailable()
     end, {})
 
-    local var5 = if FFlagEdpGameLeavePromptsPassIsRecentInstall then useLocalUserId() else nil
-    local var6 = if FFlagAddPinExperienceTargetDestinationGUACPolicy then getAppFeaturePolicies().getPinExperienceTargetDestination() else "HomeScreen"
+    local var5 = if FFlagEdpGameLeavePromptsPassOsVersion then React.useMemo(getOsInfo, {}) else nil
+    local var6 = if FFlagEdpGameLeavePromptsPassIsRecentInstall then useLocalUserId() else nil
+    local var7 = if FFlagAddPinExperienceTargetDestinationGUACPolicy then getAppFeaturePolicies().getPinExperienceTargetDestination() else "HomeScreen"
 
     local clientAttributes = React.useMemo(function(): {universeId: any}?
         if tbl1.universeId == nil then
@@ -47,7 +50,7 @@ local function EdpGameLeavePromptsHandler(tbl1)
         }
         if FFlagEdpGameLeavePromptsPassPinShortcutAvailable then
             if bool1 and FFlagAddPinExperienceTargetDestinationGUACPolicy then
-                if var6 == "Desktop" then
+                if var7 == "Desktop" then
                     tbl2.isPinnedShortcutAvailableDesktop = tostring(var3)
 
                     tbl2.isPinnedShortcutAvailable = "false"
@@ -61,9 +64,13 @@ local function EdpGameLeavePromptsHandler(tbl1)
         if FFlagEdpGameLeavePromptsPassCustomAppEntryPointAutoJoin then
             tbl2.isCustomAppEntryPointAutoJoinAvailable = tostring(var4)
         end
+        if FFlagEdpGameLeavePromptsPassOsVersion and var5 ~= nil then
+            tbl2.osName = var5.osName
+            tbl2.osMajorVersion = var5.osMajorVersion
+        end
 
         if FFlagEdpGameLeavePromptsPassIsRecentInstall and var1 > 0 then
-            tbl2.isRecentInstall = tostring(isRecentInstall(var5))
+            tbl2.isRecentInstall = tostring(isRecentInstall(var6))
         end
 
         if bool2 and FFlagAddPinExperienceTargetDestinationGUACPolicy then
@@ -75,8 +82,8 @@ local function EdpGameLeavePromptsHandler(tbl1)
         tbl1.universeId,
         var3,
         var4,
+        var7,
         var6,
-        var5,
         var1
     })
 

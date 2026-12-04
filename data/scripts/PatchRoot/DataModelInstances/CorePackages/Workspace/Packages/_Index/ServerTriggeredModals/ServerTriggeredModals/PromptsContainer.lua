@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T15:40:50Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:31:43Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ServerTriggeredModals = script:FindFirstAncestor("ServerTriggeredModals")
@@ -11,9 +11,6 @@ local Logger = require(ServerTriggeredModals.Logger)
 local reportPromptImpression = require(ServerTriggeredModals.reportPromptImpression)
 local sendModalImpressionEvent = require(ServerTriggeredModalsParent.ServerTriggeredModalImpressions).sendModalImpressionEvent
 
-local SharedFlags = require(ServerTriggeredModalsParent.SharedFlags)
-local FFlagEnableHomepagePromptsForModalsAndBanners = SharedFlags.FFlagEnableHomepagePromptsForModalsAndBanners
-local FFlagPromptsHandlerEnabled = SharedFlags.FFlagPromptsHandlerEnabled
 local FFlagPromptsActionEventLogging = require(ServerTriggeredModals.Flags.FFlagPromptsActionEventLogging)
 
 return React.memo(function(tbl1) -- name: PromptsContainer
@@ -31,7 +28,7 @@ return React.memo(function(tbl1) -- name: PromptsContainer
 
     return React.createElement(SduiFeatureEntryPoint, {
         configKey = tbl1.configKey,
-        identifier = if FFlagEnableHomepagePromptsForModalsAndBanners or FFlagPromptsHandlerEnabled then tbl1.modalId else nil,
+        identifier = tbl1.modalId,
         appPage = tbl1.appPage,
         additionalAnalyticsData = FFlagPromptsActionEventLogging and {
             promptInstanceId = modalId or nil

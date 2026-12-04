@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T15:41:03Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:31:48Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppStorageService = game:GetService("AppStorageService")
@@ -16,6 +16,7 @@ local FFlagHomepagePromptsHalloween2026Theme = require(ServerTriggeredModals.Fla
 local FFlagAppThemeHalloween2026 = require(ServerTriggeredModalsParent.SharedFlags.FFlagAppThemeHalloween2026)
 local FFlagAppThemeHalloween2026ForAll = require(ServerTriggeredModalsParent.SharedFlags.FFlagAppThemeHalloween2026ForAll)
 
+local FFlagUIScaleDiscoveryEducation = SharedFlags.FFlagUIScaleDiscoveryEducation
 local Promise = require(ServerTriggeredModalsParent.Promise)
 local NotificationsUpsell = require(ServerTriggeredModalsParent.NotificationsUpsell)
 local React = require(ServerTriggeredModalsParent.React)
@@ -50,6 +51,19 @@ local function readStoredNumber(str1: string): (boolean, number) -- Luacid: unus
     return true, tonumber(result) or 0
 end
 
+local function getUIScaleSavedHundredths()
+    if not (require(ServerTriggeredModalsParent.AppCommonLib).isTenFootInterface()
+        and SharedFlags.FFlagUnifyConsoleSettingsPage
+        and SharedFlags.FFlagUIScaleEngineOptions) then
+        return nil
+    end
+    local var2 = require(ServerTriggeredModalsParent.Responsive).UIScaleOptions.get(game:GetService("GuiService"))
+    if var2 == nil then
+        return nil
+    end
+    return tostring(var2.savedHundredths)
+end
+
 local function getExistingHomepageClientAttributes()
     local existingHomepageClientAttributes = ({})
 
@@ -62,6 +76,12 @@ local function getExistingHomepageClientAttributes()
         and not getAppFeaturePolicies().getDisableBlackbirdEntrypoints()
     then
         existingHomepageClientAttributes.isPlusUpsellSheetPromptSupported = "true"
+    end
+    if FFlagUIScaleDiscoveryEducation then
+        local uiScaleSavedHundredths = getUIScaleSavedHundredths()
+        if uiScaleSavedHundredths ~= nil then
+            existingHomepageClientAttributes.uiScaleSavedHundredths = uiScaleSavedHundredths
+        end
     end
 
     local success, result = pcall(AppStorageService.GetItem, AppStorageService, "KidsAccountHasResetToDefaultTheme")

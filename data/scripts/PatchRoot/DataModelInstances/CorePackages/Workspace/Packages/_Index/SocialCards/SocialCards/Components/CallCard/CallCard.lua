@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T17:01:08Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:32:16Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SocialCards = script:FindFirstAncestor("SocialCards")
@@ -8,7 +8,6 @@ local Foundation = require(SocialCardsParent.Foundation)
 local GetFriendsCallingStore = require(SocialCardsParent.FriendsCalling.Stores).GetFriendsCallingStore
 local React = require(SocialCardsParent.React)
 local var1 = require(SocialCardsParent.Loggers).Logger:new(script.Name)
-local SharedFlags = require(SocialCardsParent.SharedFlags)
 
 local Icon = Foundation.Icon
 local IconSize = Foundation.Enums.IconSize
@@ -20,8 +19,6 @@ local mapCallCard = require(SocialCards.Components.CallCard.mapCallCard)
 local parseCallCard = require(SocialCards.Components.CallCard.parseCallCard)
 local RingingIndicator = require(SocialCards.Components.CallCard.RingingIndicator)
 local useCallCard = require(SocialCards.Components.CallCard.useCallCard)
-
-local FFlagFriendsCallingServiceLuaMigration = SharedFlags.FFlagFriendsCallingServiceLuaMigration
 
 local FriendsCallingService = game:GetService("FriendsCallingService")
 
@@ -52,31 +49,16 @@ local function CallCard(arg1)
         GetFriendsCallingStore(false).expand()
     end, {})
     local var8 = React.useCallback(function()
-        if FFlagFriendsCallingServiceLuaMigration then
-            pcall(function()
-                FriendsCallingService:AnswerCall(callId)
-            end)
-
-            return
-        end
-
-        game:GetService("CallingService"):AnswerIncomingCall(callId)
+        pcall(function()
+            FriendsCallingService:AnswerCall(callId)
+        end)
     end, { callId })
     local var9 = React.useCallback(function()
-        if FFlagFriendsCallingServiceLuaMigration then
-            local success, result = pcall(function()
-                FriendsCallingService:StartCall({ conversationId = conversationId })
-            end)
-            if not success then
-                var1:debug("FriendsCallingService:StartCall failed: {}", result)
-            end
-        else
-            local CallingService = game:GetService("CallingService")
-            task.spawn(function()
-                pcall(function()
-                    CallingService:CreateCallAsync({}, conversationId)
-                end)
-            end)
+        local success, result = pcall(function()
+            FriendsCallingService:StartCall({ conversationId = conversationId })
+        end)
+        if not success then
+            var1:debug("FriendsCallingService:StartCall failed: {}", result)
         end
     end, { conversationId })
     local var10 = mapCallCard

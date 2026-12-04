@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T16:11:12Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:32:00Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SettingsSdui = script:FindFirstAncestor("SettingsSdui")
@@ -16,7 +16,6 @@ local SettingsSduiConstants = require(SettingsSdui.SettingsSduiConstants)
 local SettingsPageSession = require(SettingsSdui.SettingsPageSession)
 local getSettingsPageUrl = require(SettingsSdui.getSettingsPageUrl)
 local buildSettingsPageRequest = require(SettingsSdui.buildSettingsPageRequest)
-local FFlagSduiAdvertiseRuntimeSupportSets = require(SettingsSduiParent.SharedFlags).FFlagSduiAdvertiseRuntimeSupportSets
 
 local function fetchSettingsPage(loadTimer, bool1: boolean?)
     local configKey = SettingsSduiConstants.ConfigKey
@@ -30,7 +29,9 @@ local function fetchSettingsPage(loadTimer, bool1: boolean?)
     local serviceContractsProto = require(SettingsSduiParent.ServiceContractsProto)
     local settingsPage = serviceContractsProto.apppageplatform.settings.settings_page
     local clientCapabilities = serviceContractsProto.apppageplatform.shared.client_capabilities.ClientCapabilities
-    local enabledCapabilities = if FFlagSduiAdvertiseRuntimeSupportSets then SduiCapabilities.getEnabledCapabilityNumbersWithoutExtendedMarker() else SduiCapabilities.getEnabledCapabilityNumbers(SduiCapabilities.getEnabledCapabilities())
+
+    local enabledCapabilities = SduiCapabilities.getEnabledCapabilityNumbersWithoutExtendedMarker()
+
     local clientCapabilities2 = clientCapabilities.new({ enabled_capabilities = enabledCapabilities })
 
     local cachedRobloxComponentToTemplateId = getSduiTemplateStore().getCachedRobloxComponentToTemplateId(AppPage.Settings)
