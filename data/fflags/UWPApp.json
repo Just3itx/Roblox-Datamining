@@ -15465,7 +15465,6 @@
   "FFlagLagoonInitDeviceMemoryOnce": "True",
   "FFlagLambdaOTASkipCVSConversion": "True",
   "FFlagLandingAndAccountPickerSsoTelemetry": "True",
-  "FFlagLandingPageConsoleButtonVariants_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-04T17:17:54",
   "FFlagLandingPageKeepDeviceSafeStatusBarHeight": "True",
   "FFlagLandingPageMountSignalEnabled": "True",
   "FFlagLargeReplicatorEnabled9": "True",
