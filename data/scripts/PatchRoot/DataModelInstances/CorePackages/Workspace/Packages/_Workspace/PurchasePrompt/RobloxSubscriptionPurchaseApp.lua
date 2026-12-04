@@ -1,5 +1,5 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T08:10:38Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:21:23Z
 -- Luau bytecode version: 14 | Luau type version: 3
-local _Index = script.Parent.Parent.Parent._Index
+local _Workspace = script.Parent.Parent.Parent._Workspace
 
-return (require(_Index.RobloxSubscriptionPurchaseApp.RobloxSubscriptionPurchaseApp))
+return (require(_Workspace.RobloxSubscriptionPurchaseApp.RobloxSubscriptionPurchaseApp))

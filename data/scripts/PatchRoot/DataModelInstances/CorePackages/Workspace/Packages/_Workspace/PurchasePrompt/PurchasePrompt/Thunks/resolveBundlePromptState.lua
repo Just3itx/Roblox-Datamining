@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T07:41:16Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:21:15Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local PurchasePrompt = script:FindFirstAncestor("PurchasePrompt")
@@ -37,8 +37,11 @@ local _GetFFlagEnableLuobuInGameUpsell = require(PurchasePrompt.Flags.GetFFlagEn
 local SetIsUserEligibleForUnifiedPurchaseFlow = require(PurchasePrompt.Actions.SetIsUserEligibleForUnifiedPurchaseFlow)
 local SetPurchaseAnalyticsMetadata = require(PurchasePrompt.Actions.SetPurchaseAnalyticsMetadata)
 
+local AppContext = require(PurchasePrompt.Utils.AppContext)
 local getProductTypeFromRequestType = require(PurchasePrompt.Utils.getProductTypeFromRequestType)
 local meetsBundlePrerequisites = require(PurchasePrompt.Utils.meetsBundlePrerequisites)
+
+local FFlagEnableRestrictedBundleSaleLocationPurchasePrompt = require(PurchasePrompt.Flags.FFlagEnableRestrictedBundleSaleLocationPurchasePrompt)
 local SetPostPurchaseActions = require(PurchasePrompt.Actions.SetPostPurchaseActions)
 local FFlagUpdatePriceTelemetry = require(PurchasePrompt.Parent.SharedFlags).FFlagUpdatePriceTelemetry
 local selectPrice = require(PurchasePrompt.Selectors.selectPrice)
@@ -102,22 +105,31 @@ local function resolveBundlePromptState(_, arg1, arg2, arg3, arg4, arg5, arg6, a
 
         local var1 = selectCartPricingOverride(arg8:getState())
         local var2 = if var1 ~= nil then var1.priceInRobux else arg4
-        local var3, var4 = meetsBundlePrerequisites(arg1, arg3, var2, arg5)
-        local var5 = arg4
+        local var3 = meetsBundlePrerequisites
+        local var4 = arg1
+        local var5 = arg3
+
+        local var6 = arg5
+        local var7 = if FFlagEnableRestrictedBundleSaleLocationPurchasePrompt then AppContext.get() == AppContext.Enum.IN_EXPERIENCE and {
+            universeId = game.GameId
+        } or nil else nil
+        local var8, var9 = var3(var4, var5, var2, var6, var7)
+
+        local var10 = arg4
         local platform = UserInputService:GetPlatform()
-        local bool1 = var4 == PurchaseError.NotEnoughRobux
+        local bool1 = var9 == PurchaseError.NotEnoughRobux
 
         if RunService:IsStudio() and GetFFlagRespectBalanceInfoForBundleUpsellInStudio() and bool1 then
-            bool1 = arg3.robux < var5
-            var3 = var3 or not bool1
+            bool1 = arg3.robux < var10
+            var8 = var8 or not bool1
         end
 
-        if var3 then
+        if var8 then
             return arg8:dispatch(SetPromptState(PromptState.PromptPurchase))
         end
 
         if not bool1 then
-            return arg8:dispatch(ErrorOccurred(var4))
+            return arg8:dispatch(ErrorOccurred(var9))
         end
 
         if arg6 then
@@ -128,7 +140,7 @@ local function resolveBundlePromptState(_, arg1, arg2, arg3, arg4, arg5, arg6, a
             arg8:dispatch(SetPostPurchaseActions({}))
         end
 
-        local _ = var5 - arg3.robux
+        local _ = var10 - arg3.robux
         local _isPremium = arg2.isPremium
 
         local paymentPlatform = getPaymentPlatform(platform)
@@ -137,7 +149,7 @@ local function resolveBundlePromptState(_, arg1, arg2, arg3, arg4, arg5, arg6, a
         local state = arg8:getState()
 
         return getRobuxUpsellSuggestions(
-            var5,
+            var10,
             robux,
             paymentPlatform,
             isEligibleForRobuxUpsellPlusButton(

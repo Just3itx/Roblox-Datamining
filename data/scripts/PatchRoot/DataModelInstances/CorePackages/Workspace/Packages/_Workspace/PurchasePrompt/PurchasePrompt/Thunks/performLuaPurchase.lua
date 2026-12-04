@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T07:41:14Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T08:21:13Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local PurchasePrompt = script:FindFirstAncestor("PurchasePrompt")
@@ -39,8 +39,14 @@ local FFlagEnableUnifiedPurchaseFlowForDevSubs = require(PurchasePromptParent.Sh
 local FFlagPurchasePromptFetchCartPricingForLooks = require(PurchasePromptParent.SharedFlags).FFlagPurchasePromptFetchCartPricingForLooks
 local FFlagEnablePriceChangedErrorHandling = require(PurchasePrompt.Flags.FFlagEnablePriceChangedErrorHandling)
 local FFlagEnableRequestLocationTypeForSduiPurchase = require(PurchasePrompt.Flags.FFlagEnableRequestLocationTypeForSduiPurchase)
+
+local FFlagSendIdempotencyKeyForEdpDevProductPurchase = require(PurchasePrompt.Flags.FFlagSendIdempotencyKeyForEdpDevProductPurchase)
 local FFlagEnableSearchGameItemOwnershipUpdate = require(PurchasePromptParent.SharedFlags).FFlagEnableSearchGameItemOwnershipUpdate
 local FFlagEnableEdpPreviewPurchaseSurface = require(PurchasePromptParent.SharedFlags).FFlagEnableEdpPreviewPurchaseSurface
+
+local FFlagEnableCampaignGameItemPurchaseLocation = require(PurchasePromptParent.SharedFlags).FFlagEnableCampaignGameItemPurchaseLocation
+local FFlagAppIaHomeCampaignSubTab = require(PurchasePromptParent.SharedFlags).FFlagAppIaHomeCampaignSubTab
+local FFlagEnableGameItemDetailsSdui = require(PurchasePromptParent.SharedFlags).FFlagEnableGameItemDetailsSdui
 
 local FFlagLuaAppsEnablePromptVIPServerPurchase = require(PurchasePromptParent.SharedFlags).FFlagLuaAppsEnablePromptVIPServerPurchase
 local RobloxTranslator = require(PurchasePromptParent.RobloxTranslator)
@@ -51,7 +57,9 @@ local tbl1 = {
     [ProductPurchaseSurface.EDP] = "ExperienceDetailPage",
     [ProductPurchaseSurface.EDPPreview] = if FFlagEnableEdpPreviewPurchaseSurface then "ExperienceDetailPagePreview" else nil,
     [ProductPurchaseSurface.HomePageGameItemShop] = "HomePageGameItemShop",
-    [ProductPurchaseSurface.SearchPageGameItemShop] = if FFlagEnableSearchGameItemOwnershipUpdate then "SearchPageGameItemShop" else nil
+    [ProductPurchaseSurface.SearchPageGameItemShop] = if FFlagEnableSearchGameItemOwnershipUpdate then "SearchPageGameItemShop" else nil,
+    [ProductPurchaseSurface.CampaignPageGameItemShop] = if FFlagEnableCampaignGameItemPurchaseLocation then "CampaignPageGameItemShop" elseif FFlagAppIaHomeCampaignSubTab then "HomePageGameItemShop" else nil,
+    [ProductPurchaseSurface.GameItemDetailsPage] = if FFlagEnableGameItemDetailsSdui then "GameItemDetailsPage" else nil
 }
 
 local function decodePurchasePayload(purchasePayload: string?) -- Luacid: Inlined by compiler; 1 call site recovered
@@ -108,6 +116,10 @@ local function performLuaPurchase()
                 expectedPrice = price,
                 saleLocationId = productPayload.universeId
             }
+
+            if FFlagSendIdempotencyKeyForEdpDevProductPurchase then
+                tbl3.idempotencyKey = promptRequest.idempotencyKey
+            end
 
             if FFlagEnableRequestLocationTypeForSduiPurchase then
                 local surface = state.purchaseAnalyticsMetadata and state.purchaseAnalyticsMetadata.surface
