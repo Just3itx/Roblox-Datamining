@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T00:11:17Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T02:11:21Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local TopicContentsRodux = script:FindFirstAncestor("TopicContentsRodux")
@@ -14,6 +14,10 @@ local DiscoveryEventErrorLogger = DiscoveryUtils.DiscoveryEventErrorLogger
 local FFlagLuaAppEnableNxMRoduxApportioning = require(TopicContentsRoduxParent.SharedFlags).FFlagLuaAppEnableNxMRoduxApportioning
 
 local FFlagLuaAppEnableOneByTwoTileFunnelTelemetry = require(TopicContentsRoduxParent.SharedFlags).FFlagLuaAppEnableOneByTwoTileFunnelTelemetry
+
+local FFlagLuaAppEnableFlexibleFeatureTileVariants = require(TopicContentsRoduxParent.SharedFlags).FFlagLuaAppEnableFlexibleFeatureTileVariants
+
+local FFlagLuaAppDropUnsupportedTwoByOneAdLinks = require(TopicContentsRoduxParent.SharedFlags).FFlagLuaAppDropUnsupportedTwoByOneAdLinks
 
 local module = {}
 
@@ -91,16 +95,23 @@ function module.fromContentList(tbl1, arg1, arg2, updatedTimestamp: number?, str
                             "TopicContentsModel_AdLinkMissingClickoutUrl",
                             "AdLink entry dropped: missing clickoutUrl"
                         )
-                        return
-                    end
-
-                    if arg3.universeId ~= nil then
+                    elseif FFlagLuaAppDropUnsupportedTwoByOneAdLinks
+                        and not FFlagLuaAppEnableFlexibleFeatureTileVariants
+                        and arg3.componentType == GameCollectionItemType.TwoByOneTile
+                    then
                         DiscoveryEventErrorLogger.reportError(
-                            "TopicContentsModel_AdLinkUnexpectedUniverseId",
-                            "AdLink entry unexpectedly has universe ID"
+                            "TopicContentsModel_TwoByOneAdLinkUnsupported",
+                            "AdLink entry dropped: this client can't render 2x1 AdLinks"
                         )
+                    else
+                        if arg3.universeId ~= nil then
+                            DiscoveryEventErrorLogger.reportError(
+                                "TopicContentsModel_AdLinkUnexpectedUniverseId",
+                                "AdLink entry unexpectedly has universe ID"
+                            )
+                        end
+                        table.insert(module2.entries, arg3)
                     end
-                    table.insert(module2.entries, arg3)
                 else
                     local contentType = value.contentType
                     local var2 = arg1(contentType)

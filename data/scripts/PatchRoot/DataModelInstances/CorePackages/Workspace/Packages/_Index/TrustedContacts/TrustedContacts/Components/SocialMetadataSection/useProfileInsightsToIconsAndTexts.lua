@@ -1,10 +1,10 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T00:51:28Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T02:11:44Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local TrustedContacts = script:FindFirstAncestor("TrustedContacts")
 local TrustedContactsParent = TrustedContacts.Parent
 
-local FriendRequestOriginSource = require(TrustedContactsParent.ApolloProfileInsights).Enums.FriendRequestOriginSource
+local FriendRequestOriginSource = require(TrustedContactsParent.ProfileInsights).Enums.FriendRequestOriginSource
 
 local LocalizationService = game:GetService("LocalizationService")
 

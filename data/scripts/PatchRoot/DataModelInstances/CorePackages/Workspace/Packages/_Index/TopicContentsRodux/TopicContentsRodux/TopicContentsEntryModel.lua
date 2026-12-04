@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T00:11:16Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T02:11:19Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local HttpService = game:GetService("HttpService")
@@ -14,6 +14,7 @@ local FFlagLuaAppEnableNxMRoduxApportioning = require(TopicContentsRoduxParent.S
 
 local FFlagLuaAppEnableOneByTwoTileFunnelTelemetry = require(TopicContentsRoduxParent.SharedFlags).FFlagLuaAppEnableOneByTwoTileFunnelTelemetry
 local FFlagLuaAppSponsoredGamePreviewVideo = require(TopicContentsRoduxParent.SharedFlags).FFlagLuaAppSponsoredGamePreviewVideo
+local FFlagLuaAppSponsoredTileFootnoteText = require(TopicContentsRoduxParent.SharedFlags).FFlagLuaAppSponsoredTileFootnoteText
 
 local var1 = FFlagLuaAppEnableOneByTwoTileFunnelTelemetry and {} or nil
 
@@ -37,7 +38,9 @@ function module.mock(contentId: string?)
     tbl1.headline = nil
     tbl1.subtitle = nil
     tbl1.ctaText = nil
+
     tbl1.tileVariant = nil
+    tbl1.footnoteText = nil
     tbl1.badgePosition = nil
     tbl1.badgeAnalyticsId = nil
     tbl1.badgeType = nil
@@ -173,7 +176,11 @@ function module.fromOmniRecommendations(arg1, recommendationsRequestId: string?)
         module2.headline = arg1.contentMetadata.Headline
         module2.subtitle = arg1.contentMetadata.Subtitle
         module2.ctaText = arg1.contentMetadata.CtaText
+
         module2.tileVariant = arg1.contentMetadata.TileVariant
+        if FFlagLuaAppSponsoredTileFootnoteText then
+            module2.footnoteText = arg1.contentMetadata.FootnoteText
+        end
         module2.badgePosition = arg1.contentMetadata.badgePosition
         module2.badgeAnalyticsId = arg1.contentMetadata.badgeAnalyticsId
         module2.badgeType = arg1.contentMetadata.badgeType

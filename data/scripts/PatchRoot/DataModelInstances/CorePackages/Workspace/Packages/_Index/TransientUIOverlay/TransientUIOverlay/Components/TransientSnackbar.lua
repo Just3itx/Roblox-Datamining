@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T00:19:52Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T02:11:27Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local TransientUIOverlay = script:FindFirstAncestor("TransientUIOverlay")
@@ -8,7 +8,7 @@ local Foundation = require(TransientUIOverlayParent.Foundation)
 local React = require(TransientUIOverlayParent.React)
 
 local FoundationProvider = Foundation.FoundationProvider
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local View = Foundation.View
 local usePreferences = Foundation.Hooks.usePreferences
 local useTokens = Foundation.Hooks.useTokens
@@ -19,7 +19,7 @@ local function TransientSnackbar(arg1)
     local var1 = useTokens()
     local var2 = usePreferences()
 
-    local snackbar = React.createElement(Snackbar, {
+    local snackbar = React.createElement(Snackbar_DEPRECATED, {
         title = arg1.title,
         icon = arg1.icon,
         action = arg1.actionText and {
