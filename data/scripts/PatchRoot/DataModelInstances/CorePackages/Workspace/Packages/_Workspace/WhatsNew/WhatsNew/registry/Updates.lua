@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T23:01:05Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T10:21:36Z
 -- Luau bytecode version: 14 | Luau type version: 3
 local WhatsNew = script:FindFirstAncestor("WhatsNew")
 local Constants = require(WhatsNew.Constants)
@@ -8,9 +8,9 @@ local PopoverAlign = Foundation.Enums.PopoverAlign
 local PopoverSide = Foundation.Enums.PopoverSide
 local isSideSheetEnabled = require(WhatsNew.Parent.InExperienceSideSheetUtils.isSideSheetEnabled)
 
-local publishedTime = game:DefineFastString("RoseWhatsNewTourPublishedTime", "2026-08-12T00:00:00Z")
+local publishedTime = game:DefineFastString("RoseWhatsNewTourPublishedTime", "2026-11-18T00:00:00Z")
 
-local disabledTime = game:DefineFastString("RoseWhatsNewTourDisabledTime", "2026-09-30T00:00:00Z")
+local disabledTime = game:DefineFastString("RoseWhatsNewTourDisabledTime", "2027-02-01T00:00:00Z")
 
 return {
     constants = Constants.DEFAULT,
@@ -24,39 +24,22 @@ return {
             closeActionKey = "CloseTiltMenu",
             align = PopoverAlign.Start,
             onboardingTitle = "CoreScripts.FTUX.Heading.NewTiltOnboarding",
-            onboardingText = "CoreScripts.FTUX.Label.NewTiltOnboarding",
-            updatesTitle = "CoreScripts.FTUX.Heading.NewTiltUpdate",
-            updatesText = "CoreScripts.FTUX.Label.NewTiltUpdate"
+            onboardingText = "CoreScripts.FTUX.Label.NewTiltOnboarding"
         }
     },
-    whatsNew = {
-        {
-            id = "SideSheet",
-            scopeId = "TiltMenu",
-            anchorId = "sideSheet",
-            title = "CoreScripts.FTUX.Heading.SideSheetUpdate",
-            text = "CoreScripts.FTUX.Label.SideSheetUpdate",
-            icon = "",
-            enabled = isSideSheetEnabled,
-            side = PopoverSide.Right,
-            align = PopoverAlign.Center,
-            publishedTime = publishedTime,
-            disabledTime = disabledTime
-        },
-        {
-            id = "LeaveRespawn",
-            scopeId = "TiltMenu",
-            anchorId = "LeaveRespawn",
-            title = "CoreScripts.FTUX.Heading.LeaveRespawn",
-            text = "CoreScripts.FTUX.Label.LeaveRespawn",
-            icon = "",
-            enabled = isSideSheetEnabled,
-            side = PopoverSide.Right,
-            align = PopoverAlign.End,
-            publishedTime = publishedTime,
-            disabledTime = disabledTime
-        }
-    },
+    whatsNew = {{
+        id = "UnifiedMenu",
+        scopeId = "InGame",
+        anchorId = "nine_dot",
+        completeOnOpenActionKey = "OpenTiltMenu",
+        title = "CoreScripts.FTUX.Heading.UnifiedMenuEntrypointUpdate",
+        text = "CoreScripts.FTUX.Label.UnifiedMenuEntrypointUpdate",
+        icon = "",
+        enabled = isSideSheetEnabled,
+        align = PopoverAlign.Start,
+        publishedTime = publishedTime,
+        disabledTime = disabledTime
+    }},
     onboarding = {
         {
             id = "TopBar",

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T22:50:42Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T10:21:28Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local VrSpatialUiParent = script:FindFirstAncestor("VrSpatialUi").Parent
@@ -11,7 +11,9 @@ local cFrame = CFrame.new(0, 0, 0)
 local num1 = game:DefineFastInt("SpatialUIResolutionScale", 100) / 100
 local PANEL_TO_DRAGBAR = game:DefineFastInt("SpatialUIPanelDragBarDistance", 10)
 local num3 = game:DefineFastInt("SpatialUIPanelZOffset", 100)
-local FFlagEnableInExperienceUIPCVRFix = require(VrSpatialUiParent.SharedFlags).FFlagEnableInExperienceUIPCVRFix
+local SharedFlags = require(VrSpatialUiParent.SharedFlags)
+local FFlagEnableInExperienceUIPCVRFix = SharedFlags.FFlagEnableInExperienceUIPCVRFix
+local FFlagSpatialUIRobloxGuiPanelTransparent = SharedFlags.FFlagSpatialUIRobloxGuiPanelTransparent
 
 local num4 = game:DefineFastInt("SpatialUIChromeSubMenuHeight", 448)
 
@@ -159,7 +161,7 @@ tbl6[PanelType.RobloxGui] = {
         faceCamera = true,
         lerp = true,
         partSize = partSize,
-        transparency = 0.5
+        transparency = if FFlagSpatialUIRobloxGuiPanelTransparent then 1 else 0.5
     }
 }
 

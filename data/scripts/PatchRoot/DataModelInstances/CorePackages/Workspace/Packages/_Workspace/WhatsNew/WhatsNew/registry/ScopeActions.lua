@@ -1,9 +1,10 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T23:01:04Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T10:21:35Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local WhatsNew = script:FindFirstAncestor("WhatsNew")
 local WhatsNewParent = WhatsNew.Parent
 
+local FFlagWhatsNewCompleteOnOpenAction = require(WhatsNew.Flags.FFlagWhatsNewCompleteOnOpenAction)
 local Signals = require(WhatsNewParent.Signals)
 local _Types = require(WhatsNew.Types)
 
@@ -116,7 +117,7 @@ return {
         local tbl1 = ({})
         local result = {}
 
-        local function addKey(str1: string?) -- Luacid: Inlined by compiler; 2 call sites recovered
+        local function addKey(str1: string?) -- Luacid: Inlined by compiler; 4 call sites recovered
             if str1 == nil or str1 == "" or tbl1[str1] then
                 return
             end
@@ -127,6 +128,16 @@ return {
         for _, scopeTour in arg1.scopeTours do
             addKey(scopeTour.openActionKey)
             addKey(scopeTour.closeActionKey)
+        end
+
+        if FFlagWhatsNewCompleteOnOpenAction then
+            for _, value in arg1.whatsNew do
+                addKey(value.completeOnOpenActionKey)
+            end
+
+            for _, value in arg1.onboarding do
+                addKey(value.completeOnOpenActionKey)
+            end
         end
 
         table.sort(result)

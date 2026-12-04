@@ -1,8 +1,9 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T23:01:00Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T10:21:34Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local WhatsNew = script:FindFirstAncestor("WhatsNew")
 local Constants = require(WhatsNew.Constants)
+local FFlagWhatsNewCompleteOnOpenAction = require(WhatsNew.Flags.FFlagWhatsNewCompleteOnOpenAction)
 local _Types = require(WhatsNew.Types)
 local DeriveResolvedFields = require(script.Parent.DeriveResolvedFields)
 
@@ -146,6 +147,7 @@ local function entryToTourTip(arg1, arg2)
         adopted = arg1.adopted,
         toShow = arg1.toShow,
         anchorId = arg2.anchorId,
+        completeOnOpenActionKey = if FFlagWhatsNewCompleteOnOpenAction then arg2.completeOnOpenActionKey else nil,
         stepCount = 1,
         side = arg2.side,
         align = arg2.align
@@ -179,7 +181,7 @@ local function buildNestedGatewayTip(scopeTour, scope, labels)
     }
 end
 
-local function addPlainTipToScope(scopeId: string, tbl1: {adopted: any, align: any, anchorId: any, disabledTime: any, enabled: any, expired: any, icon: any, id: any, optOutCount: any, publishedTime: any, scopeId: any, seen: any, side: any, stepCount: number, text: any, title: any, toShow: any}, emptyScopeTree, _, tbl2, buildContext): boolean -- Luacid: Inlined by compiler; 1 call site recovered
+local function addPlainTipToScope(scopeId: string, tbl1: {adopted: any, align: number, anchorId: any, completeOnOpenActionKey: number, disabledTime: any, enabled: any, expired: any, icon: any, id: any, optOutCount: any, publishedTime: any, scopeId: any, seen: any, side: number, stepCount: number, text: any, title: any, toShow: any}, emptyScopeTree, _, tbl2, buildContext): boolean -- Luacid: Inlined by compiler; 1 call site recovered
     if not tryConsumeSteps(tbl2, 1) then
         markTruncated(tbl2, buildContext.warnings, buildContext.screenScopeId)
         return false

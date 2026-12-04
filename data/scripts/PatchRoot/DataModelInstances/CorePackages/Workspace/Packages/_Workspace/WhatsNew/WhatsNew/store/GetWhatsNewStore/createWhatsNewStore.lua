@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T23:01:13Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T10:21:38Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local DateTime = DateTime
@@ -8,6 +8,7 @@ local WhatsNewParent = WhatsNew.Parent
 
 local Enums = require(WhatsNew.Enums)
 local EntryStorage = require(WhatsNew.storage.EntryStorage)
+local FFlagWhatsNewCompleteOnOpenAction = require(WhatsNew.Flags.FFlagWhatsNewCompleteOnOpenAction)
 local Signals = require(WhatsNewParent.Signals)
 local _Types = require(WhatsNew.Types)
 local WhatsNewTelemetry = require(WhatsNew.telemetry.WhatsNewTelemetry)
@@ -65,7 +66,7 @@ local function findFirstEligibleTipIndex(arg1) -- Luacid: Inlined by compiler; 4
     return nil
 end
 
-local function findNextVisibleTipIndexFrom(arg1, num1: number) -- Luacid: Inlined by compiler; 2 call sites recovered
+local function findNextVisibleTipIndexFrom(arg1, num1: number) -- Luacid: Inlined by compiler; 3 call sites recovered
     for i = num1, #arg1.tourTips do
         if arg1.tourTips[i].toShow then
             return i
@@ -135,7 +136,7 @@ local function popScopeStack<T>(tbl1) -- Luacid: Inlined by compiler; 2 call sit
     return var1, var2
 end
 
-local function markEntrySeen(id: string) -- Luacid: Inlined by compiler; 3 call sites recovered
+local function markEntrySeen(id: string) -- Luacid: Inlined by compiler; 4 call sites recovered
     EntryStorage.markSeen(id, DateTime.now():ToIsoDate())
 end
 
@@ -559,15 +560,37 @@ local function createWhatsNewStore()
         end
 
         local currentEntry = var3.currentEntry
-        local gateway = currentEntry.gateway
-        if gateway ~= nil
-            and gateway.openActionKey == openActionKey
-            and (var3.currentScopeTour == nil or var3.currentScopeTour.id ~= gateway.scope.id)
-            and findFirstEligibleTipIndex(gateway.scope) ~= nil
-        then
-            markEntrySeen(currentEntry.id)
-            tryEnterNestedScope({ openActionKey = openActionKey })
+        if not FFlagWhatsNewCompleteOnOpenAction or currentEntry.completeOnOpenActionKey ~= openActionKey then
+            local gateway = currentEntry.gateway
+            if gateway ~= nil
+                and gateway.openActionKey == openActionKey
+                and (var3.currentScopeTour == nil or var3.currentScopeTour.id ~= gateway.scope.id)
+                and findFirstEligibleTipIndex(gateway.scope) ~= nil
+            then
+                markEntrySeen(currentEntry.id)
+                tryEnterNestedScope({ openActionKey = openActionKey })
+            end
+
+            return
         end
+
+        markEntrySeen(currentEntry.id)
+        local currentScopeTour = var3.currentScopeTour
+        local globalStepIndex = if var3.globalStepIndex == nil then nil else var3.globalStepIndex + 1
+
+        if currentScopeTour ~= nil and globalStepIndex ~= nil and globalStepIndex < var3.globalTotalSteps then
+            local nextVisibleTipIndexFrom = findNextVisibleTipIndexFrom(currentScopeTour, var3.currentTipIndex + 1)
+            if nextVisibleTipIndexFrom ~= nil then
+                showTipAt(
+                    currentScopeTour,
+                    nextVisibleTipIndexFrom,
+                    currentScopeTour.tourTips[nextVisibleTipIndexFrom],
+                    { globalStepIndex = globalStepIndex }
+                )
+                return
+            end
+        end
+        completeTour()
     end
 
     local function notifyScopeClosed(str1: string)
