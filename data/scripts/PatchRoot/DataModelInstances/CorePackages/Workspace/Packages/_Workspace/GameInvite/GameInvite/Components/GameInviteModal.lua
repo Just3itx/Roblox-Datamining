@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T14:40:52Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:31:15Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local RobloxReplicatedStorage = game:GetService("RobloxReplicatedStorage")
@@ -45,6 +45,8 @@ local GetGameInvitesStatusStore = if FFlagUseSignalsForGameInvitesStatus then re
 local GetFFlagEnableGameInviteModalVRSupport = SharedFlags.GetFFlagEnableGameInviteModalVRSupport
 local isInExperienceUIVREnabled = require(GameInviteParent.SharedExperimentDefinition).isInExperienceUIVREnabled
 local FFlagEnableInExperienceUIPCVRFix = SharedFlags.FFlagEnableInExperienceUIPCVRFix
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
+local useInviteFriendsAreaBesideSideSheet = require(GameInvite.utils.useInviteFriendsAreaBesideSideSheet)
 
 local Responsive = nil
 local UIManager = nil
@@ -83,18 +85,19 @@ return function(tbl2)
     local isCoreScript = tbl2.renderLocation == GameInviteConstants.RenderLocation.CoreScripts
     local disableSelectionParentManagement = tbl2.renderLocation == GameInviteConstants.RenderLocation.UniversalApp
     local var11 = useDispatch()
-    local var12, var13
+    local var12 = if FFlagKeepSideSheetOpenBesideMenu then useInviteFriendsAreaBesideSideSheet() else nil
+    local var13, var14
 
     if isInExperienceUIVREnabled then
-        var12 = Responsive.useIsSpatial()
+        var13 = Responsive.useIsSpatial()
         if FFlagEnableInExperienceUIPCVRFix then
-            var13 = useStyleSheet()
+            var14 = useStyleSheet()
         else
-            var13 = nil
+            var14 = nil
         end
     else
-        var12 = nil
         var13 = nil
+        var14 = nil
     end
 
     local function func1(arg1, arg2, arg3)
@@ -125,10 +128,17 @@ return function(tbl2)
         end
 
         local connection = GuiService.MenuOpened:Connect(function()
-            if var1 then
-                GameInviteModalManager:closeModal()
+            if not var1 then
+                return
             end
+
+            if FFlagKeepSideSheetOpenBesideMenu then
+                GameInviteModalManager:closeModalKeepingSideSheet()
+                return
+            end
+            GameInviteModalManager:closeModal()
         end)
+
         return function()
             connection:Disconnect()
         end
@@ -158,6 +168,7 @@ return function(tbl2)
         return nil
     end
 
+    local displayOrder = if var12 then require(GameInviteParent.InExperienceSideSheetStore.Constants).SideSheetDisplayOrder + 1 else tbl2.displayOrder
     local element = React.createElement(GameInviteModalWindow, {}, {
         GameInviteModalContentWrapper = React.createElement(GameInviteContentWrapper, {
             options = options,
@@ -172,11 +183,11 @@ return function(tbl2)
 
     if GetFFlagEnableGameInviteModalVRSupport() and disableSelectionParentManagement then
         local createElement = React.createElement
-        local var14 = VRReadyWrapper
+        local var16 = VRReadyWrapper
         local tbl3 = {
             component = "ScreenGui",
             props = {
-                DisplayOrder = tbl2.displayOrder,
+                DisplayOrder = displayOrder,
                 ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
                 IgnoreGuiInset = true,
                 Name = GameInviteConstants.ParentComponentName
@@ -191,7 +202,7 @@ return function(tbl2)
         }
         local tbl4 = { GameInviteModalLayoutProvider = 0 }
         local createElement2 = React.createElement
-        local var15 = GameInviteModalLayoutProvider
+        local var17 = GameInviteModalLayoutProvider
         local tbl5 = { isCoreScript = isCoreScript }
         local tbl6 = { ModalWindowContainer = 0 }
         if disableSelectionParentManagement then
@@ -205,22 +216,22 @@ return function(tbl2)
         end
 
         tbl6.ModalWindowContainer = element
-        tbl4.GameInviteModalLayoutProvider = createElement2(var15, tbl5, tbl6)
-        return createElement(var14, tbl3, tbl4)
+        tbl4.GameInviteModalLayoutProvider = createElement2(var17, tbl5, tbl6)
+        return createElement(var16, tbl3, tbl4)
     end
 
-    if not (isInExperienceUIVREnabled and var12) then
+    if not (isInExperienceUIVREnabled and var13) then
         local createElement = React.createElement
         local str1 = "ScreenGui"
         local tbl3 = {
-            DisplayOrder = tbl2.displayOrder,
+            DisplayOrder = displayOrder,
             ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
             IgnoreGuiInset = true,
             Name = GameInviteConstants.ParentComponentName
         }
         local tbl4 = { GameInviteModalLayoutProvider = 0 }
         local createElement2 = React.createElement
-        local var14 = GameInviteModalLayoutProvider
+        local var16 = GameInviteModalLayoutProvider
         local tbl5 = { isCoreScript = isCoreScript }
         local tbl6 = { ModalWindowContainer = 0 }
         if disableSelectionParentManagement then
@@ -234,7 +245,7 @@ return function(tbl2)
         end
 
         tbl6.ModalWindowContainer = element
-        tbl4.GameInviteModalLayoutProvider = createElement2(var14, tbl5, tbl6)
+        tbl4.GameInviteModalLayoutProvider = createElement2(var16, tbl5, tbl6)
         return createElement(str1, tbl3, tbl4)
     end
 
@@ -242,28 +253,34 @@ return function(tbl2)
     local panelSizeInPixel = if FFlagEnableInExperienceUIPCVRFix then UIManager.getInstance():getPanelSizeInPixel(PanelType.MoreMenu) else nil
     local createPortal = ReactRoblox.createPortal
     local tbl3 = {
-        FoundationStyleLink = if FFlagEnableInExperienceUIPCVRFix then React.createElement("StyleLink", { StyleSheet = var13 }) else nil,
+        FoundationStyleLink = if FFlagEnableInExperienceUIPCVRFix then React.createElement("StyleLink", { StyleSheet = var14 }) else nil,
         GameInviteModalLayoutProvider = 0
     }
 
     local createElement = React.createElement
-    local var14 = GameInviteModalLayoutProvider
+    local var16 = GameInviteModalLayoutProvider
     local tbl4 = { isCoreScript = isCoreScript, screenSizeOverride = 0 }
     if not FFlagEnableInExperienceUIPCVRFix then
         panelSizeInPixel = nil
     end
 
     tbl4.screenSizeOverride = panelSizeInPixel
-    tbl3.GameInviteModalLayoutProvider = createElement(var14, tbl4, {
-        ModalWindowContainer = React.createElement(GameInviteModalWindow, {}, {
-            GameInviteModalContentWrapper = React.createElement(GameInviteContentWrapper, {
-                options = options,
-                serverType = serverType,
-                gameDetails = gameDetails,
-                isLoading = isLoading,
-                isCoreScript = isCoreScript
-            })
-        })
+    tbl3.GameInviteModalLayoutProvider = createElement(var16, tbl4, {
+        ModalWindowContainer = React.createElement(
+            GameInviteModalWindow,
+            {
+                isSpatialPanel = if FFlagKeepSideSheetOpenBesideMenu then true else nil
+            },
+            {
+                GameInviteModalContentWrapper = React.createElement(GameInviteContentWrapper, {
+                    options = options,
+                    serverType = serverType,
+                    gameDetails = gameDetails,
+                    isLoading = isLoading,
+                    isCoreScript = isCoreScript
+                })
+            }
+        )
     })
     return createPortal(tbl3, panelObject)
 end

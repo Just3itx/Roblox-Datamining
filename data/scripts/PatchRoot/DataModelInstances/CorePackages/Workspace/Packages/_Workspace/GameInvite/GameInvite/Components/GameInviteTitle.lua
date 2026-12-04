@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T14:40:57Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:31:18Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GameInvite = script:FindFirstAncestor("GameInvite")
@@ -30,6 +30,7 @@ local LocalizationHelper = require(GameInviteParent.NotificationsCommon).Localiz
 local GameInviteConstants = require(GameInvite.GameInviteConstants)
 local shouldShowJoinCta = require(utils.shouldShowJoinCta)
 local FFlagGameInviteInExpJoinCta = require(GameInvite.Flags.FFlagGameInviteInExpJoinCta)
+local isGameInviteJoinForPioneerEnabled = require(GameInviteParent.NotificationsCommon).isGameInviteJoinForPioneerEnabled
 
 local GameInviteModalLayoutContext = require(Context.GameInviteModalLayoutContext)
 local GameDetailsContext = require(Context.GameDetailsContext)
@@ -40,8 +41,10 @@ local Images = UIBlox.App.ImageSet.Images
 local getLocalizedStrings = LocalizationHelper.getLocalizedStrings
 local useAppPolicy = UniversalAppPolicy.useAppPolicy
 
-local GetFFlagEnableGameInviteModalVRSupport = require(GameInviteParent.SharedFlags).GetFFlagEnableGameInviteModalVRSupport
-
+local SharedFlags = require(GameInviteParent.SharedFlags)
+local GetFFlagEnableGameInviteModalVRSupport = SharedFlags.GetFFlagEnableGameInviteModalVRSupport
+local FFlagAlignSideSheetWindowCloseRight = SharedFlags.FFlagAlignSideSheetWindowCloseRight
+local isSideSheetEnabled = if FFlagAlignSideSheetWindowCloseRight then require(GameInviteParent.InExperienceSideSheetUtils.isSideSheetEnabled) else false
 local TitleIconSize = GameInviteConstants.Layout.TitleIconSize
 local SidePadding = GameInviteConstants.Layout.SidePadding
 
@@ -51,7 +54,7 @@ local iconsMenuSearch = Images["icons/menu/search"]
 local tbl1 = {
     cancelText = "Feature.SettingsHub.Action.CancelSearch",
     inviteFriends = "CoreScripts.InGameMenu.PageTitle.InviteFriends",
-    joinOrInviteFriends = if FFlagGameInviteInExpJoinCta then "CoreScripts.InGameMenu.PageTitle.JoinOrInviteFriends" else nil,
+    joinOrInviteFriends = if FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled() then "CoreScripts.InGameMenu.PageTitle.JoinOrInviteFriends" else nil,
     copyLink = "Feature.SocialShare.Action.CopyLink"
 }
 
@@ -74,7 +77,7 @@ return function(tbl2)
 
     local var6, var7 = React.useState(false)
     local localizedStrings = getLocalizedStrings(tbl1)
-    local var8 = if FFlagGameInviteInExpJoinCta and shouldShowJoinCta(var3) then localizedStrings.joinOrInviteFriends else localizedStrings.inviteFriends
+    local var8 = if (FFlagGameInviteInExpJoinCta or isGameInviteJoinForPioneerEnabled()) and shouldShowJoinCta(var3) then localizedStrings.joinOrInviteFriends else localizedStrings.inviteFriends
     local searchFriends = var4.searchFriends
 
     local var9 = useAppPolicy(function(arg1)
@@ -117,6 +120,20 @@ return function(tbl2)
     end
     if bool1 and var12 then
         xOffset += 4
+    end
+
+    local isCoreScript = FFlagAlignSideSheetWindowCloseRight and isSideSheetEnabled and var3.isCoreScript
+
+    if isCoreScript then
+        if var3.trigger == GameInviteConstants.Triggers.GameMenu then
+            isCoreScript = not tbl2.hideCloseButton
+        else
+            isCoreScript = false
+        end
+    end
+
+    if isCoreScript then
+        xOffset = (if xOffset > 0 then xOffset + 4 else xOffset) + TitleIconSize
     end
 
     local function func2()
@@ -168,7 +185,7 @@ return function(tbl2)
         }
         local element
 
-        if tbl2.hideCloseButton then
+        if tbl2.hideCloseButton or isCoreScript then
             element = nil
         else
             element = React.createElement(ImageSetButton, {
@@ -214,7 +231,8 @@ return function(tbl2)
                 Padding = UDim.new(0, 4)
             }),
             SearchButton = 0,
-            ShareGameInviteLink = 0
+            ShareGameInviteLink = 0,
+            CloseButton = 0
         }
         local element2
 
@@ -243,6 +261,24 @@ return function(tbl2)
                 { layoutOrder = 1, isDesktop = isDesktop, isFullSize = isFullSize, size = var16 }
             )
             or nil
+        local element3
+
+        if isCoreScript then
+            element3 = React.createElement(ImageSetButton, {
+                LayoutOrder = 2,
+                BackgroundTransparency = 1,
+                Size = UDim2.new(0, TitleIconSize, 0, TitleIconSize),
+                [React.Event.Activated] = func2,
+                Image = iconsNavigationClose,
+                ImageColor3 = var1.Theme.IconEmphasis.Color,
+                ImageTransparency = var1.Theme.IconEmphasis.Transparency,
+                BorderSizePixel = 0
+            })
+        else
+            element3 = nil
+        end
+
+        tbl7.CloseButton = element3
         tbl3.RightActionContainer = createElement2(str2, tbl6, tbl7)
         return tbl3
     end, {
@@ -251,8 +287,10 @@ return function(tbl2)
         bool1,
         var12,
         isDesktop,
-        var8
+        var8,
+        isCoreScript
     })
+
     local var18 = React.useMemo(function()
         local tbl3 = {
             UIListLayout = React.createElement("UIListLayout", {
