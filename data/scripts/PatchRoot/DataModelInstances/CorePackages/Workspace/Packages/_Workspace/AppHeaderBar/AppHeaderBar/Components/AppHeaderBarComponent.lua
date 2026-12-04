@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T12:21:07Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:52:02Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParent = script.Parent.Parent
@@ -18,6 +18,7 @@ local UtilityActionIcon = UIBlox.App.Button.UtilityActionIcon
 local SharedFlags = require(scriptParentParentParent.SharedFlags)
 
 local FFlagEnableConsoleRobloxLogo = SharedFlags.FFlagEnableConsoleRobloxLogo
+local FFlagLuaAppAddTestIdsForArrow = SharedFlags.FFlagLuaAppAddTestIdsForArrow
 local bool1 = game:DefineFastFlag("AppHeaderBarUseSizeFull", false)
 local FFlagEnableClassicThemeHeaderBackground = SharedFlags.FFlagEnableClassicThemeHeaderBackground
 local AppHeaderBarClassicThemeBackground = if FFlagEnableClassicThemeHeaderBackground then require(script.Parent.AppHeaderBarClassicThemeBackground) else nil
@@ -65,7 +66,8 @@ local function BarTitle(tbl2)
             TextColor3 = var2.Color3,
             TextTransparency = var2.Transparency,
             TextXAlignment = Enum.TextXAlignment.Left,
-            TextWrapped = true
+            TextWrapped = true,
+            [React.Tag] = if FFlagLuaAppAddTestIdsForArrow and tbl2.testId then `data-testid=--{tbl2.testId}` else nil
         },
         Cryo.Dictionary.join(tbl2.children or {}, {
             Padding = React.createElement(
@@ -82,6 +84,7 @@ end
 local function useRenderLeft(arg1)
     local renderNavigation = arg1.renderNavigation
     local title = arg1.title
+    local titleTestId = arg1.titleTestId
     local onMedia = arg1.onMedia
     local titleFontStyle = arg1.titleFontStyle
     local isTitleCentered = arg1.isTitleCentered
@@ -107,7 +110,13 @@ local function useRenderLeft(arg1)
             Navigation = if renderNavigation then renderNavigation({ layoutOrder = 1 }) else nil,
             Title = if title and not isTitleCentered then React.createElement(
                 BarTitle,
-                { layoutOrder = 2, title = title, titleFont = titleFontStyle, onMedia = onMedia },
+                {
+                    layoutOrder = 2,
+                    title = title,
+                    titleFont = titleFontStyle,
+                    onMedia = onMedia,
+                    testId = titleTestId
+                },
                 if arg2 then arg2.children else nil
             ) else nil
         }
@@ -115,6 +124,7 @@ local function useRenderLeft(arg1)
     end, {
         renderNavigation,
         title,
+        titleTestId,
         titleFontStyle,
         groupTransparencyLeft,
         onMedia,
@@ -125,6 +135,7 @@ end
 local function useRenderCenter(arg1)
     local renderCenter = arg1.renderCenter
     local title = arg1.title
+    local titleTestId = arg1.titleTestId
     local onMedia = arg1.onMedia
     local titleFontStyle = arg1.titleFontStyle
     local isTitleCentered = arg1.isTitleCentered
@@ -151,13 +162,14 @@ local function useRenderCenter(arg1)
                 }
             )
         elseif title and isTitleCentered then
-            return React.createElement(BarTitle, { title = title, titleFont = titleFontStyle, onMedia = onMedia })
+            return React.createElement(BarTitle, { title = title, titleFont = titleFontStyle, onMedia = onMedia, testId = titleTestId })
         else
             return nil
         end
     end, {
         renderCenter,
         title,
+        titleTestId,
         titleFontStyle,
         isTitleCentered,
         onMedia,

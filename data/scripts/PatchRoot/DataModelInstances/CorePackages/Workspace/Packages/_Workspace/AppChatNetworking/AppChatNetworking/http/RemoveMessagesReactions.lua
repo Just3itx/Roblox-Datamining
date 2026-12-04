@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T12:01:28Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:51:57Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local HttpService = game:GetService("HttpService")
@@ -7,7 +7,7 @@ local AppChatNetworking = script:FindFirstAncestor("AppChatNetworking")
 local CHAT_PLATFORM_BASE_URL = require(AppChatNetworking.url.CHAT_PLATFORM_BASE_URL)
 local default = require(AppChatNetworking.url.HttpRequest).default
 
-return function(arg1, conversationId: string, messageId: string, emoteId: string)
+return function(arg1, conversationId: string, messageId: string, emoteId: string?)
     arg1 = arg1 or default
 
     local postBody = HttpService:JSONEncode({ conversation_id = conversationId, message_id = messageId, emote_id = emoteId })
