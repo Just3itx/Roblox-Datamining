@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T23:50:58Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T02:02:02Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local TimeToInteractiveTracker = script:FindFirstAncestor("TimeToInteractiveTracker")
@@ -13,6 +13,7 @@ local sendTTIStatAtFirstFrame = require(TimeToInteractiveTracker.Utils.sendTTISt
 local buildTTIStatArgs = require(TimeToInteractiveTracker.Utils.buildTTIStatArgs)
 local Util = require(TimeToInteractiveTracker.Utils.Util)
 local FFlagLuaAppNavTTIMeasurementV2 = require(TimeToInteractiveTrackerParent.SharedFlags).FFlagLuaAppNavTTIMeasurementV2
+local FFlagTTIEventStreamPlaySessionContext = require(TimeToInteractiveTrackerParent.SharedFlags).FFlagTTIEventStreamPlaySessionContext
 
 return function(callback, tbl1)
     local function endEvent(statName: string, arg1, bool1: boolean) -- Luacid: unused: defined but never referenced
@@ -49,7 +50,9 @@ return function(callback, tbl1)
                     startTime = var5.startTime,
                     metaData = var5.metadata,
                     milestones = var5.milestones,
-                    samplingRateOverride = samplingRateOverride
+                    samplingRateOverride = samplingRateOverride,
+                    playSessionId = if FFlagTTIEventStreamPlaySessionContext and arg1 then arg1.playSessionId else nil,
+                    universeId = if FFlagTTIEventStreamPlaySessionContext and arg1 then arg1.universeId else nil
                 }
             end
 
@@ -115,7 +118,9 @@ return function(callback, tbl1)
                     startTime = var5.startTime,
                     metaData = var5.metadata,
                     milestones = var5.milestones,
-                    samplingRateOverride = samplingRateOverride
+                    samplingRateOverride = samplingRateOverride,
+                    playSessionId = if FFlagTTIEventStreamPlaySessionContext and arg1 then arg1.playSessionId else nil,
+                    universeId = if FFlagTTIEventStreamPlaySessionContext and arg1 then arg1.universeId else nil
                 }
             end
 
@@ -178,7 +183,9 @@ return function(callback, tbl1)
                     startTime = var5.startTime,
                     metaData = var5.metadata,
                     milestones = var5.milestones,
-                    samplingRateOverride = samplingRateOverride
+                    samplingRateOverride = samplingRateOverride,
+                    playSessionId = if FFlagTTIEventStreamPlaySessionContext and arg1 then arg1.playSessionId else nil,
+                    universeId = if FFlagTTIEventStreamPlaySessionContext and arg1 then arg1.universeId else nil
                 }
             end
 

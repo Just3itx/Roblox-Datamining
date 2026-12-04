@@ -1,8 +1,8 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T21:51:10Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T02:01:23Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
-local TwoByOneGameTile = require(script.TwoByOneGameTile)
+local TwoByOneTile = require(script.TwoByOneTile)
 local _types = require(script.types)
 
 return {
@@ -10,8 +10,9 @@ return {
     SponsoredUserCohort = require(script.Enums.SponsoredUserCohort),
     OneByTwoTile = require(script.OneByTwoTile),
     openAdClickoutUrl = require(script.openAdClickoutUrl),
-    TwoByOneGameTile = TwoByOneGameTile,
+    TwoByOneTile = TwoByOneTile,
     renderOneByTwoTile = require(script.renderOneByTwoTile),
     renderTwoByOneTile = require(script.renderTwoByOneTile),
+    SponsoredFootnoteLabel = require(script.SponsoredFootnoteLabel),
     ["jest.config"] = script["jest.config"]
 }

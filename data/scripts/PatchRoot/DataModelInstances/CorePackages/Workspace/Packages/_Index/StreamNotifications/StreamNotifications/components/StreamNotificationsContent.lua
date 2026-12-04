@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T23:21:18Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T02:01:54Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local StreamNotifications = script:FindFirstAncestor("StreamNotifications")
@@ -67,7 +67,7 @@ local AbuseVector = require(StreamNotificationsParent.GenericAbuseReporting.Abus
 local OpenDynamicAbuseReport = require(StreamNotificationsParent.GenericAbuseReporting.OpenDynamicAbuseReport)
 
 local bool1 = game:DefineFastFlag("LuaAppNewStreamNotificationsLogFix", false)
-local bool2 = game:DefineFastFlag("StreamNotificationFixInitialPageFill", false)
+local FFlagStreamNotificationFixInitialPageFill = require(StreamNotifications.Flags.FFlagStreamNotificationFixInitialPageFill)
 local FFlagStreamNotificationsSduiContentPage = require(StreamNotifications.Flags.FFlagStreamNotificationsSduiContentPage)
 
 local SharedFlags = require(StreamNotificationsParent.SharedFlags)
@@ -223,7 +223,7 @@ return function(tbl1)
             local tbl3 = tbl2
 
             if tbl3 and #tbl3 > 0 then
-                if bool2 then
+                if FFlagStreamNotificationFixInitialPageFill then
                     for _, value in ipairs(tbl3) do
                         if value.notificationSourceType ~= "Sendr" then
                             continue
@@ -264,7 +264,7 @@ return function(tbl1)
             clearUnreadNotifications(var1)
             local num2 = tonumber(var18.current) or 0
             var18.current = num2 + constants.DefaultMaxRows
-            if bool2 then
+            if FFlagStreamNotificationFixInitialPageFill then
                 if var20.current < constants.DefaultMaxRows then
                     var11()
                 end
@@ -538,7 +538,7 @@ return function(tbl1)
                 tbl2.SduiContentPage = React.createElement(StreamNotificationsContentPage, { LayoutOrder = 0 })
             end
 
-            local bool3 = false
+            local bool2 = false
 
             local tbl3 = ({})
 
@@ -547,7 +547,7 @@ return function(tbl1)
                     continue
                 end
 
-                bool3 = true
+                bool2 = true
 
                 local bundleKey = value.content.bundleKey
                 if not bundleKey or bundleKey == "" then
@@ -613,7 +613,7 @@ return function(tbl1)
                 })
             end
 
-            if bool3 then
+            if bool2 then
                 return React.createElement("Frame", {
                     Size = if dropdownEnabled then UDim2.new(1, 0, 0, 0) else UDim2.new(1, 0, 0, -yOffset),
                     AutomaticSize = Enum.AutomaticSize.Y,
@@ -718,7 +718,7 @@ return function(tbl1)
                 BackgroundTransparency = 1
             },
             {
-                UIFlexItem = React.createElement("UIFlexItem", { FlexMode = Enum.UIFlexMode.Fill }),
+                UIFlexItem = React.createElement("UIFlexItem", { FlexMode = Enum.UIFlexMode.Grow }),
                 Notifications = var29
             }
         )

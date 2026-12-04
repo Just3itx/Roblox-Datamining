@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T00:00:45Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T02:02:06Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local RunService = game:GetService("RunService")
@@ -17,6 +17,7 @@ local isSpatial = AppCommonLib.isSpatial
 local ttiDebugLog = require(script.Parent.ttiDebugLog)
 local Util = require(script.Parent.Util)
 local FFlagTTITrackerMemoryTracking = require(script.Parent.FFlagTTITrackerMemoryTracking)
+local FFlagTTIEventStreamPlaySessionContext = require(TimeToInteractiveTrackerParent.SharedFlags).FFlagTTIEventStreamPlaySessionContext
 local _types = require(script.Parent.Parent.Stores.types)
 
 local str1 = game:DefineFastString("TTIMetricsTableName", "marketplacePerformanceMetric")
@@ -137,20 +138,29 @@ local function sendTTIStat(tbl2)
         end
     end
 
-    var1:sendTelemetryEvent(str1, str1, tbl4)
+    local var2
+
+    if FFlagTTIEventStreamPlaySessionContext and (tbl2.playSessionId or tbl2.universeId) then
+        var2 = table.clone(tbl4)
+        var2.play_session_id = tbl2.playSessionId
+        var2.universe_id = tbl2.universeId
+    else
+        var2 = tbl4
+    end
+    var1:sendTelemetryEvent(str1, str1, var2)
 
     if bool2
         and (math.clamp(game:GetFastInt("TTIPointsEventSampleRate"), 0, 1000) >= math.random(1, 1000) or RunService:IsStudio())
     then
-        local var2 = table.clone(tbl4)
-        var2.milestones_json = nil
+        local var3 = table.clone(tbl4)
+        var3.milestones_json = nil
         if tbl2.milestones then
             for value, value2 in Util.milestonesToPointsFields(tbl2.milestones) do
-                var2[value] = value2
+                var3[value] = value2
             end
         end
 
-        default:logRobloxTelemetryEvent(tbl1, nil, var2)
+        default:logRobloxTelemetryEvent(tbl1, nil, var3)
     end
 
     ttiDebugLog("sendTTIStat", tbl2.statName, tbl2.deltaMs, tbl4, tbl2.milestones)

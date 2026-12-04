@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T21:51:18Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T02:01:25Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SponsoredTiles = script:FindFirstAncestor("SponsoredTiles")
@@ -34,6 +34,7 @@ local SponsoredTilesTelemetry = require(SponsoredTilesParent.SponsoredTilesTelem
 local OneByTwoTileTelemetry = SponsoredTilesTelemetry.OneByTwoTileTelemetry
 local DiscoveryEventErrorLogger = require(SponsoredTilesParent.DiscoveryUtils).DiscoveryEventErrorLogger
 local _types = require(SponsoredTiles.types)
+local SponsoredFootnoteLabel = require(SponsoredTiles.SponsoredFootnoteLabel)
 local openAdClickoutUrl = require(SponsoredTiles.openAdClickoutUrl)
 
 local VideoPlayer = require(SponsoredTilesParent.VideoPlayer)
@@ -83,6 +84,8 @@ local FFlagLuaAppOneByTwoHoverIdleAutoplay = SharedFlags.FFlagLuaAppOneByTwoHove
 local FFlagLuaAppVideoAutoplayOneByTwoConcurrentPlayback = SharedFlags.FFlagLuaAppVideoAutoplayOneByTwoConcurrentPlayback
 local FFlagLuaAppEnableReportExperience = SharedFlags.FFlagLuaAppEnableReportExperience
 local FFlagLuaAppEnableOneByTwoTileFunnelTelemetry = SharedFlags.FFlagLuaAppEnableOneByTwoTileFunnelTelemetry
+local FFlagLuaAppAllowNoCtaGameOneByTwoTiles = SharedFlags.FFlagLuaAppAllowNoCtaGameOneByTwoTiles
+local FFlagLuaAppSponsoredTileFootnoteText = SharedFlags.FFlagLuaAppSponsoredTileFootnoteText
 
 local FFlagLuaAppSponsoredTileBadgeContentPadding = require(SponsoredTiles.Flags.FFlagLuaAppSponsoredTileBadgeContentPadding)
 local FFlagLuaAppAdClickoutEvent = require(SponsoredTiles.Flags.FFlagLuaAppAdClickoutEvent)
@@ -529,7 +532,7 @@ return React.memo(function(tbl1) -- name: OneByTwoTile
     local var42 = useRoactService(AppSessionService)
     local var43 = useNavigation()
     local var44 = useLocalization({ joinButtonText = "Common.VisitGame.Label.Play" })
-    local playableText = if bool4 then tbl1.ctaText elseif tbl1.ctaText ~= "" then tbl1.ctaText else var44.joinButtonText
+    local playableText = if FFlagLuaAppAllowNoCtaGameOneByTwoTiles or bool4 then tbl1.ctaText elseif tbl1.ctaText ~= "" then tbl1.ctaText else var44.joinButtonText
     local bool8 = bool4 and not (tbl1.clickoutUrl == nil or tbl1.clickoutUrl == "") and playableText ~= ""
     local var46 = tbl1.launchExperienceEventContext or DiscoveryAnalytics.Constants.Context.ExperienceTile
 
@@ -747,28 +750,38 @@ return React.memo(function(tbl1) -- name: OneByTwoTile
     local var53 = tonumber(tbl1.logoAspectRatio)
     local aspectRatio = if var53 then if var53 > 0 then var53 else 1 else 1
     local xScale2 = if aspectRatio == 3 then xScale else num6
-    local var55, var56, var57, var58, size500, offset, var59, yOffset, var60
+    local xOffset, var55, var56, var57, size500, offset, var58, yOffset, var59
 
     if bool1 then
-        var55 = var1.Padding.Medium
-        var56 = var1.Typography.TitleLarge
-        var57 = var1.Typography.BodySmall
-        var58 = var1.Size.Size_600
+        xOffset = var1.Padding.Medium
+        var55 = var1.Typography.TitleLarge
+        var56 = var1.Typography.BodySmall
+        var57 = var1.Size.Size_600
         size500 = var1.Size.Size_500
         offset = var1.Gap.XXSmall
-        var59 = ButtonSize.Small
+        var58 = ButtonSize.Small
         yOffset = var1.Size.Size_800
-        var60 = var1.Typography.TitleSmall
+        var59 = var1.Typography.TitleSmall
     else
-        var55 = var1.Padding.Large
-        var56 = var1.Typography.HeadingMedium
-        var57 = var1.Typography.BodyMedium
-        var58 = var1.Size.Size_800
+        xOffset = var1.Padding.Large
+        var55 = var1.Typography.HeadingMedium
+        var56 = var1.Typography.BodyMedium
+        var57 = var1.Size.Size_800
         size500 = var1.Size.Size_500
         offset = var1.Gap.XSmall
-        var59 = ButtonSize.Medium
+        var58 = ButtonSize.Medium
         yOffset = var1.Size.Size_1000
-        var60 = var1.Typography.TitleMedium
+        var59 = var1.Typography.TitleMedium
+    end
+
+    local bool9 = FFlagLuaAppSponsoredTileFootnoteText
+
+    if bool9 then
+        if tbl1.footnoteText == nil then
+            bool9 = false
+        else
+            bool9 = tbl1.footnoteText ~= ""
+        end
     end
 
     local createElement = React.createElement
@@ -809,7 +822,7 @@ return React.memo(function(tbl1) -- name: OneByTwoTile
         BottomStack = 0
     }
     local createElement3 = React.createElement
-    local var61 = VideoDisplay
+    local var60 = VideoDisplay
     local tbl6 = {
         video = `rbxassetid://{tbl1.primaryVideoAssetId}`,
         thumbnail = `rbxassetid://{tbl1.primaryImageAssetId}`,
@@ -842,7 +855,7 @@ return React.memo(function(tbl1) -- name: OneByTwoTile
     end
 
     tbl6.videoPlaybackStateRef = var17
-    tbl5.Video = createElement3(var61, tbl6)
+    tbl5.Video = createElement3(var60, tbl6)
 
     tbl5.GradientOverlayBottom = React.createElement("Frame", {
         AnchorPoint = Vector2.new(0, 1),
@@ -861,7 +874,7 @@ return React.memo(function(tbl1) -- name: OneByTwoTile
             )
         })
     })
-    local var62
+    local var61
 
     if tileBadgesByPosition then
         local createElement4 = React.createElement
@@ -875,15 +888,15 @@ return React.memo(function(tbl1) -- name: OneByTwoTile
         local tbl8 = {
             Badge = React.createElement(GameTileThumbnailBadges, {
                 tileBadgesByPosition = tileBadgesByPosition,
-                padding = if FFlagLuaAppSponsoredTileBadgeContentPadding then var55 else nil
+                padding = if FFlagLuaAppSponsoredTileBadgeContentPadding then xOffset else nil
             })
         }
-        var62 = createElement4(str4, tbl7, tbl8)
+        var61 = createElement4(str4, tbl7, tbl8)
     else
-        var62 = nil
+        var61 = nil
     end
 
-    tbl5.TileBadge = var62
+    tbl5.TileBadge = var61
     local element
 
     if tbl1.logoImageAssetId then
@@ -900,13 +913,13 @@ return React.memo(function(tbl1) -- name: OneByTwoTile
     end
 
     tbl5.Logo = element
-    local var63
+    local var62
 
     if FFlagLuaAppSduiSponsoredOneByTwoTile and tbl1.renderOverflowMenu then
-        var63 = tbl1.renderOverflowMenu({ isHovered = isHovered, isSelected = isSelected, menuKey = hoverKey, parentRef = var2 })
+        var62 = tbl1.renderOverflowMenu({ isHovered = isHovered, isSelected = isSelected, menuKey = hoverKey, parentRef = var2 })
     else
         local createElement4 = React.createElement
-        local var64 = SpanTileOverflowMenu
+        local var63 = SpanTileOverflowMenu
         local tbl7 = {
             hoverKey = hoverKey,
             parentRef = var2,
@@ -925,17 +938,17 @@ return React.memo(function(tbl1) -- name: OneByTwoTile
             isSelected = isSelected,
             availableMenuItems = availableMenuItems
         }
-        var63 = createElement4(var64, tbl7)
+        var62 = createElement4(var63, tbl7)
     end
 
-    tbl5.OverflowMenu = var63
+    tbl5.OverflowMenu = var62
 
     local createElement4 = React.createElement
     local str4 = "Frame"
     local tbl7 = {
-        Size = UDim2.new(1, -2 * var55, 0, 0),
+        Size = UDim2.new(1, -2 * xOffset, 0, 0),
         AutomaticSize = Enum.AutomaticSize.Y,
-        Position = UDim2.new(0, var55, 1, -var55),
+        Position = UDim2.new(0, xOffset, 1, -xOffset),
         AnchorPoint = Vector2.new(0, 1),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
@@ -947,10 +960,11 @@ return React.memo(function(tbl1) -- name: OneByTwoTile
             FillDirection = Enum.FillDirection.Vertical,
             SortOrder = Enum.SortOrder.LayoutOrder,
             HorizontalAlignment = Enum.HorizontalAlignment.Left,
-            Padding = UDim.new(0, var55)
+            Padding = UDim.new(0, if bool9 then var1.Gap.Medium else xOffset)
         }),
         TextStack = 0,
-        CtaButton = 0
+        CtaButton = 0,
+        FootnoteLabel = 0
     }
     local createElement5 = React.createElement
     local str5 = "Frame"
@@ -963,6 +977,7 @@ return React.memo(function(tbl1) -- name: OneByTwoTile
     }
 
     local tbl10 = {
+        UIPadding = if bool9 then React.createElement("UIPadding", { PaddingBottom = UDim.new(0, xOffset - var1.Gap.Medium) }) else nil,
         UIListLayout = React.createElement("UIListLayout", {
             FillDirection = Enum.FillDirection.Vertical,
             SortOrder = Enum.SortOrder.LayoutOrder,
@@ -977,12 +992,12 @@ return React.memo(function(tbl1) -- name: OneByTwoTile
     if headline then
         element2 = React.createElement("TextLabel", {
             LayoutOrder = 1,
-            Size = UDim2.new(1, 0, 0, 2 * var58),
+            Size = UDim2.new(1, 0, 0, 2 * var57),
             BackgroundTransparency = 1,
             Text = headline,
-            FontFace = normalizeFontFace(var56.Font),
-            LineHeight = var56.LineHeight,
-            TextSize = var56.FontSize,
+            FontFace = normalizeFontFace(var55.Font),
+            LineHeight = var55.LineHeight,
+            TextSize = var55.FontSize,
             TextColor3 = var1.LightMode.ActionOverMedia.Foreground.Color3,
             TextXAlignment = Enum.TextXAlignment.Left,
             TextYAlignment = Enum.TextYAlignment.Bottom,
@@ -1002,9 +1017,9 @@ return React.memo(function(tbl1) -- name: OneByTwoTile
             Size = UDim2.new(1, 0, 0, size500),
             BackgroundTransparency = 1,
             Text = subtitle,
-            FontFace = normalizeFontFace(var57.Font),
-            LineHeight = var57.LineHeight,
-            TextSize = var57.FontSize,
+            FontFace = normalizeFontFace(var56.Font),
+            LineHeight = var56.LineHeight,
+            TextSize = var56.FontSize,
             TextColor3 = var1.LightMode.ActionOverMedia.Foreground.Color3,
             TextXAlignment = Enum.TextXAlignment.Left,
             TextYAlignment = Enum.TextYAlignment.Top,
@@ -1030,8 +1045,8 @@ return React.memo(function(tbl1) -- name: OneByTwoTile
                 BorderSizePixel = 0,
                 Text = playableText,
                 TextColor3 = var1.LightMode.ActionOverMedia.Foreground.Color3,
-                FontFace = normalizeFontFace(var60.Font),
-                TextSize = var60.FontSize,
+                FontFace = normalizeFontFace(var59.Font),
+                TextSize = var59.FontSize,
                 [React.Event.Activated] = var51
             }, {
                 UICorner = React.createElement("UICorner", { CornerRadius = UDim.new(0, var1.Radius.Medium) }),
@@ -1046,7 +1061,9 @@ return React.memo(function(tbl1) -- name: OneByTwoTile
         else
             element4 = nil
         end
-    elseif tbl1.universeId then
+    elseif FFlagLuaAppAllowNoCtaGameOneByTwoTiles and playableText == "" or not tbl1.universeId then
+        element4 = nil
+    else
         element4 = React.createElement(PlayButton, {
             LayoutOrder = 2,
             universeId = tbl1.universeId,
@@ -1056,7 +1073,7 @@ return React.memo(function(tbl1) -- name: OneByTwoTile
             launchSource = "OneByTwoTile",
             playableText = playableText,
             hidePlayableIcon = true,
-            buttonSize = var59,
+            buttonSize = var58,
             preferSecondaryPlayButton = true,
             onActivated = onActivated,
             reportExperienceLaunched = var3,
@@ -1066,26 +1083,31 @@ return React.memo(function(tbl1) -- name: OneByTwoTile
                 nativeAdData = tbl1.adId
             }
         })
-    else
-        element4 = nil
     end
 
     tbl8.CtaButton = element4
+
+    tbl8.FootnoteLabel = if bool9 then React.createElement(SponsoredFootnoteLabel, {
+        text = tbl1.footnoteText,
+        layoutOrder = 3,
+        textXAlignment = Enum.TextXAlignment.Left,
+        textColor = var1.DarkMode.Content.Default.Color3
+    }) else nil
     tbl5.BottomStack = createElement4(str4, tbl7, tbl8)
     tbl3.Container = createElement2(str3, tbl4, tbl5)
     local tile = createElement(str2, tbl2, tbl3)
     local playbackDetectionMethod = if FFlagLuaAppOneByTwoHoverIdleAutoplay or FFlagLuaAppGameTileSelectionVideoPlayback then getPlaybackDetectionMethod(var5, bool2) else nil
     local createElement6 = React.createElement
     local fragment = React.Fragment
-    local var64 = nil
+    local var63 = nil
     local tbl11 = { Tile = tile, VideoPlaybackDetector = 0 }
-    local var65
+    local var64
 
     if bool6 or FFlagLuaAppSuppressVideoDetectorDuringScroll and bool7 then
-        var65 = nil
+        var64 = nil
     else
         local createElement7 = React.createElement
-        local var66 = VideoPlaybackDetector
+        local var65 = VideoPlaybackDetector
         local tbl12 = {
             videoKey = 0,
             itemIndex = 0,
@@ -1132,9 +1154,9 @@ return React.memo(function(tbl1) -- name: OneByTwoTile
 
         tbl12.isVideoEligible = isVideoEligible
         tbl12.onPlaybackCandidate = onPlaybackCandidate
-        var65 = createElement7(var66, tbl12)
+        var64 = createElement7(var65, tbl12)
     end
 
-    tbl11.VideoPlaybackDetector = var65
-    return createElement6(fragment, var64, tbl11)
+    tbl11.VideoPlaybackDetector = var64
+    return createElement6(fragment, var63, tbl11)
 end)

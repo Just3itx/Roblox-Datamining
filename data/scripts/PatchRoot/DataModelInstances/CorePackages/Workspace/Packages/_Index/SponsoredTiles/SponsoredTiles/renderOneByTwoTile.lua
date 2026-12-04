@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T21:51:20Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T02:01:26Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SponsoredTiles = script:FindFirstAncestor("SponsoredTiles")
@@ -14,6 +14,7 @@ local _VideoUtils = require(SponsoredTilesParent.VideoUtils)
 local SharedFlags = require(SponsoredTilesParent.SharedFlags)
 local FFlagLuaAppEnableReportExperience = SharedFlags.FFlagLuaAppEnableReportExperience
 local FFlagLuaAppEnableOneByTwoTileFunnelTelemetry = SharedFlags.FFlagLuaAppEnableOneByTwoTileFunnelTelemetry
+local FFlagLuaAppSponsoredTileFootnoteText = SharedFlags.FFlagLuaAppSponsoredTileFootnoteText
 
 local var1 = React.memo(function(tbl1)
     local badgeOverride = getTileBadgeByPositionConfigFromEntry(tbl1.item)
@@ -54,6 +55,7 @@ local var1 = React.memo(function(tbl1)
         headline = tbl1.item.headline,
         subtitle = tbl1.item.subtitle,
         ctaText = tbl1.item.ctaText or "",
+        footnoteText = if FFlagLuaAppSponsoredTileFootnoteText then tbl1.item.footnoteText else nil,
         adId = tbl1.item.adId,
         impressionsTag = tbl1.impressionsTag,
         index = tbl1.index,

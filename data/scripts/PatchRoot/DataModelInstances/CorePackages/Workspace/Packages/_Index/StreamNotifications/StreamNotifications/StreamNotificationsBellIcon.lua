@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T23:30:52Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T02:01:57Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local StreamNotifications = script:FindFirstAncestor("StreamNotifications")
@@ -44,6 +44,9 @@ local FFlagSignalsNavP3bTopBar = SharedFlags.FFlagSignalsNavP3bTopBar
 local FFlagEnableHeaderBarButtonsUpdate = SharedFlags.FFlagEnableHeaderBarButtonsUpdate
 local FFlagStreamNotificationDropdownSingleOwner = SharedFlags.FFlagStreamNotificationDropdownSingleOwner
 local FFlagStreamNotificationDropdownFocusedOwner = SharedFlags.FFlagStreamNotificationDropdownFocusedOwner
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
+local FFlagPauseScrollAwayForNotificationsDropdown = SharedFlags.FFlagPauseScrollAwayForNotificationsDropdown
+local VisibilityControl = require(StreamNotificationsParent.AppNavBar).VisibilityControl
 local iconsCommonNotificationOff = Images["icons/common/notificationOff"]
 
 local function GetIsFriendCommunicationRestricted(): boolean | ThirdPartyUserService -- Luacid: Inlined by compiler; 3 call sites recovered
@@ -150,13 +153,22 @@ local function func1(tbl1)
             return nil
         end
 
-        return React.createElement(
-            StreamNotifications2,
-            {
-                displayStream = if FFlagEnableNotificationsDeeplink then StreamNotificationStore.setStreamPresented else var2
-            }
-        )
-    end, { bool2 })
+        return React.createElement(StreamNotifications2, {
+            displayStream = if FFlagEnableNotificationsDeeplink then StreamNotificationStore.setStreamPresented else var2,
+            displayOrder = if FFlagKeepSideSheetOpenBesideMenu then tbl1.displayOrder else nil
+        })
+    end, { bool2, if FFlagKeepSideSheetOpenBesideMenu then tbl1.displayOrder else nil })
+
+    if FFlagPauseScrollAwayForNotificationsDropdown then
+        local shouldRestrictStream = GetFFlagNotificationsComplianceShouldRestrictStream() and tbl1.shouldRestrictStream
+        local var8 = bool2 and dropdownEnabled and isAppNavEnabled() and not shouldRestrictStream
+        React.useEffect(function()
+            if var8 then
+                return VisibilityControl.pause()
+            end
+            return nil
+        end, { var8 })
+    end
 
     if GetFFlagNotificationsComplianceShouldRestrictStream() and tbl1.shouldRestrictStream then
         return nil

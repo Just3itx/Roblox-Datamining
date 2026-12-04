@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T23:30:50Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T02:01:56Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CoreGui = game:GetService("CoreGui")
@@ -26,7 +26,9 @@ local EventStream = require(StreamNotifications.analytics.analyticsService).Even
 local NotificationHelper = require(StreamNotificationsParent.NotificationsCommon).NotificationHelper
 local analyticsConstants = require(StreamNotifications.analytics.analyticsConstants)
 
-local FFlagLuaAppSupportDeviceSafeInsets = require(StreamNotificationsParent.SharedFlags).FFlagLuaAppSupportDeviceSafeInsets
+local SharedFlags = require(StreamNotificationsParent.SharedFlags)
+local FFlagLuaAppSupportDeviceSafeInsets = SharedFlags.FFlagLuaAppSupportDeviceSafeInsets
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 
 local StreamNotificationDropdownExperimentation = require(StreamNotifications.StreamNotificationDropdownExperimentation)
 
@@ -174,22 +176,37 @@ return function(tbl1)
     tbl4.StreamNotificationsFrame = createElement2(str2, tbl5, tbl6)
     tbl2.TextButtonOverlayBackground = createElement(str1, tbl3, tbl4)
 
-    local createPortal = ReactRoblox.createPortal
-    local tbl7 = {
+    local surface = React.createElement(FocusNavigableSurfaceWrapper, {
+        surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.PopUp,
+        isIsolated = true,
+        frameProps = { ref = ref },
+        customEventHandlers = {
+            [FocusNavigationEventNameEnum.NavigateBack] = { handler = handler }
+        }
+    }, tbl2)
+
+    local displayOrder = if FFlagKeepSideSheetOpenBesideMenu then if tbl1.displayOrder == nil then 10 else tbl1.displayOrder else 10
+    local none = if FFlagLuaAppSupportDeviceSafeInsets then Enum.ScreenInsets.None else nil
+
+    if FFlagKeepSideSheetOpenBesideMenu then
+        return ReactRoblox.createPortal({
+            ScreenGui = React.createElement("ScreenGui", {
+                Enabled = var8,
+                ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+                DisplayOrder = displayOrder,
+                ScreenInsets = none,
+                IgnoreGuiInset = true
+            }, { Surface = surface })
+        }, CoreGui)
+    end
+
+    return ReactRoblox.createPortal({
         ScreenGui = React.createElement("ScreenGui", {
             Enabled = var8,
             ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-            DisplayOrder = 10,
-            ScreenInsets = if FFlagLuaAppSupportDeviceSafeInsets then Enum.ScreenInsets.None else nil,
+            DisplayOrder = displayOrder,
+            ScreenInsets = none,
             IgnoreGuiInset = true
-        }, { React.createElement(FocusNavigableSurfaceWrapper, {
-                surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.PopUp,
-                isIsolated = true,
-                frameProps = { ref = ref },
-                customEventHandlers = {
-                    [FocusNavigationEventNameEnum.NavigateBack] = { handler = handler }
-                }
-            }, tbl2) })
-    }
-    return createPortal(tbl7, CoreGui)
+        }, { surface })
+    }, CoreGui)
 end
