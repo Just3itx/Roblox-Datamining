@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T11:31:02Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:21:31Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfileQRCode = script:FindFirstAncestor("ProfileQRCode")
@@ -9,7 +9,7 @@ local Localization = require(ProfileQRCodeParent.Localization)
 local Foundation = require(ProfileQRCodeParent.Foundation)
 
 local View = Foundation.View
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local useTokens = Foundation.Hooks.useTokens
 
 local TextKeys = require(ProfileQRCode.Common.TextKeys)
@@ -38,7 +38,7 @@ local function FriendAcceptedSnackbar(tbl1)
     local tbl2 = { tag = "size-full", ZIndex = 101 }
 
     local tbl3 = {
-        Message = React.createElement(Snackbar, {
+        Message = React.createElement(Snackbar_DEPRECATED, {
             title = if tbl1.newFriendIsTrusted then var4.nowTrusted else var4.friendAdded,
             Position = UDim2.new(0.5, 0, 1, -var2.Size.Size_500),
             AnchorPoint = Vector2.new(0.5, 1)

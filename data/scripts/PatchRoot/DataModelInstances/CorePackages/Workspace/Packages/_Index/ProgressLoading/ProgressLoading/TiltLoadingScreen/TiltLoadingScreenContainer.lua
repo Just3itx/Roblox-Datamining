@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T12:40:44Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:21:56Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProgressLoadingParent = script:FindFirstAncestor("ProgressLoading").Parent
@@ -38,15 +38,17 @@ local function TiltLoadingScreenContainer(arg1)
     local var1 = useExperienceLoadingLifecycle(not onTopOfCoreBlur, arg1.milestones, arg1.onDismissComplete)
     local var2 = useDeferredLoadingLifecycle
     local assetService = if arg1.deferredJoin then arg1.deferredJoin.assetService else nil
-    local var3, onCancel = var2(onTopOfCoreBlur, assetService, arg1.onCancel)
+    local onCancel = arg1.onCancel
+    local universeId = if arg1.deferredJoin then arg1.deferredJoin.universeId else nil
+    local var3, onCancel2 = var2(onTopOfCoreBlur, assetService, onCancel, universeId)
 
     local reducedMotion = UserGameSettings.ReducedMotion
     local var4 = React.useRef(arg1.onCancel)
     if not onTopOfCoreBlur then
-        onCancel = arg1.onCancel
+        onCancel2 = arg1.onCancel
     end
 
-    var4.current = onCancel
+    var4.current = onCancel2
     local var5 = if FFlagTiltLoadingScreenConsoleHints then usePreferredInput() else nil
     local isDirectionalInput = FFlagTiltLoadingScreenConsoleHints and var5 == Responsive.Input.Directional
     local gamepadCancelIcon = if isDirectionalInput then getBuilderIconForKeycode(Enum.KeyCode.ButtonB) else nil

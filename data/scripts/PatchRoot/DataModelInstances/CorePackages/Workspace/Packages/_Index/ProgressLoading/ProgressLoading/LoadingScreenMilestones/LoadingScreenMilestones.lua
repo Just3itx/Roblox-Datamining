@@ -1,8 +1,10 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T12:31:00Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:21:52Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProgressLoadingParent = script:FindFirstAncestor("ProgressLoading").Parent
 
+local FFlagTTIEventStreamPlaySessionContext = require(ProgressLoadingParent.SharedFlags).FFlagTTIEventStreamPlaySessionContext
+local RbxAnalyticsService = if FFlagTTIEventStreamPlaySessionContext and game:GetEngineFeature("RbxAnalyticsServiceExposePlaySessionId") then game:GetService("RbxAnalyticsService") else nil
 local Constants = require(script.Parent.Constants)
 local _Types = require(script.Parent.Types)
 local LoadingMilestoneTelemetry = require(script.Parent.LoadingMilestoneTelemetry)
@@ -17,6 +19,26 @@ local var1 = nil
 
 local function getTreatmentSubcategory(arg1): string -- Luacid: Inlined by compiler; 1 call site recovered
     return (if arg1.host == Constants.Host.DeferredJoin then "DeferredJoin_" else "") .. (if arg1.reducedMotion then "ReducedMotion_" else "") .. (if arg1.holdEnabled then "HoldOn" else "HoldOff")
+end
+
+local function readPlaySessionContext(arg1)
+    if arg1.host == Constants.Host.DeferredJoin then
+        local destinationUniverseId = arg1.destinationUniverseId
+        return {
+            universeId = destinationUniverseId and destinationUniverseId > 0 and destinationUniverseId or nil
+        }
+    end
+
+    local playSessionId = nil
+    if RbxAnalyticsService then
+        tryMilestoneOperation(function()
+            playSessionId = RbxAnalyticsService:GetPlaySessionId()
+        end)
+    end
+    return {
+        playSessionId = if playSessionId == "" then nil else playSessionId,
+        universeId = if game.GameId > 0 then game.GameId else nil
+    }
 end
 
 return {
@@ -161,31 +183,32 @@ return {
                 local completed = Outcome.Completed
                 local var5 = var2
                 if var5 then
+                    local var6 = if FFlagTTIEventStreamPlaySessionContext then readPlaySessionContext(arg1) else nil
                     local completeMilestoneTracker = LoadingMilestoneTracker.completeMilestoneTracker
                     local bool1 = not (var4 == nil) and tbl1[Milestone.DismissStarted] == true
-                    local var6 = var4
+                    local var7 = var4
                     local bool2 = subcategory == "HoldOn" and var4 == Constants.DismissSource.NormalReady
-                    local var7, var8, var9 = completeMilestoneTracker(var5, bool1, var6, bool2)
+                    local var8, var9, var10 = completeMilestoneTracker(var5, bool1, var7, bool2, var6)
 
-                    if var7 and var8 ~= nil and var4 then
-                        var7 = LoadingMilestoneTelemetry.reportAddedWait(tbl2, var8, var4)
+                    if var8 and var9 ~= nil and var4 then
+                        var8 = LoadingMilestoneTelemetry.reportAddedWait(tbl2, var9, var4)
                     end
-                    if var7 and tbl1[Milestone.ScreenVisible] and tbl1[Milestone.DismissStarted] then
-                        var7 = LoadingMilestoneTelemetry.reportContentVisibility(
+                    if var8 and tbl1[Milestone.ScreenVisible] and tbl1[Milestone.DismissStarted] then
+                        var8 = LoadingMilestoneTelemetry.reportContentVisibility(
                             tbl2,
                             tbl1[Milestone.ContentVisible .. "/" .. Constants.ContentId.Title] == true,
                             tbl1[Milestone.ContentVisible .. "/" .. Constants.ContentId.Creator] == true,
                             tbl1[Milestone.ContentVisible .. "/" .. Constants.ContentId.Thumbnail] == true
                         )
                     end
-                    if var7 and var9 ~= nil then
-                        var7 = LoadingMilestoneTelemetry.reportHoldGateHit(tbl2, var9)
+                    if var8 and var10 ~= nil then
+                        var8 = LoadingMilestoneTelemetry.reportHoldGateHit(tbl2, var10)
                     end
-                    if not var7 then
-                        local var10 = var2
+                    if not var8 then
+                        local var11 = var2
                         var2 = nil
-                        if var10 then
-                            LoadingMilestoneTracker.discardMilestoneTracker(var10)
+                        if var11 then
+                            LoadingMilestoneTracker.discardMilestoneTracker(var11)
                         end
 
                         completed = Outcome.InstrumentationError

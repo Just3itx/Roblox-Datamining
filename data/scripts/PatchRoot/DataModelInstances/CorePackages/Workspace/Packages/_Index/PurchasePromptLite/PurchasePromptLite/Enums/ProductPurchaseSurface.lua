@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T13:00:46Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:22:03Z
 -- Luau bytecode version: 14 | Luau type version: 3
 return {
     Unknown = "Unknown",
@@ -12,5 +12,9 @@ return {
     InExperienceShopSearch = "InExperienceShopSearch",
     Profile = "Profile",
     HomePageGameItemShop = "HomePageGameItemShop",
-    SearchPageGameItemShop = "SearchPageGameItemShop"
+    SearchPageGameItemShop = "SearchPageGameItemShop",
+    CampaignPageGameItemShop = "CampaignPageGameItemShop",
+    GameItemDetailsPage = "GameItemDetailsPage",
+    TopBarChip = "TopBarChip",
+    Tooltip = "Tooltip"
 }

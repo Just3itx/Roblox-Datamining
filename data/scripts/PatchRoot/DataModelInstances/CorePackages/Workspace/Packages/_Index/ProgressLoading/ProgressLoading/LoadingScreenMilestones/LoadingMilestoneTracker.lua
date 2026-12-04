@@ -1,8 +1,10 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T12:30:59Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:21:50Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProgressLoading = script:FindFirstAncestor("ProgressLoading")
-local _ProgressLoadingParent = ProgressLoading.Parent
+local ProgressLoadingParent = ProgressLoading.Parent
+
+local FFlagTTIEventStreamPlaySessionContext = require(ProgressLoadingParent.SharedFlags).FFlagTTIEventStreamPlaySessionContext
 
 local _Types = require(script.Parent.Types)
 local Constants = require(script.Parent.Constants)
@@ -63,7 +65,7 @@ return {
             arg1.trackMilestone(Constants.EVENT_NAME, str1, id and { id = id } or nil)
         end)
     end,
-    completeMilestoneTracker = function(arg1, bool1: boolean, dismissSource, bool2: boolean?)
+    completeMilestoneTracker = function(arg1, bool1: boolean, dismissSource, bool2: boolean?, arg2)
         local addedWait = nil
         local holdGateHit = nil
         return tryMilestoneOperation(function()
@@ -72,7 +74,12 @@ return {
             if dismissSource then
                 arg1.updateMetadata(Constants.EVENT_NAME, { dismissSource = dismissSource })
             end
-            arg1.trackEnd(Constants.EVENT_NAME, { samplingRateOverride = FIntLoadingScreenMilestonesSampleRate })
+            local tbl1 = { samplingRateOverride = FIntLoadingScreenMilestonesSampleRate }
+            if FFlagTTIEventStreamPlaySessionContext and arg2 then
+                tbl1.playSessionId = arg2.playSessionId
+                tbl1.universeId = arg2.universeId
+            end
+            arg1.trackEnd(Constants.EVENT_NAME, tbl1)
         end), addedWait, holdGateHit
     end,
     discardMilestoneTracker = function(arg1)

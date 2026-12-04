@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T12:40:46Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:21:58Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProgressLoadingParent = script:FindFirstAncestor("ProgressLoading").Parent
@@ -21,6 +21,7 @@ local isPioneerLaunch = require(ProgressLoadingParent.PioneerUtils).isPioneerLau
 local TiltLockup = require(script.Parent.Components.TiltLockup)
 local TiltLoadingScreenStatusPanel = require(script.Parent.Components.TiltLoadingScreenStatusPanel)
 local FFlagTiltLoadingScreenConsoleHints = require(ProgressLoadingParent.SharedFlags).FFlagTiltLoadingScreenConsoleHints
+local FFlagTiltLoadingScreenNoRootCanvasGroup = require(ProgressLoadingParent.SharedFlags).FFlagTiltLoadingScreenNoRootCanvasGroup
 
 local _Types = require(script.Parent.Types)
 
@@ -30,27 +31,40 @@ return React.memo(function(arg1) -- name: TiltLoadingScreenView
         autoTranslate = "CoreScripts.TopBar.LoadingScreen.AutoTranslate",
         back = if FFlagTiltLoadingScreenConsoleHints then "CoreScripts.TopBar.Back" else nil
     })
-
+    local color3 = if FFlagTiltLoadingScreenNoRootCanvasGroup then var1.Color.Surface.Surface_0.Color3:Lerp(
+        var1.Color.Extended.Black.Black_50.Color3,
+        1 - var1.Color.Extended.Black.Black_50.Transparency
+    ) else nil
     local createElement = React.createElement
-    local var3 = View
+    local var4 = View
 
     local tbl1 = {
-        tag = "size-full bg-surface-0",
-        GroupTransparency = arg1.chromeReveal:map(function(num1: number): number
+        tag = {
+            ["size-full"] = true,
+            ["bg-surface-0"] = not FFlagTiltLoadingScreenNoRootCanvasGroup
+        },
+        backgroundStyle = if FFlagTiltLoadingScreenNoRootCanvasGroup then arg1.chromeReveal:map(function(num1: number)
+            return {
+                Color3 = color3,
+                Transparency = 1 - num1
+            }
+        end) else nil,
+        GroupTransparency = if FFlagTiltLoadingScreenNoRootCanvasGroup then nil else arg1.chromeReveal:map(function(num1: number): number
             return 1 - num1
         end),
         testId = "tilt-loading-screen-root"
     }
 
     local tbl2 = {
-        Overlay = React.createElement(View, { tag = "size-full", backgroundStyle = var1.Color.Extended.Black.Black_50, ZIndex = 0 }),
+        Overlay = if FFlagTiltLoadingScreenNoRootCanvasGroup then nil else React.createElement(View, { tag = "size-full", backgroundStyle = var1.Color.Extended.Black.Black_50, ZIndex = 0 }),
         SafeArea = 0
     }
-    local var4
+    local var5
 
     if arg1.showContent then
         local createElement2 = React.createElement
-        local var5 = View
+        local var6 = View
+
         local tbl3 = {
             tag = "size-full",
             padding = {
@@ -60,6 +74,9 @@ return React.memo(function(arg1) -- name: TiltLoadingScreenView
                 bottom = UDim.new(0, arg1.safeAreaInsets.bottom)
             },
             ZIndex = 1,
+            Visible = if FFlagTiltLoadingScreenNoRootCanvasGroup then arg1.chromeReveal:map(function(num1: number): boolean
+                return num1 >= 1
+            end) else nil,
             testId = "tilt-loading-screen-safe-area"
         }
 
@@ -122,12 +139,12 @@ return React.memo(function(arg1) -- name: TiltLoadingScreenView
         tbl4.GamepadCancelHint = element2
 
         local createElement3 = React.createElement
-        local var6 = View
+        local var7 = View
         local tbl5 = { tag = "col size-full", ZIndex = 1 }
 
         local tbl6 = { Content = 0, StatusPanel = 0, ProgressBar = 0 }
         local createElement4 = React.createElement
-        local var7 = View
+        local var8 = View
         local tbl7 = {
             LayoutOrder = 1,
             tag = "col align-x-center align-y-center grow gap-large size-full-0 padding-x-xxlarge",
@@ -172,7 +189,7 @@ return React.memo(function(arg1) -- name: TiltLoadingScreenView
         end
 
         tbl8.AutoTranslate = element3
-        tbl6.Content = createElement4(var7, tbl7, tbl8)
+        tbl6.Content = createElement4(var8, tbl7, tbl8)
 
         tbl6.StatusPanel = React.createElement(TiltLoadingScreenStatusPanel, {
             LayoutOrder = 3,
@@ -209,12 +226,12 @@ return React.memo(function(arg1) -- name: TiltLoadingScreenView
         end
 
         tbl6.ProgressBar = element4
-        tbl4.Layout = createElement3(var6, tbl5, tbl6)
-        var4 = createElement2(var5, tbl3, tbl4)
+        tbl4.Layout = createElement3(var7, tbl5, tbl6)
+        var5 = createElement2(var6, tbl3, tbl4)
     else
-        var4 = nil
+        var5 = nil
     end
 
-    tbl2.SafeArea = var4
-    return createElement(var3, tbl1, tbl2)
+    tbl2.SafeArea = var5
+    return createElement(var4, tbl1, tbl2)
 end)

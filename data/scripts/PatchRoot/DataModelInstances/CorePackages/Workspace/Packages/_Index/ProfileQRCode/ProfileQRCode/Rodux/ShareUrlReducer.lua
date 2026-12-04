@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T11:41:03Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T00:21:32Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ProfileQRCode = script:FindFirstAncestor("ProfileQRCode")
