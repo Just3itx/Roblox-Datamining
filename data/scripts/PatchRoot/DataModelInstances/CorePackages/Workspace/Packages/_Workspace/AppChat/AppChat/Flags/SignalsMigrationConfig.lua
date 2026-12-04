@@ -1,7 +1,6 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T09:31:08Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:41:46Z
 -- Luau bytecode version: 14 | Luau type version: 3
 local FFlagAppChatConversationStore = require(script.Parent.FFlagAppChatConversationStore)
-local FFlagAppChatSignalsMessageStore = require(script.Parent.FFlagAppChatSignalsMessageStore)
 local FFlagAppChatUseFoundationConversationRow = require(script.Parent.FFlagAppChatUseFoundationConversationRow)
 
 local FFlagAppChatReadConversationListFromSignalsStore = require(script.Parent.FFlagAppChatReadConversationListFromSignalsStore)
@@ -9,15 +8,13 @@ local FFlagAppChatReadMessageListFromSignalsStore = require(script.Parent.FFlagA
 local FFlagAppChatUseViewRecyclerMessageList = require(script.Parent.FFlagAppChatUseViewRecyclerMessageList)
 local FFlagAppChatIncrementalPaginationProjection = require(script.Parent.FFlagAppChatIncrementalPaginationProjection)
 
-local shouldUseFoundationConversationRow = FFlagAppChatUseFoundationConversationRow and FFlagAppChatConversationStore and FFlagAppChatSignalsMessageStore
-
-local shouldReadMessageListFromSignalsStore = FFlagAppChatReadMessageListFromSignalsStore and FFlagAppChatSignalsMessageStore
+local shouldUseFoundationConversationRow = FFlagAppChatUseFoundationConversationRow and FFlagAppChatConversationStore
 
 return {
     shouldUseFoundationConversationRow = shouldUseFoundationConversationRow,
     shouldReadConversationListFromSignalsStore = FFlagAppChatReadConversationListFromSignalsStore and shouldUseFoundationConversationRow,
-    shouldReadMessageListFromSignalsStore = shouldReadMessageListFromSignalsStore,
+    shouldReadMessageListFromSignalsStore = FFlagAppChatReadMessageListFromSignalsStore,
     shouldUseViewRecyclerMessageList = FFlagAppChatUseViewRecyclerMessageList
         and FFlagAppChatIncrementalPaginationProjection
-        and shouldReadMessageListFromSignalsStore
+        and FFlagAppChatReadMessageListFromSignalsStore
 }

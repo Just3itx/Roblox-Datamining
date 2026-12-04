@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T08:11:31Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:41:25Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppChat = script:FindFirstAncestor("AppChat")
@@ -26,6 +26,8 @@ local ChatLandingTelemetryEvents = require(ChatLanding.ChatLandingTelemetryEvent
 local ChatLandingTelemetryLayer = require(AppChat.Telemetry.Layers.ChatLandingTelemetryLayer)
 
 local FFlagAppChatToastChatTerminologyFixEnabled = require(AppChatParent.SharedFlags).FFlagAppChatToastChatTerminologyFixEnabled
+local FFlagKeepSideSheetOpenBesideMenu = require(AppChatParent.SharedFlags).FFlagKeepSideSheetOpenBesideMenu
+local useDisplayOrderAboveFriendsChat = require(AppChat.App.useDisplayOrderAboveFriendsChat)
 
 local function SnoozeToastNotificationsButton(tbl1)
     local var1 = useLocalization({
@@ -50,9 +52,9 @@ local function SnoozeToastNotificationsButton(tbl1)
     end, {})
 
     local var4 = useTelemetry(ChatLandingTelemetryLayer.Context)
-
+    local displayOrder = if FFlagKeepSideSheetOpenBesideMenu then useDisplayOrderAboveFriendsChat() else nil
     local createElement = React.createElement
-    local var5 = IconButton
+    local var6 = IconButton
     local tbl2 = {
         size = tbl1.size,
         icon = if isChatNotificationsMuted then Images["icons/common/snoozeNotificationsOn"] else Images["icons/common/snoozeNotificationsOff"],
@@ -66,14 +68,16 @@ local function SnoozeToastNotificationsButton(tbl1)
             default:unmuteNotification({
                 notificationType = NotificationGroups.ChatLandingNotificationsGroup,
                 modalMessage = modalMessage,
-                context = "ChatLandingSnoozeToastNotificationsButton"
+                context = "ChatLandingSnoozeToastNotificationsButton",
+                displayOrder = displayOrder
             })
         else
             ShowNotificationSnoozeMenuSignal:fire({
                 context = "ChatLandingSnoozeToastNotificationsButton",
                 notificationType = NotificationGroups.ChatLandingNotificationsGroup,
                 title = var1.snoozeTitle,
-                description = var1.snoozeDescription
+                description = var1.snoozeDescription,
+                displayOrder = displayOrder
             })
         end
 
@@ -83,7 +87,7 @@ local function SnoozeToastNotificationsButton(tbl1)
         )
     end
 
-    return createElement(var5, tbl2)
+    return createElement(var6, tbl2)
 end
 
 return SnoozeToastNotificationsButton

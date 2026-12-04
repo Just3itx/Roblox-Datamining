@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T08:31:34Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:41:32Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppChat = script:FindFirstAncestor("AppChat")
@@ -10,6 +10,7 @@ local FFlagAppChatFoundationHeaderBarPageMarginInset = require(AppChat.Flags.FFl
 local FFlagAppChatPerfTracking = require(AppChat.Flags.FFlagAppChatPerfTracking)
 local AppChatPerfTracker = require(AppChat.Telemetry.AppChatPerfTracker)
 local createBackFunc = require(script.Parent.createBackFunc)
+local makeRightAlignedClose = require(script.Parent.makeRightAlignedClose)
 local Foundation = require(AppChatParent.Foundation)
 local useTokens = Foundation.Hooks.useTokens
 local React = require(AppChatParent.React)
@@ -18,7 +19,9 @@ local UIBlox = require(AppChatParent.UIBlox)
 local useStyle = UIBlox.Core.Style.useStyle
 local AppNavBar = require(AppChatParent.AppNavBar)
 local VisibilityControl = AppNavBar.VisibilityControl
-local FFlagAppIaScrollAway = require(AppChatParent.SharedFlags).FFlagAppIaScrollAway
+local SharedFlags = require(AppChatParent.SharedFlags)
+local FFlagAppIaScrollAway = SharedFlags.FFlagAppIaScrollAway
+local FFlagAlignSideSheetWindowCloseRight = SharedFlags.FFlagAlignSideSheetWindowCloseRight
 
 local HeaderBar = UIBlox.App.Bar.HeaderBar
 local HeaderBar2 = Foundation.HeaderBar
@@ -51,6 +54,27 @@ local function createFoundationTitle(text: string?, shouldBoldHeader: boolean?, 
     })
 end
 
+local function resolveSideRenderers(tbl1, tbl2)
+    local var1 = if tbl1.renderRight then tbl1.renderRight else noOp
+
+    if tbl2.renderCenter then
+        return nil, nil
+    elseif tbl1.renderLeft then
+        return tbl1.renderLeft, var1
+    else
+        local backFunc = createBackFunc(tbl2.backFuncParams)
+
+        if tbl2.backButtonEnabled then
+            return tbl2.makeBackButton(backFunc), var1
+        elseif tbl2.closeButtonEnabled and not tbl2.wideMode then
+            return nil, makeRightAlignedClose(tbl1.renderRight, tbl2.makeCloseButton(backFunc))
+        elseif tbl2.closeButtonEnabled then
+            return tbl2.makeCloseButton(backFunc), var1
+        end
+        return noOp, var1
+    end
+end
+
 local function ChatTopBarBase(tbl1)
     React.useEffect(function()
         if FFlagAppChatPerfTracking then
@@ -66,7 +90,7 @@ local function ChatTopBarBase(tbl1)
     local screenProps = if FFlagAppIaScrollAway then navigation.getScreenProps("isInExperience", false) else nil
     local barHeight = navigation.getScreenProps("topBarHeight", 0)
     local navigateToRootStack = navigation.getScreenProps("navigateToRootStack", nil)
-
+    local wideMode = if FFlagAlignSideSheetWindowCloseRight then navigation.getScreenProps("wideMode", false) else nil
     local headerText = var2.headerText or {}
     local backButtonEnabled = var2.backButtonEnabled
     local closeButtonEnabled = var2.closeButtonEnabled
@@ -87,34 +111,55 @@ local function ChatTopBarBase(tbl1)
 
     local var5 = useStyle()
     local var6 = useTokens()
-    local var7 = if tbl1.renderRight then tbl1.renderRight else noOp
     local renderCenter = if tbl1.renderCenter then tbl1.renderCenter else nil
+    local renderLeft, renderRight
 
-    if renderCenter then
-        var7 = nil
-    end
-
-    local renderLeft
-
-    if renderCenter then
-        renderLeft = nil
-    elseif tbl1.renderLeft then
-        renderLeft = tbl1.renderLeft
-    else
-        local backFunc = createBackFunc(
-            {
+    if FFlagAlignSideSheetWindowCloseRight then
+        renderLeft, renderRight = resolveSideRenderers(tbl1, {
+            renderCenter = renderCenter,
+            backButtonEnabled = backButtonEnabled,
+            closeButtonEnabled = closeButtonEnabled,
+            wideMode = wideMode,
+            backFuncParams = {
                 navigation = navigation,
                 navigateToRootStack = navigateToRootStack,
                 isRoot = isRoot,
                 closeInputBar = closeInputBar
-            }
-        )
-        if backButtonEnabled then
-            renderLeft = makeBackButton(backFunc)
-        elseif closeButtonEnabled then
-            renderLeft = makeCloseButton(backFunc)
+            },
+            makeBackButton = makeBackButton,
+            makeCloseButton = makeCloseButton
+        })
+    else
+        if tbl1.renderRight then
+            renderRight = tbl1.renderRight
         else
-            renderLeft = noOp
+            renderRight = noOp
+        end
+
+        if renderCenter then
+            renderRight = nil
+        end
+
+        if renderCenter then
+            renderLeft = nil
+        elseif tbl1.renderLeft then
+            renderLeft = tbl1.renderLeft
+        else
+            local backFunc = createBackFunc(
+                {
+                    navigation = navigation,
+                    navigateToRootStack = navigateToRootStack,
+                    isRoot = isRoot,
+                    closeInputBar = closeInputBar
+                }
+            )
+            if backButtonEnabled then
+                renderLeft = makeBackButton(backFunc)
+            elseif closeButtonEnabled then
+                renderLeft = makeCloseButton(backFunc)
+            else
+                renderLeft = noOp
+            end
         end
     end
 
@@ -141,7 +186,7 @@ local function ChatTopBarBase(tbl1)
 
     local paddingRight = new2(num2, rightPaddingOverride)
 
-    local var10 = if FFlagAppIaScrollAway and not screenProps and AppNavBar.getScrollAwayEnabled() then VisibilityControl.getHeaderBinding():map(function(num3: number): UDim2
+    local var9 = if FFlagAppIaScrollAway and not screenProps and AppNavBar.getScrollAwayEnabled() then VisibilityControl.getHeaderBinding():map(function(num3: number): UDim2
         local yOffset = (num3 - 1) * (barHeight + 36)
         return UDim2.new(0, 0, 0, yOffset)
     end) else nil
@@ -156,7 +201,7 @@ local function ChatTopBarBase(tbl1)
         var4 = nil
     end
 
-    local var11 = if FFlagAppThemeHalloween2026ChatBackground then ThemeBackground.useThemeBackground() else nil
+    local var10 = if FFlagAppThemeHalloween2026ChatBackground then ThemeBackground.useThemeBackground() else nil
 
     if not FFlagAppChatFoundationHeaderBar then
         local createElement = React.createElement
@@ -170,24 +215,24 @@ local function ChatTopBarBase(tbl1)
         }
 
         if not FFlagAppIaScrollAway then
-            var10 = nil
+            var9 = nil
         end
 
-        tbl2.Position = var10
+        tbl2.Position = var9
         local tbl3 = {
-            BackgroundSlot = if var11 then React.createElement(ThemeBackground.ThemeBackgroundHeaderSlot) else nil,
+            BackgroundSlot = if var10 then React.createElement(ThemeBackground.ThemeBackgroundHeaderSlot) else nil,
             headerBar = React.createElement(HeaderBar, {
                 title = var4,
                 barHeight = barHeight,
                 renderLeft = renderLeft,
                 isSecondary = isSecondary,
                 renderCenter = renderCenter,
-                renderRight = var7,
+                renderRight = renderRight,
                 paddingLeft = paddingLeft,
                 paddingRight = paddingRight,
                 isTitleCentered = not isTitleLeftAligned,
                 contentPaddingRight = UDim.new(0, 0),
-                backgroundTransparency = if var11 then 1 elseif FFlagAppIaScrollAway and not screenProps then nil else var5.Tokens.Color.None.Transparency
+                backgroundTransparency = if var10 then 1 elseif FFlagAppIaScrollAway and not screenProps then nil else var5.Tokens.Color.None.Transparency
             })
         }
         return createElement(view, tbl2, tbl3)
@@ -203,12 +248,12 @@ local function ChatTopBarBase(tbl1)
         foundationTitle = nil
     end
 
-    local rightContent = if var7 then var7() else nil
-    local var15 = var11 == nil and FFlagAppIaScrollAway and not screenProps
+    local rightContent = if renderRight then renderRight() else nil
+    local var14 = var10 == nil and FFlagAppIaScrollAway and not screenProps
     local element = React.createElement(
         HeaderBar2.Root,
         {
-            hasBackground = var15 and not FFlagAppChatFoundationHeaderBarPageMarginInset
+            hasBackground = var14 and not FFlagAppChatFoundationHeaderBarPageMarginInset
         },
         {
             Leading = if leftContent or title then React.createElement(HeaderBar2.Leading, nil, { leftContent = leftContent, title = title }) else nil,
@@ -220,12 +265,12 @@ local function ChatTopBarBase(tbl1)
 
     if FFlagAppChatFoundationHeaderBarPageMarginInset then
         local xOffset = paddingLeft.Offset - medium
-        local var16 = paddingRight.Offset - medium
+        local var15 = paddingRight.Offset - medium
         element2 = React.createElement(
             Foundation.View,
             {
                 Position = UDim2.fromOffset(xOffset, 0),
-                Size = UDim2.new(1, -(xOffset + var16), 1, 0)
+                Size = UDim2.new(1, -(xOffset + var15), 1, 0)
             },
             { headerBar = element }
         )
@@ -236,7 +281,7 @@ local function ChatTopBarBase(tbl1)
     local createElement = React.createElement
     local view = Foundation.View
     local tbl2 = {
-        tag = FFlagAppChatFoundationHeaderBarPageMarginInset and { ["bg-surface-0"] = var15 } or nil,
+        tag = FFlagAppChatFoundationHeaderBarPageMarginInset and { ["bg-surface-0"] = var14 } or nil,
         Size = UDim2.new(1, 0, 0, barHeight),
         LayoutOrder = -1,
         ZIndex = if FFlagAppIaScrollAway then 2 else nil,
@@ -244,12 +289,12 @@ local function ChatTopBarBase(tbl1)
     }
 
     if not FFlagAppIaScrollAway then
-        var10 = nil
+        var9 = nil
     end
 
-    tbl2.Position = var10
+    tbl2.Position = var9
     local tbl3 = {
-        BackgroundSlot = if var11 then React.createElement(ThemeBackground.ThemeBackgroundHeaderSlot) else nil,
+        BackgroundSlot = if var10 then React.createElement(ThemeBackground.ThemeBackgroundHeaderSlot) else nil,
         headerBar = 0,
         headerBarInset = 0
     }

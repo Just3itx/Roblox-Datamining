@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T10:21:04Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:42:00Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppChat = script:FindFirstAncestor("AppChat")
@@ -8,6 +8,7 @@ local DataHydration = require(AppChatParent.DataHydration)
 local HttpClient = require(AppChatParent.HttpClient)
 
 local classifyShareLinkV2 = require(AppChat.Components.ChatConversation.Utils.RobloxUrlUtils.classifyShareLinkV2)
+local FFlagAppChatGenericShareLinkCard = require(AppChat.Flags.FFlagAppChatGenericShareLinkCard)
 local var1 = require(AppChat.Logger):new(script.Name)
 local fetchResolvedShareLink = require(script.Parent.Requests.fetchResolvedShareLink)
 
@@ -27,11 +28,23 @@ local function createShareLinkV2Store(tbl1)
         end
     })
 
+    local tbl3 = ({})
+
     return {
         getCachedClassification = dataResolver.getCachedItem,
         fetchClassification = dataResolver.fetchItem,
         getAndFetchClassification = dataResolver.getAndFetchItem,
-        clear = dataResolver.clear,
+        claimFirstRenderLog = function(str1: string): boolean
+            if tbl3[str1] then
+                return false
+            end
+            tbl3[str1] = true
+            return true
+        end,
+        clear = FFlagAppChatGenericShareLinkCard and function()
+            table.clear(tbl3)
+            dataResolver.clear()
+        end or dataResolver.clear,
         dispose = dataResolver.dispose
     }
 end

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T09:01:06Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:41:38Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppChat = script:FindFirstAncestor("AppChat")
@@ -13,6 +13,7 @@ local VisibilityControl = AppNavBar.VisibilityControl
 local HeaderBarTitleLeftAligned = require(AppChat.Components.ChatConversation.HeaderBarTitleLeftAligned)
 local SharedFlags = require(AppChatParent.SharedFlags)
 local FFlagAppIaScrollAway = SharedFlags.FFlagAppIaScrollAway
+local FFlagAlignSideSheetWindowCloseRight = SharedFlags.FFlagAlignSideSheetWindowCloseRight
 local FFlagEnableHomeRobloxLogo = SharedFlags.FFlagEnableHomeRobloxLogo
 
 local HeaderBar = UIBlox.App.Bar.HeaderBar
@@ -21,6 +22,7 @@ local Foundation = require(AppChatParent.Foundation)
 local React = require(AppChatParent.React)
 local FFlagAppChatDomLocatorFoundationMigration = require(AppChat.Flags.FFlagAppChatDomLocatorFoundationMigration)
 local createBackFunc = require(AppChat.Components.TopBar.createBackFunc)
+local makeRightAlignedClose = require(AppChat.Components.TopBar.makeRightAlignedClose)
 local ThemeBackground = require(AppChatParent.ThemeBackground)
 local FFlagAppThemeHalloween2026ChatBackground = require(AppChat.Flags.FFlagAppThemeHalloween2026ChatBackground)
 local FlyoutSidePanelIXP = require(AppChatParent.SharedExperimentDefinition).FlyoutSidePanelIXP
@@ -36,7 +38,7 @@ return function(arg1)
     local barHeight = arg1.navigation.getScreenProps("topBarHeight", 0)
 
     local navigateToRootStack = arg1.navigation.getScreenProps("navigateToRootStack", nil)
-
+    local screenProps4 = if FFlagAlignSideSheetWindowCloseRight then arg1.navigation.getScreenProps("wideMode", false) else nil
     local var2 = arg1.shouldRenderCenter and arg1.renderCenter ~= nil
     local headerText = arg1.headerText or {}
     local makeBackButton = AppHeaderBar.makeBackButton
@@ -84,6 +86,9 @@ return function(arg1)
                         return React.createElement(Foundation.View, { tag = "auto-xy", testId = arg1.backButtonTestId }, { backButton = var6() })
                     end
                 end
+            elseif arg1.closeButtonEnabled and FFlagAlignSideSheetWindowCloseRight and not screenProps4 then
+                var4 = makeRightAlignedClose(var4, makeCloseButton(func1))
+                var5 = noOpt
             elseif arg1.closeButtonEnabled then
                 var5 = makeCloseButton(func1)
             else

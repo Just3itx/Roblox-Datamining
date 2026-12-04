@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T08:10:53Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:41:18Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local IXPService = game:GetService("IXPService")
@@ -35,7 +35,10 @@ local Enums = SocialCarousel.Enums
 
 local SquadQuickStartExperimentation = SocialExperiments.SquadQuickStartExperimentation
 
+local ConversationListItemKind = require(script.Parent.ConversationListItemKind)
 local ConversationListViewRecyclerItems = require(script.Parent.ConversationListViewRecyclerItems)
+local _ConversationListTrailingItems = require(script.Parent.ConversationListTrailingItems)
+local ConversationRowLookup = require(script.Parent.ConversationRowLookup)
 local num1 = game:DefineFastInt("AppChatChatLandingInitialFetchLimit", 5)
 local FFlagAppIaScrollAway = SharedFlags.FFlagAppIaScrollAway
 
@@ -92,6 +95,19 @@ local function buildConversationItems(itemList, get)
     return var2
 end
 
+local function buildTrailingItems(trailingItems, get)
+    local var2 = table.create(#trailingItems)
+    for k, trailingItem in trailingItems do
+        if trailingItem.kind == ConversationListItemKind.SuggestedUser then
+            trailingItem = ConversationListViewRecyclerItems.suggestedUser(trailingItem, get)
+        end
+
+        var2[k] = trailingItem
+    end
+
+    return var2
+end
+
 local function concatItems<T>(tbl3: {T}, tbl4: {T}): {T}
     local var2 = table.create(#tbl3 + #tbl4)
     table.move(tbl3, 1, #tbl3, 1, var2)
@@ -110,6 +126,32 @@ local function usePresentationSignal(arg1)
     end, { var2, arg1 })
 
     return var2.get
+end
+
+local function useListHandle(handleRef, arg1) -- Luacid: Inlined by compiler; 1 call site recovered
+    React.useEffect(function()
+        if handleRef == nil then
+            return nil
+        end
+        handleRef.current = {
+            findRow = function(str1: string)
+                if arg1 == nil then
+                    return nil
+                end
+                return ConversationRowLookup.findVisibleRow(arg1, str1)
+            end,
+            getConversationId = function(arg2)
+                if arg1 == nil or not arg2:IsDescendantOf(arg1) then
+                    return nil
+                end
+                return ConversationRowLookup.getConversationId(arg2)
+            end,
+            onRowReused = ConversationRowLookup.onConversationChanged
+        }
+        return function()
+            handleRef.current = nil
+        end
+    end, { handleRef, arg1 })
 end
 
 local function usePagination(arg1, itemList: boolean)
@@ -230,48 +272,59 @@ local function useScrollTracking<T>(callback: T, callback2: T)
         end
     end, { var4 })
 
-    return var2, var7, var6
+    return var2, var7, var6, var4
 end
 
-local function useMeasuredLayout(estimatedItemLength)
-    local var2 = React.useState(function()
-        return ViewRecycler.Layout.measured({ estimatedItemLength = estimatedItemLength })
-    end)
+local var2 = table.freeze({
+    recordMeasurementAndShouldUpdateEstimates = function(_: number): boolean
+        return false
+    end
+})
+
+local function useMeasuredLayout(estimatedItemLength, bool1: boolean)
+    local var3 = React.useMemo(function()
+        return ViewRecycler.Layout.measured(
+            {
+                estimatedItemLength = estimatedItemLength,
+                estimationPolicy = if bool1 then var2 else nil
+            }
+        )
+    end, { bool1, if bool1 then estimatedItemLength else 0 })
 
     React.useEffect(function()
         return function()
-            var2.destroy()
+            var3.destroy()
         end
-    end, { var2 })
+    end, { var3 })
 
-    return var2
+    return var3
 end
 
 local function useConversationListScrollbar(bool1: boolean, scrollbarThickness, scrollBarImageColor3)
-    local var2 = React.useRef(nil)
-    local var3, var4 = ReactOtter.useAnimatedBinding(1)
+    local var3 = React.useRef(nil)
+    local var4, var5 = ReactOtter.useAnimatedBinding(1)
 
-    local var5 = React.useCallback(function()
+    local var6 = React.useCallback(function()
         if not bool1 then
             return
         end
-        if var2.current ~= nil then
-            pcall(task.cancel, var2.current)
-            var2.current = nil
+        if var3.current ~= nil then
+            pcall(task.cancel, var3.current)
+            var3.current = nil
         end
 
-        var4(ReactOtter.instant(0))
-        var2.current = task.delay(num5, function()
-            var2.current = nil
-            var4(ReactOtter.spring(1, tbl1))
+        var5(ReactOtter.instant(0))
+        var3.current = task.delay(num5, function()
+            var3.current = nil
+            var5(ReactOtter.spring(1, tbl1))
         end)
-    end, { bool1, var4 })
+    end, { bool1, var5 })
 
     React.useEffect(function()
         return function()
-            if var2.current ~= nil then
-                pcall(task.cancel, var2.current)
-                var2.current = nil
+            if var3.current ~= nil then
+                pcall(task.cancel, var3.current)
+                var3.current = nil
             end
         end
     end, {})
@@ -288,12 +341,12 @@ local function useConversationListScrollbar(bool1: boolean, scrollbarThickness, 
 
     tbl3.ScrollBarImageColor3 = scrollBarImageColor3
     if not bool1 then
-        var3 = nil
+        var4 = nil
     end
 
-    tbl3.ScrollBarImageTransparency = var3
+    tbl3.ScrollBarImageTransparency = var4
 
-    return tbl3, var5
+    return tbl3, var6
 end
 
 local function useListData<T>(arg1: T, arg2: T)
@@ -351,35 +404,36 @@ local function useLegacyListRef(listRef, bool1: boolean, callback)
 end
 
 return React.memo(function(arg1) -- name: ConversationListViewRecycler
-    local var2 = Cryo.Dictionary.join(tbl2, arg1)
-    local entryHeight = var2.entryHeight
-    local itemList = var2.itemList
-    local size = var2.Size
-    local layoutOrder = var2.LayoutOrder
-    local onScrollUpdate = var2.onScrollUpdate
-    local navigateToConversationFromUserId = var2.navigateToConversationFromUserId
-    local navigateToQuickStartSquadInviteFriends = var2.navigateToQuickStartSquadInviteFriends
-    local navigateToSquadLobby = var2.navigateToSquadLobby
-    local fireConversationImpressionEvent = var2.fireConversationImpressionEvent
-    local fireConversationClickedEvent = var2.fireConversationClickedEvent
-    local showHeaderEntries = var2.showHeaderEntries
-    local rowProps = var2.rowProps
-    local var3 = useTokens()
-    local bool1, var4, var5, var6 = usePagination(var2, itemList)
-    local onViewportChanged, onContentLengthChanged = useUnderfillPagination(var4)
-    local tbl3, var9 = useConversationListScrollbar(
-        var2.showScrollbarOnScroll == true,
-        var2.scrollbarThickness,
-        var3.Color.Content.Emphasis.Color3
+    local var3 = Cryo.Dictionary.join(tbl2, arg1)
+    local entryHeight = var3.entryHeight
+    local itemList = var3.itemList
+    local size = var3.Size
+    local layoutOrder = var3.LayoutOrder
+    local onScrollUpdate = var3.onScrollUpdate
+    local navigateToConversationFromUserId = var3.navigateToConversationFromUserId
+    local navigateToQuickStartSquadInviteFriends = var3.navigateToQuickStartSquadInviteFriends
+    local navigateToSquadLobby = var3.navigateToSquadLobby
+    local fireConversationImpressionEvent = var3.fireConversationImpressionEvent
+    local fireConversationClickedEvent = var3.fireConversationClickedEvent
+    local showHeaderEntries = var3.showHeaderEntries
+    local rowProps = var3.rowProps
+    local var4 = useTokens()
+    local bool1, var5, var6, var7 = usePagination(var3, itemList)
+    local onViewportChanged, onContentLengthChanged = useUnderfillPagination(var5)
+    local tbl3, var10 = useConversationListScrollbar(
+        var3.showScrollbarOnScroll == true,
+        var3.scrollbarThickness,
+        var4.Color.Content.Emphasis.Color3
     )
 
-    local scrollViewPositionChangedSignal, var11, onScrollOffsetChanged = useScrollTracking(onScrollUpdate, var9)
+    local scrollViewPositionChangedSignal, var12, onScrollOffsetChanged, var14 = useScrollTracking(onScrollUpdate, var10)
+    useListHandle(var3.handleRef, var14)
 
     React.useEffect(function()
-        if not FFlagFriendsChatUseViewRecyclerConversationList or var2.shouldLogPerfExposure ~= false then
+        if not FFlagFriendsChatUseViewRecyclerConversationList or var3.shouldLogPerfExposure ~= false then
             AppChatPerfExperimentation.logExposure()
         end
-        if var2.shouldLogHeaderEntryExposures == false then
+        if var3.shouldLogHeaderEntryExposures == false then
             return
         end
 
@@ -400,23 +454,23 @@ return React.memo(function(arg1) -- name: ConversationListViewRecycler
         end
     end, {})
 
-    local isSquadEnabled = var2.canAccessParty == true
-    local isPartyQuickStartEnabled = var2.isPartyQuickStartEnabled
-    local var13 = React.useMemo(function()
+    local isSquadEnabled = var3.canAccessParty == true
+    local isPartyQuickStartEnabled = var3.isPartyQuickStartEnabled
+    local var15 = React.useMemo(function()
         return {
             appPage = AppPage.Chat,
-            impressionTag = if var2.isInExperience then Constants.ANALYTICS.SRC.PARTY_PAGE_IN_EXP else Constants.ANALYTICS.SRC.PARTY_PAGE_UA,
+            impressionTag = if var3.isInExperience then Constants.ANALYTICS.SRC.PARTY_PAGE_IN_EXP else Constants.ANALYTICS.SRC.PARTY_PAGE_UA,
             scrollViewPositionChangedSignal = scrollViewPositionChangedSignal,
             sortId = 0,
             sortIndex = 1
         }
-    end, { var2.isInExperience, scrollViewPositionChangedSignal })
+    end, { var3.isInExperience, scrollViewPositionChangedSignal })
 
     local onActivated = React.useCallback(function(arg2)
         navigateToConversationFromUserId(arg2.id)
     end, { navigateToConversationFromUserId })
 
-    local var15 = React.useMemo(function()
+    local var17 = React.useMemo(function()
         return {
             {
                 tileGroup = Enums.TileGroup.StartSquad,
@@ -429,98 +483,119 @@ return React.memo(function(arg1) -- name: ConversationListViewRecycler
         }
     end, { navigateToQuickStartSquadInviteFriends, onActivated })
 
-    local var16 = React.useMemo(function()
+    local var18 = React.useMemo(function()
         return {
             entryHeight = entryHeight,
             isSquadEnabled = isSquadEnabled,
-            isWideMode = var2.isWideMode,
-            onActivated = var2.onActivated,
+            isWideMode = var3.isWideMode,
+            onActivated = var3.onActivated,
             onSquadJoinButtonActivated = navigateToSquadLobby,
             fireImpressionEvent = fireConversationImpressionEvent,
             fireClickEvent = fireConversationClickedEvent,
             showBackground = rowProps.showBackground,
-            localUserId = var2.localUserId,
-            isDebugEnabled = var2.isDebugEnabled == true
+            localUserId = var3.localUserId,
+            isDebugEnabled = var3.isDebugEnabled == true,
+            markRows = var3.handleRef ~= nil
         }
     end, {
         entryHeight,
         isSquadEnabled,
-        var2.isWideMode,
-        var2.onActivated,
+        var3.isWideMode,
+        var3.onActivated,
         navigateToSquadLobby,
         fireConversationImpressionEvent,
         fireConversationClickedEvent,
         rowProps.showBackground,
-        var2.localUserId,
-        var2.isDebugEnabled
+        var3.localUserId,
+        var3.isDebugEnabled,
+        var3.handleRef
     })
 
-    local get = usePresentationSignal(var16)
+    local get = usePresentationSignal(var18)
 
-    local bool3 = var2.filterText == "" or var2.filterText == nil
-    local var17 = showHeaderEntries and bool3
+    local bool3 = var3.filterText == "" or var3.filterText == nil
+    local var19 = showHeaderEntries and bool3
     local partyPageCarouselEnabled = PartyPageCarouselExperimentation.getPartyPageCarouselEnabled()
-    local var18 = React.useMemo(function()
+    local var20 = React.useMemo(function()
         local result = {}
-        if FFlagAppIaScrollAway and var2.canvasTopPadding ~= nil and var2.canvasTopPadding > 0 then
-            table.insert(result, ConversationListViewRecyclerItems.canvasTopPadding(var2.canvasTopPadding, var3.Color.None))
+        if FFlagAppIaScrollAway and var3.canvasTopPadding ~= nil and var3.canvasTopPadding > 0 then
+            table.insert(result, ConversationListViewRecyclerItems.canvasTopPadding(var3.canvasTopPadding, var4.Color.None))
         end
-        if var17 then
+        if var19 then
             table.insert(result, ConversationListViewRecyclerItems.chatLandingModal())
-            if isPartyQuickStartEnabled and partyPageCarouselEnabled and (var2.isWideMode or not var2.isInExperience) then
-                table.insert(result, ConversationListViewRecyclerItems.socialCarousel(var15, var2.isInExperience, var13))
+            if isPartyQuickStartEnabled and partyPageCarouselEnabled and (var3.isWideMode or not var3.isInExperience) then
+                table.insert(result, ConversationListViewRecyclerItems.socialCarousel(var17, var3.isInExperience, var15))
             elseif isPartyQuickStartEnabled and not partyPageCarouselEnabled then
                 table.insert(result, ConversationListViewRecyclerItems.quickStart(entryHeight))
             end
-            if var2.showGroupsLink == true then
+            if var3.showGroupsLink == true then
                 table.insert(result, ConversationListViewRecyclerItems.groupLink(entryHeight))
             end
         end
         return result
     end, {
-        var17,
+        var19,
         isPartyQuickStartEnabled,
         partyPageCarouselEnabled,
-        var2.isWideMode,
-        var2.isInExperience,
-        var2.showGroupsLink,
-        var2.canvasTopPadding,
-        var3.Color.None,
+        var3.isWideMode,
+        var3.isInExperience,
+        var3.showGroupsLink,
+        var3.canvasTopPadding,
+        var4.Color.None,
+        var17,
         var15,
-        var13,
         entryHeight
     })
 
-    local var19 = React.useMemo(function()
+    local var21 = React.useMemo(function()
         return (buildConversationItems(itemList, get))
     end, { itemList, get })
+    local var22 = React.useMemo(function()
+        return {
+            renderSuggestedUser = var3.renderSuggestedUser
+        }
+    end, { var3.renderSuggestedUser })
+    local get2 = usePresentationSignal(var22)
+    local trailingItems = var3.trailingItems
+    local var23 = React.useMemo(function()
+        if trailingItems == nil or #trailingItems == 0 then
+            return nil
+        end
+        return (buildTrailingItems(trailingItems, get2))
+    end, { trailingItems, get2 })
+    local var24 = React.useMemo(function()
+        if var23 == nil then
+            return var21
+        end
+        return (concatItems(var21, var23))
+    end, { var21, var23 })
 
     if FFlagAppChatConversationListViewRecyclerConsoleProps then
-        var19 = useCanvasBottomPadding(var19, var2.canvasBottomPadding, var3.Color.None)
+        var24 = useCanvasBottomPadding(var24, var3.canvasBottomPadding, var4.Color.None)
     end
-    local var20, var21 = useListData(var18, var19)
+    local var25, var26 = useListData(var20, var24)
 
     if FFlagAppChatConversationListViewRecyclerConsoleProps then
-        var11 = useLegacyListRef(var2.listRef, #var21 > 0, var11)
+        var12 = useLegacyListRef(var3.listRef, #var26 > 0, var12)
     end
-    local layout = useMeasuredLayout(entryHeight)
+    local layout = useMeasuredLayout(entryHeight, var3.renderSuggestedUser ~= nil)
 
-    if #var21 == 0 then
+    if #var26 == 0 then
         return React.createElement(
             View,
             {
                 Size = size,
-                backgroundStyle = var3.Color.None,
+                backgroundStyle = var4.Color.None,
                 BorderSizePixel = 0,
                 LayoutOrder = layoutOrder
             }
         )
     end
     local createElement = React.createElement
-    local var23 = View
+    local var28 = View
     local tbl4 = {
         Size = size,
-        backgroundStyle = var3.Color.None,
+        backgroundStyle = var4.Color.None,
         BorderSizePixel = 0,
         LayoutOrder = layoutOrder
     }
@@ -528,12 +603,12 @@ return React.memo(function(arg1) -- name: ConversationListViewRecycler
     local createElement2 = React.createElement
     local virtualList = ViewRecycler.VirtualList
     local tbl6 = {
-        data = var20,
+        data = var25,
         layout = layout,
         overscan = 2,
         axis = ViewRecycler.Axis.Y,
         itemType = ConversationListViewRecyclerItems.getItemType,
-        scrollingFrameRef = var11,
+        scrollingFrameRef = var12,
         onViewportChanged = onViewportChanged,
         onContentLengthChanged = onContentLengthChanged,
         onScrollOffsetChanged = onScrollOffsetChanged,
@@ -546,16 +621,16 @@ return React.memo(function(arg1) -- name: ConversationListViewRecycler
         scrollingFrameProps = 0
     }
 
-    if var2.loadPrevious == nil or var2.isLoadingPrevious then
-        var5 = nil
-    end
-
-    tbl6.onStartReached = var5
-    if not bool1 then
+    if var3.loadPrevious == nil or var3.isLoadingPrevious then
         var6 = nil
     end
 
-    tbl6.onEndReached = var6
+    tbl6.onStartReached = var6
+    if not bool1 then
+        var7 = nil
+    end
+
+    tbl6.onEndReached = var7
     tbl6.startReachedThreshold = entryHeight * num3
     tbl6.endReachedThreshold = entryHeight * num4
     tbl6.autoScrollOnChange = ViewRecycler.AutoScrollPolicy.WhenAtStart
@@ -567,8 +642,8 @@ return React.memo(function(arg1) -- name: ConversationListViewRecycler
         ScrollBarImageColor3 = tbl3.ScrollBarImageColor3,
         ScrollBarImageTransparency = tbl3.ScrollBarImageTransparency,
         BorderSizePixel = 0,
-        ScrollingEnabled = if FFlagAppChatConversationListViewRecyclerConsoleProps then var2.scrollEnabled ~= false else nil
+        ScrollingEnabled = if FFlagAppChatConversationListViewRecyclerConsoleProps then var3.scrollEnabled ~= false else nil
     }
     tbl5.List = createElement2(virtualList, tbl6)
-    return createElement(var23, tbl4, tbl5)
+    return createElement(var28, tbl4, tbl5)
 end)

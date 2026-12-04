@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T08:11:03Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:41:21Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppChatParent = script:FindFirstAncestor("AppChat").Parent
@@ -8,9 +8,12 @@ local _Signals = require(AppChatParent.Signals)
 
 local ConversationRowView = require(script.Parent.ConversationRowView)
 local useConversationRowBindingPresentation = require(script.Parent.useConversationRowBindingPresentation)
+local useMarkedRowRef = require(script.Parent.useMarkedRowRef)
 
 return React.memo(function(tbl1) -- name: ConversationRowBindingHost
     local var1 = useConversationRowBindingPresentation({ itemSignal = tbl1.itemSignal })
+
+    local rowRef = useMarkedRowRef(tbl1.itemSignal, var1.rowRef)
 
     if not var1.hasConversation then
         return nil
@@ -31,7 +34,7 @@ return React.memo(function(tbl1) -- name: ConversationRowBindingHost
         showSquadButton = var1.showSquadButton,
         showTimestamp = var1.showTimestamp,
         squadLocation = var1.squadLocation,
-        rowRef = var1.rowRef,
+        rowRef = rowRef or var1.rowRef,
         onRowActivated = var1.onRowActivated,
         onSquadActivated = var1.onSquadActivated,
         showBackground = var1.showBackground,

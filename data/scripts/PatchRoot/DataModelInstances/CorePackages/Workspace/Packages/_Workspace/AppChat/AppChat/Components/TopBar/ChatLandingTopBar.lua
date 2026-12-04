@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T08:31:33Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:41:31Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppChat = script:FindFirstAncestor("AppChat")
@@ -24,6 +24,7 @@ local useTelemetry = require(AppChat.Telemetry.useTelemetry)
 local ChatLandingTelemetryLayer = require(AppChat.Telemetry.Layers.ChatLandingTelemetryLayer)
 local ChatLandingTelemetryEvents = require(AppChat.Components.ChatLanding.ChatLandingTelemetryEvents)
 local StreamNotificationsBellIcon = require(AppChatParent.StreamNotifications).StreamNotificationsBellIcon
+local useDisplayOrderAboveFriendsChat = require(AppChat.App.useDisplayOrderAboveFriendsChat)
 
 local IconButton = UIBlox.App.Button.IconButton
 local Images = UIBlox.App.ImageSet.Images
@@ -31,6 +32,7 @@ local DomLocators = require(AppChat.Utils.DomLocators)
 
 local SharedFlags = require(AppChatParent.SharedFlags)
 local GetFFlagIsSquadEnabled = SharedFlags.GetFFlagIsSquadEnabled
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagAppChatFoundationSearchInput = require(AppChat.Flags.FFlagAppChatFoundationSearchInput)
 local FFlagAppChatWideAlwaysVisibleSearchBox = require(AppChat.Flags.FFlagAppChatWideAlwaysVisibleSearchBox)
 local FFlagEnableHeaderBarButtonsUpdate = SharedFlags.FFlagEnableHeaderBarButtonsUpdate
@@ -101,25 +103,25 @@ local function ChatLandingTopBar(tbl1)
 
     local var2 = useChatLandingVisibility()
     local var3 = useTelemetry(ChatLandingTelemetryLayer.Context)
-
+    local displayOrder = if FFlagKeepSideSheetOpenBesideMenu then useDisplayOrderAboveFriendsChat() else nil
     local shouldRenderCenter = var1.shouldRenderCenter
     local rightHidden = var1.rightHidden
-    local var4 = var1.headerText or { raw = "", shouldLocalize = false }
+    local var5 = var1.headerText or { raw = "", shouldLocalize = false }
 
-    local var5 = useLocalization({ headerText = if var4.shouldLocalize then var4.raw or nil else nil })
+    local var6 = useLocalization({ headerText = if var5.shouldLocalize then var5.raw or nil else nil })
 
-    local titleText = var4.shouldLocalize and var5.headerText or var4.raw or ""
+    local titleText = var5.shouldLocalize and var6.headerText or var5.raw or ""
 
-    local var7 = React.useCallback(function()
+    local var8 = React.useCallback(function()
         return React.createElement(ChatLandingSearchRow, { exitVariant = if screenProps2 then "Cancel" else "Chevron" })
     end, { screenProps2 })
 
     if shouldRenderCenter then
         if not FFlagAppChatFoundationSearchInput then
-            var7 = func1
+            var8 = func1
         end
     else
-        var7 = nil
+        var8 = nil
     end
 
     local onActivated = React.useCallback(function()
@@ -131,16 +133,16 @@ local function ChatLandingTopBar(tbl1)
         var3.emit(ChatLandingTelemetryEvents.ChatLandingSearchBtnClicked, {})
     end, { var3, setScreenTopBar })
 
-    local var6 = React.useCallback(function()
+    local var4 = React.useCallback(function()
         navigation.navigate(EnumScreens.CreateNewChat)
         var3.emit(ChatLandingTelemetryEvents.ChatLandingComposeBtnClicked, {})
     end, { var3, navigation })
 
-    local var10 = React.useCallback(function()
+    local var11 = React.useCallback(function()
         var3.emit(ChatLandingTelemetryEvents.ChatLandingNotifBtnClicked, {})
     end, { var3 })
 
-    local var11 = React.useCallback(function()
+    local var12 = React.useCallback(function()
         return React.createElement(FlyoutLeftHeader, {
             titleText = titleText,
             isFlyoutEntrypointEnabled = FlyoutSidePanelIXP.isFlyoutSidePanelEnabled(),
@@ -184,14 +186,15 @@ local function ChatLandingTopBar(tbl1)
                     icon = Foundation.Enums.IconName.PencilSquare,
                     testId = if FFlagDebugAppChatEnableDomLocators then DomLocators.chatLandingTopBarIconButton("createChat") else nil,
                     LayoutOrder = 2,
-                    onActivated = var6
+                    onActivated = var4
                 }) else nil,
                 notifications = if topBarShowNotifications then React.createElement(StreamNotificationsBellIcon, {
                     notificationCount = notificationCount,
                     layoutOrder = 3,
                     entryPoint = if FFlagStreamNotificationBellEntryPoint then AppPage.Chat else nil,
-                    onActivated = if FFlagAppChatLandingNotifBtnTelemetry then var10 else nil,
-                    testId = if FFlagDebugAppChatEnableDomLocators then DomLocators.chatLandingTopBarIconButton("notifications") else nil
+                    onActivated = if FFlagAppChatLandingNotifBtnTelemetry then var11 else nil,
+                    testId = if FFlagDebugAppChatEnableDomLocators then DomLocators.chatLandingTopBarIconButton("notifications") else nil,
+                    displayOrder = displayOrder
                 }) else nil,
                 snoozeChatNotifications = if topBarShowSnoozeNotifications then React.createElement(SnoozeToastNotificationsButton, { layoutOrder = 4, size = UDim2.new(0, iconButtonWidth, 1, 0) }) else nil
             }
@@ -200,18 +203,18 @@ local function ChatLandingTopBar(tbl1)
 
         local createElement = React.createElement
         local fragment = React.Fragment
-        local var12 = nil
+        local var13 = nil
         local tbl2 = {
             filter = 0,
             createNewChat = 0,
             notifications = 0,
             snoozeChatNotifications = 0
         }
-        local var13 = topBarShowSearch
+        local var14 = topBarShowSearch
 
-        if var13 then
+        if var14 then
             if FFlagDebugAppChatEnableDomLocators then
-                var13 = React.createElement(Foundation.IconButton, {
+                var14 = React.createElement(Foundation.IconButton, {
                     size = Foundation.Enums.InputSize.Medium,
                     isCircular = true,
                     icon = Foundation.Enums.IconName.MagnifyingGlass,
@@ -220,7 +223,7 @@ local function ChatLandingTopBar(tbl1)
                     onActivated = onActivated
                 })
             else
-                var13 = React.createElement(IconButton, {
+                var14 = React.createElement(IconButton, {
                     size = UDim2.new(0, iconButtonWidth, 1, 0),
                     icon = Images["icons/common/search"],
                     layoutOrder = 1,
@@ -229,35 +232,35 @@ local function ChatLandingTopBar(tbl1)
             end
         end
 
-        tbl2.filter = var13
+        tbl2.filter = var14
 
-        local var14 = topBarShowCreateChatGroup
+        local var15 = topBarShowCreateChatGroup
 
-        if var14 then
+        if var15 then
             if FFlagDebugAppChatEnableDomLocators then
-                var14 = React.createElement(Foundation.IconButton, {
+                var15 = React.createElement(Foundation.IconButton, {
                     size = Foundation.Enums.InputSize.Medium,
                     isCircular = true,
                     icon = Foundation.Enums.IconName.PlusLarge,
                     testId = DomLocators.chatLandingTopBarIconButton("createChat"),
                     LayoutOrder = 2,
-                    onActivated = var6
+                    onActivated = var4
                 })
             else
-                var14 = React.createElement(IconButton, {
+                var15 = React.createElement(IconButton, {
                     size = UDim2.new(0, iconButtonWidth, 1, 0),
                     icon = if GetFFlagIsSquadEnabled() then Images["icons/common/plus"] else Images["icons/actions/compose"],
                     layoutOrder = 2,
-                    onActivated = var6
+                    onActivated = var4
                 })
             end
         end
 
-        tbl2.createNewChat = var14
+        tbl2.createNewChat = var15
 
-        local var15 = topBarShowNotifications
+        local var16 = topBarShowNotifications
 
-        if var15 then
+        if var16 then
             if FFlagDebugAppChatEnableDomLocators then
                 local createElement2 = React.createElement
                 local view = Foundation.View
@@ -271,46 +274,49 @@ local function ChatLandingTopBar(tbl1)
                         notificationCount = notificationCount,
                         compactWidth = not screenProps2,
                         entryPoint = if FFlagStreamNotificationBellEntryPoint then AppPage.Chat else nil,
-                        onActivated = if FFlagAppChatLandingNotifBtnTelemetry then var10 else nil
+                        onActivated = if FFlagAppChatLandingNotifBtnTelemetry then var11 else nil,
+                        displayOrder = displayOrder
                     })
                 }
-                var15 = createElement2(view, tbl3, tbl4)
+                var16 = createElement2(view, tbl3, tbl4)
             else
-                var15 = React.createElement(StreamNotificationsBellIcon, {
+                var16 = React.createElement(StreamNotificationsBellIcon, {
                     notificationCount = notificationCount,
                     compactWidth = not screenProps2,
                     layoutOrder = 3,
                     entryPoint = if FFlagStreamNotificationBellEntryPoint then AppPage.Chat else nil,
-                    onActivated = if FFlagAppChatLandingNotifBtnTelemetry then var10 else nil
+                    onActivated = if FFlagAppChatLandingNotifBtnTelemetry then var11 else nil,
+                    displayOrder = displayOrder
                 })
             end
         end
 
-        tbl2.notifications = var15
+        tbl2.notifications = var16
 
         tbl2.snoozeChatNotifications = if topBarShowSnoozeNotifications then React.createElement(SnoozeToastNotificationsButton, { layoutOrder = 4, size = UDim2.new(0, iconButtonWidth, 1, 0) }) else nil
-        return createElement(fragment, var12, tbl2)
+        return createElement(fragment, var13, tbl2)
     end
 
-    local var12 = if FFlagAppChatLandingNotifBtnTelemetry then var10 else false
-    local var13 = useCallback(func2, {
+    local var13 = if FFlagAppChatLandingNotifBtnTelemetry then var11 else false
+    local var14 = useCallback(func2, {
         iconButtonWidth,
         notificationCount,
-        var6,
+        var4,
         onActivated,
-        var12,
+        var13,
         rightHidden,
         topBarShowCreateChatGroup,
         topBarShowNotifications,
         topBarShowSearch,
         topBarShowSnoozeNotifications,
-        screenProps2
+        screenProps2,
+        displayOrder
     })
 
     local hideTitle = FlyoutSidePanelIXP.isFlyoutSidePanelEnabled() and not screenProps
 
     local createElement = React.createElement
-    local var15 = ChatTopBarBase
+    local var16 = ChatTopBarBase
     local tbl2 = {
         screenName = screenName,
         navigation = navigation,
@@ -321,18 +327,18 @@ local function ChatLandingTopBar(tbl1)
     }
 
     if shouldRenderCenter then
-        var13 = nil
+        var14 = nil
     end
 
-    tbl2.renderRight = var13
-    tbl2.renderCenter = var7
+    tbl2.renderRight = var14
+    tbl2.renderCenter = var8
     if not hideTitle then
-        var11 = nil
+        var12 = nil
     end
 
-    tbl2.renderLeft = var11
+    tbl2.renderLeft = var12
     tbl2.hideTitle = hideTitle
-    return createElement(var15, tbl2)
+    return createElement(var16, tbl2)
 end
 
 return ChatLandingTopBar

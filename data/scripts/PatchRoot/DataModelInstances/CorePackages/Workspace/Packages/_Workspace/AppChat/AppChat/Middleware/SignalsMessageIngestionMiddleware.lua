@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T10:01:08Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:41:49Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppChat = script:FindFirstAncestor("AppChat")
@@ -33,7 +33,6 @@ local GetMessageReactionsStore = require(AppChat.Stores.GetMessageReactionsStore
 local GetMessageReactionsViewModelStore = require(AppChat.Stores.GetMessageReactionsViewModelStore)
 
 local FFlagAppChatIncrementalPaginationProjection = require(AppChat.Flags.FFlagAppChatIncrementalPaginationProjection)
-local FFlagAppChatSignalsMessageStore = require(AppChat.Flags.FFlagAppChatSignalsMessageStore)
 local FFlagAppChatEnableReactions = SharedFlags.FFlagAppChatEnableReactions
 
 local function determineStatus(bool1: boolean?, bool2: boolean?, bool3: boolean?, hidden: string?) -- Luacid: Inlined by compiler; 2 call sites recovered
@@ -293,10 +292,6 @@ end
 local function SignalsMessageIngestionMiddleware(arg1, _)
     return function(arg2)
         local var1 = arg1(arg2)
-
-        if not FFlagAppChatSignalsMessageStore then
-            return var1
-        end
 
         local var2 = tbl1[arg2.type]
         if var2 then
