@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T18:01:03Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:41:35Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SocialCarousel = script:FindFirstAncestor("SocialCarousel")
@@ -15,6 +15,7 @@ local _Enums = require(SocialCarousel.Common.Enums)
 
 local SocialCarouselContext = require(SocialCarousel.Contexts.SocialCarouselContext)
 local useSocialCarouselList = require(SocialCarousel.Hooks.useSocialCarouselList)
+local useFriendRequestPresencePolling = require(SocialCarousel.Hooks.useFriendRequestPresencePolling)
 local useSocialCarouselUnifiedLogging = require(SocialCarousel.Analytics.useSocialCarouselUnifiedLogging)
 local useSocialCarouselAnalytics = require(SocialCarousel.Analytics.useSocialCarouselAnalytics)
 local useSocialCarouselLoadTimer = require(SocialCarousel.Analytics.useSocialCarouselLoadTimer)
@@ -26,6 +27,7 @@ local FFlagSocialCarouselShareQREnabled = require(SocialCarouselParent.SharedFla
 local FFlagMobileGameJoinCardVideo = require(SocialCarouselParent.SharedFlags).FFlagMobileGameJoinCardVideo
 local FFlagSocialCarouselBuildPresence = require(SocialCarouselParent.SharedFlags).FFlagSocialCarouselBuildPresence
 local FFlagSocialCarouselInGameTitleMarquee = require(SocialCarouselParent.SharedFlags).FFlagSocialCarouselInGameTitleMarquee
+local FFlagShowRequestsInCarouselForAllUsers = require(SocialCarouselParent.SharedFlags).FFlagShowRequestsInCarouselForAllUsers
 
 local Carousel = require(SocialCarousel.Components.Carousel)
 
@@ -36,32 +38,42 @@ return function(tbl1)
     local var4 = useSocialCarouselLoadTimer(var3.reportLoadingEvent)
     local var5 = React.useRef(os.clock())
     local var6 = useSocialCarouselList(tbl1.roduxKey, tbl1.customTileList)
+    local var7 = if FFlagShowRequestsInCarouselForAllUsers then React.useRef(nil) else nil
 
-    local openGameJoinCardUserId, var8 = React.useState(nil)
-    local var9 = var8
-    local var10, var11
-
-    if FFlagSocialCarouselBuildPresence then
-        var10, var11 = React.useState(nil)
-    else
-        var10 = nil
-        var11 = nil
+    if FFlagShowRequestsInCarouselForAllUsers then
+        useFriendRequestPresencePolling(
+            var6.friendRequests or {},
+            tbl1.refreshSignal,
+            if tbl1.unifiedLogging then tbl1.unifiedLogging.scrollViewPositionChangedSignal else nil,
+            var7
+        )
     end
 
-    local var12 = React.useRef(nil)
-    local var13 = if FFlagSocialCarouselInGameTitleMarquee then React.useRef(nil) else nil
+    local openGameJoinCardUserId, var9 = React.useState(nil)
+    local var10 = var9
+    local var11, var12
 
-    local var14 = React.useCallback(function(current)
+    if FFlagSocialCarouselBuildPresence then
+        var11, var12 = React.useState(nil)
+    else
+        var11 = nil
+        var12 = nil
+    end
+
+    local var13 = React.useRef(nil)
+    local var14 = if FFlagSocialCarouselInGameTitleMarquee then React.useRef(nil) else nil
+
+    local var15 = React.useCallback(function(current)
         if typeof(current) == "function" then
-            current = current(var12.current)
+            current = current(var13.current)
         end
 
-        var12.current = current
-        var9(current)
-    end, { var9 })
+        var13.current = current
+        var10(current)
+    end, { var10 })
     local unifiedLogging = useSocialCarouselUnifiedLogging(appAnalytics, eventIngest, tbl1.unifiedLogging, var6, var5)
 
-    local var16 = useThrottledCallback(function()
+    local var17 = useThrottledCallback(function()
         var6.refreshFriendsList()
     end, num1)
 
@@ -70,7 +82,7 @@ return function(tbl1)
             return
         end
 
-        tbl1.refreshSignal:connect(var16)
+        tbl1.refreshSignal:connect(var17)
     end, { tbl1.refreshSignal })
 
     local createElement = React.createElement
@@ -81,7 +93,7 @@ return function(tbl1)
         appAnalytics = appAnalytics,
         hideCarouselHeader = tbl1.hideCarouselHeader,
         openGameJoinCardUserId = openGameJoinCardUserId,
-        joinPopoverUserIdRef = if FFlagSocialCarouselInGameTitleMarquee then var12 else nil,
+        joinPopoverUserIdRef = if FFlagSocialCarouselInGameTitleMarquee then var13 else nil,
         joinSheetUserIdRef = 0,
         setOpenGameJoinCardUserId = 0,
         openBuildCardUserId = 0,
@@ -102,26 +114,26 @@ return function(tbl1)
     }
 
     if not FFlagSocialCarouselInGameTitleMarquee then
-        var13 = nil
+        var14 = nil
     end
 
-    value.joinSheetUserIdRef = var13
+    value.joinSheetUserIdRef = var14
     if not FFlagSocialCarouselInGameTitleMarquee then
-        var14 = var9
+        var15 = var10
     end
 
-    value.setOpenGameJoinCardUserId = var14
+    value.setOpenGameJoinCardUserId = var15
 
-    if not FFlagSocialCarouselBuildPresence then
-        var10 = nil
-    end
-
-    value.openBuildCardUserId = var10
     if not FFlagSocialCarouselBuildPresence then
         var11 = nil
     end
 
-    value.setOpenBuildCardUserId = var11
+    value.openBuildCardUserId = var11
+    if not FFlagSocialCarouselBuildPresence then
+        var12 = nil
+    end
+
+    value.setOpenBuildCardUserId = var12
     value.unifiedLogging = unifiedLogging
     value.sortAnalyticsData = tbl1.sortAnalyticsData
     value.friendRequestCount = var6.friendRequestCount
@@ -136,11 +148,20 @@ return function(tbl1)
     value.isJoinCardVideoEnabled = if FFlagMobileGameJoinCardVideo then tbl1.isJoinCardVideoEnabled else nil
     value.videoPlaybackContext = if FFlagMobileGameJoinCardVideo then tbl1.videoPlaybackContext else nil
     tbl2.value = value
-    return createElement(
-        provider,
-        tbl2,
-        {
-            Carousel = React.createElement(Carousel, { appCompositionEnabled = tbl1.appCompositionEnabled })
-        }
-    )
+
+    local tbl4 = { Carousel = 0 }
+    local createElement2 = React.createElement
+    local var18 = Carousel
+    local tbl5 = {
+        appCompositionEnabled = tbl1.appCompositionEnabled,
+        carouselFrameRef = 0
+    }
+
+    if not FFlagShowRequestsInCarouselForAllUsers then
+        var7 = nil
+    end
+
+    tbl5.carouselFrameRef = var7
+    tbl4.Carousel = createElement2(var18, tbl5)
+    return createElement(provider, tbl2, tbl4)
 end

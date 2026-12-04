@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T18:10:57Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:41:45Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SocialCarousel = script:FindFirstAncestor("SocialCarousel")
@@ -91,8 +91,14 @@ return function(str1: string?, arg1)
     local var9 = if FFlagShowRequestsInCarouselForAllUsers then useGetFriendRequests(var8 and friendCount < FIntFriendsCarouselInitialFetchSize) else nil
     local bool3 = bool2 and friendCount <= FIntSocialCarouselShowRecsLimit
     local var10 = var9
+    local var11 = if FFlagShowRequestsInCarouselForAllUsers then friendCount else nil
 
     if FFlagShowRequestsInCarouselForAllUsers then
+        local num1 = bool3 and #tiles or 0
+
+        var11 = math.max(friendCount, #var4.onlineFriends + #var4.offlineFriends)
+
+        local num2 = math.max(FIntFriendsCarouselInitialFetchSize - var11 - num1, 0)
         var10 = React.useMemo(function()
             if #var9 == 0 then
                 return var9
@@ -116,6 +122,10 @@ return function(str1: string?, arg1)
 
             local result = {}
             for _, value in var9 do
+                if #result >= num2 then
+                    break
+                end
+
                 if not tbl3[tostring(value.id)] then
                     table.insert(result, value)
                 end
@@ -127,7 +137,8 @@ return function(str1: string?, arg1)
             var4.offlineFriends,
             tiles,
             var9,
-            bool3
+            bool3,
+            num2
         })
     end
 
@@ -143,11 +154,11 @@ return function(str1: string?, arg1)
         end
     end
 
-    local bool6 = false
     if FFlagShowRequestsInCarouselForAllUsers then
-        bool6 = friendCount < FIntFriendsCarouselInitialFetchSize and #var10 > 0
-        bool4 = bool4 and not bool6
-        bool5 = bool5 and not bool6
+        local bool6 = var11 == 0
+        local bool7 = #var10 > 0
+        bool4 = bool4 and bool6 and not bool7
+        bool5 = bool5 and bool6 and not bool7
     end
 
     local useMemo = React.useMemo
@@ -194,10 +205,10 @@ return function(str1: string?, arg1)
         }
 
         if FFlagShowRequestsInCarouselForAllUsers then
-            tbl3[TileGroup.FriendRequests] = { bool6 and {
-                    tiles = var10,
-                    tileType = Tile.FriendRequest
-                } or nil }
+            tbl3[TileGroup.FriendRequests] = {{
+                tiles = var10,
+                tileType = Tile.FriendRequest
+            }}
         end
 
         return tbl3
@@ -205,17 +216,16 @@ return function(str1: string?, arg1)
 
     local onlineFriends = var4.onlineFriends
     local offlineFriends = var4.offlineFriends
-    local var11 = if FFlagShowRequestsInCarouselForAllUsers then var10 else nil
-    local bool7 = if FFlagShowRequestsInCarouselForAllUsers then bool6 else nil
-    local bool8 = bool4
-    local var12 = if FFlagSocialCarouselShareQREnabled then bool5 else nil
-    local var13 = useMemo(func1, { onlineFriends, offlineFriends, tiles, var11, bool7, bool3, bool8, var12 })
+    local var12 = if FFlagShowRequestsInCarouselForAllUsers then var10 else nil
+    local bool6 = bool4
+    local var13 = if FFlagSocialCarouselShareQREnabled then bool5 else nil
+    local var14 = useMemo(func1, { onlineFriends, offlineFriends, tiles, var12, bool3, bool6, var13 })
 
     return {
         tiles = React.useMemo(function()
             local result = {}
             for _, value in var1 do
-                for _, value2 in var13[value.tileGroup] do
+                for _, value2 in var14[value.tileGroup] do
                     if not value2 then
                         continue
                     end
@@ -231,9 +241,10 @@ return function(str1: string?, arg1)
             end
 
             return result
-        end, { var13, var1 }),
+        end, { var14, var1 }),
         friendCount = friendCount,
         friendRequestCount = var6.friendRequestCount,
+        friendRequests = if FFlagShowRequestsInCarouselForAllUsers then var10 else nil,
         recommendationCount = #tiles,
         refreshFriendsList = var4.refreshFriendsData,
         isLoading = FFlagSocialCarouselShowLoadingSkeleton and var4.isLoading

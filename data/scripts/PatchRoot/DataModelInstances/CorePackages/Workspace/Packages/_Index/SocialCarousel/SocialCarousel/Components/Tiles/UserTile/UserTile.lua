@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T18:01:19Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:41:37Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SocialCarousel = script:FindFirstAncestor("SocialCarousel")
@@ -26,6 +26,7 @@ local FFlagShowRequestsInCarouselForAllUsers = require(SocialCarouselParent.Shar
 local FFlagSocialCarouselBuildPresence = require(SocialCarouselParent.SharedFlags).FFlagSocialCarouselBuildPresence
 local FFlagSocialCarouselXSmallTileText = require(SocialCarousel.Flags.FFlagSocialCarouselXSmallTileText)
 local FFlagSocialCarouselInGamePlayIcon = require(SocialCarouselParent.SharedFlags).FFlagSocialCarouselInGamePlayIcon
+local bool1 = game:DefineFastFlag("SocialCarouselPlayIconSmallGlyph", false)
 local useXSmallTileTypography = require(SocialCarousel.Hooks.useXSmallTileTypography)
 local MarqueeScrollContext = require(SocialCarousel.Stores.MarqueeSession.MarqueeScrollContext).MarqueeScrollContext
 
@@ -139,7 +140,7 @@ local function UserTile2(tbl1)
             local onMarqueeFinished = tbl1.onMarqueeFinished
             local playStatus = if tbl1.playStatus ~= nil then tbl1.playStatus else MarqueePlayStatus.Idle
             local id = tbl1.item.id
-            local bool1 = playStatus ~= MarqueePlayStatus.Idle
+            local bool2 = playStatus ~= MarqueePlayStatus.Idle
             local createElement = React.createElement
             local var7 = MarqueeText
 
@@ -152,8 +153,8 @@ local function UserTile2(tbl1)
                 runId = tbl1.marqueeRunId,
                 holdForNextLoop = onMarqueeFinished ~= nil,
                 marqueeShortTitlesEnabled = tbl1.marqueeShortTitlesEnabled == true,
-                initialOffset = if var5 == nil or not bool1 then nil else var5.initialOffsetFor(id),
-                saveOffset = var5 ~= nil and bool1 and function(num1: number)
+                initialOffset = if var5 == nil or not bool2 then nil else var5.initialOffsetFor(id),
+                saveOffset = var5 ~= nil and bool2 and function(num1: number)
                     var5.saveOffset(id, num1)
                 end or nil,
                 onFinished = (var5 ~= nil or onMarqueeFinished ~= nil) and function()
@@ -262,7 +263,7 @@ local function UserTile2(tbl1)
                 Position = UDim2.new(0.5, 0, 1, -var1.Gap.Small)
             }, {
                 PlayIcon = React.createElement(IconButton, {
-                    icon = "play-large",
+                    icon = if bool1 then "play-small" else "play-large",
                     variant = ButtonVariant.Standard,
                     size = InputSize.XSmall,
                     isCircular = true,

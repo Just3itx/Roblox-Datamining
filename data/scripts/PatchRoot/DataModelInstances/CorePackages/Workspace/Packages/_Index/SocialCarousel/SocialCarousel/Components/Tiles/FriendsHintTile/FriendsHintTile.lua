@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T18:01:09Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:41:36Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SocialCarousel = script:FindFirstAncestor("SocialCarousel")
@@ -9,6 +9,8 @@ local useLocalization = require(SocialCarouselParent.Localization).Hooks.useLoca
 local Constants = require(SocialCarousel.Common.Constants)
 local useXSmallTileTypography = require(SocialCarousel.Hooks.useXSmallTileTypography)
 local FFlagSocialCarouselXSmallTileText = require(SocialCarousel.Flags.FFlagSocialCarouselXSmallTileText)
+
+local FFlagSocialCarouselFixFriendsHintClipping = require(SocialCarousel.Flags.FFlagSocialCarouselFixFriendsHintClipping)
 local useTokens = Foundation.Hooks.useTokens
 local useSocialCarouselContext = require(SocialCarousel.Contexts.useSocialCarouselContext)
 local FoundationText = Foundation.Text
@@ -57,7 +59,7 @@ local function FriendsHintTile(tbl1)
     return React.createElement(View, {
         Size = UDim2.new(
             tbl1.itemSize.X.Scale,
-            tbl1.itemSize.X.Offset + Constants.TILE_TEXT_WIDTH,
+            if FFlagSocialCarouselShareQREnabled and FFlagSocialCarouselFixFriendsHintClipping then tbl1.itemSize.X.Offset else tbl1.itemSize.X.Offset + Constants.TILE_TEXT_WIDTH,
             tbl1.itemSize.Y.Scale,
             if FFlagSocialCarouselXSmallTileText and var3 then tbl1.itemSize.X.Offset else tbl1.itemSize.Y.Offset - Constants.TILE_TEXT_HEIGHT
         ),
@@ -70,7 +72,8 @@ local function FriendsHintTile(tbl1)
             {
                 BackgroundTransparency = 1,
                 tag = {
-                    ["auto-xy"] = FFlagSocialCarouselShareQREnabled,
+                    ["size-full-0 auto-y"] = FFlagSocialCarouselShareQREnabled and FFlagSocialCarouselFixFriendsHintClipping,
+                    ["auto-xy"] = FFlagSocialCarouselShareQREnabled and not FFlagSocialCarouselFixFriendsHintClipping,
                     ["col gap-xxsmall auto-xy"] = not FFlagSocialCarouselShareQREnabled
                 }
             },
@@ -80,7 +83,7 @@ local function FriendsHintTile(tbl1)
                         Text = `<b>{var5.friendsHintBold}</b> {var5.friendsHintPlain}`,
                         RichText = true,
                         fontStyle = tbl2,
-                        tag = "text-body-small text-align-x-left auto-xy text-wrap"
+                        tag = if FFlagSocialCarouselFixFriendsHintClipping then "size-full-0 auto-y text-body-small text-wrap text-align-x-left" else "text-body-small text-align-x-left auto-xy text-wrap"
                     })
                 }
                 or {

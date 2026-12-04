@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T17:51:26Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:41:27Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SocialCarousel = script:FindFirstAncestor("SocialCarousel")
@@ -21,8 +21,6 @@ local Radius = Foundation.Enums.Radius
 
 local FFlagSocialCarouselShowLoadingSkeleton = require(SocialCarousel.Flags.FFlagSocialCarouselShowLoadingSkeleton)
 local FFlagSocialCarouselUnselectableSkeleton = require(SocialCarousel.Flags.FFlagSocialCarouselUnselectableSkeleton)
-
-local FFlagSocialCarouselRemoveStrokeForAddFriends = require(SocialCarousel.Flags.FFlagSocialCarouselRemoveStrokeForAddFriends)
 local FFlagSocialCarouselXSmallTileText = require(SocialCarousel.Flags.FFlagSocialCarouselXSmallTileText)
 local FFlagSocialCarouselXXSmallTiles = require(SocialCarousel.Flags.FFlagSocialCarouselXXSmallTiles)
 local useXSmallTileTypography = require(SocialCarousel.Hooks.useXSmallTileTypography)
@@ -192,14 +190,6 @@ local function Tile(tbl1)
                 ["align-y-center"] = true,
                 row = true
             },
-            stroke = not FFlagSocialCarouselRemoveStrokeForAddFriends
-                and {
-                    Color = var2.Color.Stroke.Emphasis.Color3,
-                    Transparency = var2.Color.Stroke.Emphasis.Transparency,
-                    Thickness = var2.Stroke.Thick,
-                    BorderStrokePosition = Enum.BorderStrokePosition.Inner
-                }
-                or nil,
             LayoutOrder = 1,
             onAbsoluteSizeChanged = 0
         }

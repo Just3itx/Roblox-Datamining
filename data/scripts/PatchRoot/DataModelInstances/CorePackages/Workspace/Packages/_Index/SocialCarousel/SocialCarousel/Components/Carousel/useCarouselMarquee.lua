@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T18:00:56Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:41:33Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SocialCarousel = script:FindFirstAncestor("SocialCarousel")
@@ -17,7 +17,6 @@ local createMarqueeSessionStore = require(SocialCarousel.Stores.MarqueeSession.c
 local getMarqueeSessionStore = require(SocialCarousel.Stores.MarqueeSession.getMarqueeSessionStore).getMarqueeSessionStore
 local _MarqueeScrollContext = require(SocialCarousel.Stores.MarqueeSession.MarqueeScrollContext)
 local Tile = require(SocialCarousel.Common.Enums).Tile
-local FFlagSocialCarouselFixColdStartJitter = require(SocialCarousel.Flags.FFlagSocialCarouselFixColdStartJitter)
 local FFlagSocialCarouselInGameTitleMarquee = require(SocialCarouselParent.SharedFlags).FFlagSocialCarouselInGameTitleMarquee
 
 local tbl1 = {}
@@ -171,7 +170,7 @@ return {
         local var14 = if tbl4.containerFrame then tbl4.containerFrame.AbsoluteSize.X else 0
         local columnGap = if tbl4.appCompositionEnabled then tbl4.gutter else tbl4.columnGap
         local var16 = if tbl4.appCompositionEnabled then 0 else tbl4.sideMargin
-        local var17 = if FFlagSocialCarouselFixColdStartJitter and not tbl4.isColdStartLayoutReady then 0 elseif tbl4.showSkeleton then (tbl4.itemsPerRow or tbl4.defaultSkeletonCount) + 1 else tbl3 and #tbl3 or 0
+        local var17 = if tbl4.isColdStartLayoutReady then if tbl4.showSkeleton then (tbl4.itemsPerRow or tbl4.defaultSkeletonCount) + 1 else tbl3 and #tbl3 or 0 else 0
         local num1 = math.min(tbl4.maxTilesToShow or var17, var17)
         local var18 = if tbl4.appCompositionEnabled then 0 else tbl4.fractionalItemAmount or 0
         local var19 = if (tbl4.itemsPerRow or 0) < num1 then var18 else 0

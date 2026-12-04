@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T18:00:51Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:41:32Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SocialCarousel = script:FindFirstAncestor("SocialCarousel")
@@ -51,7 +51,8 @@ local function CarouselContainer(tbl1)
     local tbl2 = {
         onActivateHeader = onActivateHeader,
         onTileContentChanged = 0,
-        appCompositionEnabled = 0
+        appCompositionEnabled = 0,
+        carouselFrameRef = 0
     }
 
     if FFlagShowRequestsInCarouselForAllUsers then
@@ -60,6 +61,7 @@ local function CarouselContainer(tbl1)
 
     tbl2.onTileContentChanged = var7
     tbl2.appCompositionEnabled = tbl1.appCompositionEnabled
+    tbl2.carouselFrameRef = if FFlagShowRequestsInCarouselForAllUsers then tbl1.carouselFrameRef else nil
     return createElement(var8, tbl2)
 end
 

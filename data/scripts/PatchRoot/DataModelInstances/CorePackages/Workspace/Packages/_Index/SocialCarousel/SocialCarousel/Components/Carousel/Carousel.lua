@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T18:00:49Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:41:30Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SocialCarousel = script:FindFirstAncestor("SocialCarousel")
@@ -26,7 +26,6 @@ local useAddFriendsTileSeenImpression = require(SocialCarousel.Hooks.useAddFrien
 local useTokens = Foundation.Hooks.useTokens
 local useTilesSeenCollection = require(SocialCarousel.Analytics.useTilesSeenCollection)
 local FFlagSocialCarouselShowLoadingSkeleton = require(SocialCarousel.Flags.FFlagSocialCarouselShowLoadingSkeleton)
-local FFlagSocialCarouselFixColdStartJitter = require(SocialCarousel.Flags.FFlagSocialCarouselFixColdStartJitter)
 local bool1 = game:DefineFastFlag("FixCarouselTileSizeScaling", false)
 local FFlagFlyoutHideFriendsHeader = require(SocialCarousel.Flags.FFlagFlyoutHideFriendsHeader)
 local FlyoutSidePanelIXP = require(SocialCarouselParent.SharedExperimentDefinition).FlyoutSidePanelIXP
@@ -118,36 +117,28 @@ local function Carousel(tbl3)
     local var16 = useCollectionLayout(CollectionItemSize.XSmall)
     local var17 = if FFlagSocialCarouselXXSmallTiles and bool2 then var16.itemsPerRow + 1 else var16.itemsPerRow
     local var18 = if appCompositionEnabled then var17 else var15.numColumns
-    local var19, var20
+    local var19, var20 = React.useState(Vector2.zero)
+    local bool3 = RobloxAppHooks.useDeviceOrientation() ~= nil
+    local var21 = RobloxAppHooks.useScreenSize()
+    local isColdStartLayoutReady = useColdStartLayoutReady(bool3, var21, var19.X, var18)
+    local onContainerSizeChanged = React.useCallback(function(vector2: Vector2)
+        var20(vector2)
+    end, {})
 
-    if FFlagSocialCarouselFixColdStartJitter then
-        local var21, var22 = React.useState(Vector2.zero)
-        local bool3 = RobloxAppHooks.useDeviceOrientation() ~= nil
-        local var23 = RobloxAppHooks.useScreenSize()
-
-        var19 = useColdStartLayoutReady(bool3, var23, var21.X, var18)
-        var20 = React.useCallback(function(vector2: Vector2)
-            var22(vector2)
-        end, {})
-    else
-        var19 = false
-        var20 = nil
-    end
-
-    local var21 = nil
-    local var22 = nil
+    local var24 = nil
+    local var25 = nil
     if FFlagSocialCarouselLogNewFriendRequestsBadge then
-        local var23 = React.useMemo(function()
+        local var26 = React.useMemo(function()
             return findAddFriendsTileIndex(var3.tiles)
         end, { var3.tiles })
-        var22 = React.useRef(nil)
-        local var24, var25 = React.useState(nil)
-        var21 = var25
-        if var24 == nil or var23 == nil or not (var24.startIndex <= var23) or not (var23 <= var24.endIndex) then
-            var23 = nil
+        var25 = React.useRef(nil)
+        local var27, var28 = React.useState(nil)
+        var24 = var28
+        if var27 == nil or var26 == nil or not (var27.startIndex <= var26) or not (var26 <= var27.endIndex) then
+            var26 = nil
         end
 
-        useAddFriendsTileSeenImpression(var23)
+        useAddFriendsTileSeenImpression(var26)
     end
 
     React.useEffect(function()
@@ -176,11 +167,11 @@ local function Carousel(tbl3)
         end
     end, {})
 
-    local var23 = if FFlagSocialCarouselXSmallTileText and bool2 then Constants.XSMALL_TILE_TEXT_HEIGHT else Constants.TILE_TEXT_HEIGHT
+    local var26 = if FFlagSocialCarouselXSmallTileText and bool2 then Constants.XSMALL_TILE_TEXT_HEIGHT else Constants.TILE_TEXT_HEIGHT
 
     local getItemHeight = React.useCallback(function(num1: number): number
-        return num1 + (if bool1 then var23 * var2.Config.UI.Scale else var23)
-    end, { if FFlagSocialCarouselXSmallTileText then var23 else nil, if FFlagSocialCarouselXSmallTileText and var2 then var2.Config.UI.Scale else nil })
+        return num1 + (if bool1 then var26 * var2.Config.UI.Scale else var26)
+    end, { if FFlagSocialCarouselXSmallTileText then var26 else nil, if FFlagSocialCarouselXSmallTileText and var2 then var2.Config.UI.Scale else nil })
 
     local selectionOrderBase = var3.selectionOrderBase
     local isLoading = FFlagSocialCarouselShowLoadingSkeleton and var3.isLoading
@@ -195,22 +186,22 @@ local function Carousel(tbl3)
     local handsOff = false
     local desktopEnabled = false
     local consoleEnabled = false
-    local bool3 = false
+    local bool4 = false
     if FFlagSocialCarouselInGameTitleMarquee then
-        local bool4 = var3.source == Constants.ANALYTICS.SRC.HOMEPAGE_FRIENDS_CAROUSEL
-        local var25 = useCarouselMarquee
+        local bool5 = var3.source == Constants.ANALYTICS.SRC.HOMEPAGE_FRIENDS_CAROUSEL
+        local var28 = useCarouselMarquee
 
         local tiles = var3.tiles
-        local var26 = if FFlagSocialCarouselBuildPresence then var3.openGameJoinCardUserId or var3.openBuildCardUserId else var3.openGameJoinCardUserId
-        local var27 = var25(
+        local var29 = if FFlagSocialCarouselBuildPresence then var3.openGameJoinCardUserId or var3.openBuildCardUserId else var3.openGameJoinCardUserId
+        local var30 = var28(
             scrollingFrameRef,
             tiles,
-            var26,
+            var29,
             {
                 appCompositionEnabled = appCompositionEnabled,
                 itemsPerRow = var18,
                 showSkeleton = isLoading,
-                isColdStartLayoutReady = var19,
+                isColdStartLayoutReady = isColdStartLayoutReady,
                 defaultSkeletonCount = 5,
                 containerFrame = containerFrame,
                 gutter = var16.gutter,
@@ -223,79 +214,79 @@ local function Carousel(tbl3)
             var3.joinPopoverUserIdRef,
             var3.joinSheetUserIdRef,
             var3.source,
-            bool4
+            bool5
         )
 
-        activeByIndex = var27.activeByIndex
-        isPaused = var27.isPaused
-        onMarqueeFinished = var27.onMarqueeFinished
-        onManualMarqueeStart = var27.onManualMarqueeStart
-        onManualMarqueeEnd = var27.onManualMarqueeEnd
-        marqueeRunId = var27.marqueeRunId
-        handsOff = var27.handsOff
-        desktopEnabled = var27.desktopEnabled
-        consoleEnabled = var27.consoleEnabled
-        bool3 = var27.marqueeShortTitlesEnabled == true
-        scrollContext = var27.scrollContext
+        activeByIndex = var30.activeByIndex
+        isPaused = var30.isPaused
+        onMarqueeFinished = var30.onMarqueeFinished
+        onManualMarqueeStart = var30.onManualMarqueeStart
+        onManualMarqueeEnd = var30.onManualMarqueeEnd
+        marqueeRunId = var30.marqueeRunId
+        handsOff = var30.handsOff
+        desktopEnabled = var30.desktopEnabled
+        consoleEnabled = var30.consoleEnabled
+        bool4 = var30.marqueeShortTitlesEnabled == true
+        scrollContext = var30.scrollContext
     end
 
-    local var25 = if FFlagSocialCarouselXXSmallTiles then bool2 and appCompositionEnabled == true else nil
+    local var28 = if FFlagSocialCarouselXXSmallTiles then bool2 and appCompositionEnabled == true else nil
     local useCallback = React.useCallback
     local function func1(arg1, arg2, arg3)
-        local var26 = if selectionOrderBase then selectionOrderBase + arg2 else nil
-        local var27, var28, var29, var30, var31, var32, var33
+        local var29 = if selectionOrderBase then selectionOrderBase + arg2 else nil
+        local var30, var31, var32, var33, var34, var35, var36
 
         if FFlagSocialCarouselInGameTitleMarquee then
             local tileType = arg1.tileType
 
-            local var34 = activeByIndex
-            local var35 = isPaused
-            var27 = marqueeRunId
-            var28 = onMarqueeFinished
-            var29 = onManualMarqueeStart
-            var30 = onManualMarqueeEnd
-            local var36 = handsOff
-            local var37 = desktopEnabled
-            local var38 = consoleEnabled
-            var31 = bool3
+            local var37 = activeByIndex
+            local var38 = isPaused
+            var30 = marqueeRunId
+            var31 = onMarqueeFinished
+            var32 = onManualMarqueeStart
+            var33 = onManualMarqueeEnd
+            local var39 = handsOff
+            local var40 = desktopEnabled
+            local var41 = consoleEnabled
+            var34 = bool4
 
-            if tileType == Tile.Friend and var34 ~= nil then
-                var32 = var34[arg2] == true and (if var35 then "Paused" else "Playing") or "Idle"
-
-                if not var36 then
-                    var28 = nil
-                end
-
-                local var39 = var37 or var38
-                if not var39 then
-                    var29 = nil
-                end
+            if tileType == Tile.Friend and var37 ~= nil then
+                var35 = var37[arg2] == true and (if var38 then "Paused" else "Playing") or "Idle"
 
                 if not var39 then
-                    var30 = nil
+                    var31 = nil
                 end
 
-                var33 = if var38 then true else nil
+                local var42 = var40 or var41
+                if not var42 then
+                    var32 = nil
+                end
+
+                if not var42 then
+                    var33 = nil
+                end
+
+                var36 = if var41 then true else nil
             else
-                var32 = nil
-                var28 = nil
-                var27 = nil
-                var29 = nil
-                var30 = nil
-                var33 = nil
+                var35 = nil
                 var31 = nil
+                var30 = nil
+                var32 = nil
+                var33 = nil
+                var36 = nil
+                var34 = nil
             end
         else
-            var32 = nil
-            var28 = nil
-            var27 = nil
-            var29 = nil
-            var30 = nil
-            var33 = nil
+            var35 = nil
             var31 = nil
+            var30 = nil
+            var32 = nil
+            var33 = nil
+            var36 = nil
+            var34 = nil
         end
 
-        local var34 = TileComponents[arg1.tileType](arg1, arg2, arg3, var26, function(str1: string, num1: number, arg4)
+        local var37 = TileComponents[arg1.tileType](arg1, arg2, arg3, var29, function(str1: string, num1: number, arg4)
             if FFlagShowRequestsInCarouselForAllUsers and arg4 then
                 local current = var8.current
                 if current.startIndex <= num1 and num1 <= current.endIndex then
@@ -305,42 +296,39 @@ local function Carousel(tbl3)
             if tbl3.onTileContentChanged then
                 tbl3.onTileContentChanged(str1, num1, FFlagShowRequestsInCarouselForAllUsers and arg4 or arg1)
             end
-        end, var25, var32, var28, var27, var29, var30, var33, var31)
+        end, var28, var35, var31, var30, var32, var33, var36, var34)
 
-        local var35 = tbl2[arg1.tileType]
-        if var35 then
+        local var38 = tbl2[arg1.tileType]
+        if var38 then
             local sortAnalyticsData = var3.sortAnalyticsData
             local source = var3.source or "carousel"
-            local var36 = if sortAnalyticsData then sortAnalyticsData.sortIndex else 1
-            var34 = React.cloneElement(var34, { testId = `--social-social-carousel-view-{var35}-{source}-{var36}-{arg2}` })
+            local var39 = if sortAnalyticsData then sortAnalyticsData.sortIndex else 1
+            var37 = React.cloneElement(var37, { testId = `--social-social-carousel-view-{var38}-{source}-{var39}-{arg2}` })
         end
 
-        return var34, arg1.tileType
+        return var37, arg1.tileType
     end
 
     local onTileContentChanged = tbl3.onTileContentChanged
     local source = var3.source
     local sortAnalyticsData = var3.sortAnalyticsData
-    local var26 = if FFlagShowRequestsInCarouselForAllUsers then var4 else nil
-    local var27 = if FFlagSocialCarouselInGameTitleMarquee then activeByIndex else nil
-    local var28 = if FFlagSocialCarouselInGameTitleMarquee then isPaused else nil
-    local var29 = if FFlagSocialCarouselInGameTitleMarquee then onMarqueeFinished else nil
-    local var30 = if FFlagSocialCarouselInGameTitleMarquee then marqueeRunId else nil
-    local var31 = if FFlagSocialCarouselInGameTitleMarquee then onManualMarqueeStart else nil
-    local var32 = if FFlagSocialCarouselInGameTitleMarquee then onManualMarqueeEnd else nil
-    local var33 = if FFlagSocialCarouselInGameTitleMarquee then handsOff else nil
-    local var34 = if FFlagSocialCarouselInGameTitleMarquee then desktopEnabled else nil
-    local var35 = if FFlagSocialCarouselInGameTitleMarquee then consoleEnabled else nil
-    local bool4 = if FFlagSocialCarouselInGameTitleMarquee then bool3 else nil
+    local var29 = if FFlagShowRequestsInCarouselForAllUsers then var4 else nil
+    local var30 = if FFlagSocialCarouselInGameTitleMarquee then activeByIndex else nil
+    local var31 = if FFlagSocialCarouselInGameTitleMarquee then isPaused else nil
+    local var32 = if FFlagSocialCarouselInGameTitleMarquee then onMarqueeFinished else nil
+    local var33 = if FFlagSocialCarouselInGameTitleMarquee then marqueeRunId else nil
+    local var34 = if FFlagSocialCarouselInGameTitleMarquee then onManualMarqueeStart else nil
+    local var35 = if FFlagSocialCarouselInGameTitleMarquee then onManualMarqueeEnd else nil
+    local var36 = if FFlagSocialCarouselInGameTitleMarquee then handsOff else nil
+    local var37 = if FFlagSocialCarouselInGameTitleMarquee then desktopEnabled else nil
+    local var38 = if FFlagSocialCarouselInGameTitleMarquee then consoleEnabled else nil
+    local bool5 = if FFlagSocialCarouselInGameTitleMarquee then bool4 else nil
     local renderItem = useCallback(func1, {
         selectionOrderBase,
-        var25,
+        var28,
         onTileContentChanged,
         source,
         sortAnalyticsData,
-        var26,
-        var27,
-        var28,
         var29,
         var30,
         var31,
@@ -348,17 +336,20 @@ local function Carousel(tbl3)
         var33,
         var34,
         var35,
-        bool4
+        var36,
+        var37,
+        var38,
+        bool5
     })
 
-    local var37 = React.useCallback(function(startIndex: number, endIndex: number)
-        if FFlagSocialCarouselLogNewFriendRequestsBadge and var21 ~= nil and var22 ~= nil then
-            local current = var22.current
+    local var40 = React.useCallback(function(startIndex: number, endIndex: number)
+        if FFlagSocialCarouselLogNewFriendRequestsBadge and var24 ~= nil and var25 ~= nil then
+            local current = var25.current
             if current == nil or current.startIndex ~= startIndex or current.endIndex ~= endIndex then
                 local tbl4 = { startIndex = startIndex, endIndex = endIndex }
 
-                var22.current = tbl4
-                var21(tbl4)
+                var25.current = tbl4
+                var24(tbl4)
             end
         end
 
@@ -373,20 +364,20 @@ local function Carousel(tbl3)
         local current = scrollingFrameRef.current
         local absoluteSize = containerFrame.AbsoluteSize
         local canvasPosition = current.CanvasPosition
-        local var37 = absoluteSize.X / var18
+        local var40 = absoluteSize.X / var18
         local canvasPositionX = canvasPosition.X
         local absoluteSizeX = absoluteSize.X
 
-        local num1 = math.max(1, math.floor(canvasPositionX / var37) + 1)
+        local num1 = math.max(1, math.floor(canvasPositionX / var40) + 1)
 
-        local num2 = math.min(#var3.tiles, math.ceil((canvasPositionX + absoluteSizeX) / var37))
+        local num2 = math.min(#var3.tiles, math.ceil((canvasPositionX + absoluteSizeX) / var40))
 
         var8.current = { startIndex = num1, endIndex = num2 }
 
         for i = num1, num2 do
-            local var38 = var3.tiles[i]
-            if var38 and var38.id then
-                var4.addTileToCollection(var38.id, i, var38)
+            local var41 = var3.tiles[i]
+            if var41 and var41.id then
+                var4.addTileToCollection(var41.id, i, var41)
             end
         end
     end, {
@@ -397,11 +388,11 @@ local function Carousel(tbl3)
         scrollingFrameRef,
         var18,
         var4,
-        var21,
-        var22
+        var24,
+        var25
     })
 
-    local var38 = React.useMemo(function()
+    local var41 = React.useMemo(function()
         local result = ({})
         if not FFlagSocialCarouselShowLoadingSkeleton then
             return result
@@ -418,18 +409,18 @@ local function Carousel(tbl3)
     end, { var18 })
 
     if not isLoading then
-        var38 = var3.tiles
+        var41 = var3.tiles
     end
 
-    if FFlagSocialCarouselFixColdStartJitter and not var19 then
-        var38 = tbl1
+    if not isColdStartLayoutReady then
+        var41 = tbl1
     end
-
     local createElement = React.createElement
     local str1 = "Frame"
     local tbl4 = {
         Size = UDim2.new(1, 0, 1, 0),
-        BackgroundTransparency = 1
+        BackgroundTransparency = 1,
+        ref = if FFlagShowRequestsInCarouselForAllUsers then tbl3.carouselFrameRef else nil
     }
     local tbl5 = {
         UIPadding = React.createElement("UIPadding", { PaddingLeft = UDim.new(0, 0), PaddingRight = UDim.new(0, 0) }),
@@ -437,17 +428,17 @@ local function Carousel(tbl3)
         ScreenSizeImpressionsTracker = 0
     }
     local createElement2 = React.createElement
-    local var39 = CollectionCarousel
+    local var42 = CollectionCarousel
     local tbl6 = {
         containerRef = containerRef,
         scrollingFrameRef = scrollingFrameRef,
-        onContainerSizeChanged = 0,
+        onContainerSizeChanged = onContainerSizeChanged,
         LayoutOrder = 1,
-        title = 0,
-        items = 0,
-        renderItem = 0,
-        getItemHeight = 0,
-        collectionItemSize = 0,
+        title = var13.friendsLabel,
+        items = var41,
+        renderItem = renderItem,
+        getItemHeight = getItemHeight,
+        collectionItemSize = if appCompositionEnabled then CollectionItemSize.XSmall else nil,
         numColumns = 0,
         fractionalItemAmount = 0,
         columnGap = 0,
@@ -460,17 +451,6 @@ local function Carousel(tbl3)
         headerComponent = 0
     }
 
-    if not FFlagSocialCarouselFixColdStartJitter then
-        var20 = nil
-    end
-
-    tbl6.onContainerSizeChanged = var20
-
-    tbl6.title = var13.friendsLabel
-    tbl6.items = var38
-    tbl6.renderItem = renderItem
-    tbl6.getItemHeight = getItemHeight
-    tbl6.collectionItemSize = if appCompositionEnabled then CollectionItemSize.XSmall else nil
     if appCompositionEnabled then
         if not (FFlagSocialCarouselXXSmallTiles and bool2) then
             var17 = nil
@@ -486,16 +466,15 @@ local function Carousel(tbl3)
     tbl6.sideMargin = if appCompositionEnabled then nil else var15.sideMargin
     tbl6.maxItemsToShow = var15.maxTilesToShow
     tbl6.thresholdFromEnd = var15.loadMoreThreshold
-    if isLoading or FFlagSocialCarouselFixColdStartJitter and not var19 then
-        var37 = nil
+    if isLoading or not isColdStartLayoutReady then
+        var40 = nil
     end
 
-    tbl6.onViewableItemsChanged = var37
-
-    tbl6.onChangeCanvasPosition = if var3.unifiedLogging and not isLoading and (not FFlagSocialCarouselFixColdStartJitter or var19) then var3.unifiedLogging.onCollectionViewabilityChanged else nil
+    tbl6.onViewableItemsChanged = var40
+    tbl6.onChangeCanvasPosition = if var3.unifiedLogging and not isLoading and isColdStartLayoutReady then var3.unifiedLogging.onCollectionViewabilityChanged else nil
 
     tbl6.onActivateHeader = tbl3.onActivateHeader
-    local element, var40, var41
+    local element, var43, var44
 
     if FFlagLuaAppFriendsSortHeaderByPosition then
         if var3.hideCarouselHeader then
@@ -507,42 +486,42 @@ local function Carousel(tbl3)
         if var3.hideCarouselHeader then
             element = React.createElement(React.Fragment, nil, {})
             tbl6.headerComponent = element
-            tbl5.CollectionCarousel = createElement2(var39, tbl6)
+            tbl5.CollectionCarousel = createElement2(var42, tbl6)
 
-            if var3.unifiedLogging and (not FFlagSocialCarouselFixColdStartJitter or var19) then
-                var40 = var3.unifiedLogging.renderImpressionsTrackerComponent(scrollingFrameRef)
+            if var3.unifiedLogging and isColdStartLayoutReady then
+                var43 = var3.unifiedLogging.renderImpressionsTrackerComponent(scrollingFrameRef)
             else
-                var40 = nil
+                var43 = nil
             end
 
-            tbl5.ScreenSizeImpressionsTracker = var40
-            var41 = createElement(str1, tbl4, tbl5)
+            tbl5.ScreenSizeImpressionsTracker = var43
+            var44 = createElement(str1, tbl4, tbl5)
 
             if scrollContext == nil then
-                return var41
+                return var44
             end
-            return React.createElement(MarqueeScrollContext.Provider, { value = scrollContext }, { Carousel = var41 })
+            return React.createElement(MarqueeScrollContext.Provider, { value = scrollContext }, { Carousel = var44 })
         end
 
         if FFlagFlyoutHideFriendsHeader then
             if if FFlagEnableFlyoutFriendsHeaderFix then FlyoutSidePanelIXP.isFriendsSortHeaderHiddenInFlyoutIxp() else FlyoutSidePanelIXP.isFlyoutSidePanelEnabled() then
                 element = React.createElement(React.Fragment, nil, {})
                 tbl6.headerComponent = element
-                tbl5.CollectionCarousel = createElement2(var39, tbl6)
+                tbl5.CollectionCarousel = createElement2(var42, tbl6)
 
-                if var3.unifiedLogging and (not FFlagSocialCarouselFixColdStartJitter or var19) then
-                    var40 = var3.unifiedLogging.renderImpressionsTrackerComponent(scrollingFrameRef)
+                if var3.unifiedLogging and isColdStartLayoutReady then
+                    var43 = var3.unifiedLogging.renderImpressionsTrackerComponent(scrollingFrameRef)
                 else
-                    var40 = nil
+                    var43 = nil
                 end
 
-                tbl5.ScreenSizeImpressionsTracker = var40
-                var41 = createElement(str1, tbl4, tbl5)
+                tbl5.ScreenSizeImpressionsTracker = var43
+                var44 = createElement(str1, tbl4, tbl5)
 
                 if scrollContext == nil then
-                    return var41
+                    return var44
                 end
-                return React.createElement(MarqueeScrollContext.Provider, { value = scrollContext }, { Carousel = var41 })
+                return React.createElement(MarqueeScrollContext.Provider, { value = scrollContext }, { Carousel = var44 })
             end
 
             element = nil
@@ -552,21 +531,21 @@ local function Carousel(tbl3)
     end
 
     tbl6.headerComponent = element
-    tbl5.CollectionCarousel = createElement2(var39, tbl6)
+    tbl5.CollectionCarousel = createElement2(var42, tbl6)
 
-    if var3.unifiedLogging and (not FFlagSocialCarouselFixColdStartJitter or var19) then
-        var40 = var3.unifiedLogging.renderImpressionsTrackerComponent(scrollingFrameRef)
+    if var3.unifiedLogging and isColdStartLayoutReady then
+        var43 = var3.unifiedLogging.renderImpressionsTrackerComponent(scrollingFrameRef)
     else
-        var40 = nil
+        var43 = nil
     end
 
-    tbl5.ScreenSizeImpressionsTracker = var40
-    var41 = createElement(str1, tbl4, tbl5)
+    tbl5.ScreenSizeImpressionsTracker = var43
+    var44 = createElement(str1, tbl4, tbl5)
 
     if scrollContext == nil then
-        return var41
+        return var44
     end
-    return React.createElement(MarqueeScrollContext.Provider, { value = scrollContext }, { Carousel = var41 })
+    return React.createElement(MarqueeScrollContext.Provider, { value = scrollContext }, { Carousel = var44 })
 end
 
 return Carousel
