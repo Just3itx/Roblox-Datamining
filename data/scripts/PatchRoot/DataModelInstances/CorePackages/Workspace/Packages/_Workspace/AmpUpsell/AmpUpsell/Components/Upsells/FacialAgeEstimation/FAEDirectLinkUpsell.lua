@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T05:41:19Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:22:04Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AmpUpsellParent = script:FindFirstAncestor("AmpUpsell").Parent
@@ -21,11 +21,29 @@ local useTokens = Foundation.Hooks.useTokens
 
 local authButtonClick = require(AmpUpsellParent.AuthAnalytics).Events.authButtonClick
 
-local function FAEDirectLinkUpsell(tbl1)
-    local webLink = tbl1.webLink
-    local onCancel = tbl1.onCancel
-    local sessionId = tbl1.sessionId
-    local entryPointEventCtx = tbl1.entryPointEventCtx
+local FFlagAgeVerificationFocusNav = require(AmpUpsellParent.SharedFlags).FFlagAgeVerificationFocusNav
+
+local useDefaultFocusBehavior = require(AmpUpsellParent.ReactFocusNavigation).useDefaultFocusBehavior
+local FocusNavigationUtils = if FFlagAgeVerificationFocusNav then require(AmpUpsellParent.FocusNavigationUtils) else nil
+local InputHandlers = if FFlagAgeVerificationFocusNav then require(AmpUpsellParent.InputHandlers) else nil
+local FocusNavigableSurfaceIdentifierEnum = if FFlagAgeVerificationFocusNav then FocusNavigationUtils.FocusNavigableSurfaceIdentifierEnum else nil
+local FocusNavigationEventNameEnum = if FFlagAgeVerificationFocusNav then FocusNavigationUtils.FocusNavigationEventNameEnum else nil
+local useFocusRoot = if FFlagAgeVerificationFocusNav then FocusNavigationUtils.useFocusRoot else nil
+local tbl1
+
+if FFlagAgeVerificationFocusNav then
+    tbl1 = {}
+    tbl1[Enum.KeyCode.ButtonB] = FocusNavigationEventNameEnum.NavigateBack
+    tbl1[Enum.KeyCode.Escape] = FocusNavigationEventNameEnum.NavigateBack
+else
+    tbl1 = nil
+end
+
+local function FAEDirectLinkUpsell(tbl2)
+    local webLink = tbl2.webLink
+    local onCancel = tbl2.onCancel
+    local sessionId = tbl2.sessionId
+    local entryPointEventCtx = tbl2.entryPointEventCtx
 
     local screenSize = useScreenSize()
     local var2 = useTokens()
@@ -52,31 +70,72 @@ local function FAEDirectLinkUpsell(tbl1)
         onCancel()
     end, { onCancel, sessionId, entryPointEventCtx })
 
-    return React.createElement(PartialPageModal, {
+    local var7, var8
+
+    if FFlagAgeVerificationFocusNav then
+        local eventHandlers = React.useMemo(function()
+            return {
+                [FocusNavigationEventNameEnum.NavigateBack] = {
+                    handler = InputHandlers.onRelease(function(arg1)
+                        var6()
+                        arg1:cancel()
+                    end)
+                }
+            }
+        end, { var6 })
+
+        local var10 = useFocusRoot({
+            surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.PopUp,
+            shouldRestoreFocus = false,
+            eventMap = tbl1,
+            eventHandlers = eventHandlers
+        })
+        var7, var8 = useDefaultFocusBehavior(var10)
+    else
+        var7 = nil
+        var8 = nil
+    end
+
+    local createElement = React.createElement
+    local var9 = PartialPageModal
+    local tbl3 = {
         title = var4.title,
         screenSize = screenSize,
         onCloseClicked = var6,
-        buttonStackProps = {
-            forcedFillDirection = Enum.FillDirection.Vertical,
-            buttons = {
-                {
-                    buttonType = ButtonType.Secondary,
-                    props = {
-                        onActivated = var6,
-                        text = var4.cancelBtn
-                    }
-                },
-                {
-                    buttonType = ButtonType.PrimaryContextual,
-                    props = {
-                        icon = Images["icons/navigation/externallink_medium"],
-                        onActivated = onActivated,
-                        text = var4.startBtn
-                    }
-                }
-            }
+        buttonStackProps = 0
+    }
+    local buttonStackProps = {
+        forcedFillDirection = Enum.FillDirection.Vertical,
+        disableGamepadRefs = if FFlagAgeVerificationFocusNav then true else nil,
+        buttons = 0
+    }
+    local tbl5 = {
+        buttonType = ButtonType.Secondary,
+        props = {
+            onActivated = var6,
+            text = var4.cancelBtn
         }
-    }, {
+    }
+    local tbl6 = {
+        buttonType = ButtonType.PrimaryContextual,
+        props = 0
+    }
+    local props = {
+        icon = Images["icons/navigation/externallink_medium"],
+        onActivated = onActivated,
+        text = var4.startBtn,
+        buttonRef = 0
+    }
+
+    if not FFlagAgeVerificationFocusNav then
+        var7 = nil
+    end
+
+    props.buttonRef = var7
+    tbl6.props = props
+    buttonStackProps.buttons = { tbl5, tbl6 }
+    tbl3.buttonStackProps = buttonStackProps
+    local modal = createElement(var9, tbl3, {
         ViewFrame = React.createElement(
             "Frame",
             {
@@ -109,5 +168,20 @@ local function FAEDirectLinkUpsell(tbl1)
             }
         )
     })
+    if not FFlagAgeVerificationFocusNav then
+        return modal
+    end
+
+    return React.createElement("Frame", {
+        Size = UDim2.fromScale(1, 1),
+        BackgroundTransparency = 1,
+        SelectionGroup = true,
+        SelectionBehaviorUp = Enum.SelectionBehavior.Stop,
+        SelectionBehaviorDown = Enum.SelectionBehavior.Stop,
+        SelectionBehaviorLeft = Enum.SelectionBehavior.Stop,
+        SelectionBehaviorRight = Enum.SelectionBehavior.Stop,
+        ref = var8
+    }, { Modal = modal })
 end
+
 return FAEDirectLinkUpsell

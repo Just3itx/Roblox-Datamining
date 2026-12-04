@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T04:40:49Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:21:38Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AccountUpgrade = script:FindFirstAncestor("AccountUpgrade")
@@ -34,10 +34,12 @@ local getAccountUpgradeErrorTextKey = require(AccountUpgrade.Utils.getAccountUpg
 local resolveFieldStates = require(AccountUpgrade.Utils.resolveFieldStates)
 
 local useMarketingConsent = require(AccountUpgrade.Hooks.useMarketingConsent)
+local useSignupAgreementIds = require(AccountUpgrade.Hooks.useSignupAgreementIds)
 local useTextFieldValue = require(AccountUpgrade.Hooks.useTextFieldValue)
 local FFlagAccountUpgradeOAuthTelemetry = require(AccountUpgrade.Flags.FFlagAccountUpgradeOAuthTelemetry)
 local FFlagAccountUpgradeOAuthDialogFitsContent = require(AccountUpgrade.Flags.FFlagAccountUpgradeOAuthDialogFitsContent)
 local FFlagAccountUpgradeMarketingConsent = require(AccountUpgrade.Flags.FFlagAccountUpgradeMarketingConsent)
+local FFlagAccountUpgradeSendAgreementIds = require(AccountUpgrade.Flags.FFlagAccountUpgradeSendAgreementIds)
 local _AccountUpgradeView = require(script.Parent.AccountUpgradeView)
 local _AccountUpgradeFields = require(script.Parent.AccountUpgradeFields)
 
@@ -220,7 +222,18 @@ local function useAccountUpgradeViewModel(tbl4)
     local activeKey = var41.activeKey
     local linkedPlatformAccountName = var41.linkedPlatformAccountName
 
-    local var42 = useLocalization({
+    local var42 = FFlagAccountUpgradeSendAgreementIds
+
+    if var42 then
+        if flow == AccountUpgradeFlow.OAuth and submit == nil then
+            var42 = activeKey ~= nil
+        else
+            var42 = false
+        end
+    end
+
+    local var43 = if FFlagAccountUpgradeSendAgreementIds then useSignupAgreementIds(var42) else nil
+    local var44 = useLocalization({
         titleText = spec.titleTextKey,
         subtitleText = spec.subtitleTextKey,
         legalText = var41.standardKey,
@@ -249,7 +262,7 @@ local function useAccountUpgradeViewModel(tbl4)
             and {
                 spec.linkedAccountLegalTextKey,
                 platform = linkedPlatformAccountName,
-                ctaButton = var42.saveText
+                ctaButton = var44.saveText
             }
             or nil
     }).legalText else nil
@@ -276,28 +289,28 @@ local function useAccountUpgradeViewModel(tbl4)
         end
 
         if hasField(spec, AccountUpgradeField.Birthday) then
-            add("Authentication.SignUp.Label.Birthday", var42.birthdayLabel, nil)
+            add("Authentication.SignUp.Label.Birthday", var44.birthdayLabel, nil)
         end
-        add("Authentication.Login.Label.Username", var42.usernameTitle, nil)
+        add("Authentication.Login.Label.Username", var44.usernameTitle, nil)
 
         if hasField(spec, AccountUpgradeField.Password) then
-            add("CommonUI.Messages.Label.Password", var42.passwordTitle, nil)
+            add("CommonUI.Messages.Label.Password", var44.passwordTitle, nil)
         end
 
         if hasField(spec, AccountUpgradeField.Email) then
-            add("Authentication.Login.Label.Email", var42.emailLabel, nil)
+            add("Authentication.Login.Label.Email", var44.emailLabel, nil)
         end
 
         if hasField(spec, AccountUpgradeField.Gender) then
-            add("Authentication.SignUp.Label.Gender", var42.genderLabel, nil)
+            add("Authentication.SignUp.Label.Gender", var44.genderLabel, nil)
         end
         if activeKey then
             add(
                 activeKey,
-                var42.legalTextTemplate,
+                var44.legalTextTemplate,
                 linkedPlatformAccountName and {
                     platform = linkedPlatformAccountName,
-                    ctaButton = var42.saveText
+                    ctaButton = var44.saveText
                 } or tbl1
             )
         end
@@ -307,26 +320,26 @@ local function useAccountUpgradeViewModel(tbl4)
         spec,
         activeKey,
         linkedPlatformAccountName,
-        var42.saveText,
-        var42.birthdayLabel,
-        var42.usernameTitle,
-        var42.passwordTitle,
-        var42.emailLabel,
-        var42.genderLabel,
-        var42.legalTextTemplate
+        var44.saveText,
+        var44.birthdayLabel,
+        var44.usernameTitle,
+        var44.passwordTitle,
+        var44.emailLabel,
+        var44.genderLabel,
+        var44.legalTextTemplate
     }) else nil
 
-    local birthdayText = if birthday == nil or var42.monthText == nil then "" else DateHelper:GetFormattedFullString(
-        var42.monthText,
+    local birthdayText = if birthday == nil or var44.monthText == nil then "" else DateHelper:GetFormattedFullString(
+        var44.monthText,
         birthday.Day,
-        var42.dayAffix,
+        var44.dayAffix,
         birthday.Year,
-        var42.yearAffix,
+        var44.yearAffix,
         " ",
         LocalizationService.RobloxLocaleId
     )
 
-    local var45 = resolveFieldStates
+    local var47 = resolveFieldStates
     local tbl5 = {
         spec = spec,
         isSatisfied = {
@@ -335,11 +348,11 @@ local function useAccountUpgradeViewModel(tbl4)
             [AccountUpgradeField.Password] = not (value2 == "") and passwordValid == InputValidity.Valid
         }
     }
-    local fieldStates = var45(tbl5)
+    local fieldStates = var47(tbl5)
 
-    local var47 = fieldStates[AccountUpgradeField.Username]
-    local var48 = fieldStates[AccountUpgradeField.Password]
-    assert(var47 ~= nil, "Account upgrade flow must include a username state")
+    local var49 = fieldStates[AccountUpgradeField.Username]
+    local var50 = fieldStates[AccountUpgradeField.Password]
+    assert(var49 ~= nil, "Account upgrade flow must include a username state")
 
     local usernameValidatorAdditionalProps = React.useMemo(function()
         return {
@@ -423,13 +436,13 @@ local function useAccountUpgradeViewModel(tbl4)
     end, { onFieldInteraction }) else nil
 
     local onGenderChanged = if FFlagEnableDesktopSsoSignupDialog or FFlagAccountUpgradeOAuthTelemetry then React.useCallback(function(unknown: string)
-        local var59 = if unknown == UserGender.Unknown then gender else unknown
+        local var61 = if unknown == UserGender.Unknown then gender else unknown
 
         if FFlagAccountUpgradeOAuthTelemetry then
-            AccountUpgradeAnalytics.reportGenderActivated(flow, surface, var59)
+            AccountUpgradeAnalytics.reportGenderActivated(flow, surface, var61)
         end
         if onFieldInteraction then
-            onFieldInteraction(if var59 == UserGender.Male then "GenderMaleActivated" else "GenderFemaleActivated")
+            onFieldInteraction(if var61 == UserGender.Male then "GenderMaleActivated" else "GenderFemaleActivated")
         end
 
         var13(unknown)
@@ -440,7 +453,7 @@ local function useAccountUpgradeViewModel(tbl4)
         onFieldInteraction
     }) else nil
 
-    local var60 = React.useCallback(function()
+    local var62 = React.useCallback(function()
         if FFlagAccountUpgradeOAuthTelemetry then
             AccountUpgradeAnalytics.reportCloseButtonClicked(flow, surface)
         end
@@ -467,13 +480,13 @@ local function useAccountUpgradeViewModel(tbl4)
     if spec.canDismiss then
         if spec.signsOutOnDismiss then
             if tbl4.onSignOut == nil or isSubmitting then
-                var60 = nil
+                var62 = nil
             end
         else
-            var60 = tbl4.onClose
+            var62 = tbl4.onClose
         end
     else
-        var60 = nil
+        var62 = nil
     end
 
     local isSaveEnabled = computeIsAccountUpgradeButtonEnabled({
@@ -552,12 +565,25 @@ local function useAccountUpgradeViewModel(tbl4)
             gender = gender
         }
 
-        local var69 = if submit then Promise.try(function()
-            local var69 = submit(tbl7)
-            if not Promise.is(var69) then
+        local var71 = if submit then Promise.try(function()
+            local var71 = submit(tbl7)
+            if not Promise.is(var71) then
                 return Promise.reject({})
             end
-            return var69
+            return var71
+        end) elseif var42 and var43 then var43():andThen(function(agreementIds)
+            if agreementIds == nil then
+                AccountUpgradeAnalytics.reportAgreementIdsMissing(flow, surface)
+            end
+            return AccountUpgradeRequest(var4, {
+                upgradeType = spec.upgradeType,
+                username = tbl7.username,
+                password = tbl7.password,
+                birthday = tbl7.birthday,
+                email = tbl7.email,
+                gender = tbl7.gender,
+                agreementIds = agreementIds
+            })
         end) else AccountUpgradeRequest(var4, {
             upgradeType = spec.upgradeType,
             username = tbl7.username,
@@ -567,7 +593,7 @@ local function useAccountUpgradeViewModel(tbl4)
             gender = tbl7.gender
         })
 
-        var69:andThen(function()
+        var71:andThen(function()
             if FFlagAccountUpgradeOAuthTelemetry and not var5 then
                 AccountUpgradeAnalytics.reportSucceeded(flow, surface)
             end
@@ -578,13 +604,13 @@ local function useAccountUpgradeViewModel(tbl4)
                 displayName = if currentUsername == nil or value == currentUsername then nil else value
             })
         end, function(arg1)
-            local var70 = submit == nil and {
+            local var72 = submit == nil and {
                 errorCode = getAccountUpgradeErrorCode(arg1)
             } or type(arg1) ~= "table" and {} or arg1
 
-            local errorCode = var70.errorCode
+            local errorCode = var72.errorCode
             var19(false)
-            var27(var70)
+            var27(var72)
             if tbl4.onSignUpFailed then
                 tbl4.onSignUpFailed(errorCode)
             end
@@ -610,6 +636,7 @@ local function useAccountUpgradeViewModel(tbl4)
         var3,
         flow,
         gender,
+        var43,
         isSubmitting,
         tbl6.submit,
         var4,
@@ -618,28 +645,29 @@ local function useAccountUpgradeViewModel(tbl4)
         tbl4.onSignUpFailed,
         submit,
         var5,
+        var42,
         spec,
         surface,
         value
     })
 
     return {
-        titleText = var42.titleText,
-        subtitleText = var42.subtitleText,
-        birthdayLabel = var42.birthdayLabel,
+        titleText = var44.titleText,
+        subtitleText = var44.subtitleText,
+        birthdayLabel = var44.birthdayLabel,
         birthday = birthday,
         birthdayText = birthdayText,
-        birthdayPlaceholder = var42.birthdayPlaceholder,
+        birthdayPlaceholder = var44.birthdayPlaceholder,
         usernameTitleTextKey = "Authentication.Login.Label.Username",
-        usernameSummaryErrorTextKey = getSummaryErrorTextKey(var47, "Authentication.SignUp.Label.ErrorsWithUsername"),
-        isUsernamePrerequisiteMet = var47.isUnlocked,
+        usernameSummaryErrorTextKey = getSummaryErrorTextKey(var49, "Authentication.SignUp.Label.ErrorsWithUsername"),
+        isUsernamePrerequisiteMet = var49.isUnlocked,
         fieldStates = fieldStates,
         usernameValidatorAdditionalProps = usernameValidatorAdditionalProps,
-        usernamePlaceholder = var42.usernamePlaceholder,
+        usernamePlaceholder = var44.usernamePlaceholder,
         username = value,
         prefilledUsername = var32.current,
         usernameSuggestions = usernameSuggestions,
-        usernameSuggestionPrompt = `{var42.usernameSuggestionPrompt}:`,
+        usernameSuggestionPrompt = `{var44.usernameSuggestionPrompt}:`,
         usernameSuggestionEventContext = if FFlagAccountUpgradeOAuthTelemetry and flow == AccountUpgradeFlow.OAuth then EventStreamConstants.Context.AccountUpgrade else nil,
         onUsernameSuggestionSelected = onUsernameSuggestionSelected,
         pillClicked = pillClicked,
@@ -647,25 +675,25 @@ local function useAccountUpgradeViewModel(tbl4)
         resetPillClicked = resetPillClicked,
         onUsernameValidated = onUsernameValidated,
         passwordTitleTextKey = "CommonUI.Messages.Label.Password",
-        passwordSummaryErrorTextKey = if var48 then getSummaryErrorTextKey(var48, "Authentication.SignUp.Label.ErrorsWithPassword") else "Authentication.SignUp.Label.ErrorsWithPassword",
-        isPasswordPrerequisiteMet = if var48 then var48.isUnlocked else false,
+        passwordSummaryErrorTextKey = if var50 then getSummaryErrorTextKey(var50, "Authentication.SignUp.Label.ErrorsWithPassword") else "Authentication.SignUp.Label.ErrorsWithPassword",
+        isPasswordPrerequisiteMet = if var50 then var50.isUnlocked else false,
         passwordValidatorAdditionalProps = passwordValidatorAdditionalProps,
-        passwordPlaceholder = var42.passwordPlaceholder,
+        passwordPlaceholder = var44.passwordPlaceholder,
         onPasswordValidated = onPasswordValidated,
         hidePassword = hidePassword,
-        emailLabel = var42.emailLabel,
-        emailPlaceholder = var42.emailPlaceholder,
+        emailLabel = var44.emailLabel,
+        emailPlaceholder = var44.emailPlaceholder,
         email = value3,
-        emailError = var42.emailError,
-        genderLabel = var42.genderLabel,
-        femaleText = var42.femaleText,
-        maleText = var42.maleText,
+        emailError = var44.emailError,
+        genderLabel = var44.genderLabel,
+        femaleText = var44.femaleText,
+        maleText = var44.maleText,
         gender = gender,
-        saveText = var42.saveText,
+        saveText = var44.saveText,
         isSaveEnabled = isSaveEnabled,
         isSubmitting = isSubmitting,
-        submitError = var42.submitError,
-        legalText = legalText or var42.legalText,
+        submitError = var44.submitError,
+        legalText = legalText or var44.legalText,
         onLegalLinkActivated = onLegalLinkActivated,
         marketingConsentText = tbl6.text,
         isMarketingConsentChecked = tbl6.isChecked,
@@ -676,8 +704,8 @@ local function useAccountUpgradeViewModel(tbl4)
         auditContent = auditContent,
         isBirthdayPickerOpen = isBirthdayPickerOpen,
         hasBackdrop = tbl4.hasBackdrop,
-        onClose = var60,
-        confirmsClose = not (var60 == nil) and spec.signsOutOnDismiss,
+        onClose = var62,
+        confirmsClose = not (var62 == nil) and spec.signsOutOnDismiss,
         isCloseConfirmationOpen = isCloseConfirmationOpen,
         onCloseConfirmationBack = onCloseConfirmationBack,
         onSignOut = var1,

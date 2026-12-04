@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T04:31:34Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:21:37Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AccountUpgrade = script:FindFirstAncestor("AccountUpgrade")
@@ -36,7 +36,7 @@ local function getEventOrigin(oAuth, arg1) -- Luacid: Inlined by compiler; 18 ca
     return if oAuth == AccountUpgradeFlow.OAuth then tbl1[arg1] else oAuth
 end
 
-local function logCounter(arg1, flow, surface, errorCode: string?) -- Luacid: Inlined by compiler; 8 call sites recovered
+local function logCounter(arg1, flow, surface, errorCode: string?) -- Luacid: Inlined by compiler; 9 call sites recovered
     default:logRobloxTelemetryCounter(arg1, 1, { flow = flow, surface = surface, errorCode = errorCode })
 end
 
@@ -244,6 +244,13 @@ function module.reportMarketingConsentWriteFailed(oAuth, surface, num1: number?)
     local accountUpgradeMarketingConsentWriteFailureConfig = TelemetryConfigs.AccountUpgradeMarketingConsentWriteFailureConfig
     local errorCode = if num1 ~= nil then tostring(num1) else State.Unknown
     logCounter(accountUpgradeMarketingConsentWriteFailureConfig, oAuth, surface, errorCode)
+end
+
+function module.reportAgreementIdsMissing(oAuth, surface)
+    if oAuth ~= AccountUpgradeFlow.OAuth then
+        return
+    end
+    logCounter(TelemetryConfigs.AccountUpgradeAgreementIdsMissingConfig, oAuth, surface, nil)
 end
 
 return module
