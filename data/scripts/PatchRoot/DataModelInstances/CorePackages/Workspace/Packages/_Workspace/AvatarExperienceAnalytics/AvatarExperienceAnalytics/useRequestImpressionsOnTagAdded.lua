@@ -1,9 +1,10 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T12:51:15Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:02:13Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CollectionService = game:GetService("CollectionService")
 local AvatarExperienceAnalyticsParent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
 
+local _AppCommonLib = require(AvatarExperienceAnalyticsParent.AppCommonLib)
 local React = require(AvatarExperienceAnalyticsParent.React)
 local RobloxAppEnums = require(AvatarExperienceAnalyticsParent.RobloxAppEnums)
 local AvatarScreen = require(AvatarExperienceAnalyticsParent.AvatarExperienceNavigation).Enums.AvatarScreen

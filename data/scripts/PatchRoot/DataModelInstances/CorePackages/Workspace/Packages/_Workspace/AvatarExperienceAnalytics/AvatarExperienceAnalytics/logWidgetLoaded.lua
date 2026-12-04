@@ -1,10 +1,11 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T12:50:42Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:01:54Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceAnalyticsParent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
 
 local _AvatarExperienceModel = require(AvatarExperienceAnalyticsParent.AvatarExperienceModel)
 local AvatarExperienceFlags = require(AvatarExperienceAnalyticsParent.AvatarExperienceFlags)
+local _UnifiedEventEnums = require(AvatarExperienceAnalyticsParent.UnifiedEventEnums)
 
 local FFlagAXDeferWidgetLoadedUntilMarketplaceEntered = AvatarExperienceFlags.FFlagAXDeferWidgetLoadedUntilMarketplaceEntered
 local FFlagAXLimitWidgetLoadedItemCount = AvatarExperienceFlags.FFlagAXLimitWidgetLoadedItemCount

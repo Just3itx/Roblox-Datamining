@@ -1,10 +1,11 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T12:50:43Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:01:55Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceAnalyticsParent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
 
 local MarketplaceUnifiedAction = require(script.Parent.UnifiedEventLogEnums).MarketplaceUnifiedAction
 local UnifiedLoggingSurface = require(AvatarExperienceAnalyticsParent.AvatarExperienceNavigation).Enums.UnifiedLoggingSurface
+local _UnifiedEventEnums = require(AvatarExperienceAnalyticsParent.UnifiedEventEnums)
 
 local tbl1 = {
     "widgetId",
@@ -30,7 +31,7 @@ local tbl2 = {
     "organicBundleIds"
 }
 
-local function isDiscoverySurface(surface: number?): boolean -- Luacid: Inlined by compiler; 1 call site recovered
+local function isDiscoverySurface(surface): boolean -- Luacid: Inlined by compiler; 1 call site recovered
     return surface == UnifiedLoggingSurface.DISCOVERY_HOMEPAGE or surface == UnifiedLoggingSurface.DISCOVERY_SEARCH_RESULTS
 end
 

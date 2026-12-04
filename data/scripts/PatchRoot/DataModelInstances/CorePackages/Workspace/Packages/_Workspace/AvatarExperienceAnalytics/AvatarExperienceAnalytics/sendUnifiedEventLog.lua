@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T12:50:59Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:02:05Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SessionService = game:GetService("SessionService")
@@ -15,6 +15,7 @@ local UnifiedEventPageStore = require(script.Parent.Store.UnifiedEventPageStore)
 local UnifiedEventCounterAggregator = require(script.Parent.Lib.UnifiedEventCounterAggregator)
 local AXUnifiedEventFilter = require(script.Parent.AXUnifiedEventFilter)
 local _UnifiedEventTypes = require(script.Parent.Generated.UnifiedEventTypes)
+local checkUnifiedEventFields = require(script.Parent.checkUnifiedEventFields)
 
 local AvatarExperienceFlags = require(AvatarExperienceAnalyticsParent.AvatarExperienceFlags)
 local FFlagAXSendUnifiedEventLogWithInstance = AvatarExperienceFlags.FFlagAXSendUnifiedEventLogWithInstance
@@ -82,7 +83,8 @@ return function(arg1, instance, tbl1)
 
     if FFlagAXUnifiedEventCounters then
         local var1 = if tbl1 ~= nil and tbl1.filterPassed ~= nil then tbl1.filterPassed else AXUnifiedEventFilter.filter(arg1, { skipReporting = true })
-        UnifiedEventCounterAggregator.record(arg1, var1)
+        local var2 = if FFlagAXUnifiedEventStrictPayloads and (tbl1 == nil or not tbl1.skipConformanceCheck) then checkUnifiedEventFields(arg1) else nil
+        UnifiedEventCounterAggregator.record(arg1, var1, var2)
     end
 
     AnalyticsService.EventStream:sendTelemetryEvent(

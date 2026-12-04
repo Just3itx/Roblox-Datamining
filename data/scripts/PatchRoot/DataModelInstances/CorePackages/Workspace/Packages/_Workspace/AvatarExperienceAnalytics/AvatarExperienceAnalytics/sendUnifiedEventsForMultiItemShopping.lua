@@ -1,10 +1,11 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T12:51:02Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:02:08Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceAnalytics = script:FindFirstAncestor("AvatarExperienceAnalytics")
 local AvatarExperienceAnalyticsParent = AvatarExperienceAnalytics.Parent
 
 local Cryo = require(AvatarExperienceAnalyticsParent.Cryo)
+local _UnifiedEventEnums = require(AvatarExperienceAnalyticsParent.UnifiedEventEnums)
 local UnifiedEventLogConstants = require(script.Parent.UnifiedEventLogConstants)
 local UnifiedEventLoggingUtils = require(AvatarExperienceAnalytics.Utils.UnifiedEventLoggingUtils)
 local sendUnifiedEventLog = require(script.Parent.sendUnifiedEventLog)
@@ -18,7 +19,7 @@ local AvatarExperienceFlags = require(AvatarExperienceAnalyticsParent.AvatarExpe
 local FFlagAXFixSearchPurchaseSurface = AvatarExperienceFlags.FFlagAXFixSearchPurchaseSurface
 local FFlagAXUnifiedEventStrictPayloads = AvatarExperienceFlags.FFlagAXUnifiedEventStrictPayloads
 
-return function(tbl1, surface: number?, tbl2)
+return function(tbl1, surface, tbl2)
     local selectionList = UnifiedSelectionListStore.getSelectionList()
 
     local var1 = UnifiedEventLogConstants.ATTRIBUTE_PREFIX .. "itemId"

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T12:51:00Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:02:06Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SessionService = game:GetService("SessionService")
@@ -19,6 +19,7 @@ local FFlagAXMISEnableMultiShoppingUnifiedEvents = AvatarExperienceFlags.FFlagAX
 local FFlagAXSendUnifiedEventLogWithInstance = AvatarExperienceFlags.FFlagAXSendUnifiedEventLogWithInstance
 local FFlagAXUnifiedEventPageContext = AvatarExperienceFlags.FFlagAXUnifiedEventPageContext
 local FFlagAXUnifiedEventCounters = AvatarExperienceFlags.FFlagAXUnifiedEventCounters
+local FFlagAXUnifiedEventStrictPayloads = AvatarExperienceFlags.FFlagAXUnifiedEventStrictPayloads
 
 local FFlagAllowCustomUnifiedEventFilter = require(script.Parent.FFlagAllowCustomUnifiedEventFilter)
 
@@ -74,5 +75,9 @@ return function(arg1, arg2, tbl1)
         arg1 = nil
     end
 
-    var4(var2, arg1, FFlagAXUnifiedEventCounters and { filterPassed = filterPassed } or nil)
+    local tbl4 = if FFlagAXUnifiedEventCounters then {
+        filterPassed = filterPassed,
+        skipConformanceCheck = if FFlagAXUnifiedEventStrictPayloads then tbl2.skipConformanceCheck else nil
+    } else nil
+    var4(var2, arg1, tbl4)
 end

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T12:51:12Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:02:10Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceAnalyticsParent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
@@ -18,6 +18,7 @@ local SeenImpressionsStore = require(script.Parent.Store.SeenImpressionsStore)
 
 local UnifiedImpressions = SeenImpressionsStore.Category.UnifiedImpressions
 local AvatarExperienceCommon = require(AvatarExperienceAnalyticsParent.AvatarExperienceCommon)
+local _AvatarExperienceModel = require(AvatarExperienceAnalyticsParent.AvatarExperienceModel)
 local useSelectorSignal = AvatarExperienceCommon.Hooks.useSelectorSignal
 local selectSearchKeyword = AvatarExperienceCommon.State.Selectors.selectSearchKeyword
 
@@ -25,8 +26,8 @@ local AvatarExperienceFlags = require(AvatarExperienceAnalyticsParent.AvatarExpe
 local FFlagAXItemDetailsIxpExposure = AvatarExperienceFlags.FFlagAXItemDetailsIxpExposure
 local FFlagAXUnifiedImpressionsOnThumbnail = AvatarExperienceFlags.FFlagAXUnifiedImpressionsOnThumbnail
 
-local function AnalyticsMetadataSelector(arg1)
-    return arg1.AvatarExperience.AnalyticsMetadata
+local function AnalyticsMetadataSelector(tbl1)
+    return tbl1.AvatarExperience.AnalyticsMetadata
 end
 
 local function getImpressionDedupKey(arg1)

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T12:51:18Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:02:16Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceAnalytics = script:FindFirstAncestor("AvatarExperienceAnalytics")
@@ -10,6 +10,7 @@ local Cryo = require(AvatarExperienceAnalyticsParent.Cryo)
 local sendUnifiedEventLogForInstance = require(script.Parent.sendUnifiedEventLogForInstance)
 local UnifiedEventLogConstants = require(script.Parent.UnifiedEventLogConstants)
 local UnifiedEventLogEnums = require(script.Parent.UnifiedEventLogEnums)
+local _UnifiedEventTypes = require(script.Parent.Generated.UnifiedEventTypes)
 local resolveClickSurface = require(script.Parent.resolveClickSurface)
 local applyClickStampFieldOverrides = require(script.Parent.applyClickStampFieldOverrides)
 local UnifiedEventLoggingUtils = require(AvatarExperienceAnalytics.Utils.UnifiedEventLoggingUtils)
@@ -21,7 +22,11 @@ local AvatarExperienceCommon = require(AvatarExperienceAnalyticsParent.AvatarExp
 local useSelectorSignal = AvatarExperienceCommon.Hooks.useSelectorSignal
 local selectSearchKeyword = AvatarExperienceCommon.State.Selectors.selectSearchKeyword
 local AvatarExperienceNavigation = require(AvatarExperienceAnalyticsParent.AvatarExperienceNavigation)
+local _AvatarExperienceModel = require(AvatarExperienceAnalyticsParent.AvatarExperienceModel)
+local _Signals = require(AvatarExperienceAnalyticsParent.Signals)
+local _UnifiedEventEnums = require(AvatarExperienceAnalyticsParent.UnifiedEventEnums)
 local useAvatarRoute = AvatarExperienceNavigation.AvatarRoute.Hooks.useAvatarRoute
+
 local AvatarScreenProperties = AvatarExperienceNavigation.AvatarRoute.AvatarScreenProperties
 local UnifiedLoggingSurface = AvatarExperienceNavigation.Enums.UnifiedLoggingSurface
 
@@ -92,24 +97,24 @@ local function AnalyticsMetadataSelector(tbl1)
     return tbl1.AvatarExperience.AnalyticsMetadata
 end
 
-local function useUnifiedEventListenerInExperience(arg1, tbl1) -- Luacid: Inlined by compiler; 2 call sites recovered
+local function useUnifiedEventListenerInExperience(tbl1, tbl2) -- Luacid: Inlined by compiler; 2 call sites recovered
     React.useEffect(function()
-        local tbl2 = ({})
+        local tbl3 = ({})
 
-        local connection = CollectionService:GetInstanceAddedSignal(UnifiedEventLogConstants.TAG_NAME):Connect(function(arg2)
-            local childButton = getChildButton(arg2)
+        local connection = CollectionService:GetInstanceAddedSignal(UnifiedEventLogConstants.TAG_NAME):Connect(function(arg1)
+            local childButton = getChildButton(arg1)
             if not childButton then
                 return
             end
 
             local connection = childButton.Activated:Connect(function()
-                local attributes = arg2:GetAttributes()
+                local attributes = arg1:GetAttributes()
 
                 if FFlagAXSkipTapDetection and attributes[UnifiedEventLogConstants.SKIP_TAP_DETECTION] == true then
                     return
                 end
                 if attributes[UnifiedEventLogConstants.HAS_DEFERRED_ACTION] then
-                    markLastActivated(arg2)
+                    markLastActivated(arg1)
                 end
 
                 if FFlagAXMISEnableMultiShoppingUnifiedEvents
@@ -117,9 +122,9 @@ local function useUnifiedEventListenerInExperience(arg1, tbl1) -- Luacid: Inline
                     and attributes[UnifiedEventLogConstants.IS_SELECTED] ~= nil
                 then
                     markSelectionListStatus(
-                        arg2,
+                        arg1,
                         attributes[UnifiedEventLogConstants.IS_SELECTED],
-                        if FFlagAXFixSearchPurchaseSurface then tbl1 else nil
+                        if FFlagAXFixSearchPurchaseSurface then tbl2 else nil
                     )
                 end
 
@@ -129,11 +134,11 @@ local function useUnifiedEventListenerInExperience(arg1, tbl1) -- Luacid: Inline
                 then
                     local var1 = getDeferredPurchaseSourceTile(
                         CollectionService:GetTagged(UnifiedEventLogConstants.TAG_NAME),
-                        arg2,
+                        arg1,
                         attributes[UnifiedEventLogConstants.ATTRIBUTE_PREFIX .. "itemId"],
                         attributes[UnifiedEventLogConstants.ATTRIBUTE_PREFIX .. "itemType"]
                     )
-                        or arg2
+                        or arg1
                     local attributes2 = var1:GetAttributes()
 
                     for value, value2 in UnifiedEventLoggingUtils.getScreenSize(var1) do
@@ -146,11 +151,11 @@ local function useUnifiedEventListenerInExperience(arg1, tbl1) -- Luacid: Inline
                     LastDeferredSingleItemStore.setSnapshot(attributes2)
                 end
 
-                local var1 = not arg1 and {} or Cryo.Dictionary.join(arg1.getAnalyticsMetadata(false), { keyword = arg1.getSearchKeyword(false) })
+                local var1 = not tbl1 and {} or Cryo.Dictionary.join(tbl1.getAnalyticsMetadata(false), { keyword = tbl1.getSearchKeyword(false) })
 
                 if FFlagAXUnifiedImpressionsOnThumbnail then
-                    local var2 = arg2:GetAttribute(UnifiedEventLogConstants.ATTRIBUTE_PREFIX .. "surface")
-                    local var3 = resolveClickSurface(arg2, if tbl1 then tbl1.current else nil)
+                    local var2 = arg1:GetAttribute(UnifiedEventLogConstants.ATTRIBUTE_PREFIX .. "surface")
+                    local var3 = resolveClickSurface(arg1, if tbl2 then tbl2.current else nil)
 
                     if var3 ~= nil then
                         var1.surface = var3
@@ -162,8 +167,8 @@ local function useUnifiedEventListenerInExperience(arg1, tbl1) -- Luacid: Inline
                     if var3 ~= UnifiedLoggingSurface.SEARCH_RESULTS then
                         var1.keyword = nil
                     end
-                elseif tbl1 and tbl1.current and tbl1.current.current then
-                    local var2 = AvatarScreenProperties[tbl1.current.opaque.name]
+                elseif tbl2 and tbl2.current and tbl2.current.current then
+                    local var2 = AvatarScreenProperties[tbl2.current.opaque.name]
                     if var2 and var2.analyticsData then
                         var1.surface = var2.analyticsData.unifiedLoggingSurface
                     end
@@ -177,31 +182,31 @@ local function useUnifiedEventListenerInExperience(arg1, tbl1) -- Luacid: Inline
                     var1 = applyClickStampFieldOverrides(var1, attributes)
                 end
 
-                sendUnifiedEventLogForInstance(arg2, var1, { includeScreenSize = true, includeElementSizeAndPosition = true })
+                sendUnifiedEventLogForInstance(arg1, var1, { includeScreenSize = true, includeElementSizeAndPosition = true })
             end)
 
-            tbl2[arg2] = connection
+            tbl3[arg1] = connection
         end)
 
-        tbl2.instanceAdded = connection
+        tbl3.instanceAdded = connection
 
-        local connection2 = CollectionService:GetInstanceRemovedSignal(UnifiedEventLogConstants.TAG_NAME):Connect(function(arg2)
-            local var1 = tbl2[arg2]
+        local connection2 = CollectionService:GetInstanceRemovedSignal(UnifiedEventLogConstants.TAG_NAME):Connect(function(arg1)
+            local var1 = tbl3[arg1]
             if var1 then
                 var1:Disconnect()
             end
 
-            tbl2[arg2] = nil
+            tbl3[arg1] = nil
         end)
 
-        tbl2.instanceRemoved = connection2
+        tbl3.instanceRemoved = connection2
 
         return function()
-            for _, value in tbl2 do
+            for _, value in tbl3 do
                 value:Disconnect()
             end
 
-            tbl2 = {}
+            tbl3 = {}
         end
     end, {})
 end

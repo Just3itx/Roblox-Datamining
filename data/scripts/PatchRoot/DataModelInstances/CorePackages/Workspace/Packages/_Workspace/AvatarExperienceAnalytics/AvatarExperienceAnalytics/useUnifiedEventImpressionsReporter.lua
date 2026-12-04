@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T12:51:17Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:02:14Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceAnalytics = script:FindFirstAncestor("AvatarExperienceAnalytics")
@@ -13,6 +13,7 @@ local AvatarScreenProperties = AvatarExperienceNavigation.AvatarRoute.AvatarScre
 local UnifiedLoggingSurface = AvatarExperienceNavigation.Enums.UnifiedLoggingSurface
 local sendUnifiedEventLogForInstance = require(script.Parent.sendUnifiedEventLogForInstance)
 local AvatarExperienceCommon = require(AvatarExperienceAnalyticsParent.AvatarExperienceCommon)
+local _AvatarExperienceModel = require(AvatarExperienceAnalyticsParent.AvatarExperienceModel)
 local useSelectorSignal = AvatarExperienceCommon.Hooks.useSelectorSignal
 local selectSearchKeyword = AvatarExperienceCommon.State.Selectors.selectSearchKeyword
 local UnifiedEventLoggingUtils = require(AvatarExperienceAnalytics.Utils.UnifiedEventLoggingUtils)
@@ -22,8 +23,8 @@ local FFlagAXUnifiedImpressionsOnThumbnail = AvatarExperienceFlags.FFlagAXUnifie
 local FFlagAXUnifiedEventStrictPayloads = AvatarExperienceFlags.FFlagAXUnifiedEventStrictPayloads
 local UnifiedEventLogConstants = require(script.Parent.UnifiedEventLogConstants)
 
-local function selectAnalyticsMetadata(arg1)
-    return arg1.AvatarExperience.AnalyticsMetadata
+local function selectAnalyticsMetadata(tbl1)
+    return tbl1.AvatarExperience.AnalyticsMetadata
 end
 
 local function useUnifiedEventImpressionsReporter(str1: string?)

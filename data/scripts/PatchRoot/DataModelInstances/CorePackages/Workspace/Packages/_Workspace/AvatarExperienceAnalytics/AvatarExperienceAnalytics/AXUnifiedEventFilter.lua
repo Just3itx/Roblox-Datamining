@@ -1,10 +1,11 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T12:41:07Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:01:44Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceAnalyticsParent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
 
 local UnifiedEventLogEnums = require(script.Parent.UnifiedEventLogEnums)
 local _UnifiedEventTypes = require(script.Parent.Generated.UnifiedEventTypes)
+local _UnifiedEventEnums = require(AvatarExperienceAnalyticsParent.UnifiedEventEnums)
 local MarketplaceUnifiedAction = UnifiedEventLogEnums.MarketplaceUnifiedAction
 local MarketplaceUnifiedItemType = UnifiedEventLogEnums.MarketplaceUnifiedItemType
 local WidgetUiTreatment = UnifiedEventLogEnums.WidgetUiTreatment

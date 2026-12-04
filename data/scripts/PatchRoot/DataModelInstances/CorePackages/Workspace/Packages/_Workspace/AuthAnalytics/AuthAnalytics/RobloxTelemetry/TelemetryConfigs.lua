@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T12:31:23Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:01:39Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -26,6 +26,8 @@ local num9 = game:DefineFastInt("KeystoreTelemetryThrottlingHundredthsPercent", 
 local num10 = game:DefineFastInt("TimeToLoginThrottlingHundredthsPercent", 0)
 
 local num11 = game:DefineFastInt("AccountUpgradeTelemetryThrottlingHundredthsPercent", 0)
+
+local num12 = game:DefineFastInt("AuthEntryIxpTelemetryThrottlingHundredthsPercent", 0)
 
 local backends = game:DefineFastFlag("FixIosAuthServiceCredentialSheetBackends", false) and { LoggingProtocol.TelemetryBackends.Counter }
     or { LoggingProtocol.TelemetryBackends.Counter, LoggingProtocol.TelemetryBackends.EventIngest }
@@ -543,6 +545,30 @@ return {
         throttlingPercentage = num11,
         lastUpdated = { 26, 10, 16 },
         description = "Report when the marketing email consent write fails after an account upgrade, tagged with the HTTP status code as errorCode.",
+        links = "https://roblox.atlassian.net/wiki/spaces/AUTH/pages/3475702046/Lua+Client-Side+Telemetry+Planning"
+    },
+    AccountUpgradeAgreementIdsMissingConfig = {
+        eventName = "luaAccountUpgradeAgreementIdsMissing",
+        backends = { LoggingProtocol.TelemetryBackends.Counter },
+        throttlingPercentage = num11,
+        lastUpdated = { 26, 11, 12 },
+        description = "Report each Save on the OAuth account upgrade form that sends no agreement IDs while the form shows the agreement text. A Save after a failed upgrade reports again.",
+        links = "https://roblox.atlassian.net/wiki/spaces/AUTH/pages/3475702046/Lua+Client-Side+Telemetry+Planning"
+    },
+    AuthEntryIxpStatusConfig = {
+        eventName = "luaAuthEntryIxpStatus",
+        backends = { LoggingProtocol.TelemetryBackends.Counter },
+        throttlingPercentage = num12,
+        lastUpdated = { 26, 11, 5 },
+        description = "Report the browser-tracker IXP loading status at the moment a pre-login auth surface (landing, login) is navigated to. A status other than Initialized means that surface mounted before its experiments were known and rendered the default.",
+        links = "https://roblox.atlassian.net/wiki/spaces/AUTH/pages/3475702046/Lua+Client-Side+Telemetry+Planning"
+    },
+    AuthEntryIxpWaitStatConfig = {
+        eventName = "luaAuthEntryIxpWait",
+        backends = { LoggingProtocol.TelemetryBackends.Stats },
+        throttlingPercentage = num12,
+        lastUpdated = { 26, 11, 12 },
+        description = "Time in milliseconds for browser-tracker IXP layers to settle at a pre-login auth surface, tagged with the outcome (alreadyInitialized, initialized, error, timeout, or waitFailed when the wait itself failed) and mode. mode=held: how long navigation was held by the wait beyond the concurrent locale fetch. mode=heldElapsed: the wait's total time, including the part that overlapped the locale fetch; reported alongside every mode=held sample. mode=unheld: the wait is off, and this is the delay the wait would have added, measured from navigation over a longer window than the wait's cap.",
         links = "https://roblox.atlassian.net/wiki/spaces/AUTH/pages/3475702046/Lua+Client-Side+Telemetry+Planning"
     }
 }

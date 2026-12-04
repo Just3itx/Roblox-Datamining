@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T12:50:40Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:01:52Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceAnalyticsParent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
@@ -9,7 +9,7 @@ local MarketplaceUnifiedAction = UnifiedEventLogEnums.MarketplaceUnifiedAction
 local MarketplaceUnifiedActionNumbers = UnifiedEventLogEnums.MarketplaceUnifiedActionNumbers
 local sendAXCounterV2 = require(script.Parent.Parent.sendAXCounterV2)
 
-local UnifiedLoggingSurface = require(AvatarExperienceAnalyticsParent.AvatarExperienceNavigation).Enums.UnifiedLoggingSurface
+local UnifiedEventEnums = require(AvatarExperienceAnalyticsParent.UnifiedEventEnums)
 
 local isRunningInStudio = require(AvatarExperienceAnalyticsParent.AppCommonLib).isRunningInStudio
 
@@ -70,7 +70,7 @@ end
 
 local tbl6 = invertEnum(MarketplaceUnifiedActionNumbers)
 
-local tbl7 = invertEnum(UnifiedLoggingSurface)
+local tbl7 = invertEnum(UnifiedEventEnums.MarketplaceUnifiedSurfaceNumbers)
 
 local function toDimensionString(str1: string?): string -- Luacid: Inlined by compiler; 2 call sites recovered
     if str1 == nil or str1 == "" then
@@ -112,17 +112,28 @@ end
 
 local function describe(tbl8): string
     return string.format(
-        "action=%s surface=%s page=%s element=%s filterPass=%s",
+        "action=%s surface=%s page=%s element=%s filterPass=%s conforms=%s",
         tbl8.action,
         tbl8.surface,
         tbl8.navigationPage,
         tbl8.elementName or "-",
-        tbl8.filterPass or "-"
+        tbl8.filterPass or "-",
+        tbl8.conforms or "-"
     )
 end
 
 local function bucketKey(tbl8): string
-    return table.concat({ tbl8.action, tbl8.surface, tbl8.navigationPage, tbl8.elementName or "", tbl8.filterPass or "" }, "|")
+    return table.concat(
+        {
+            tbl8.action,
+            tbl8.surface,
+            tbl8.navigationPage,
+            tbl8.elementName or "",
+            tbl8.filterPass or "",
+            tbl8.conforms or ""
+        },
+        "|"
+    )
 end
 
 local function peekPhase(str1: string): string -- Luacid: Inlined by compiler; 3 call sites recovered
@@ -146,6 +157,9 @@ local function emit(tbl8, increment: number, phase: string?)
     end
     if tbl8.filterPass ~= nil then
         tbl9.filterPass = tbl8.filterPass
+    end
+    if tbl8.conforms ~= nil then
+        tbl9.conforms = tbl8.conforms
     end
     if phase ~= nil then
         tbl9.phase = phase
@@ -224,7 +238,7 @@ local function scheduleFlush(tbl8)
     end)
 end
 
-function module.record(arg1, bool1: boolean?)
+function module.record(arg1, bool1: boolean?, bool2: boolean?)
     local action = arg1.action
     if action == nil then
         return
@@ -241,7 +255,8 @@ function module.record(arg1, bool1: boolean?)
         surface = toEnumName(arg1.surface, tbl7),
         navigationPage = toDimensionString(arg1.navigationPage),
         elementName = if action == MarketplaceUnifiedAction.UI_ELEMENT_CLICK then toElementNameDimension(arg1.elementName) else nil,
-        filterPass = if bool1 == nil then nil else tostring(bool1)
+        filterPass = if bool1 == nil then nil else tostring(bool1),
+        conforms = if FFlagAXUnifiedEventStrictPayloads then if bool2 == false then "false" else nil else nil
     }
 
     if tbl1[action] then

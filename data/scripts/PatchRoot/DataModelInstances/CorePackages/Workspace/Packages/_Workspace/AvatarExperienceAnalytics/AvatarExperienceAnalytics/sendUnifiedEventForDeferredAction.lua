@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T12:50:58Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:02:03Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceAnalytics = script:FindFirstAncestor("AvatarExperienceAnalytics")
@@ -43,7 +43,7 @@ local function getUnsetInstanceFields(arg1: Instance, tbl1)
     return unsetInstanceFields
 end
 
-return function(arg1, tbl1)
+return function(arg1, arg2)
     if FFlagAXFixUnifiedPurchaseFieldLanding then
         arg1 = mapAnalyticsMetadataFields(arg1)
     end
@@ -54,7 +54,7 @@ return function(arg1, tbl1)
         if #tagged > 0 then
             for _, value in tagged do
                 local var1 = sendUnifiedEventLogForInstance
-                local var2 = if FFlagAXUnifiedEventStrictPayloads then Cryo.Dictionary.join(getUnsetInstanceFields(value, tbl1), arg1) else arg1
+                local var2 = if FFlagAXUnifiedEventStrictPayloads then Cryo.Dictionary.join(getUnsetInstanceFields(value, arg2), arg1) else arg1
                 var1(value, var2, { includeScreenSize = true, includeElementSizeAndPosition = true })
             end
 
@@ -63,7 +63,7 @@ return function(arg1, tbl1)
 
         local var1 = sendUnifiedEventLog
         if FFlagAXUnifiedEventStrictPayloads then
-            arg1 = fillUnsetFields(arg1, tbl1)
+            arg1 = fillUnsetFields(arg1, arg2)
         end
 
         var1(arg1)
@@ -92,7 +92,7 @@ return function(arg1, tbl1)
 
         local var5 = sendUnifiedEventLog
         if FFlagAXUnifiedEventStrictPayloads then
-            var4 = fillUnsetFields(var4, tbl1)
+            var4 = fillUnsetFields(var4, arg2)
         end
 
         var5(var4)
@@ -107,7 +107,7 @@ return function(arg1, tbl1)
             local var4 = Cryo.Dictionary.join(fieldsToSendFromInstanceAttributes, arg1)
             local var5 = sendUnifiedEventLog
             if FFlagAXUnifiedEventStrictPayloads then
-                var4 = fillUnsetFields(var4, tbl1)
+                var4 = fillUnsetFields(var4, arg2)
             end
 
             var5(var4)
@@ -118,7 +118,7 @@ return function(arg1, tbl1)
 
     local var4 = sendUnifiedEventLog
     if FFlagAXUnifiedEventStrictPayloads then
-        arg1 = fillUnsetFields(arg1, tbl1)
+        arg1 = fillUnsetFields(arg1, arg2)
     end
 
     var4(arg1)
