@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T17:21:31Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:31:20Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GuiService = game:GetService("GuiService")
@@ -28,6 +28,7 @@ local AvatarExperienceCommon = require(AvatarSwitcherParent.AvatarExperienceComm
 local AvatarExperienceFlags = require(AvatarSwitcherParent.AvatarExperienceFlags)
 local FFlagAvatarSwitcherUiFixes = AvatarExperienceFlags.FFlagAvatarSwitcherUiFixes
 local FFlagAXTimeoutAcknowledgementGating = AvatarExperienceFlags.FFlagAXTimeoutAcknowledgementGating
+local FFlagAlignSideSheetWindowCloseRight = require(AvatarSwitcherParent.SharedFlags).FFlagAlignSideSheetWindowCloseRight
 local TimeoutBanner = AvatarExperienceCommon.Components.TimeoutBanner
 
 local function AvatarSwitcherContainer(tbl1)
@@ -48,8 +49,15 @@ local function AvatarSwitcherContainer(tbl1)
         end)
     end, {})
 
-    local topBar = React.createElement(TopBar, { onClose = tbl1.toggleWindow })
+    local var4 = FFlagAlignSideSheetWindowCloseRight and not tbl1.verticalLayout and not (var3 or bool1)
 
+    local topBar = React.createElement(
+        TopBar,
+        {
+            onClose = tbl1.toggleWindow,
+            hideClose = if FFlagAlignSideSheetWindowCloseRight then var4 else nil
+        }
+    )
     local headerSlot = React.createElement(Foundation.View, { tag = "auto-y size-full-0 col gap-0" }, {
         TopBar = topBar,
         TimeoutBanner = React.createElement(
@@ -104,6 +112,7 @@ local function AvatarSwitcherContainer(tbl1)
     else
         element5 = React.createElement(HorizontalLayout, {
             headerSlot = headerSlot,
+            onClose = if var4 then tbl1.toggleWindow else nil,
             leftItemSlot = React.createElement(Foundation.View, { tag = "size-full-full padding-x-xlarge" }, { OutfitsGrid = outfitsGrid }),
             rightItemSlot = element4
         })

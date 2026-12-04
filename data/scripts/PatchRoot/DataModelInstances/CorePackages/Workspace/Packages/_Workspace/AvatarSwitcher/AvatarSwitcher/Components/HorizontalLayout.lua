@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T17:21:34Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:31:21Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarSwitcherParent = script:FindFirstAncestor("AvatarSwitcher").Parent
@@ -6,6 +6,7 @@ local AvatarSwitcherParent = script:FindFirstAncestor("AvatarSwitcher").Parent
 local React = require(AvatarSwitcherParent.React)
 local Foundation = require(AvatarSwitcherParent.Foundation)
 local DividerOrientation = Foundation.Enums.DividerOrientation
+local FFlagAlignSideSheetWindowCloseRight = require(AvatarSwitcherParent.SharedFlags).FFlagAlignSideSheetWindowCloseRight
 
 local function HorizontalLayout(tbl1)
     return (React.createElement(Foundation.View, { tag = "size-full-full" }, {
@@ -39,7 +40,24 @@ local function HorizontalLayout(tbl1)
                 ZIndex = 2,
                 orientation = DividerOrientation.Vertical
             }
-        )
+        ),
+        CloseButtonContainer = if FFlagAlignSideSheetWindowCloseRight and tbl1.onClose then React.createElement(
+            Foundation.View,
+            {
+                tag = "row align-y-center position-top-right anchor-top-right size-0-1200 auto-x padding-x-medium",
+                ZIndex = 3
+            },
+            {
+                CloseButton = React.createElement(
+                    Foundation.Image,
+                    {
+                        tag = "size-600 radius-small",
+                        Image = "icons/navigation/close",
+                        onActivated = tbl1.onClose
+                    }
+                )
+            }
+        ) else nil
     }))
 end
 

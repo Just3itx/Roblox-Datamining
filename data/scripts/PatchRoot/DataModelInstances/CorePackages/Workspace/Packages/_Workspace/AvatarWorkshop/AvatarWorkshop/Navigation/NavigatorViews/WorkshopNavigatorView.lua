@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T17:50:46Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:31:43Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarWorkshop = script:FindFirstAncestor("AvatarWorkshop")
@@ -16,6 +16,7 @@ local TopBar = require(AvatarWorkshop.Components.TopBar)
 local AvatarPreview = require(AvatarWorkshop.Components.AvatarPreview.AvatarPreview)
 local ScreenTitles = require(AvatarWorkshop.Constants.ScreenTitles)
 local getActiveRoute = require(AvatarWorkshop.Navigation.getActiveRoute)
+local FFlagAlignSideSheetWindowCloseRight = require(AvatarWorkshopParent.SharedFlags).FFlagAlignSideSheetWindowCloseRight
 
 local function WorkshopNavigatorView(arg1)
     local var1 = React.useContext(WorkshopWindowContext)
@@ -25,12 +26,15 @@ local function WorkshopNavigatorView(arg1)
     local routeName = activeRoute.routeName
     local routeName2 = navigation.state.routes[1].routeName
 
+    local var2 = FFlagAlignSideSheetWindowCloseRight and not var1.verticalLayout and routeName == routeName2
+
     local headerSlot = React.createElement(TopBar, {
         titleKey = ScreenTitles[routeName],
         onClose = var1.onClose,
         onBack = routeName ~= routeName2 and function()
             navigation.navigate(routeName2)
-        end or nil
+        end or nil,
+        hideClose = if FFlagAlignSideSheetWindowCloseRight then var2 else nil
     })
 
     local content = React.createElement(RoactNavigation.RobloxSwitchView, arg1)
@@ -55,9 +59,10 @@ local function WorkshopNavigatorView(arg1)
     end
 
     local createElement = React.createElement
-    local var2 = HorizontalLayout
+    local var3 = HorizontalLayout
     local tbl1 = {
         headerSlot = headerSlot,
+        onClose = if var2 then var1.onClose else nil,
         leftItemSlot = React.createElement(Foundation.View, { tag = "size-full-full" }, { Content = content }),
         rightItemSlot = React.createElement(Foundation.View, { tag = "col size-full-full" }, {
             Preview = React.createElement(
@@ -74,7 +79,7 @@ local function WorkshopNavigatorView(arg1)
             ) else nil
         })
     }
-    return createElement(var2, tbl1)
+    return createElement(var3, tbl1)
 end
 
 return WorkshopNavigatorView
