@@ -1,7 +1,9 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T01:21:04Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:31:26Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ScriptProfilerService = game:GetService("ScriptProfilerService")
+
+local FFlagCoreScriptsProfilerGuardMissingNodes = require(script.Parent.Flags.FFlagCoreScriptsProfilerGuardMissingNodes)
 
 local module = {}
 module.__index = module
@@ -97,22 +99,32 @@ function module:getPackageStatistics()
 
     local packageStatistics = ({})
     for _, value in self._data.Categories do
-        for _, child in self._data.Nodes[value.NodeId].Children do
-            local var1 = self._data.Nodes[child]
-            for k, _ in var1.Children do
-                local var2 = tonumber(k)
-                if var2 then
-                    local _function = self._data.Functions[var2]
+        local var1 = self._data.Nodes[value.NodeId]
+        if FFlagCoreScriptsProfilerGuardMissingNodes and (var1 == nil or var1.Children == nil) then
+            continue
+        end
+
+        for _, child in var1.Children do
+            local var2 = self._data.Nodes[child]
+
+            if FFlagCoreScriptsProfilerGuardMissingNodes and (var2 == nil or var2.Children == nil) then
+                continue
+            end
+
+            for k, _ in var2.Children do
+                local var3 = tonumber(k)
+                if var3 then
+                    local _function = self._data.Functions[var3]
                     if _function then
-                        local var3 = module.parsePackageName(_function.Source)
-                        if var3 then
-                            if not packageStatistics[var3] then
-                                packageStatistics[var3] = { count = 0, totalDuration = 0 }
+                        local var4 = module.parsePackageName(_function.Source)
+                        if var4 then
+                            if not packageStatistics[var4] then
+                                packageStatistics[var4] = { count = 0, totalDuration = 0 }
                             end
-                            local packageStatistic = packageStatistics[var3]
+                            local packageStatistic = packageStatistics[var4]
                             packageStatistic.count += 1
-                            local packageStatistic2 = packageStatistics[var3]
-                            packageStatistic2.totalDuration += var1.TotalDuration
+                            local packageStatistic2 = packageStatistics[var4]
+                            packageStatistic2.totalDuration += var2.TotalDuration
                         end
                     end
                 end

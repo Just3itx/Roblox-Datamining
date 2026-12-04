@@ -1,6 +1,10 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T03:20:50Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:31:57Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
+local DataHydrationParent = script:FindFirstAncestor("DataHydration").Parent
+
+local FFlagBuildFTUXChipInfiniteScroll = require(DataHydrationParent.SharedFlags).FFlagBuildFTUXChipInfiniteScroll
+
 local function decodeBuildSuggestionsResponse(arg1)
     local chips = if typeof(arg1) == "table" then arg1.chips else nil
     local options = if typeof(chips) == "table" then chips.options else nil
@@ -18,6 +22,8 @@ local function decodeBuildSuggestionsResponse(arg1)
 
     return {
         prompt = if typeof(arg1.prompt) == "string" then arg1.prompt else nil,
+        seed = if FFlagBuildFTUXChipInfiniteScroll and typeof(arg1.seed) == "string" then arg1.seed else nil,
+        cursor = if FFlagBuildFTUXChipInfiniteScroll and typeof(arg1.cursor) == "string" then arg1.cursor else nil,
         chips = tbl1
     }
 end

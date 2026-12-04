@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T02:21:29Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:31:41Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CurrencyTransfers = script:FindFirstAncestor("CurrencyTransfers")
@@ -11,7 +11,7 @@ local SignalsReact = require(CurrencyTransfersParent.SignalsReact)
 local LocalizationService = game:GetService("LocalizationService")
 
 local Foundation = require(CurrencyTransfersParent.Foundation)
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local Enums = Foundation.Enums
 
 local useLocalization = require(CurrencyTransfersParent.Localization).Hooks.useLocalization
@@ -61,7 +61,7 @@ local function ReceiveRobuxSuccessToast(_)
         end
     end, {})
 
-    return React.createElement(Snackbar, {
+    return React.createElement(Snackbar_DEPRECATED, {
         title = title,
         icon = not var4 and {
             name = Enums.IconName.CircleCheck,

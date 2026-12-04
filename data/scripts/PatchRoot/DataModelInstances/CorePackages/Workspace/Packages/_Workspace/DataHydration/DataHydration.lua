@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T03:01:02Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:31:50Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -32,6 +32,7 @@ local FFlagSduiBuyRobuxHydration = SharedFlags.FFlagSduiBuyRobuxHydration
 
 local UserProfile = require(script.UserProfile)
 local Community = require(script.Community)
+local Group = require(script.Group)
 local CommunityUserMembership = require(script.CommunityUserMembership)
 local NotificationBadge = require(script.NotificationBadge)
 local LeaderboardStats = require(script.LeaderboardStats)
@@ -66,6 +67,7 @@ local tbl1 = {
     UserSettings = UserSettings,
     UserProfile = UserProfile,
     Community = Community,
+    Group = Group,
     CommunityUserMembership = CommunityUserMembership
 }
 

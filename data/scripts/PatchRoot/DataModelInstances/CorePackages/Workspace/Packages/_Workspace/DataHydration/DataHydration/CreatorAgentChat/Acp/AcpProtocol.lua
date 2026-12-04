@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T03:20:42Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:31:56Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local DataHydrationParent = script:FindFirstAncestor("DataHydration").Parent
@@ -48,7 +48,8 @@ return {
         OutOfCredits = -32006,
         PayloadTooLarge = -32007,
         InsufficientFunds = -32008,
-        MissingThumbnail = -32009
+        MissingThumbnail = -32009,
+        AdCreditFundedNotCreated = -32010
     },
     AskTool = { Name = "ask_tool" },
     CapRtnNamespace = "AssistantPlugin",

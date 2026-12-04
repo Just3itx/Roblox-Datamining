@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T01:01:34Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:31:22Z
 -- Luau bytecode version: 14 | Luau type version: 3
 return {
     COLORS = {
@@ -37,5 +37,12 @@ return {
     AnalyticsGameMenuOpenEnd = "gamemenu_open_end",
     AnalyticsGameMenuCloseStart = "gamemenu_close_start",
     AnalyticsGameMenuCloseEnd = "gamemenu_close_end",
-    AnalyticsGameMenuFlowEnd = "gamemenu_flow_end"
+    AnalyticsGameMenuFlowEnd = "gamemenu_flow_end",
+    InGameMenu = {
+        HubBarWidth = 800,
+        HubBarHeight = 60,
+        PageMaxHeight = 600,
+        HubPaddingX = 20,
+        HubPaddingBottom = 14
+    }
 }

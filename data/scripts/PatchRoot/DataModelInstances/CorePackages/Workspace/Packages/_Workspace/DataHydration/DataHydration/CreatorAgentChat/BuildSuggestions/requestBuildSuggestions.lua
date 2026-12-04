@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T03:20:51Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:31:58Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local DataHydration = script:FindFirstAncestor("DataHydration")
@@ -6,6 +6,7 @@ local DataHydrationParent = DataHydration.Parent
 
 local HttpClient = require(DataHydrationParent.HttpClient)
 local UrlBase = require(DataHydrationParent.UrlBuilder).UrlBase
+local FFlagBuildFTUXChipInfiniteScroll = require(DataHydrationParent.SharedFlags).FFlagBuildFTUXChipInfiniteScroll
 
 local decodeBuildSuggestionsResponse = require(script.Parent.decodeBuildSuggestionsResponse)
 local getDefaultAuthHeaders = require(script.Parent.Parent.Acp.getDefaultAuthHeaders)
@@ -32,7 +33,9 @@ local function requestBuildSuggestions(tbl1)
         headers = var1(),
         body = {
             prompt = tbl1.prompt,
-            selected_chip = selectedChip
+            selected_chip = selectedChip,
+            seed = if FFlagBuildFTUXChipInfiniteScroll then tbl1.seed else nil,
+            cursor = if FFlagBuildFTUXChipInfiniteScroll then tbl1.cursor else nil
         },
         network = tbl1.network or withCsrfRetry(HttpClient.createRequestInternalNetwork()),
         analyticsKey = "cas.build-suggestions",
