@@ -10822,7 +10822,7 @@
   "FFlagControlRedeemTileVisibilityWithGuac": "True",
   "FFlagControlSimulationViaDataModelFeatures2": "True",
   "FFlagControlStateApplyServerWritesPerStep": "True",
-  "FFlagControllerSensorDropTouchInOtherWorld_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-04T18:33:28",
+  "FFlagControllerSensorDropTouchInOtherWorld": "True",
   "FFlagConvertAccessoryApplySurfaceAppearanceColor": "True",
   "FFlagConvertAccessoryEmbedSourceHash": "True",
   "FFlagConvertCameraActions2": "False",
