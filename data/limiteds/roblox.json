@@ -33,7 +33,7 @@
     "price": 350,
     "remaining": 0,
     "totalQuantity": 142654,
-    "lowestResale": 760
+    "lowestResale": 790
   },
   "1114768": {
     "id": 1114768,
@@ -311,18 +311,6 @@
     "totalQuantity": 3907,
     "lowestResale": 8100
   },
-  "152980734": {
-    "id": 152980734,
-    "name": "Poached Egg",
-    "type": "Hat",
-    "created": "2014-04-11T05:01:10.76Z",
-    "kind": "Limited",
-    "onSale": false,
-    "price": 0,
-    "remaining": 0,
-    "totalQuantity": 64387,
-    "lowestResale": 287
-  },
   "152980754": {
     "id": 152980754,
     "name": "Black Iron Fabergé Egg",
@@ -345,7 +333,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 34030,
-    "lowestResale": 285
+    "lowestResale": 300
   },
   "152980772": {
     "id": 152980772,
@@ -6993,7 +6981,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 4219,
-    "lowestResale": 3800
+    "lowestResale": 4099
   },
   "1340199684": {
     "id": 1340199684,
@@ -7173,7 +7161,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3702689,
-    "lowestResale": 299
+    "lowestResale": 298
   },
   "1556235379": {
     "id": 1556235379,
@@ -7185,7 +7173,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1938161,
-    "lowestResale": 299
+    "lowestResale": 298
   },
   "1560601706": {
     "id": 1560601706,
@@ -7833,7 +7821,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 5239277,
-    "lowestResale": 290
+    "lowestResale": 289
   },
   "2528067691": {
     "id": 2528067691,
@@ -8001,7 +7989,7 @@
     "price": 60,
     "remaining": 0,
     "totalQuantity": 155081,
-    "lowestResale": 534
+    "lowestResale": 532
   },
   "2705893733": {
     "id": 2705893733,
@@ -8133,7 +8121,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4131110,
-    "lowestResale": 270
+    "lowestResale": 296
   },
   "3016590511": {
     "id": 3016590511,
@@ -8157,7 +8145,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2046106,
-    "lowestResale": 285
+    "lowestResale": 284
   },
   "3064215952": {
     "id": 3064215952,
@@ -8385,7 +8373,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 167117,
-    "lowestResale": 11200
+    "lowestResale": 11000
   },
   "10159617728": {
     "id": 10159617728,
@@ -8817,7 +8805,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 38852,
-    "lowestResale": 1745
+    "lowestResale": 1715
   },
   "10927612825": {
     "id": 10927612825,
@@ -8949,7 +8937,7 @@
     "price": 12500,
     "remaining": 0,
     "totalQuantity": 13811,
-    "lowestResale": 19000
+    "lowestResale": 18999
   },
   "11386269063": {
     "id": 11386269063,
@@ -9275,6 +9263,18 @@
     "totalQuantity": 13,
     "lowestResale": 100000000
   },
+  "123375593579461": {
+    "id": 123375593579461,
+    "name": "Roblox Innovation Awards 24 Ribbon Wings",
+    "type": "Back",
+    "created": "2024-09-03T18:25:35.453Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 0,
+    "remaining": 0,
+    "totalQuantity": 1116368,
+    "lowestResale": 275
+  },
   "123621683179706": {
     "id": 123621683179706,
     "name": "Green Bubble Trouble",
@@ -9367,7 +9367,7 @@
     "kind": "Collectible",
     "onSale": true,
     "price": 105,
-    "remaining": 9467180,
+    "remaining": 9467174,
     "totalQuantity": 10000000,
     "lowestResale": 105
   },
@@ -9417,7 +9417,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1203707,
-    "lowestResale": 3500
+    "lowestResale": 3998
   },
   "133968423526059": {
     "id": 133968423526059,
@@ -9669,7 +9669,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1591273,
-    "lowestResale": 650
+    "lowestResale": 610
   },
   "157682378774406": {
     "id": 157682378774406,
@@ -9981,7 +9981,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 388226,
-    "lowestResale": 5250
+    "lowestResale": 5300
   },
   "180840496952935": {
     "id": 180840496952935,
@@ -10017,7 +10017,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 25396,
-    "lowestResale": 3750
+    "lowestResale": 3200
   },
   "18284277335696": {
     "id": 18284277335696,
@@ -10101,7 +10101,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 10005,
-    "lowestResale": 3675
+    "lowestResale": 3650
   },
   "205962437217019": {
     "id": 205962437217019,
@@ -10293,7 +10293,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 9994,
-    "lowestResale": 2451
+    "lowestResale": 2450
   },
   "245200235428267": {
     "id": 245200235428267,
@@ -10641,7 +10641,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3520336,
-    "lowestResale": 299
+    "lowestResale": 300
   },
   "4773569689": {
     "id": 4773569689,
@@ -11265,7 +11265,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 226891,
-    "lowestResale": 500
+    "lowestResale": 520
   },
   "7592004548": {
     "id": 7592004548,
@@ -11829,7 +11829,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 21379,
-    "lowestResale": 3250
+    "lowestResale": 3800
   },
   "9527968627": {
     "id": 9527968627,
