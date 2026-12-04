@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T20:11:22Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:02:20Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
@@ -8,7 +8,6 @@ local React = require(InExperienceShopParent.React)
 local Signal = require(InExperienceShopParent.AppCommonLib).Signal
 
 local CategorySection = require(InExperienceShop.Components.CategorySection)
-local FFlagEnableInExperienceShopUnifiedLogging = require(InExperienceShop.Flags.FFlagEnableInExperienceShopUnifiedLogging)
 local FFlagEnableCategoryLoggingInShop = require(InExperienceShop.Flags.FFlagEnableCategoryLoggingInShop)
 local FFlagEnableShopRobuxBuyTelemetry = require(InExperienceShop.Flags.FFlagEnableShopRobuxBuyTelemetry)
 local _Types = require(InExperienceShop.Types)
@@ -17,18 +16,15 @@ local _ShopHomePageView = require(script.Parent.ShopHomePageView)
 
 local function useShopHomePageViewModel(tbl1)
     local itemsPerRow = tbl1.itemsPerRow
-    local var1 = React.useMemo(function()
-        if not FFlagEnableInExperienceShopUnifiedLogging then
-            return nil
-        end
+    local scrollImpressionsSignal = React.useMemo(function()
         return Signal.new()
     end, {})
 
-    local var2 = React.useCallback(function(_)
-        if FFlagEnableInExperienceShopUnifiedLogging and var1 then
-            var1:fire()
+    local onScroll = React.useCallback(function(_)
+        if scrollImpressionsSignal then
+            scrollImpressionsSignal:fire()
         end
-    end, { var1 })
+    end, { scrollImpressionsSignal })
 
     local renderItem = React.useCallback(function(arg1)
         local item = arg1.item
@@ -48,7 +44,7 @@ local function useShopHomePageViewModel(tbl1)
             onCategoryActivated = tbl1.onCategoryActivated,
             onItemActivated = tbl1.onItemActivated,
             isPageVisible = tbl1.Visible ~= false,
-            scrollImpressionsSignal = if FFlagEnableInExperienceShopUnifiedLogging then var1 else nil,
+            scrollImpressionsSignal = scrollImpressionsSignal,
             LayoutOrder = arg1.index
         })
     end, {
@@ -56,28 +52,21 @@ local function useShopHomePageViewModel(tbl1)
         tbl1.onCategoryActivated,
         tbl1.onItemActivated,
         tbl1.Visible,
-        var1
+        scrollImpressionsSignal
     })
 
     local keyExtractor = React.useCallback(function(arg1)
         return arg1.id
     end, {})
 
-    local tbl2 = {
+    return {
         data = tbl1.sections,
         renderItem = renderItem,
         keyExtractor = keyExtractor,
         LayoutOrder = tbl1.LayoutOrder,
         Visible = tbl1.Visible,
-        onScroll = 0
+        onScroll = onScroll
     }
-
-    if not FFlagEnableInExperienceShopUnifiedLogging then
-        var2 = nil
-    end
-
-    tbl2.onScroll = var2
-    return tbl2
 end
 
 return useShopHomePageViewModel

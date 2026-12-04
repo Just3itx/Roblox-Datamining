@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T20:11:24Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:02:21Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
@@ -27,10 +27,8 @@ local useGamePassTrialRedemption = require(InExperienceShop.Hooks.useGamePassTri
 local getInExperienceShopStore = require(InExperienceShop.Stores.getInExperienceShopStore)
 local toUnifiedCategoryId = require(InExperienceShop.Analytics.toUnifiedCategoryId)
 local SHOP_ITEM_MEDIA_HEIGHT_SCALE = require(InExperienceShop.Components.computeShopRowTileWidths).SHOP_ITEM_MEDIA_HEIGHT_SCALE
-local FFlagEnableInExperienceShopUnifiedLogging = require(InExperienceShop.Flags.FFlagEnableInExperienceShopUnifiedLogging)
 local FFlagEnableCategoryLoggingInShop = require(InExperienceShop.Flags.FFlagEnableCategoryLoggingInShop)
 local FFlagCategoryLoggingInShopPurchase = require(InExperienceShop.Flags.FFlagCategoryLoggingInShopPurchase)
-local FFlagFixThumbnailBackgroundInExperienceShop = require(InExperienceShop.Flags.FFlagFixThumbnailBackgroundInExperienceShop)
 local FFlagEnableDiscountOnInShopTile = require(InExperienceShop.Flags.FFlagEnableDiscountOnInShopTile)
 local FFlagLuaAppEnableGamePassFreeTrials = require(InExperienceShop.Flags.FFlagLuaAppEnableGamePassFreeTrials)
 local FFlagUseOverMediaOnAllFreeTrialBadges = require(InExperienceShop.Flags.FFlagUseOverMediaOnAllFreeTrialBadges)
@@ -79,7 +77,7 @@ local function FreeTrialLabel(tbl2)
 end
 return React.memo(function(tbl2) -- name: ShopItemTile
     local var1 = SignalsReact.useSignalState(getInExperienceShopStore)
-    local var2 = React.useRef(nil)
+    local ref = React.useRef(nil)
 
     local isOwned = SignalsReact.useSignalState(function(arg1)
         return var1.getOwnership(arg1)[tbl2.itemId]
@@ -130,9 +128,7 @@ return React.memo(function(tbl2) -- name: ShopItemTile
         }
     end
     React.useEffect(function()
-        if not FFlagEnableInExperienceShopUnifiedLogging
-            or FFlagEnableGamePassTrialUnifiedLogging and tbl2.itemType == "GamePass" and var10 ~= "settled"
-        then
+        if FFlagEnableGamePassTrialUnifiedLogging and tbl2.itemType == "GamePass" and var10 ~= "settled" then
             return
         end
 
@@ -164,12 +160,12 @@ return React.memo(function(tbl2) -- name: ShopItemTile
 
                 if elementsShown ~= nil then
                     tbl4.elementMetadata = game:GetService("HttpService"):JSONEncode({ elementsShown = elementsShown })
-                elseif var2.current ~= nil then
+                elseif ref.current ~= nil then
                     local unifiedEventLogConstants = avatarExperienceAnalytics.UnifiedEventLogConstants
-                    var2.current:SetAttribute(unifiedEventLogConstants.ATTRIBUTE_PREFIX .. "elementMetadata", nil)
+                    ref.current:SetAttribute(unifiedEventLogConstants.ATTRIBUTE_PREFIX .. "elementMetadata", nil)
                 end
             end
-            addUnifiedEventLogging(var2, tbl4, { sessionTagName = SessionService:GetSessionTag("level2a") })
+            addUnifiedEventLogging(ref, tbl4, { sessionTagName = SessionService:GetSessionTag("level2a") })
         end)
     end, {
         tbl2.itemId,
@@ -280,13 +276,11 @@ return React.memo(function(tbl2) -- name: ShopItemTile
     end
 
     tbl5.onActivated = var11
-    tbl5.ref = if FFlagEnableInExperienceShopUnifiedLogging then var2 else nil
+    tbl5.ref = ref
     local tbl6 = {
         Media = React.createElement(Image, {
-            tag = {
-                ["radius-medium bg-shift-200"] = FFlagFixThumbnailBackgroundInExperienceShop,
-                ["radius-medium"] = not FFlagFixThumbnailBackgroundInExperienceShop
-            },
+            tag = "radius-medium bg-shift-200",
+            testId = "ShopItemTile-Thumbnail",
             Size = UDim2.fromScale(1, SHOP_ITEM_MEDIA_HEIGHT_SCALE),
             SizeConstraint = Enum.SizeConstraint.RelativeXX,
             Image = tbl2.thumbnail,

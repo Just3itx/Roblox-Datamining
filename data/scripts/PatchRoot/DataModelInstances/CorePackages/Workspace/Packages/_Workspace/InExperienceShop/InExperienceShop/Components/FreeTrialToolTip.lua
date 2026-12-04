@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T20:01:37Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:02:10Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
@@ -10,6 +10,7 @@ local SignalsReact = require(InExperienceShopParent.SignalsReact)
 local useLocalization = require(InExperienceShopParent.Localization).Hooks.useLocalization
 
 local FFlagEnableExperienceShopGlobalIcon = require(InExperienceShop.Flags.FFlagEnableExperienceShopGlobalIcon)
+local FFlagEnableNotificationsBuyModalSurface = require(InExperienceShop.Flags.FFlagEnableNotificationsBuyModalSurface)
 local FFlagFixFreeTrialTooltipLocalization = require(InExperienceShop.Flags.FFlagFixFreeTrialTooltipLocalization)
 local GetShopGlobalIconStore = require(InExperienceShop.Stores.GetShopGlobalIconStore)
 local submitFreeTrialTooltips = require(InExperienceShop.submitFreeTrialTooltips)
@@ -85,7 +86,14 @@ return React.memo(function(tbl1) -- name: FreeTrialToolTip
         submitFreeTrialTooltips.reportActivated()
         dismiss("activated")
         if action == "promptGamePassPurchase" and gamePassId ~= nil then
-            require(InExperienceShop.initiateShopItemPurchase)(gamePassId, "GamePass")
+            require(InExperienceShop.initiateShopItemPurchase)(
+                gamePassId,
+                "GamePass",
+                nil,
+                nil,
+                if FFlagEnableNotificationsBuyModalSurface then require(InExperienceShopParent.PurchasePromptLite).Enums.ProductPurchaseSurface.Tooltip else nil
+            )
+
             return
         end
         tbl1.onOpenShop()

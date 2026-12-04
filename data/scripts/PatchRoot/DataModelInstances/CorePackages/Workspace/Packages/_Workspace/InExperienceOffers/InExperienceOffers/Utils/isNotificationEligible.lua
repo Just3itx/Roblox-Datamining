@@ -1,11 +1,10 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T19:40:37Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:01:51Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceOffers = script:FindFirstAncestor("InExperienceOffers")
 
 local _Types = require(InExperienceOffers.Types)
 
-local FFlagOffersRespectExpiration = require(InExperienceOffers.Flags.FFlagOffersRespectExpiration)
 local isOfferExpired = require(InExperienceOffers.Utils.isOfferExpired)
 
 local num1 = game:DefineFastInt("InExperienceOffersNotificationMaxExposureCount", 3)
@@ -17,7 +16,7 @@ local function isNotificationEligible(arg1, arg2): boolean
         return false
     end
 
-    if FFlagOffersRespectExpiration and isOfferExpired(arg1) then
+    if isOfferExpired(arg1) then
         return false
     end
 

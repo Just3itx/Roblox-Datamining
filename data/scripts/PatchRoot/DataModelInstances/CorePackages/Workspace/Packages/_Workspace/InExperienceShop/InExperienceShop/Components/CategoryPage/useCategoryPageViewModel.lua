@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T20:01:30Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:02:07Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
@@ -10,18 +10,15 @@ local ShopItemTile = require(InExperienceShop.Components.ShopItemTile)
 local RobuxPackageTileContainer = require(InExperienceShop.Components.RobuxPackageTileContainer)
 local _ItemRow = require(InExperienceShop.Components.ItemRow)
 local computeRobuxPackageMediaHeightScale = require(InExperienceShop.Components.computeShopRowTileWidths).computeRobuxPackageMediaHeightScale
-local FFlagEnableInExperienceShopUnifiedLogging = require(InExperienceShop.Flags.FFlagEnableInExperienceShopUnifiedLogging)
 local FFlagEnableCategoryLoggingInShop = require(InExperienceShop.Flags.FFlagEnableCategoryLoggingInShop)
 local FFlagEnableShopRobuxBuyTelemetry = require(InExperienceShop.Flags.FFlagEnableShopRobuxBuyTelemetry)
 local FFlagShopRobuxTermsDisclosure = require(InExperienceShop.Flags.FFlagShopRobuxTermsDisclosure)
 local Constants = require(InExperienceShop.Analytics.Constants)
 
-local FFlagPassShopPurchaseSurfaceToBuyModal = require(InExperienceShopParent.SharedFlags).FFlagPassShopPurchaseSurfaceToBuyModal
-
 local _Types = require(InExperienceShop.Types)
 local findSection = require(InExperienceShop.Utils.findSection)
-local ShopPageType = if FFlagPassShopPurchaseSurfaceToBuyModal then Constants.ShopPageType else nil
-local ShopPageType2 = if FFlagEnableInExperienceShopUnifiedLogging then Constants.ShopPageType else nil
+local ShopPageType = Constants.ShopPageType
+local ShopPageType2 = Constants.ShopPageType
 local _CategoryPageView = require(script.Parent.CategoryPageView)
 
 local tbl1 = {}
@@ -167,7 +164,7 @@ local function useCategoryPageViewModel(tbl2)
         }
     end, { robuxPackages, featuredRobuxPackage, bool1 })
 
-    local var5 = React.useCallback(function(arg1, layoutOrder: number, arg2)
+    local renderTile = React.useCallback(function(arg1, layoutOrder: number, arg2)
         local tileLoggingProps = getTileLoggingProps(layoutOrder, arg2, tbl2.sectionId, categoryType, stableCategoryId, categoryGroup, name)
         local pkg = if var4 == nil then nil else var4[arg1.id]
 
@@ -279,27 +276,16 @@ local function useCategoryPageViewModel(tbl2)
         end
     end, { bool1, bool2, featuredRobuxPackage })
 
-    local tbl3 = {
+    return {
         items = items,
         itemsPerRow = tbl2.itemsPerRow,
         sectionId = tbl2.sectionId,
         onItemActivated = onItemActivated,
-        renderTile = 0,
-        isFeaturedDoubleWidthRobux = 0,
-        showRobuxTermsDisclosure = 0,
-        LayoutOrder = 0
+        renderTile = renderTile,
+        isFeaturedDoubleWidthRobux = isFeaturedDoubleWidthRobux,
+        showRobuxTermsDisclosure = FFlagShopRobuxTermsDisclosure and bool1,
+        LayoutOrder = tbl2.LayoutOrder
     }
-
-    if not FFlagEnableInExperienceShopUnifiedLogging and var4 == nil then
-        var5 = nil
-    end
-
-    tbl3.renderTile = var5
-
-    tbl3.isFeaturedDoubleWidthRobux = isFeaturedDoubleWidthRobux
-    tbl3.showRobuxTermsDisclosure = FFlagShopRobuxTermsDisclosure and bool1
-    tbl3.LayoutOrder = tbl2.LayoutOrder
-    return tbl3
 end
 
 return useCategoryPageViewModel

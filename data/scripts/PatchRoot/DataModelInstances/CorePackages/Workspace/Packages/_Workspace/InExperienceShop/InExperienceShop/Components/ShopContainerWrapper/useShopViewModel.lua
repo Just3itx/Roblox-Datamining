@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T20:11:14Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:02:19Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
@@ -20,8 +20,9 @@ local _Types = require(InExperienceShop.Types)
 local getInExperienceShopStore = require(InExperienceShop.Stores.getInExperienceShopStore)
 local FFlagCloseShopOnTrialRedemption = require(InExperienceShop.Flags.FFlagCloseShopOnTrialRedemption)
 local FFlagShopRobuxPurchaseCompletionModal = require(InExperienceShop.Flags.FFlagShopRobuxPurchaseCompletionModal)
+
+local FFlagEnableContentPersonalizationForExperienceShop = require(InExperienceShop.Flags.FFlagEnableContentPersonalizationForExperienceShop)
 local formatPrice = require(InExperienceShop.Utils.formatPrice)
-local GetFixRobuxTileClickInShop = require(InExperienceShop.Flags.GetFixRobuxTileClickInShop)
 local shopItemSelection = require(InExperienceShop.Utils.shopItemSelection)
 local resolveItemForSelection = shopItemSelection.resolveItemForSelection
 local useShopOfferChip = require(InExperienceShop.Hooks.useShopOfferChip)
@@ -42,7 +43,6 @@ local var1 = nil
 local function useShopViewModel(tbl2)
     local var2 = useTokens()
     local var3 = useLocalization(tbl1)
-    local fixRobuxTileClickInShop = GetFixRobuxTileClickInShop()
     local var4 = SignalsReact.useSignalState(getInExperienceShopStore)
     local var5 = SignalsReact.useSignalState(var4.getCategories)
     local var6 = SignalsReact.useSignalState(var4.getSections)
@@ -203,33 +203,19 @@ local function useShopViewModel(tbl2)
         if var16 == nil or var18 == nil then
             return
         end
-
-        if resolveItemForSelection(var11.sections, var16, var18, fixRobuxTileClickInShop) == nil then
+        if resolveItemForSelection(var11.sections, var16, var18) == nil then
             var17(nil)
             var19(nil)
         end
-    end, {
-        var11.sections,
-        var16,
-        var18,
-        fixRobuxTileClickInShop
-    })
+    end, { var11.sections, var16, var18 })
+
     local selectedItem = React.useMemo(function()
-        return resolveItemForSelection(var11.sections, var16, var18, fixRobuxTileClickInShop)
-    end, {
-        var11.sections,
-        var16,
-        var18,
-        fixRobuxTileClickInShop
-    })
+        return resolveItemForSelection(var11.sections, var16, var18)
+    end, { var11.sections, var16, var18 })
+
     local selectedItemDisableBuy = React.useMemo(function()
-        return shopItemSelection.isRobuxBonusOnlySelection(var11.sections, var16, var18, fixRobuxTileClickInShop)
-    end, {
-        var11.sections,
-        var16,
-        var18,
-        fixRobuxTileClickInShop
-    })
+        return shopItemSelection.isRobuxBonusOnlySelection(var11.sections, var16, var18)
+    end, { var11.sections, var16, var18 })
 
     local onCategorySelected = React.useCallback(function(arg1)
         var15(arg1)
@@ -271,11 +257,11 @@ local function useShopViewModel(tbl2)
     end, {})
 
     local onItemActivated = React.useCallback(function(str1: string, arg1)
-        if arg1 ~= nil and resolveItemForSelection(var11.sections, str1, arg1, fixRobuxTileClickInShop) ~= nil then
+        if arg1 ~= nil and resolveItemForSelection(var11.sections, str1, arg1) ~= nil then
             var17(str1)
             var19(arg1)
         end
-    end, { var11.sections, fixRobuxTileClickInShop })
+    end, { var11.sections })
 
     local onDetailsClose = React.useCallback(function()
         var17(nil)
@@ -311,6 +297,7 @@ local function useShopViewModel(tbl2)
     end, { setItemsPerRow, var37 })
 
     local fFlagEnableReportingFlowForExperienceShop = SharedFlags.FFlagEnableReportingFlowForExperienceShop
+    local var39 = if FFlagEnableContentPersonalizationForExperienceShop then require(InExperienceShopParent.UniversalAppPolicy).getAppFeaturePolicies().getShowInContextPersonalizedRecommendationsInExperienceShop() else false
 
     local buildReportSession = React.useCallback(function()
         return {
@@ -319,12 +306,21 @@ local function useShopViewModel(tbl2)
         }
     end, {})
 
-    local var40 = useShopReportOverflow.useShopReportOverflow(
-        {
-            isReportingEnabled = fFlagEnableReportingFlowForExperienceShop,
-            buildReportSession = buildReportSession
-        }
-    )
+    local useShopReportOverflow2 = useShopReportOverflow.useShopReportOverflow
+    local tbl3 = {
+        isReportingEnabled = fFlagEnableReportingFlowForExperienceShop,
+        isContentPersonalizationEnabled = 0,
+        buildReportSession = 0
+    }
+
+    if not FFlagEnableContentPersonalizationForExperienceShop then
+        var39 = nil
+    end
+
+    tbl3.isContentPersonalizationEnabled = var39
+
+    tbl3.buildReportSession = buildReportSession
+    local var41 = useShopReportOverflow2(tbl3)
 
     local offer = useShopOfferChip(InExperienceOffers.FeatureKeys.RobloxShop, var36)
 
@@ -352,13 +348,14 @@ local function useShopViewModel(tbl2)
         onDetailsClose = onDetailsClose,
         itemsPerRow = itemsPerRow,
         onAbsoluteSizeChanged = onAbsoluteSizeChanged,
-        isReportingEnabled = var40.isReportingEnabled,
-        isOverflowMenuOpen = var40.isOverflowMenuOpen,
-        topBarReportSession = var40.reportSession,
-        onOverflowActivated = var40.onOverflowActivated,
-        onOverflowMenuClosed = var40.onOverflowMenuClosed,
-        onMenuItemActivated = var40.onMenuItemActivated,
-        onTopBarReportClose = var40.onReportClose,
+        isReportingEnabled = var41.isReportingEnabled,
+        isContentPersonalizationEnabled = var41.isContentPersonalizationEnabled,
+        isOverflowMenuOpen = var41.isOverflowMenuOpen,
+        topBarReportSession = var41.reportSession,
+        onOverflowActivated = var41.onOverflowActivated,
+        onOverflowMenuClosed = var41.onOverflowMenuClosed,
+        onMenuItemActivated = var41.onMenuItemActivated,
+        onTopBarReportClose = var41.onReportClose,
         offer = offer
     }
 end

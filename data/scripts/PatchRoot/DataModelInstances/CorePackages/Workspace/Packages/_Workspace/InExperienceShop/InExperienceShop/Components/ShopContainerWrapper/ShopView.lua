@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T20:11:12Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:02:18Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
@@ -78,6 +78,7 @@ local function ShopView(tbl1)
             onClose = tbl1.onClose,
             onSearchOpen = tbl1.onSearchOpen,
             isReportingEnabled = tbl1.isReportingEnabled,
+            isContentPersonalizationEnabled = tbl1.isContentPersonalizationEnabled,
             isOverflowMenuOpen = tbl1.isOverflowMenuOpen,
             onOverflowActivated = tbl1.onOverflowActivated,
             onOverflowMenuClosed = tbl1.onOverflowMenuClosed,

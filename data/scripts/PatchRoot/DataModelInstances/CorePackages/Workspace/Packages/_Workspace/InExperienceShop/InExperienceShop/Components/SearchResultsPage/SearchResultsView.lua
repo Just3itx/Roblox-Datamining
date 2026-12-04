@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T20:11:02Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:02:15Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
@@ -13,11 +13,9 @@ local FoundationText = Foundation.Text
 local ScrollView = Foundation.ScrollView
 
 local ItemRow = require(InExperienceShop.Components.ItemRow)
-local FFlagEnableInExperienceShopUnifiedLogging = require(InExperienceShop.Flags.FFlagEnableInExperienceShopUnifiedLogging)
-local FFlagPassShopPurchaseSurfaceToBuyModal = require(InExperienceShopParent.SharedFlags).FFlagPassShopPurchaseSurfaceToBuyModal
-local Analytics = if FFlagEnableInExperienceShopUnifiedLogging then require(InExperienceShop.Analytics) else nil
+local Analytics = require(InExperienceShop.Analytics)
 local ShopPageType = if Analytics then Analytics.Constants.ShopPageType else nil
-local ShopPageType2 = if FFlagPassShopPurchaseSurfaceToBuyModal then require(InExperienceShop.Analytics.Constants).ShopPageType else nil
+local ShopPageType2 = require(InExperienceShop.Analytics.Constants).ShopPageType
 local useShopImpressionsDetector = require(InExperienceShop.Hooks.useShopImpressionsDetector)
 
 local Constants = require(InExperienceShop.Constants)
@@ -38,10 +36,8 @@ local function SearchResultsView(tbl2)
         }
     )
 
-    local var3 = React.useCallback(function(_)
-        if FFlagEnableInExperienceShopUnifiedLogging then
-            var2.onLayoutChange()
-        end
+    local onCanvasPositionChanged = React.useCallback(function(_)
+        var2.onLayoutChange()
     end, { var2.onLayoutChange })
 
     local var4 = React.useMemo(function()
@@ -77,51 +73,34 @@ local function SearchResultsView(tbl2)
         LayoutOrder = tbl2.LayoutOrder
     }
     local tbl4 = { Scroll = 0, ImpressionsDetector = 0, Message = 0 }
-    local var7
+    local element
 
     if var5 == nil then
-        local createElement2 = React.createElement
-        local var8 = ScrollView
-        local tbl5 = {
+        element = React.createElement(ScrollView, {
             Size = UDim2.fromScale(1, 1),
-            onCanvasPositionChanged = 0,
-            scroll = 0
-        }
-
-        if not FFlagEnableInExperienceShopUnifiedLogging then
-            var3 = nil
-        end
-
-        tbl5.onCanvasPositionChanged = var3
-
-        tbl5.scroll = {
-            AutomaticCanvasSize = Enum.AutomaticSize.Y,
-            CanvasSize = UDim2.fromScale(1, 0),
-            ScrollingDirection = Enum.ScrollingDirection.Y,
-            scrollBarVisibility = Foundation.Enums.Visibility.None
-        }
-        local tbl6 = { Content = 0 }
-        local createElement3 = React.createElement
-        local var9 = View
-
-        local tbl7 = {
-            tag = "col gap-medium size-full-0 auto-y padding-x-xlarge padding-bottom-xlarge padding-top-medium",
-            ref = if FFlagEnableInExperienceShopUnifiedLogging then var2.gridRef else nil,
-            onAbsoluteSizeChanged = FFlagEnableInExperienceShopUnifiedLogging and function(_)
-                var2.onLayoutChange()
-            end or nil
-        }
-
-        tbl6.Content = createElement3(var9, tbl7, var4)
-        var7 = createElement2(var8, tbl5, tbl6)
+            onCanvasPositionChanged = onCanvasPositionChanged,
+            scroll = {
+                AutomaticCanvasSize = Enum.AutomaticSize.Y,
+                CanvasSize = UDim2.fromScale(1, 0),
+                ScrollingDirection = Enum.ScrollingDirection.Y,
+                scrollBarVisibility = Foundation.Enums.Visibility.None
+            }
+        }, {
+            Content = React.createElement(View, {
+                tag = "col gap-medium size-full-0 auto-y padding-x-xlarge padding-bottom-xlarge padding-top-medium",
+                ref = var2.gridRef,
+                onAbsoluteSizeChanged = function(_)
+                    var2.onLayoutChange()
+                end
+            }, var4)
+        })
     else
-        var7 = nil
+        element = nil
     end
 
-    tbl4.Scroll = var7
+    tbl4.Scroll = element
 
-    tbl4.ImpressionsDetector = if FFlagEnableInExperienceShopUnifiedLogging then var2.impressionsDetector else nil
-
+    tbl4.ImpressionsDetector = var2.impressionsDetector
     tbl4.Message = if var5 == nil then nil else React.createElement(View, {
         tag = "col align-x-center align-y-center size-full padding-x-xlarge padding-y-xlarge",
         testId = "SearchResultsMessage"

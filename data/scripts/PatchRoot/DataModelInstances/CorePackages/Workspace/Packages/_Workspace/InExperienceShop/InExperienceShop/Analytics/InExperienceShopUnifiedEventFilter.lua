@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T19:51:18Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:02:01Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceShopParent = script:FindFirstAncestor("InExperienceShop").Parent

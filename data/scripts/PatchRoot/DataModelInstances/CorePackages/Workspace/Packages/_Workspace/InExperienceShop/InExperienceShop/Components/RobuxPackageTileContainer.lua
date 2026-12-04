@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T20:10:51Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:02:12Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
@@ -15,7 +15,6 @@ local Promise = require(InExperienceShopParent.Promise)
 local View = Foundation.View
 
 local FIntShopOwnershipFetchMaxAttempts = require(InExperienceShop.Flags.FIntShopOwnershipFetchMaxAttempts)
-local FFlagEnableInExperienceShopUnifiedLogging = require(InExperienceShop.Flags.FFlagEnableInExperienceShopUnifiedLogging)
 local FFlagEnableCategoryLoggingInShop = require(InExperienceShop.Flags.FFlagEnableCategoryLoggingInShop)
 local FFlagShopUseMockUserOwnsGamePass = require(InExperienceShop.Flags.FFlagShopUseMockUserOwnsGamePass)
 local FFlagSkipPaymentSessionForPlainRobux = require(InExperienceShop.Flags.FFlagSkipPaymentSessionForPlainRobux)
@@ -44,7 +43,7 @@ end
 
 return React.memo(function(tbl1) -- name: RobuxPackageTileContainer
     local pkg = tbl1.pkg
-    local var1 = React.useRef(nil)
+    local ref = React.useRef(nil)
     local var2 = SignalsReact.useSignalState(getInExperienceShopStore)
     local bonusGamePassId = promoteBonusRobuxPackageToTopPicks.getBonusGamePassId(pkg)
 
@@ -93,17 +92,13 @@ return React.memo(function(tbl1) -- name: RobuxPackageTileContainer
     local bonusJwt = if FFlagEnableBonusJwtInShop then tbl1.bonusJwt else nil
     local hasBonusItem = robuxPackageBonusPresentation.hasBonusItem
 
-    local var10 = hasBonusItem
+    local var1 = hasBonusItem
         and (not FFlagHideBonusInShopWhenNotClaimable
             or paymentSessionId ~= nil and paymentSessionId ~= ""
             or not (bonusJwt == nil) and bonusJwt ~= "")
 
     local useEffect = React.useEffect
     local function func1()
-        if not FFlagEnableInExperienceShopUnifiedLogging then
-            return
-        end
-
         task.defer(function()
             local avatarExperienceAnalytics = require(InExperienceShopParent.AvatarExperienceAnalytics)
             local addUnifiedEventLogging = avatarExperienceAnalytics.addUnifiedEventLogging
@@ -124,7 +119,7 @@ return React.memo(function(tbl1) -- name: RobuxPackageTileContainer
                 categoryName = if FFlagEnableCategoryLoggingInShop then tbl1.categoryName else nil
             }
 
-            addUnifiedEventLogging(var1, tbl2, { sessionTagName = SessionService:GetSessionTag("level2a") })
+            addUnifiedEventLogging(ref, tbl2, { sessionTagName = SessionService:GetSessionTag("level2a") })
         end)
     end
 
@@ -205,8 +200,8 @@ return React.memo(function(tbl1) -- name: RobuxPackageTileContainer
             return
         end
 
-        if FFlagEnableShopRobuxBuyTelemetry and FFlagEnableInExperienceShopUnifiedLogging and var1.current ~= nil then
-            require(InExperienceShop.Analytics.sendRobuxBuyClickUnifiedEvent)(var1.current, tbl1.shopPageType)
+        if FFlagEnableShopRobuxBuyTelemetry and ref.current ~= nil then
+            require(InExperienceShop.Analytics.sendRobuxBuyClickUnifiedEvent)(ref.current, tbl1.shopPageType)
         end
 
         local var13 = paymentSessionId
@@ -295,7 +290,7 @@ return React.memo(function(tbl1) -- name: RobuxPackageTileContainer
     local bonusItemDetails = pkg.bonusItemDetails
     local onBonusItemActivated = tbl1.onBonusItemActivated
     local onTileActivated = React.useCallback(function()
-        if GetBlockRobuxTileClickInShop() or not var10 or bonusItemDetails == nil or onBonusItemActivated == nil then
+        if GetBlockRobuxTileClickInShop() or not var1 or bonusItemDetails == nil or onBonusItemActivated == nil then
             return
         end
 
@@ -304,14 +299,14 @@ return React.memo(function(tbl1) -- name: RobuxPackageTileContainer
             return
         end
         onBonusItemActivated(bonusItemDetails.id, itemType)
-    end, { var10, bonusItemDetails, onBonusItemActivated })
+    end, { var1, bonusItemDetails, onBonusItemActivated })
 
     local createElement = React.createElement
     local var15 = View
     local tbl2 = {
         tag = "fill size-full-0",
         LayoutOrder = tbl1.LayoutOrder,
-        ref = if FFlagEnableInExperienceShopUnifiedLogging then var1 else nil
+        ref = ref
     }
     local tbl3 = { Tile = 0 }
     local createElement2 = React.createElement
@@ -320,7 +315,7 @@ return React.memo(function(tbl1) -- name: RobuxPackageTileContainer
         robuxAmount = pkg.robuxAmount,
         currencyAmountStr = pkg.currencyAmountStr,
         robuxImage = pkg.robuxImage,
-        hasBonusItem = var10,
+        hasBonusItem = var1,
         bonusItemThumbnail = robuxPackageBonusPresentation.bonusItemThumbnail,
         onTileActivated = onTileActivated,
         onBuyActivated = onBuyActivated,

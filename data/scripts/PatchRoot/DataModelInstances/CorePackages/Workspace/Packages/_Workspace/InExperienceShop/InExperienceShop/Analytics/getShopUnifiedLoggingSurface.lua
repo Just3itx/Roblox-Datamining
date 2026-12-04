@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T19:51:15Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:02:00Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceShopParent = script:FindFirstAncestor("InExperienceShop").Parent
@@ -6,6 +6,7 @@ local InExperienceShopParent = script:FindFirstAncestor("InExperienceShop").Pare
 local UnifiedLoggingSurface = require(InExperienceShopParent.AvatarExperienceNavigation).Enums.UnifiedLoggingSurface
 
 local Constants = require(script.Parent.Constants)
+local _UnifiedEventEnums = require(InExperienceShopParent.UnifiedEventEnums)
 
 local function getShopUnifiedLoggingSurface(str1: string?)
     if str1 == Constants.ShopPageType.Home then

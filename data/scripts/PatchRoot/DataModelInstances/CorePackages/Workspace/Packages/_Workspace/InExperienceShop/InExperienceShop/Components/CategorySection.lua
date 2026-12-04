@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T20:01:32Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:02:08Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
@@ -13,12 +13,10 @@ local RobuxPackageTileContainer = require(InExperienceShop.Components.RobuxPacka
 local _ItemRow = require(InExperienceShop.Components.ItemRow)
 local Constants = require(InExperienceShop.Constants)
 local computeRobuxPackageMediaHeightScale = require(InExperienceShop.Components.computeShopRowTileWidths).computeRobuxPackageMediaHeightScale
-local FFlagEnableInExperienceShopUnifiedLogging = require(InExperienceShop.Flags.FFlagEnableInExperienceShopUnifiedLogging)
 local FFlagEnableCategoryLoggingInShop = require(InExperienceShop.Flags.FFlagEnableCategoryLoggingInShop)
-local FFlagPassShopPurchaseSurfaceToBuyModal = require(InExperienceShopParent.SharedFlags).FFlagPassShopPurchaseSurfaceToBuyModal
-local Analytics = if FFlagEnableInExperienceShopUnifiedLogging then require(InExperienceShop.Analytics) else nil
+local Analytics = require(InExperienceShop.Analytics)
 local ShopPageType = if Analytics then Analytics.Constants.ShopPageType else nil
-local ShopPageType2 = if FFlagPassShopPurchaseSurfaceToBuyModal then require(InExperienceShop.Analytics.Constants).ShopPageType else nil
+local ShopPageType2 = require(InExperienceShop.Analytics.Constants).ShopPageType
 local useShopImpressionsDetector = require(InExperienceShop.Hooks.useShopImpressionsDetector)
 
 local _Types = require(InExperienceShop.Types)
@@ -166,7 +164,7 @@ return React.memo(function(tbl1) -- name: CategorySection
         }
     end, { tbl1.robuxPackages, tbl1.featuredRobuxPackage, bool1 })
 
-    local var4 = React.useCallback(function(arg1, layoutOrder: number, arg2)
+    local renderTile = React.useCallback(function(arg1, layoutOrder: number, arg2)
         local sectionId = tbl1.sectionId
         local categoryType = if FFlagEnableCategoryLoggingInShop then tbl1.categoryType else nil
         local stableCategoryId = if FFlagEnableCategoryLoggingInShop then tbl1.stableCategoryId else nil
@@ -310,31 +308,18 @@ return React.memo(function(tbl1) -- name: CategorySection
     tbl4.onActivated = var6
     tbl3.Title = createElement2(var8, tbl4)
 
-    local createElement3 = React.createElement
-    local var9 = ItemGrid
-    local tbl5 = {
+    tbl3.Grid = React.createElement(ItemGrid, {
         items = items,
         itemsPerRow = tbl1.itemsPerRow,
         sectionId = tbl1.sectionId,
         onItemActivated = onItemActivated,
-        renderTile = 0,
-        isFeaturedDoubleWidthRobux = 0,
-        gridRef = 0,
-        onGridLayoutChange = 0,
+        renderTile = renderTile,
+        isFeaturedDoubleWidthRobux = isFeaturedDoubleWidthRobux,
+        gridRef = var1.gridRef,
+        onGridLayoutChange = var1.onLayoutChange,
         LayoutOrder = 2
-    }
+    })
 
-    if not FFlagEnableInExperienceShopUnifiedLogging and var3 == nil then
-        var4 = nil
-    end
-
-    tbl5.renderTile = var4
-
-    tbl5.isFeaturedDoubleWidthRobux = isFeaturedDoubleWidthRobux
-    tbl5.gridRef = if FFlagEnableInExperienceShopUnifiedLogging then var1.gridRef else nil
-    tbl5.onGridLayoutChange = if FFlagEnableInExperienceShopUnifiedLogging then var1.onLayoutChange else nil
-    tbl3.Grid = createElement3(var9, tbl5)
-
-    tbl3.ImpressionsDetector = if FFlagEnableInExperienceShopUnifiedLogging then var1.impressionsDetector else nil
+    tbl3.ImpressionsDetector = var1.impressionsDetector
     return createElement(var7, tbl2, tbl3)
 end)

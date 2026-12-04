@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T19:31:25Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:01:49Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceOffers = script:FindFirstAncestor("InExperienceOffers")
@@ -19,7 +19,6 @@ local isNotificationEligible = require(InExperienceOffers.Utils.isNotificationEl
 local FeatureKey = require(InExperienceOffers.Enums.FeatureKey)
 local NotificationLocation = require(InExperienceOffers.Enums.NotificationLocation)
 local FFlagHideOfferNotificationsWhenShopEmpty = SharedFlags.FFlagHideOfferNotificationsWhenShopEmpty
-local FFlagOffersRespectExpiration = require(InExperienceOffers.Flags.FFlagOffersRespectExpiration)
 local FFlagOffersMergeStoreResults = require(InExperienceOffers.Flags.FFlagOffersMergeStoreResults)
 local FFlagUseMockUserOffers = require(InExperienceOffers.Flags.FFlagUseMockUserOffers)
 local FIntOfferExpirationRefetchBufferSeconds = require(InExperienceOffers.Flags.FIntOfferExpirationRefetchBufferSeconds)
@@ -228,20 +227,14 @@ local function createOffersStore()
             end
         end
         var2(tbl1)
-
-        if FFlagOffersRespectExpiration then
-            scheduleExpirationRefetch(tbl1)
-        end
+        scheduleExpirationRefetch(tbl1)
     end
 
-    local function commitMergedOffers(tbl1, arg1) -- Luacid: Inlined by compiler; 5 call sites recovered
+    local function commitMergedOffers(tbl1, arg1) -- Luacid: Inlined by compiler; 4 call sites recovered
         local tbl2 = bucketResponse(arg1)
         local var16 = mergeRequestedKeys(getOffers(false), tbl2, tbl1)
         var2(var16)
-
-        if FFlagOffersRespectExpiration then
-            scheduleExpirationRefetch(var16)
-        end
+        scheduleExpirationRefetch(var16)
     end
 
     local function expireShopOffers()
@@ -274,21 +267,6 @@ local function createOffersStore()
     end
 
     local function fetchOffers(tbl1)
-        if not FFlagOffersRespectExpiration then
-            var13(tbl1):andThen(function(arg1)
-                if FFlagOffersMergeStoreResults then
-                    commitMergedOffers(tbl1, arg1)
-
-                    return
-                end
-
-                commitOffers(arg1)
-            end):catch(function(arg1)
-                OffersDebugLogger.log("fetchOffers failed: " .. tostring(arg1))
-            end)
-            return
-        end
-
         var14 = tbl1
         cancelExpirationRefetch()
         num2 += 1

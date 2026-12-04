@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T20:01:48Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:02:11Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
@@ -19,7 +19,7 @@ local FFlagCategoryLoggingInShopPurchase = require(InExperienceShop.Flags.FFlagC
 local formatUpdatedDate = require(InExperienceShop.Utils.formatUpdatedDate)
 local getInExperienceShopStore = require(InExperienceShop.Stores.getInExperienceShopStore)
 local Constants = require(InExperienceShop.Constants)
-local ShopPageType = if SharedFlags.FFlagPassShopPurchaseSurfaceToBuyModal then require(InExperienceShop.Analytics.Constants).ShopPageType else nil
+local ShopPageType = require(InExperienceShop.Analytics.Constants).ShopPageType
 local useGamePassTrialRedemption = require(InExperienceShop.Hooks.useGamePassTrialRedemption)
 local useShopReportOverflow = require(InExperienceShop.Hooks.useShopReportOverflow)
 
