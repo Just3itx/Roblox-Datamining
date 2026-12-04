@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T22:51:06Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:41:36Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local InterventionSharedParent = script:FindFirstAncestor("InterventionShared").Parent
@@ -9,7 +9,7 @@ local LuauPolyfill = require(InterventionSharedParent.LuauPolyfill)
 local setTimeout = LuauPolyfill.setTimeout
 local clearTimeout = LuauPolyfill.clearTimeout
 
-local Snackbar = require(InterventionSharedParent.Foundation).Snackbar
+local Snackbar_DEPRECATED = require(InterventionSharedParent.Foundation).Snackbar_DEPRECATED
 
 local num1 = game:DefineFastInt("GenericInterventionSnackbarAutoDismissDelaySeconds", 4)
 
@@ -29,7 +29,7 @@ return React.memo(function(tbl1) -- name: GenericInterventionSnackbar
     end, { tbl1.onDismiss, tbl1.autoDismissDelaySeconds })
 
     return (React.createElement(
-        Snackbar,
+        Snackbar_DEPRECATED,
         {
             title = tbl1.titleText,
             icon = tbl1.iconName,

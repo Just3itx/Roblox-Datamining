@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T00:20:46Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:41:53Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -26,5 +26,6 @@ return {
     FFlagNotificationDeeplinkTapListenersEnabled = require(script.Flags.FFlagNotificationDeeplinkTapListenersEnabled),
     ixpHelper = require(script.utils.ixpHelper),
     sendEventDeferred = require(script.analytics.sendEventDeferred),
-    GetGameInvitesStatusStore = require(script.Stores.GetGameInvitesStatusStore)
+    GetGameInvitesStatusStore = require(script.Stores.GetGameInvitesStatusStore),
+    isGameInviteJoinForPioneerEnabled = require(script.utils.isGameInviteJoinForPioneerEnabled)
 }

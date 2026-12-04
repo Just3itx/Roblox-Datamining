@@ -1,9 +1,10 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T00:20:49Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T07:41:55Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GuiService = game:GetService("GuiService")
 
-local scriptParentParentParent = script.Parent.Parent.Parent
+local scriptParentParent = script.Parent.Parent
+local scriptParentParentParent = scriptParentParent.Parent
 local React = require(scriptParentParentParent.React)
 local UIBlox = require(scriptParentParentParent.UIBlox)
 local ReactRoblox = require(scriptParentParentParent.ReactRoblox)
@@ -15,15 +16,16 @@ local bool1 = game:DefineFastFlag("EnableToastNotificationsDeeplinkConfirmationM
 
 local RobloxTranslator = require(scriptParentParentParent.RobloxTranslator)
 local FFlagGameInviteInExpJoinCta3 = require(scriptParentParentParent.SharedFlags).FFlagGameInviteInExpJoinCta3
+local isGameInviteJoinForPioneerEnabled = require(scriptParentParent.utils.isGameInviteJoinForPioneerEnabled)
 
 return function(tbl1)
     local screenSize, var2 = React.useState(Vector2.new(800, 600))
 
-    local title = RobloxTranslator:FormatByKey(
-        FFlagGameInviteInExpJoinCta3 and tbl1.titleKey or "Notifications.ToastNotifications.Title.LeavingExperience"
-    )
+    local var3 = FFlagGameInviteInExpJoinCta3 or isGameInviteJoinForPioneerEnabled()
+    local title = RobloxTranslator:FormatByKey(var3 and tbl1.titleKey or "Notifications.ToastNotifications.Title.LeavingExperience")
+
     local bodyText = RobloxTranslator:FormatByKey(
-        FFlagGameInviteInExpJoinCta3 and tbl1.bodyKey or "Notifications.ToastNotifications.Label.LeaveExperienceConfirmation"
+        var3 and tbl1.bodyKey or "Notifications.ToastNotifications.Label.LeaveExperienceConfirmation"
     )
     local text = RobloxTranslator:FormatByKey("InGame.InspectMenu.Action.Cancel")
     local var1 = RobloxTranslator:FormatByKey("InGame.InspectMenu.Action.Confirm")
