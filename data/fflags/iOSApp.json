@@ -10098,6 +10098,7 @@
   "FFlagBuildExperienceNewGameChatDraft": "True",
   "FFlagBuildExperienceOverflowMenuTelemetry": "True",
   "FFlagBuildExperiencePageImpressions": "True",
+  "FFlagBuildExperiencePaywallBlockTelemetry_Staged": "True;SteadyState;10;15;Rollout;100;30;SteadyState;100;75;Promote;2026-12-04T18:50:43",
   "FFlagBuildExperiencePersistChatDraft": "True",
   "FFlagBuildExperiencePersistPlaytestLogs": "True",
   "FFlagBuildExperiencePinForBuild": "True",
