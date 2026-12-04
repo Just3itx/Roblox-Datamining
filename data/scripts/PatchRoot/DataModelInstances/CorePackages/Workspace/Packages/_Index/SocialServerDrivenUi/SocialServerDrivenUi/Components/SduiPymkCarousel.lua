@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T19:51:14Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:51:31Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SocialServerDrivenUi = script:FindFirstAncestor("SocialServerDrivenUi")
@@ -20,6 +20,7 @@ local normalizeDirectRecommendations = require(SocialServerDrivenUi.Common.norma
 local FFlagCreateConnectionsHub = SharedFlags.FFlagCreateConnectionsHub
 local FFlagLuaAppEnableSduiHomePage = SharedFlags.FFlagLuaAppEnableSduiHomePage
 local FFlagPymkCarouselExtendProps = SharedFlags.FFlagPymkCarouselExtendProps
+local FFlagProfilePlatformSeededPymk = SharedFlags.FFlagProfilePlatformSeededPymk
 
 local tbl1 = {}
 
@@ -97,7 +98,8 @@ local function SduiPymkCarousel(tbl2)
         eventIngestService = 0,
         appCompositionEnabled = 0,
         onRecommendationsShown = 0,
-        analyticsSurface = 0
+        analyticsSurface = 0,
+        seedUserDisplayName = 0
     }
     if FFlagPymkCarouselExtendProps and not FFlagLuaAppEnableSduiHomePage and tbl2.sduiContext.appPage == AppPage.Home then
         var3 = nil
@@ -117,6 +119,7 @@ local function SduiPymkCarousel(tbl2)
     tbl3.appCompositionEnabled = tbl2.sduiContext.appCompositionEnabled
     tbl3.onRecommendationsShown = if FFlagPymkCarouselExtendProps then tbl2.onRecommendationsShown else nil
     tbl3.analyticsSurface = if FFlagPymkCarouselExtendProps then tbl2.analyticsSurface else nil
+    tbl3.seedUserDisplayName = if FFlagProfilePlatformSeededPymk then tbl2.seedUserDisplayName else nil
     return createElement(pymkCarouselEntryPoint, tbl3)
 end
 

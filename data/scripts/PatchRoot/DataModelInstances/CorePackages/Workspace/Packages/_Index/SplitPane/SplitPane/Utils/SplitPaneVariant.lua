@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T21:40:45Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:52:07Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -58,7 +58,7 @@ local tbl4 = {
 local bool1 = false
 local tbl5 = tbl1
 
-local function resolveVariant() -- Luacid: Inlined by compiler; 15 call sites recovered
+local function resolveVariant() -- Luacid: Inlined by compiler; 16 call sites recovered
     local tbl6 = tbl1
     if FFlagSplitPaneVariantCollapsedAutoOpen then
         tbl6 = tbl4
@@ -72,7 +72,7 @@ local function resolveVariant() -- Luacid: Inlined by compiler; 15 call sites re
     return tbl6
 end
 
-local function getVariantConfig() -- Luacid: Inlined by compiler; 14 call sites recovered
+local function getVariantConfig() -- Luacid: Inlined by compiler; 15 call sites recovered
     if not bool1 then
         resolveVariant()
     end
@@ -147,6 +147,9 @@ return {
         return if FFlagSplitPaneExperimentVariants and not getVariantConfig().supportSlotEligible then nil else SplitPaneSlot.Support
     end,
     getBadgesSeeAllSplitPaneEligibility = function()
+        return if FFlagSplitPaneExperimentVariants and not getVariantConfig().supportSlotEligible then nil else SplitPaneSlot.Support
+    end,
+    getLeaderboardSeeAllSplitPaneEligibility = function()
         return if FFlagSplitPaneExperimentVariants and not getVariantConfig().supportSlotEligible then nil else SplitPaneSlot.Support
     end,
     variantConfigs = {

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T21:21:30Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:52:02Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SplitPaneParent = script:FindFirstAncestor("SplitPane").Parent
@@ -51,6 +51,6 @@ return function(tbl1): {align: number, isFinal: boolean, primaryActionText: numb
         text = text,
         side = tbl2.side,
         align = tbl2.align,
-        videoAssetId = getSplitPaneEducationalTourVideoAssetId(step, tbl1.isDirectionalInput, tbl1.isCollapsedStepOne)
+        videoAssetId = getSplitPaneEducationalTourVideoAssetId(step, tbl1.isGamepadVideo, tbl1.isCollapsedStepOne)
     }
 end

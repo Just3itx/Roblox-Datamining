@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-22T21:21:38Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T01:52:05Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Players = game:GetService("Players")
@@ -30,6 +30,9 @@ local useAppPolicy = require(SplitPaneParent.UniversalAppPolicy).useAppPolicy
 local LocalUserIdStore = require(SplitPaneParent.LocalUserIdStore).LocalUserIdStore
 local getStandardSizeAvatarHeadShotRbxthumb = UserLib.Utils.getStandardSizeAvatarHeadShotRbxthumb
 local useAssetFetchStatus = require(SplitPaneParent.RoactUtils).Hooks.useAssetFetchStatus
+local useIsTvRemoteDevice = require(SplitPaneParent.RoactUtils).Hooks.useIsTvRemoteDevice
+
+local FFlagSplitPaneMicroGamepadPointerControls = require(SplitPaneParent.SharedFlags).FFlagSplitPaneMicroGamepadPointerControls
 local VerifiedBadge = require(SplitPaneParent.VerifiedBadges.VerifiedBadge)
 
 local function noOp() end
@@ -162,14 +165,16 @@ local function TourOwnedSupportPaneChrome(tbl1)
     local preferences = usePreferences()
     local var6 = useDeviceInsets()
     local bool1 = usePreferredInput() == Responsive.Input.Directional
-    local var7 = useLocalization({ editAvatarButtonText = "Feature.SplitPane.EditAvatarButtonText" })
+    local var7 = if FFlagSplitPaneMicroGamepadPointerControls then useIsTvRemoteDevice() else false
+    local bool2 = bool1 and not var7
+    local var8 = useLocalization({ editAvatarButtonText = "Feature.SplitPane.EditAvatarButtonText" })
 
-    local var8 = useSignalState(LocalUserIdStore.getCurrentUserId)
+    local var9 = useSignalState(LocalUserIdStore.getCurrentUserId)
     local localPlayer = Players.LocalPlayer
-    local isUserLoaded = not (localPlayer == nil) and var8 ~= ""
+    local isUserLoaded = not (localPlayer == nil) and var9 ~= ""
     local showSubscriberBadge = getHasRobloxSubscription(localPlayer)
 
-    local var9 = useAppPolicy(function(arg1)
+    local var10 = useAppPolicy(function(arg1)
         return arg1.getShowDisplayName()
     end)
 
@@ -241,7 +246,7 @@ local function TourOwnedSupportPaneChrome(tbl1)
     }
 
     local createElement2 = React.createElement
-    local var10 = View
+    local var11 = View
     local tbl4 = { tag = "size-full-full margin-x-medium padding-y-small", ZIndex = 4 }
 
     local tbl5 = {
@@ -253,7 +258,7 @@ local function TourOwnedSupportPaneChrome(tbl1)
             BackgroundTransparency = 1,
             BorderSizePixel = 0
         }),
-        GamepadStepTwoTooltipAnchor = if bool1 then React.createElement("Frame", {
+        GamepadStepTwoTooltipAnchor = if bool2 then React.createElement("Frame", {
             Name = "GamepadStepTwoTooltipAnchor",
             ref = tbl1.onGamepadStepTwoTooltipAnchorInstanceChanged,
             Position = UDim2.new(0.5, 0, 1, -16),
@@ -277,21 +282,21 @@ local function TourOwnedSupportPaneChrome(tbl1)
     }
 
     local createElement3 = React.createElement
-    local var11 = View
+    local var12 = View
     local tbl6 = {
         Size = UDim2.fromScale(1, 1)
     }
     local tbl7 = { OverMediaProvider = 0 }
     local createElement4 = React.createElement
-    local var12 = FoundationProvider
+    local var13 = FoundationProvider
     local tbl8 = scopedStyle(ColorMode.Light)
     local tbl9 = { TopArea = 0 }
     local createElement5 = React.createElement
-    local var13 = View
+    local var14 = View
     local tbl10 = {
         tag = "row align-y-center anchor-top-center size-full-1200",
         Position = UDim2.new(0.5, 0, 0, tbl1.topInset),
-        padding = not bool1 and {
+        padding = not bool2 and {
             right = UDim.new(0, -var3.Padding.Small)
         } or nil
     }
@@ -299,8 +304,8 @@ local function TourOwnedSupportPaneChrome(tbl1)
     local tbl11 = {
         ProfileChip = React.createElement(TourProfileChip, {
             isUserLoaded = isUserLoaded,
-            thumbnail = if isUserLoaded then getStandardSizeAvatarHeadShotRbxthumb(var8) else nil,
-            name = if localPlayer then if var9 then localPlayer.DisplayName else localPlayer.Name else nil,
+            thumbnail = if isUserLoaded then getStandardSizeAvatarHeadShotRbxthumb(var9) else nil,
+            name = if localPlayer then if var10 then localPlayer.DisplayName else localPlayer.Name else nil,
             isVerified = if localPlayer then localPlayer.HasVerifiedBadge else nil,
             showSubscriberBadge = showSubscriberBadge,
             layoutOrder = 1
@@ -311,7 +316,7 @@ local function TourOwnedSupportPaneChrome(tbl1)
     }
     local element
 
-    if bool1 then
+    if bool2 then
         element = nil
     else
         element = React.createElement(View, {
@@ -331,18 +336,18 @@ local function TourOwnedSupportPaneChrome(tbl1)
 
     tbl11.CollapseButton = element
 
-    tbl11.TopEditAvatarButton = if bool1 then React.createElement(var2, {
+    tbl11.TopEditAvatarButton = if bool2 then React.createElement(var2, {
         ref = tbl1.onTopRightControlInstanceChanged,
         testId = "split-pane-educational-tour--top-edit-avatar",
-        text = var7.editAvatarButtonText,
+        text = var8.editAvatarButtonText,
         LayoutOrder = 3
     }) else nil
-    tbl9.TopArea = createElement5(var13, tbl10, tbl11)
-    tbl7.OverMediaProvider = createElement4(var12, tbl8, tbl9)
-    tbl5.OverMediaScope = createElement3(var11, tbl6, tbl7)
+    tbl9.TopArea = createElement5(var14, tbl10, tbl11)
+    tbl7.OverMediaProvider = createElement4(var13, tbl8, tbl9)
+    tbl5.OverMediaScope = createElement3(var12, tbl6, tbl7)
     local element2
 
-    if bool1 then
+    if bool2 then
         element2 = nil
     else
         element2 = React.createElement(View, {
@@ -368,7 +373,7 @@ local function TourOwnedSupportPaneChrome(tbl1)
     tbl5.MiddleAreaScope = element2
     local element3
 
-    if bool1 then
+    if bool2 then
         element3 = nil
     else
         element3 = React.createElement(View, {
@@ -381,7 +386,7 @@ local function TourOwnedSupportPaneChrome(tbl1)
                         tag = "row align-x-center position-bottom-center anchor-bottom-center size-full-1200 padding-bottom-small"
                     },
                     {
-                        EditAvatarButton = React.createElement(var2, { testId = "split-pane-educational-tour--edit-avatar", text = var7.editAvatarButtonText })
+                        EditAvatarButton = React.createElement(var2, { testId = "split-pane-educational-tour--edit-avatar", text = var8.editAvatarButtonText })
                     }
                 )
             })
@@ -389,7 +394,7 @@ local function TourOwnedSupportPaneChrome(tbl1)
     end
 
     tbl5.BottomAreaScope = element3
-    tbl3.Content = createElement2(var10, tbl4, tbl5)
+    tbl3.Content = createElement2(var11, tbl4, tbl5)
     return createElement(str1, tbl2, tbl3)
 end
 
