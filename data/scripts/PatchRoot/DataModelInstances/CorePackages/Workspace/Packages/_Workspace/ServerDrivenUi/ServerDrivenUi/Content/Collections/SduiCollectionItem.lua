@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:20:45Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:21:49Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ServerDrivenUiParent = script:FindFirstAncestor("ServerDrivenUi").Parent
@@ -7,8 +7,12 @@ local Cryo = require(ServerDrivenUiParent.Cryo)
 
 local ImpressionsTagUtility = require(ServerDrivenUiParent.Impressions).ImpressionsTagUtility
 local combineReactTags = require(ServerDrivenUiParent.RoactUtils).combineReactTags
+local VideoUtils = require(ServerDrivenUiParent.VideoUtils)
+local ViewportAutoplayColSpanAttribute = VideoUtils.ViewportAutoplayColSpanAttribute
+local ViewportAutoplayCellHorizontalPaddingAttribute = VideoUtils.ViewportAutoplayCellHorizontalPaddingAttribute
 
 local FFlagSduiOptionSelectorAnchorTag = require(ServerDrivenUiParent.SharedFlags).FFlagSduiOptionSelectorAnchorTag
+local FFlagLuaAppSduiSearchResultsVideoPreview = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiSearchResultsVideoPreview
 
 return React.memo(function(tbl1) -- name: SduiCollectionItem
     local layoutOrder = tbl1.layoutOrder
@@ -33,13 +37,32 @@ return React.memo(function(tbl1) -- name: SduiCollectionItem
         end
     end, { tbl1.impressionsTag, tbl1.index })
 
-    local var3 = React.useCallback(function(arg1)
+    local var3 = if FFlagLuaAppSduiSearchResultsVideoPreview then React.useRef(nil) else nil
+
+    if FFlagLuaAppSduiSearchResultsVideoPreview then
+        local autoplayColSpan = tbl1.autoplayColSpan
+        local autoplayCellHorizontalPadding = tbl1.autoplayCellHorizontalPadding
+        React.useEffect(function()
+            local current = var3.current
+            if not current or autoplayColSpan == nil then
+                return nil
+            end
+            current:SetAttribute(ViewportAutoplayColSpanAttribute, autoplayColSpan)
+            current:SetAttribute(ViewportAutoplayCellHorizontalPaddingAttribute, autoplayCellHorizontalPadding)
+            return function()
+                current:SetAttribute(ViewportAutoplayColSpanAttribute, nil)
+                current:SetAttribute(ViewportAutoplayCellHorizontalPaddingAttribute, nil)
+            end
+        end, { autoplayColSpan, autoplayCellHorizontalPadding })
+    end
+
+    local var4 = React.useCallback(function(arg1)
         if tbl1.onItemSizeChanged then
             tbl1.onItemSizeChanged(tbl1.index, arg1)
         end
     end, { tbl1.onItemSizeChanged, tbl1.index })
 
-    local var4 = innerWrapperSize ~= nil
+    local var5 = innerWrapperSize ~= nil
         and {
             InnerWrapper = React.createElement(
                 "Frame",
@@ -55,7 +78,7 @@ return React.memo(function(tbl1) -- name: SduiCollectionItem
         or tbl1.children
 
     if tbl1.minHeightBinding then
-        var4 = Cryo.Dictionary.join(var4 or {}, {
+        var5 = Cryo.Dictionary.join(var5 or {}, {
             SizeConstraint = React.createElement("UISizeConstraint", {
                 MinSize = tbl1.minHeightBinding:map(function(num1: number?): Vector2
                     return Vector2.new(0, num1 and num1 > 0 and num1 or 0)
@@ -68,10 +91,15 @@ return React.memo(function(tbl1) -- name: SduiCollectionItem
     local str1 = "Frame"
     local tbl2 = {}
     if innerWrapperSize ~= nil then
-        var2 = nil
+        if FFlagLuaAppSduiSearchResultsVideoPreview then
+            var2 = var3
+        else
+            var2 = nil
+        end
     end
 
     tbl2.ref = var2
+
     tbl2.AnchorPoint = anchorPoint
     tbl2.Position = position
     tbl2.Size = size
@@ -82,12 +110,12 @@ return React.memo(function(tbl1) -- name: SduiCollectionItem
     local absoluteSize = React.Change.AbsoluteSize
 
     if not tbl1.onItemSizeChanged then
-        var3 = nil
+        var4 = nil
     end
 
-    tbl2[absoluteSize] = var3
+    tbl2[absoluteSize] = var4
     local tag = React.Tag
-    local var5 = if FFlagSduiOptionSelectorAnchorTag then combineReactTags(tbl1.tag, if tbl1.testId then `data-testid={tbl1.testId}` else nil) elseif tbl1.testId then `data-testid={tbl1.testId}` else nil
-    tbl2[tag] = var5
-    return createElement(str1, tbl2, var4)
+    local var6 = if FFlagSduiOptionSelectorAnchorTag or FFlagLuaAppSduiSearchResultsVideoPreview then combineReactTags(tbl1.tag, if tbl1.testId then `data-testid={tbl1.testId}` else nil) elseif tbl1.testId then `data-testid={tbl1.testId}` else nil
+    tbl2[tag] = var6
+    return createElement(str1, tbl2, var5)
 end)

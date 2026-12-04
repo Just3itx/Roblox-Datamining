@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:30:51Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:21:59Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ContentProvider = game:GetService("ContentProvider")
@@ -12,7 +12,6 @@ local useTokens = Foundation.Hooks.useTokens
 local normalizeFontFace = Foundation.Utility.normalizeFontFace
 local UIBlox = require(ServerDrivenUiParent.UIBlox)
 local Cryo = require(ServerDrivenUiParent.Cryo)
-local LoadableImage = UIBlox.App.Loading.LoadableImage
 local ImageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
 local TextSize = require(ServerDrivenUiParent.TextSize)
 local _SduiCoreSystem = require(ServerDrivenUiParent.SduiCoreSystem)
@@ -26,7 +25,6 @@ local FFlagSduiGameTileEnableHoverInVR = require(ServerDrivenUiParent.SharedFlag
 
 local FFlagLuaAppHomePageFirstImageLoadObserver = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppHomePageFirstImageLoadObserver
 local FFlagSduiTileThumbnailPadding = require(ServerDrivenUiParent.SharedFlags).FFlagSduiTileThumbnailPadding
-local FFlagLuaAppSduiVideoThumbnail = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiVideoThumbnail
 local FFlagLuaAppSduiGameTileFeedback = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiGameTileFeedback
 
 local SduiTileInsetImage = require(script.Parent.SduiTileInsetImage)
@@ -385,27 +383,12 @@ return React.memo(function(tbl2) -- name: SduiTile
         if tbl2.imageComponent then
             element = tbl2.imageComponent
         elseif tbl2.image then
-            if FFlagLuaAppSduiVideoThumbnail then
-                element = React.createElement(SduiDefaultTileImage, {
-                    image = tbl2.image,
-                    thumbnailBackgroundStyle = tbl2.thumbnailBackgroundStyle,
-                    isContained = isContained,
-                    cardCornerRadius = cardCornerRadius
-                })
-            else
-                element = React.createElement(LoadableImage, {
-                    BackgroundColor3 = if tbl2.thumbnailBackgroundStyle then tbl2.thumbnailBackgroundStyle.Color3 or nil else nil,
-                    BackgroundTransparency = tbl2.thumbnailBackgroundStyle and tbl2.thumbnailBackgroundStyle.Transparency or 1,
-                    Image = tbl2.image,
-                    Size = UDim2.new(1, 0, 1, if isContained then cardCornerRadius else 0),
-                    cornerRadius = UDim.new(0, cardCornerRadius),
-                    showFailedStateWhenLoadingFailed = true,
-                    useShimmerAnimationWhileLoading = true,
-                    ZIndex = -2,
-                    ScaleType = if isContained then Enum.ScaleType.Tile else nil,
-                    TileSize = if isContained then UDim2.new(1, 0, 1, -cardCornerRadius) else nil
-                })
-            end
+            element = React.createElement(SduiDefaultTileImage, {
+                image = tbl2.image,
+                thumbnailBackgroundStyle = tbl2.thumbnailBackgroundStyle,
+                isContained = isContained,
+                cardCornerRadius = cardCornerRadius
+            })
         else
             element = nil
         end

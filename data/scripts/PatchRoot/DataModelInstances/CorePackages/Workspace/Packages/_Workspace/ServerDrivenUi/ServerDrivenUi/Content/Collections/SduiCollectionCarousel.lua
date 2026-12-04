@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:11:33Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:21:46Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ServerDrivenUi = script:FindFirstAncestor("ServerDrivenUi")
@@ -49,7 +49,6 @@ local FFlagLuaAppRespectClipAncestorImpressions = SharedFlags.FFlagLuaAppRespect
 local FFlagLuaAppCompositionAlways = SharedFlags.FFlagLuaAppCompositionAlways
 local FFlagLuaAppUseFrameBoundsImpressions = SharedFlags.FFlagLuaAppUseFrameBoundsImpressions
 local FFlagSduiCarouselUseNestedImpressionsFeedContext = SharedFlags.FFlagSduiCarouselUseNestedImpressionsFeedContext
-local FFlagLuaAppSduiVideoThumbnail = SharedFlags.FFlagLuaAppSduiVideoThumbnail
 local FFlagSduiPreferredTextSizeLineBudgets = SharedFlags.FFlagSduiPreferredTextSizeLineBudgets
 
 local tbl1 = {}
@@ -58,7 +57,7 @@ return React.memo(function(tbl2) -- name: SduiCollectionCarousel
     local appCompositionEnabled = FFlagLuaAppCompositionAlways or tbl2.appCompositionEnabled or tbl2.sduiContext.appCompositionEnabled
     local layoutOrder = tbl2.layoutOrder
     local sduiContext = tbl2.sduiContext
-    local videoPlaybackContext = if FFlagLuaAppSduiVideoThumbnail then sduiContext.videoPlaybackContext else nil
+    local videoPlaybackContext = sduiContext.videoPlaybackContext
 
     local items = React.useMemo(function()
         if not tbl2.items then
@@ -98,25 +97,18 @@ return React.memo(function(tbl2) -- name: SduiCollectionCarousel
     local guiObject, containerRef = React.useState(nil)
 
     local var5 = React.useRef(nil)
-    local var6, var7
+    local viewportVideoAutoplayController = if videoPlaybackContext then videoPlaybackContext.viewportVideoAutoplayController else nil
 
-    if FFlagLuaAppSduiVideoThumbnail then
-        local viewportVideoAutoplayController = if videoPlaybackContext then videoPlaybackContext.viewportVideoAutoplayController else nil
-
-        var6 = React.useCallback(function()
-            if viewportVideoAutoplayController then
-                viewportVideoAutoplayController:onScrollStart()
-            end
-        end, { viewportVideoAutoplayController })
-        var7 = React.useCallback(function(num1: number)
-            if viewportVideoAutoplayController then
-                viewportVideoAutoplayController:onScrollSettled("X", num1, { current = var5.current })
-            end
-        end, { viewportVideoAutoplayController, var5 })
-    else
-        var6 = nil
-        var7 = nil
-    end
+    local onScrollStart = React.useCallback(function()
+        if viewportVideoAutoplayController then
+            viewportVideoAutoplayController:onScrollStart()
+        end
+    end, { viewportVideoAutoplayController })
+    local onScrollSettled = React.useCallback(function(num1: number)
+        if viewportVideoAutoplayController then
+            viewportVideoAutoplayController:onScrollSettled("X", num1, { current = var5.current })
+        end
+    end, { viewportVideoAutoplayController, var5 })
 
     local var8 = not tbl2.layoutOverrides and {
         sideMargin = tbl2.pageSideMargin
@@ -482,27 +474,12 @@ return React.memo(function(tbl2) -- name: SduiCollectionCarousel
     tbl4.wrappedComponent = element2
     tbl3.ImpressionDetector = createElement2(var32, tbl4)
 
-    local createElement3 = React.createElement
-    local var33 = ScrollDetector
-    local tbl5 = {
+    tbl3.ScrollDetector = React.createElement(ScrollDetector, {
         scrollingFrameRef = var5,
         sendScrollEvent = sendScrollEvent,
-        onScrollStart = 0,
-        onScrollSettled = 0
-    }
-
-    if not FFlagLuaAppSduiVideoThumbnail then
-        var6 = nil
-    end
-
-    tbl5.onScrollStart = var6
-    if not FFlagLuaAppSduiVideoThumbnail then
-        var7 = nil
-    end
-
-    tbl5.onScrollSettled = var7
-    tbl3.ScrollDetector = createElement3(var33, tbl5)
-
+        onScrollStart = onScrollStart,
+        onScrollSettled = onScrollSettled
+    })
     tbl3.FocusNavActions = focusNavActions
     return createElement(fragment, var30, join(var31, tbl3))
 end)

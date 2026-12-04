@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:21:29Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:21:58Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ServerDrivenUi = script:FindFirstAncestor("ServerDrivenUi")
@@ -20,6 +20,8 @@ local SduiTextIconRow = require(ServerDrivenUi.Content.SduiTextIconRow)
 
 local Images = require(ServerDrivenUiParent.FoundationImages).Images
 local GetImageData = require(ServerDrivenUiParent.RobloxAppAssets).GetImageData
+
+local FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint
 local FFlagLuaAppEnableSduiHomePage = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppEnableSduiHomePage
 
 local bool1 = game:DefineFastFlag("AddLayoutOrderToSduiSectionHeaderIconComponent", false)
@@ -110,7 +112,8 @@ return React.memo(function(tbl1) -- name: SduiSectionHeader
             VerticalAlignment = Enum.VerticalAlignment.Center
         }),
         LeftContentFrame = 0,
-        IconWithTooltip = 0
+        IconWithTooltip = 0,
+        RightComponent = 0
     }
     local createElement2 = React.createElement
     local str2 = if var14 then "TextButton" else "Frame"
@@ -224,5 +227,7 @@ return React.memo(function(tbl1) -- name: SduiSectionHeader
     end
 
     tbl3.IconWithTooltip = var17
+
+    tbl3.RightComponent = if FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint and tbl1.rightComponent then React.createElement(View, { LayoutOrder = 3, tag = "auto-xy" }, { RightComponent = tbl1.rightComponent }) else nil
     return createElement(str1, tbl2, tbl3)
 end)

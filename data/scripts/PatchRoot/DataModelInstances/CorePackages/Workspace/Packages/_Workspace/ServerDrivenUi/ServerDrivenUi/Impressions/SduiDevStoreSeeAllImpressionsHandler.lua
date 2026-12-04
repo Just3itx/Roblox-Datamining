@@ -1,14 +1,14 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:31:19Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:22:03Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
-local ServerDrivenUi = script:FindFirstAncestor("ServerDrivenUi")
-local ServerDrivenUiParent = ServerDrivenUi.Parent
+local ServerDrivenUiParent = script:FindFirstAncestor("ServerDrivenUi").Parent
 
 local EdpStoreAnalytics = require(ServerDrivenUiParent.EdpStoreAnalytics)
 local EdpStoreAnalyticsLogger = EdpStoreAnalytics.EdpStoreAnalyticsLogger
 local StoreEnums = EdpStoreAnalytics.Constants.StoreEnums
 
-local UnifiedEventLogEnums = require(ServerDrivenUiParent.AvatarExperienceAnalytics).UnifiedEventLogEnums
+local AvatarExperienceAnalytics = require(ServerDrivenUiParent.AvatarExperienceAnalytics)
+local UnifiedEventLogEnums = AvatarExperienceAnalytics.UnifiedEventLogEnums
 
 local SduiCoreSystem = require(ServerDrivenUiParent.SduiCoreSystem)
 local SduiErrors = SduiCoreSystem.SduiErrors
@@ -17,7 +17,7 @@ local findAnalyticsFieldInAncestors = SduiCoreSystem.findAnalyticsFieldInAncesto
 local getSduiClientPageScope = SduiCoreSystem.getSduiClientPageScope
 local FFlagSduiErrorPaths = require(ServerDrivenUiParent.SharedFlags).FFlagSduiErrorPaths
 
-local SduiMarketplaceItemImpressionsHandler = require(ServerDrivenUi.Impressions.SduiMarketplaceItemImpressionsHandler)
+local sduiMarketplaceItemImpressionsHandler = AvatarExperienceAnalytics.getSduiMarketplaceItemImpressionsHandler()
 
 local MarketplaceUnifiedItemType = UnifiedEventLogEnums.MarketplaceUnifiedItemType
 
@@ -33,7 +33,7 @@ local function SduiDevStoreSeeAllImpressionsHandler(arg1, tbl1, tbl2, analyticsD
     local analyticsFieldInAncestors = findAnalyticsFieldInAncestors("itemType", tbl3)
 
     if if analyticsFieldInAncestors == nil then nil else MarketplaceUnifiedItemType[analyticsFieldInAncestors] then
-        SduiMarketplaceItemImpressionsHandler(arg1, tbl1, tbl2, analyticsData, num1, str1)
+        sduiMarketplaceItemImpressionsHandler(arg1, tbl1, tbl2, analyticsData, num1, str1)
     end
 
     local productType = findAnalyticsFieldInAncestors("experienceStoreProductType", tbl3)

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:00:48Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:21:35Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ServerDrivenUiParent = script:FindFirstAncestor("OpenPurchasePrompt"):FindFirstAncestor("ServerDrivenUi").Parent
@@ -16,18 +16,18 @@ local ProductPurchaseSurface = PurchasePromptLite.Enums.ProductPurchaseSurface
 local ProductKind = PurchasePromptLite.Enums.ProductKind
 local sduiReportGamePlayIntent = require(ServerDrivenUiParent.SduiSharedContent).sduiReportGamePlayIntent
 local SharedFlags = require(ServerDrivenUiParent.SharedFlags)
-local FFlagSduiDevStoreSeeAllSupport = SharedFlags.FFlagSduiDevStoreSeeAllSupport
-local FFlagEnableHomeGameItemOwnershipUpdate = SharedFlags.FFlagEnableHomeGameItemOwnershipUpdate
 local FFlagEnableSearchGameItemOwnershipUpdate = SharedFlags.FFlagEnableSearchGameItemOwnershipUpdate
+local FFlagAppIaHomeCampaignSubTab = SharedFlags.FFlagAppIaHomeCampaignSubTab
+local FFlagEnableCampaignGameItemPurchaseLocation = SharedFlags.FFlagEnableCampaignGameItemPurchaseLocation
 local FFlagEnableEdpPreviewPurchaseSurface = SharedFlags.FFlagEnableEdpPreviewPurchaseSurface
 local FFlagEnableLaunchAfterPurchase = SharedFlags.FFlagEnableLaunchAfterPurchase
+local FFlagEnableGameItemDetailsSdui = SharedFlags.FFlagEnableGameItemDetailsSdui
 
 local ExperienceService = game:GetService("ExperienceService")
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 
 local bool1 = game:DefineFastFlag("EnableJoinAfterBuyFromEDP", false)
-local bool2 = game:DefineFastFlag("EnablePurchasePayloadForSduiPurchase", false)
 
 local function mapPriceDiscountDetails(priceDiscountDetails)
     if priceDiscountDetails == nil or #priceDiscountDetails == 0 then
@@ -70,16 +70,21 @@ local function buildOnPurchaseSuccess(str1: string?, kind: string?, str2: string
 
     if kind == ProductKind.Gamepass
         and (str1 == ProductPurchaseSurface.EDP
-            or FFlagEnableHomeGameItemOwnershipUpdate and str1 == ProductPurchaseSurface.HomePageGameItemShop
+            or str1 == ProductPurchaseSurface.HomePageGameItemShop
             or FFlagEnableSearchGameItemOwnershipUpdate and str1 == ProductPurchaseSurface.SearchPageGameItemShop
-            or FFlagEnableEdpPreviewPurchaseSurface and str1 == ProductPurchaseSurface.EDPPreview)
+            or FFlagAppIaHomeCampaignSubTab and str1 == ProductPurchaseSurface.CampaignPageGameItemShop
+            or FFlagEnableEdpPreviewPurchaseSurface and str1 == ProductPurchaseSurface.EDPPreview
+            or FFlagEnableGameItemDetailsSdui and str1 == ProductPurchaseSurface.GameItemDetailsPage)
     then
         return function()
             DataHydration.Game.getGamePassStore(false).updateGamePassInfo(str2, { isOwned = true })
         end
     end
 
-    if FFlagSduiDevStoreSeeAllSupport and kind == ProductKind.DeveloperSubscription and str1 == ProductPurchaseSurface.EDP then
+    if kind == ProductKind.DeveloperSubscription
+        and (str1 == ProductPurchaseSurface.EDP
+            or FFlagEnableGameItemDetailsSdui and str1 == ProductPurchaseSurface.GameItemDetailsPage)
+    then
         return function()
             DataHydration.Game.getGameSubscriptionStore(false).updateGameSubscriptionInfo(str2, { isSubscribed = true })
         end
@@ -87,12 +92,12 @@ local function buildOnPurchaseSuccess(str1: string?, kind: string?, str2: string
 
     if kind ~= ProductKind.Product
         or not rootPlaceId
-        or (not FFlagSduiDevStoreSeeAllSupport or str1 ~= ProductPurchaseSurface.EDP)
-            and (not FFlagEnableHomeGameItemOwnershipUpdate or str1 ~= ProductPurchaseSurface.HomePageGameItemShop)
+        or str1 ~= ProductPurchaseSurface.EDP
+            and str1 ~= ProductPurchaseSurface.HomePageGameItemShop
             and (not FFlagEnableSearchGameItemOwnershipUpdate or str1 ~= ProductPurchaseSurface.SearchPageGameItemShop)
-            and (not FFlagSduiDevStoreSeeAllSupport
-                or not FFlagEnableEdpPreviewPurchaseSurface
-                or str1 ~= ProductPurchaseSurface.EDPPreview)
+            and (not FFlagAppIaHomeCampaignSubTab or str1 ~= ProductPurchaseSurface.CampaignPageGameItemShop)
+            and (not FFlagEnableEdpPreviewPurchaseSurface or str1 ~= ProductPurchaseSurface.EDPPreview)
+            and (not FFlagEnableGameItemDetailsSdui or str1 ~= ProductPurchaseSurface.GameItemDetailsPage)
     then
         return nil
     end
@@ -183,7 +188,9 @@ end
 local tbl1 = {
     [ProductPurchaseSurface.HomePageGameItemShop] = "homePageGameItemShop",
     [ProductPurchaseSurface.SearchPageGameItemShop] = if FFlagEnableSearchGameItemOwnershipUpdate then "searchPageGameItemShop" else nil,
-    [ProductPurchaseSurface.EDPPreview] = if FFlagEnableEdpPreviewPurchaseSurface then "experienceDetailPagePreview" else nil
+    [ProductPurchaseSurface.EDPPreview] = if FFlagEnableEdpPreviewPurchaseSurface then "experienceDetailPagePreview" else nil,
+    [ProductPurchaseSurface.CampaignPageGameItemShop] = if FFlagEnableCampaignGameItemPurchaseLocation then "campaignPageGameItemShop" else nil,
+    [ProductPurchaseSurface.GameItemDetailsPage] = if FFlagEnableGameItemDetailsSdui then "gameItemDetailsPage" else nil
 }
 
 local function buildPurchasePayload(locationType: string): string
@@ -234,7 +241,7 @@ return function(arg1, analyticsContext, sduiContext)
     normalizeProductPayload(productPayload, kind)
     local surface = purchaseAnalyticsMetadata and purchaseAnalyticsMetadata.surface
 
-    if bool2 and surface ~= nil then
+    if surface ~= nil then
         local locationType = tbl1[surface]
         if locationType ~= nil then
             productPayload.purchasePayload = buildPurchasePayload(locationType)

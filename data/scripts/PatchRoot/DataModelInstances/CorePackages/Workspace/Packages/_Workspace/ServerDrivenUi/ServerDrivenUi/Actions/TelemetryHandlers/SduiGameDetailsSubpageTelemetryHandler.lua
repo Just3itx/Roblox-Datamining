@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:11:12Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:21:42Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Players = game:GetService("Players")
@@ -9,8 +9,6 @@ local DiscoveryAnalytics = require(ServerDrivenUiParent.DiscoveryAnalytics)
 local SduiErrorType = SduiCoreSystem.SduiErrors.SduiErrorType
 local getActionTelemetryFieldValue = SduiCoreSystem.getActionTelemetryFieldValue
 local gameDetailsSubpage = DiscoveryAnalytics.Events.gameDetailsSubpage
-
-local FFlagLuaAppAddUniverseIdToGameDetailsEvents = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppAddUniverseIdToGameDetailsEvents
 
 return function(arg1, arg2, arg3)
     local subpage = getActionTelemetryFieldValue(arg1, arg2, "subpage")
@@ -39,24 +37,21 @@ return function(arg1, arg2, arg3)
         }, arg3.appPage)
         return
     end
-
-    if FFlagLuaAppAddUniverseIdToGameDetailsEvents then
-        local str2 = typeof(actionTelemetryFieldValue2)
-        if str2 ~= "string" and str2 ~= "number" or actionTelemetryFieldValue2 == "" then
-            arg3.dependencies.logger.reportError(SduiErrorType.InvalidActionParams, {
-                name = "SduiGameDetailsSubpageTelemetryHandler",
-                message = `Invalid universeId (expected string or number, got {str2})`,
-                propName = "universeId"
-            }, arg3.appPage)
-            return
-        end
+    local str2 = typeof(actionTelemetryFieldValue2)
+    if str2 ~= "string" and str2 ~= "number" or actionTelemetryFieldValue2 == "" then
+        arg3.dependencies.logger.reportError(SduiErrorType.InvalidActionParams, {
+            name = "SduiGameDetailsSubpageTelemetryHandler",
+            message = `Invalid universeId (expected string or number, got {str2})`,
+            propName = "universeId"
+        }, arg3.appPage)
+        return
     end
 
     gameDetailsSubpage({
         uid = tostring(if Players.LocalPlayer then Players.LocalPlayer.UserId else ""),
         placeId = tostring(actionTelemetryFieldValue3),
         subpage = subpage,
-        universeId = if FFlagLuaAppAddUniverseIdToGameDetailsEvents then tostring(actionTelemetryFieldValue2) else "",
+        universeId = tostring(actionTelemetryFieldValue2),
         action = action,
         ctx = ctx
     }, actionTelemetryFieldValue4)

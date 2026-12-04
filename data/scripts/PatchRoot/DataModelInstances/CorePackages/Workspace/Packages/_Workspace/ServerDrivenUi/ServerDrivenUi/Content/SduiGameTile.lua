@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:21:18Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:21:55Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -47,7 +47,6 @@ local SduiDefaultTileImage = require(ServerDrivenUi.Content.SduiDefaultTileImage
 
 local FFlagSduiTileDisableLegacyHover = require(ServerDrivenUi.Flags).FFlagSduiTileDisableLegacyHover
 local FFlagEnableGameJoinEarlyAccess = require(ServerDrivenUiParent.SharedFlags).FFlagEnableGameJoinEarlyAccess
-local FFlagLuaAppSduiVideoThumbnail = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiVideoThumbnail
 local FFlagLuaAppSduiGameTileFeedback = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiGameTileFeedback
 
 local FFlagLuaAppSduiGameTileInteractionFeedback = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiGameTileInteractionFeedback
@@ -68,7 +67,8 @@ return React.memo(function(arg1) -- name: SduiGameTile
     local var1 = useTokens()
     local var2 = usePreferences()
     local enableLegacyHoverState = not FFlagSduiTileDisableLegacyHover and arg1.enableLegacyHoverState
-    local videoPlaybackContext = if FFlagLuaAppSduiVideoThumbnail then arg1.sduiContext.videoPlaybackContext else nil
+    local videoPlaybackContext = arg1.sduiContext.videoPlaybackContext
+
     local var3 = React.useRef(nil)
 
     local current = useUidRefString().current
@@ -152,7 +152,7 @@ return React.memo(function(arg1) -- name: SduiGameTile
                 return
             end
 
-            if FFlagLuaAppSduiVideoThumbnail and videoPlaybackContext then
+            if videoPlaybackContext then
                 videoPlaybackContext.videoPlaybackCoordinator:reset(VideoEndReason.TileClicked, nil, universeId, nil)
             end
 
@@ -198,22 +198,33 @@ return React.memo(function(arg1) -- name: SduiGameTile
     local analyticsContext = arg1.analyticsContext
 
     local componentConfig = arg1.componentConfig
-    local var12 = if FFlagLuaAppSduiVideoThumbnail then videoPlaybackContext else nil
-    local var13 = if FFlagLuaAppSduiGameTileInteractionFeedback then var11 else nil
-    local var5 = useCallback(func1, { onActivated, sduiContext, analyticsContext, placeId, universeId, componentConfig, var12, var13 })
+    local var12 = if FFlagLuaAppSduiGameTileInteractionFeedback then var11 else nil
+    local var5 = useCallback(
+        func1,
+        {
+            onActivated,
+            sduiContext,
+            analyticsContext,
+            placeId,
+            universeId,
+            componentConfig,
+            videoPlaybackContext,
+            var12
+        }
+    )
 
-    local isSelected, var16 = React.useState(false)
-    local isHovered, var18 = React.useState(false)
+    local isSelected, var15 = React.useState(false)
+    local isHovered, var17 = React.useState(false)
 
     local onSelectionGained = React.useCallback(function()
-        var16(true)
+        var15(true)
         if arg1.setCustomConditionState then
             arg1.setCustomConditionState("selected", true)
         end
     end, { arg1.setCustomConditionState })
 
     local onSelectionLost = React.useCallback(function()
-        var16(false)
+        var15(false)
         if arg1.setCustomConditionState then
             arg1.setCustomConditionState("selected", false)
         end
@@ -228,41 +239,41 @@ return React.memo(function(arg1) -- name: SduiGameTile
         end, { var7, current, onSelectionLost })
     end
 
-    local var21 = React.useRef(0)
+    local var20 = React.useRef(0)
 
     if isHovered == false then
-        var21.current = 0
+        var20.current = 0
     end
 
     local default2 = default.default
     local onMouseEnter = React.useCallback(function()
-        if var21.current == 0
+        if var20.current == 0
             and current
             and (if FFlagSduiGameTileEnableHoverInVR then GetInputModeStore(false).getPreferredInputType(false) == Responsive.Input.Pointer else GetInputModeStore(false).getLastInputType(false) == Responsive.Input.Pointer)
         then
             default2:requestHover(current)
         end
-        local var22 = var21
-        var22.current += 1
+        local var21 = var20
+        var21.current += 1
     end, { current })
     local onMouseLeave = React.useCallback(function()
-        local var23 = var21
-        var23.current -= 1
-        if var21.current < 0 then
-            var21.current = 0
+        local var22 = var20
+        var22.current -= 1
+        if var20.current < 0 then
+            var20.current = 0
         end
-        if var21.current == 0 and current then
+        if var20.current == 0 and current then
             default2:cancelHover(current)
         end
     end, { current })
 
     React.useEffect(function()
-        local var24 = current
+        local var23 = current
         local bool2 = isHovered
 
         local connection = default2.changed:connect(function(arg2)
             local bool3 = arg2 == current
-            var18(bool3)
+            var17(bool3)
 
             if arg1.setCustomConditionState and bool3 ~= bool2 then
                 arg1.setCustomConditionState("hovered", bool3)
@@ -270,8 +281,8 @@ return React.memo(function(arg1) -- name: SduiGameTile
             bool2 = bool3
         end)
         return function()
-            default2:cancelHover(var24)
-            var21.current = 0
+            default2:cancelHover(var23)
+            var20.current = 0
 
             if connection ~= nil then
                 connection:disconnect()
@@ -279,11 +290,11 @@ return React.memo(function(arg1) -- name: SduiGameTile
         end
     end, { current, arg1.setCustomConditionState })
 
-    local var24 = nil
-    local var25
+    local var23 = nil
+    local var24
 
     if FFlagLuaAppSduiGameTileFeedback then
-        var24 = React.useCallback(function(bool2: boolean)
+        var23 = React.useCallback(function(bool2: boolean)
             gameTileOverflowMenuAction({
                 universeId = universeId,
                 sortId = arg1.collectionId,
@@ -291,7 +302,7 @@ return React.memo(function(arg1) -- name: SduiGameTile
             }, arg1.sduiContext.appPage)
         end, { universeId, arg1.collectionId, arg1.sduiContext.appPage })
 
-        var25 = React.useCallback(function()
+        var24 = React.useCallback(function()
             local overflowMenuSignalStore = getOverflowMenuSignalStore()
             if triggerFeedback and not overflowMenuSignalStore.getIsMenuOpen(current) then
                 triggerFeedback(
@@ -305,17 +316,17 @@ return React.memo(function(arg1) -- name: SduiGameTile
                 )
             end
             overflowMenuSignalStore.openMenu(current)
-            var24(false)
+            var23(false)
         end, {
             triggerFeedback,
             current,
             arg1.sduiContext.appPage,
             arg1.collectionId,
-            var24,
+            var23,
             universeId
         })
     else
-        var25 = nil
+        var24 = nil
     end
 
     local onActivatedEffect = React.useCallback(function()
@@ -359,13 +370,13 @@ return React.memo(function(arg1) -- name: SduiGameTile
         end
 
         local localization = arg1.sduiContext.dependencies.localization
-        local var27 = localizeStrings(localization, { Join = "Common.VisitGame.Label.Play" })
+        local var26 = localizeStrings(localization, { Join = "Common.VisitGame.Label.Play" })
 
         return React.createElement(SduiPlayButton, {
             universeId = universeId,
             placeId = placeId,
             sduiContext = arg1.sduiContext,
-            playableText = var27.Join,
+            playableText = var26.Join,
             hidePlayableIcon = true,
             height = 40,
             width = UDim.new(0, 60),
@@ -404,7 +415,7 @@ return React.memo(function(arg1) -- name: SduiGameTile
         disableDefaultPlayButtonOnHover
     })
 
-    local var28 = if FFlagSduiTileDisableLegacyHover then nil else React.useCallback(function(offset: number, color3: Color3, offset2: number)
+    local var27 = if FFlagSduiTileDisableLegacyHover then nil else React.useCallback(function(offset: number, color3: Color3, offset2: number)
         if not arg1.enableLegacyHoverState then
             return nil
         end
@@ -499,7 +510,7 @@ return React.memo(function(arg1) -- name: SduiGameTile
     local playerCount = arg1.playerCount
     local metadataFontStyle = arg1.metadataFontStyle
     local activeFriendsFooterComponent = if FFlagSduiActiveFriendsFooterTreatment then arg1.activeFriendsFooterComponent else nil
-    local var29 = useMemo2(func3, {
+    local var28 = useMemo2(func3, {
         isHovered,
         isSelected,
         universeId,
@@ -516,9 +527,9 @@ return React.memo(function(arg1) -- name: SduiGameTile
         activeFriendsFooterComponent
     })
 
-    local var30 = if FFlagLuaAppSduiGameTileFooterTrailingComponent then React.useMemo(function()
+    local var29 = if FFlagLuaAppSduiGameTileFooterTrailingComponent then React.useMemo(function()
         if not arg1.footerTrailingComponent then
-            return var29
+            return var28
         end
 
         return React.createElement(
@@ -534,11 +545,11 @@ return React.memo(function(arg1) -- name: SduiGameTile
                     SortOrder = Enum.SortOrder.Name,
                     HorizontalFlex = Enum.UIFlexAlignment.Fill
                 }),
-                ["1_Footer"] = var29,
+                ["1_Footer"] = var28,
                 ["2_FooterTrailing"] = arg1.footerTrailingComponent
             }
         )
-    end, { arg1.footerTrailingComponent, var29 }) else nil
+    end, { arg1.footerTrailingComponent, var28 }) else nil
 
     local element2
 
@@ -550,7 +561,7 @@ return React.memo(function(arg1) -- name: SduiGameTile
             isHovered = isHovered,
             isSelected = isSelected,
             menuKey = current,
-            onMenuOpenChanged = var24,
+            onMenuOpenChanged = var23,
             parentRef = var4,
             sduiContext = arg1.sduiContext,
             zIndex = 5
@@ -561,8 +572,8 @@ return React.memo(function(arg1) -- name: SduiGameTile
 
     local element3
 
-    if FFlagLuaAppSduiVideoThumbnail and arg1.videoPlayer and not (FFlagLuaAppSduiGameTileFeedback and var7) then
-        local var31 = arg1.cornerRadius or var1.Radius.Medium
+    if arg1.videoPlayer and not (FFlagLuaAppSduiGameTileFeedback and var7) then
+        local var30 = arg1.cornerRadius or var1.Radius.Medium
 
         local imageComponent = arg1.imageComponent
         if not arg1.imageComponent and arg1.image ~= nil then
@@ -570,7 +581,7 @@ return React.memo(function(arg1) -- name: SduiGameTile
                 image = arg1.image,
                 thumbnailBackgroundStyle = arg1.thumbnailBackgroundStyle,
                 isContained = arg1.isContained,
-                cardCornerRadius = var31
+                cardCornerRadius = var30
             })
         end
 
@@ -581,7 +592,7 @@ return React.memo(function(arg1) -- name: SduiGameTile
             imageComponent = imageComponent,
             universeId = universeId,
             placeId = placeId,
-            cornerRadius = var31,
+            cornerRadius = var30,
             isHovered = isHovered,
             isSelected = isSelected,
             playbackCandidateRef = var4
@@ -626,7 +637,7 @@ return React.memo(function(arg1) -- name: SduiGameTile
         })
     else
         local createElement = React.createElement
-        local var31 = SduiTile
+        local var30 = SduiTile
         local join = Cryo.Dictionary.join
         local tbl1 = {
             ctaButtonComponent = var9,
@@ -654,19 +665,19 @@ return React.memo(function(arg1) -- name: SduiGameTile
         tbl1.onGuiStateChanged = var10
 
         if FFlagSduiTileDisableLegacyHover then
-            var28 = nil
+            var27 = nil
         end
 
-        tbl1.renderLegacyHoverState = var28
+        tbl1.renderLegacyHoverState = var27
         tbl1.isHovered = isHovered
-        tbl1.imageComponent = FFlagLuaAppSduiVideoThumbnail and element3 or arg1.imageComponent
+        tbl1.imageComponent = element3 or arg1.imageComponent
         tbl1.setGuiObject = setGuiObject
         tbl1.onActivated = var5
         if not (FFlagLuaAppSduiGameTileFeedback and element2) then
-            var25 = nil
+            var24 = nil
         end
 
-        tbl1.onTouchLongPress = var25
+        tbl1.onTouchLongPress = var24
 
         if not FFlagLuaAppSduiGameTileFeedback then
             element2 = nil
@@ -675,11 +686,11 @@ return React.memo(function(arg1) -- name: SduiGameTile
         tbl1.thumbnailOverflowMenuComponent = element2
         tbl1.focusNavActionsComponent = element
         if not FFlagLuaAppSduiGameTileFooterTrailingComponent then
-            var30 = var29
+            var29 = var28
         end
 
-        tbl1.footerComponent = var30
-        element4 = createElement(var31, join(arg1, tbl1))
+        tbl1.footerComponent = var29
+        element4 = createElement(var30, join(arg1, tbl1))
     end
 
     if not enableLegacyHoverState then

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:20:47Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:21:50Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ServerDrivenUi = script:FindFirstAncestor("ServerDrivenUi")
@@ -18,6 +18,7 @@ local SduiVariableItemWidthCarousel = require(ServerDrivenUi.Content.Collections
 local FFlagSduiOptionImpressionsEventName = require(ServerDrivenUiParent.SharedFlags).FFlagSduiOptionImpressionsEventName
 local FFlagSduiOptionSelectorHeaderComponent = require(ServerDrivenUiParent.SharedFlags).FFlagSduiOptionSelectorHeaderComponent
 local FFlagSduiChartsSortDetailGenreFilter = require(ServerDrivenUiParent.SharedFlags).FFlagSduiChartsSortDetailGenreFilter
+local FFlagSduiSearchGuidedPills = require(ServerDrivenUiParent.SharedFlags).FFlagSduiSearchGuidedPills
 local FFlagSduiOptionSelectorAnchorTag = require(ServerDrivenUiParent.SharedFlags).FFlagSduiOptionSelectorAnchorTag
 
 local FFlagSduiOptionSelectorSkipSelectedRefresh = require(ServerDrivenUiParent.SharedFlags).FFlagSduiOptionSelectorSkipSelectedRefresh
@@ -54,7 +55,7 @@ return React.memo(function(tbl1) -- name: SduiOptionSelectorCollection
         end
 
         local current = nil
-        if not FFlagSduiChartsSortDetailGenreFilter then
+        if not (FFlagSduiChartsSortDetailGenreFilter or FFlagSduiSearchGuidedPills) then
             var3(selectedOption)
 
             local var6 = var5
@@ -64,7 +65,7 @@ return React.memo(function(tbl1) -- name: SduiOptionSelectorCollection
 
         local var6 = tbl1.onOptionActivated(nil, nil, { selectedOption = selectedOption })
 
-        if FFlagSduiChartsSortDetailGenreFilter then
+        if FFlagSduiChartsSortDetailGenreFilter or FFlagSduiSearchGuidedPills then
             if var6 == nil then
                 return
             end

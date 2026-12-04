@@ -1,8 +1,7 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:31:20Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:22:04Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
-local ServerDrivenUi = script:FindFirstAncestor("ServerDrivenUi")
-local ServerDrivenUiParent = ServerDrivenUi.Parent
+local ServerDrivenUiParent = script:FindFirstAncestor("ServerDrivenUi").Parent
 
 local EdpStoreAnalytics = require(ServerDrivenUiParent.EdpStoreAnalytics)
 local EdpStoreAnalyticsLogger = EdpStoreAnalytics.EdpStoreAnalyticsLogger
@@ -13,10 +12,10 @@ local SduiErrors = SduiCoreSystem.SduiErrors
 local SduiLogger = SduiCoreSystem.SduiLogger
 local findAnalyticsFieldInAncestors = SduiCoreSystem.findAnalyticsFieldInAncestors
 
-local SduiMarketplaceItemImpressionsHandler = require(ServerDrivenUi.Impressions.SduiMarketplaceItemImpressionsHandler)
+local var1 = require(ServerDrivenUiParent.AvatarExperienceAnalytics).getSduiMarketplaceItemImpressionsHandler()
 
 local function SduiEdpStoreImpressionsHandler(arg1, tbl1, tbl2, analyticsData, num1: number?, str1: string?)
-    if SduiMarketplaceItemImpressionsHandler(arg1, tbl1, tbl2, analyticsData, num1, str1) == 0 then
+    if var1(arg1, tbl1, tbl2, analyticsData, num1, str1) == 0 then
         return
     end
 

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:20:41Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:21:47Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ServerDrivenUi = script:FindFirstAncestor("ServerDrivenUi")
@@ -35,6 +35,9 @@ local getSduiComponentWrapper = SduiCoreSystem.getSduiComponentWrapper
 
 local SduiCollectionItem = require(ServerDrivenUi.Content.Collections.SduiCollectionItem)
 local SduiCollectionGridRevealRows = require(ServerDrivenUi.Content.Collections.SduiCollectionGridRevealRows)
+local getViewportAutoplayAnchorTileTag = require(ServerDrivenUiParent.VideoUtils).getViewportAutoplayAnchorTileTag
+local ViewportAutoplayGridCellTag = require(ServerDrivenUiParent.VideoUtils).ViewportAutoplayGridCellTag
+local combineReactTags = require(ServerDrivenUiParent.RoactUtils).combineReactTags
 local useCollectionAnalyticsContext = require(ServerDrivenUiParent.SduiSharedContent).useCollectionAnalyticsContext
 local createGameDwellObserver = require(ServerDrivenUiParent.DiscoveryAnalytics).Dwell.createGameDwellObserver
 
@@ -43,6 +46,8 @@ local FFlagLuaAppCompositionAlways = require(ServerDrivenUiParent.SharedFlags).F
 local FFlagSduiFixSearchTelemetry = require(ServerDrivenUiParent.SharedFlags).FFlagSduiFixSearchTelemetry
 local FFlagSduiPreferredTextSizeLineBudgets = require(ServerDrivenUiParent.SharedFlags).FFlagSduiPreferredTextSizeLineBudgets
 local FFlagSduiCollectionGridRevealRows = require(ServerDrivenUiParent.SharedFlags).FFlagSduiCollectionGridRevealRows
+local FFlagLuaAppSduiSearchResultsVideoPreview = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiSearchResultsVideoPreview
+local FFlagLuaAppSduiFullBleedHero = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiFullBleedHero
 local FFlagLuaAppSduiGameDwell = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiGameDwell
 
 local function cellSizeFromSpan(spanOverride, num1: number, num2: number): UDim2 -- Luacid: Inlined by compiler; 1 call site recovered
@@ -129,7 +134,7 @@ return React.memo(function(tbl2) -- name: SduiCollectionGrid
 
     local var13 = React.useRef({})
 
-    local scrollViewPositionChangedSignal, var15 = useCollectionImpressionsSignal(tbl2.scrollViewPositionChangedSignal)
+    local var2, var15 = useCollectionImpressionsSignal(tbl2.scrollViewPositionChangedSignal)
 
     local onViewableItemsChanged = React.useCallback(function(_: number, _: number)
         if tbl2.onCollectionViewabilityChanged then
@@ -259,16 +264,35 @@ return React.memo(function(tbl2) -- name: SduiCollectionGrid
 
     local useCallback = React.useCallback
     local function func1(num2: number)
-        return num2 * tbl2.itemHeightFromWidth.Scale + tbl2.itemHeightFromWidth.Offset * scale + (var19 or 0)
+        local var20 = num2 * tbl2.itemHeightFromWidth.Scale + tbl2.itemHeightFromWidth.Offset * scale + (var19 or 0)
+        if not (FFlagLuaAppSduiFullBleedHero and tbl2.maxItemHeight) then
+            return var20
+        end
+
+        return math.min(var20, tbl2.maxItemHeight * scale)
     end
 
     local itemHeightFromWidth = tbl2.itemHeightFromWidth
     local var20 = if FFlagSduiPreferredTextSizeLineBudgets then var19 else nil
-    local getItemHeight = useCallback(func1, { itemHeightFromWidth, scale, var20 })
+    local maxItemHeight = if FFlagLuaAppSduiFullBleedHero then tbl2.maxItemHeight else nil
+    local getItemHeight = useCallback(func1, { itemHeightFromWidth, scale, var20, maxItemHeight })
 
-    local renderItem = React.useCallback(function(componentConfig, num2: number, size, _: number?)
+    local useCallback2 = React.useCallback
+    local function func2(componentConfig, num2: number, size, _: number?)
+        local viewportAutoplayAnchorTileTag = if FFlagLuaAppSduiSearchResultsVideoPreview and sduiContext.videoPlaybackContext then getViewportAutoplayAnchorTileTag(num2) else nil
+
         if componentConfig and componentConfig.isBlank then
-            return React.createElement("Frame", { BackgroundTransparency = 1, LayoutOrder = num2 }), "blank"
+            local createElement = React.createElement
+            local str1 = "Frame"
+            local tbl3 = { BackgroundTransparency = 1, LayoutOrder = num2 }
+            local tag = React.Tag
+
+            if not FFlagLuaAppSduiSearchResultsVideoPreview then
+                viewportAutoplayAnchorTileTag = nil
+            end
+
+            tbl3[tag] = viewportAutoplayAnchorTileTag
+            return createElement(str1, tbl3), "blank"
         end
 
         if not componentConfig then
@@ -310,7 +334,11 @@ return React.memo(function(tbl2) -- name: SduiCollectionGrid
             nil,
             if FFlagSduiErrorPaths then componentConfig.errorContext else nil
         )
-
+        local var23 = if FFlagLuaAppSduiSearchResultsVideoPreview and sduiContext.videoPlaybackContext then ViewportAutoplayGridCellTag else nil
+        local colSpan = if FFlagLuaAppSduiSearchResultsVideoPreview
+            and var23
+            and componentConfig.spanOverride
+            and (componentConfig.spanOverride.colSpan or 1) > 1 then componentConfig.spanOverride.colSpan else nil
         local sduiComponentWrapper = getSduiComponentWrapper(componentConfig)
         local element = React.createElement(sduiComponentWrapper, {
             componentConfig = componentConfig,
@@ -333,20 +361,34 @@ return React.memo(function(tbl2) -- name: SduiCollectionGrid
             impressionsTag = impressionsTag,
             size = size,
             zIndex = -num2,
-            innerWrapperSize = if componentConfig.spanOverride == nil then nil else cellSizeFromSpan(componentConfig.spanOverride, var8, var9)
+            innerWrapperSize = if componentConfig.spanOverride == nil then nil else cellSizeFromSpan(componentConfig.spanOverride, var8, var9),
+            tag = if FFlagLuaAppSduiSearchResultsVideoPreview then combineReactTags(viewportAutoplayAnchorTileTag, var23) else nil,
+            autoplayColSpan = if FFlagLuaAppSduiSearchResultsVideoPreview then colSpan else nil,
+            autoplayCellHorizontalPadding = if FFlagLuaAppSduiSearchResultsVideoPreview and colSpan then var8 else nil
         }, { Item = element }), var22 or "unknown"
-    end, {
+    end
+
+    local analyticsContext = tbl2.analyticsContext
+    local scrollViewPositionChangedSignal = tbl2.scrollViewPositionChangedSignal
+    local verticalScrollingFrameRef = tbl2.verticalScrollingFrameRef
+
+    local index = tbl2.index
+    local disableSelectionOrder = tbl2.disableSelectionOrder
+    local selectionOrderBase = tbl2.selectionOrderBase
+    local videoPlaybackContext = if FFlagLuaAppSduiSearchResultsVideoPreview then sduiContext.videoPlaybackContext else nil
+    local renderItem = useCallback2(func2, {
         sduiContext,
-        tbl2.analyticsContext,
-        tbl2.scrollViewPositionChangedSignal,
-        tbl2.verticalScrollingFrameRef,
+        analyticsContext,
+        scrollViewPositionChangedSignal,
+        verticalScrollingFrameRef,
         parentAnalyticsContext,
         impressionsTag,
-        tbl2.index,
-        tbl2.disableSelectionOrder,
-        tbl2.selectionOrderBase,
+        index,
+        disableSelectionOrder,
+        selectionOrderBase,
         var8,
-        var9
+        var9,
+        videoPlaybackContext
     })
 
     local var23 = React.useMemo(function()
@@ -461,7 +503,7 @@ return React.memo(function(tbl2) -- name: SduiCollectionGrid
                 parentRef = parentRef,
                 pageContext = sduiContext.routeName or sduiContext.appPage,
                 impressionsTag = impressionsTag,
-                scrollViewPositionChangedSignal = scrollViewPositionChangedSignal,
+                scrollViewPositionChangedSignal = var2,
                 sendImpressions = sendImpressions,
                 dataUpdatedTimestamp = tbl2.sduiContext.dataUpdatedTimestamp,
                 visibilityObserver = 0
@@ -480,7 +522,7 @@ return React.memo(function(tbl2) -- name: SduiCollectionGrid
                 parentRef = parentRef,
                 pageContext = sduiContext.routeName or sduiContext.appPage,
                 impressionsTag = impressionsTag,
-                scrollViewPositionChangedSignal = scrollViewPositionChangedSignal,
+                scrollViewPositionChangedSignal = var2,
                 sendImpressions = sendImpressions,
                 dataUpdatedTimestamp = tbl2.sduiContext.dataUpdatedTimestamp,
                 visibilityObserver = 0

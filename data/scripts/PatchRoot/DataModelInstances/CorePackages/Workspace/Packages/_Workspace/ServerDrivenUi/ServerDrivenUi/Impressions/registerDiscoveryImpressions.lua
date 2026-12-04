@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:31:18Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:22:01Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ServerDrivenUi = script:FindFirstAncestor("ServerDrivenUi")
@@ -46,7 +46,7 @@ local function registerDiscoveryImpressions()
         },
         [SduiImpressionEventType.marketplaceItemImpressions] = {
             lazyHandler = function()
-                return require(ServerDrivenUi.Impressions.SduiMarketplaceItemImpressionsHandler)
+                return require(ServerDrivenUiParent.AvatarExperienceAnalytics).getSduiMarketplaceItemImpressionsHandler()
             end,
             skipItemImpressionsLog = false
         },

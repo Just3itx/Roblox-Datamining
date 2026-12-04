@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:21:23Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:21:56Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ServerDrivenUiParent = script:FindFirstAncestor("ServerDrivenUi").Parent
@@ -20,6 +20,7 @@ local useSduiVideoAnalytics = require(ServerDrivenUiParent.SduiSharedContent).us
 
 local FIntLuaAppGameTileVideoDwellTimeInSec = require(ServerDrivenUiParent.SharedFlags).FIntLuaAppGameTileVideoDwellTimeInSec
 local FIntLuaAppGameTileVideoVisiblePercent = require(ServerDrivenUiParent.SharedFlags).FIntLuaAppGameTileVideoVisiblePercent
+local FFlagLuaAppSduiFullBleedHero = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiFullBleedHero
 
 local function SduiGameVideoThumbnail(tbl1)
     local playabilityStore = DataHydration.Game.getPlayabilityStore(false)
@@ -74,7 +75,8 @@ local function SduiGameVideoThumbnail(tbl1)
         isHovered = tbl1.isHovered,
         isSelected = tbl1.isSelected,
         cornerRadius = tbl1.cornerRadius,
-        playbackCandidateRef = tbl1.playbackCandidateRef
+        playbackCandidateRef = tbl1.playbackCandidateRef,
+        isUserIntentModeAutoplayCandidate = if FFlagLuaAppSduiFullBleedHero then tbl1.isUserIntentModeAutoplayCandidate else nil
     })
 end
 

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:30:56Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:22:00Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ServerDrivenUiParent = script:FindFirstAncestor("ServerDrivenUi").Parent
@@ -14,6 +14,7 @@ local VideoUtils = require(ServerDrivenUiParent.VideoUtils)
 local FFlagLuaAppOneByTwoHoverIdleAutoplay = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppOneByTwoHoverIdleAutoplay
 
 local FFlagLuaAppSduiSuppressVideoDetectorDuringScroll = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiSuppressVideoDetectorDuringScroll
+local FFlagLuaAppSduiFullBleedHero = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiFullBleedHero
 
 local useTokens = Foundation.Hooks.useTokens
 
@@ -45,16 +46,18 @@ local function SduiVideoThumbnail(tbl1)
     end
 
     if FFlagLuaAppOneByTwoHoverIdleAutoplay then
-        useTagAsViewportAutoplayCandidate(
-            itemFrameRef,
-            if tbl1.videoPlayer then tbl1.videoPlaybackContext else nil,
-            tbl1.videoPlayer ~= nil,
-            nil,
-            nil,
-            nil,
-            nil,
-            tbl1.videoPlayer and { videoKey = str1, isUserIntentModeAutoplayCandidate = false } or nil
-        )
+        local var5 = useTagAsViewportAutoplayCandidate
+        local videoPlaybackContext = if tbl1.videoPlayer then tbl1.videoPlaybackContext else nil
+        local bool1 = tbl1.videoPlayer ~= nil
+        local var6 = nil
+        local var7 = nil
+        local var8 = nil
+        local var9 = nil
+        local tbl2 = if tbl1.videoPlayer then {
+            videoKey = str1,
+            isUserIntentModeAutoplayCandidate = if FFlagLuaAppSduiFullBleedHero then tbl1.isUserIntentModeAutoplayCandidate == true else false
+        } else nil
+        var5(itemFrameRef, videoPlaybackContext, bool1, var6, var7, var8, var9, tbl2)
     end
 
     local var5 = Responsive.usePreferredInput()

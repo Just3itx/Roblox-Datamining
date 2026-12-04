@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:40:46Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:22:05Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ServerDrivenUi = script:FindFirstAncestor("ServerDrivenUi")
@@ -55,8 +55,15 @@ local FFlagSduiIndividualFeedItemSpacing = require(ServerDrivenUiParent.SharedFl
 
 local FFlagLuaAppSduiSearchAutocompleteSuggestionComponent = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiSearchAutocompleteSuggestionComponent
 local FFlagLuaAppHeroUnitSecondaryLabelText = require(ServerDrivenUi.FFlagLuaAppHeroUnitSecondaryLabelText)
+local FFlagLuaAppSduiFullBleedHero = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiFullBleedHero
+
+local FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint
 
 local tbl1 = {}
+
+local var1 = FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint and {
+    onActivated = parseCallbackProp_
+} or nil
 
 local module = {}
 module.__index = module
@@ -273,6 +280,9 @@ function module.new()
             [SduiComponentType.Fragment] = {
                 component = React.Fragment
             },
+            [SduiComponentType.FullBleedHero] = FFlagLuaAppSduiFullBleedHero and {
+                component = require(ServerDrivenUi.Content.SduiFullBleedHero)
+            } or nil,
             [SduiComponentType.GameTileActiveFriendsFooter] = {
                 component = require(ServerDrivenUi.Content.SduiGameTileActiveFriendsFooter),
                 propParsers = {
@@ -375,6 +385,7 @@ function module.new()
                     size = parseUDim2Prop_,
                     zIndex = parseNumberProp_,
                     iconComponent = parseUiComponentProp_,
+                    rightComponent = if FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint then parseUiComponentProp_ else nil,
                     infoText = parseStringProp_,
                     onTitleActivated = parseCallbackProp_,
                     onSubtitleActivated = parseCallbackProp_,
@@ -882,7 +893,9 @@ function module.new()
             text = t.string
         }
     }
-    tbl4._registeredComponents[SduiComponentType.OverflowMenu] = {
+    local _registeredComponents3 = tbl4._registeredComponents
+    local overflowMenu = SduiComponentType.OverflowMenu
+    _registeredComponents3[overflowMenu] = {
         component = require(ServerDrivenUiParent.SduiSharedContent).SduiOverflowMenu,
         propParsers = {
             anchorPoint = parseVector2Prop_,
@@ -896,7 +909,8 @@ function module.new()
             menuItemSize = getLuaTableEnumParser(Foundation.Enums.InputSize, "string"),
             popoverAlign = getLuaTableEnumParser(Foundation.Enums.PopoverAlign, "string"),
             popoverSide = getLuaTableEnumParser(Foundation.Enums.PopoverSide, "string"),
-            menuWidth = parseUDimProp_
+            menuWidth = parseUDimProp_,
+            items = if FFlagLuaAppSduiPersonalizedRecommendationsEntryPoint then getArrayMetatableParser(var1) else nil
         },
         propInterface = {
             items = t.table

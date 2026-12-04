@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:21:16Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:21:53Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ServerDrivenUiParent = script:FindFirstAncestor("ServerDrivenUi").Parent
@@ -7,8 +7,6 @@ local Foundation = require(ServerDrivenUiParent.Foundation)
 local ButtonVariant = Foundation.Enums.ButtonVariant
 local Dialog = Foundation.Dialog
 local EnumsOrientation = Foundation.Enums.Orientation
-
-local bool1 = game:DefineFastFlag("SduiDialogHeroMediaProps2", false)
 
 return React.memo(function(tbl1) -- name: SduiDialog
     local var1 = tbl1.bodyText or tbl1.bodyComponent
@@ -78,10 +76,10 @@ return React.memo(function(tbl1) -- name: SduiDialog
     if tbl1.image then
         element = React.createElement(Dialog.HeroMedia, {
             media = tbl1.image,
-            aspectRatio = if bool1 and tbl1.imageHeight ~= nil then tbl1.imageAspectRatio else tbl1.imageAspectRatio or 16 / 9,
-            mediaStyle = if bool1 then tbl1.imageStyle else nil,
-            height = if bool1 then tbl1.imageHeight else nil,
-            scaleType = if bool1 then tbl1.imageScaleType else nil
+            aspectRatio = if tbl1.imageHeight ~= nil then tbl1.imageAspectRatio else tbl1.imageAspectRatio or 16 / 9,
+            mediaStyle = tbl1.imageStyle,
+            height = tbl1.imageHeight,
+            scaleType = tbl1.imageScaleType
         })
             or nil
     else

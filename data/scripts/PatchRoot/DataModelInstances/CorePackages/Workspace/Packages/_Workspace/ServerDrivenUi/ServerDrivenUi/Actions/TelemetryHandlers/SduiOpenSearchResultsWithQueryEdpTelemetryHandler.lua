@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:11:15Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:21:44Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Players = game:GetService("Players")
@@ -10,8 +10,6 @@ local gameDetailsSubpage = require(ServerDrivenUiParent.DiscoveryAnalytics).Even
 local SduiCoreSystem = require(ServerDrivenUiParent.SduiCoreSystem)
 local SduiErrorType = SduiCoreSystem.SduiErrors.SduiErrorType
 local getActionTelemetryFieldValue = SduiCoreSystem.getActionTelemetryFieldValue
-
-local FFlagLuaAppAddUniverseIdToGameDetailsEvents = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppAddUniverseIdToGameDetailsEvents
 
 local openSearchResultsWithQueryParams = require(ServerDrivenUi.Actions.openSearchResultsWithQueryParams)
 
@@ -58,9 +56,8 @@ return function(arg1, arg2, arg3)
         actionTelemetryFieldValue3 = ""
     end
 
-    if FFlagLuaAppAddUniverseIdToGameDetailsEvents
-        and (typeof(actionTelemetryFieldValue2) ~= "string" and typeof(actionTelemetryFieldValue2) ~= "number"
-            or actionTelemetryFieldValue2 == "")
+    if typeof(actionTelemetryFieldValue2) ~= "string" and typeof(actionTelemetryFieldValue2) ~= "number"
+        or actionTelemetryFieldValue2 == ""
     then
         arg3.dependencies.logger.reportError(SduiErrorType.InvalidActionParams, {
             name = "SduiOpenSearchResultsWithQueryEdpTelemetryHandler",
@@ -76,7 +73,7 @@ return function(arg1, arg2, arg3)
         uid = tostring(if Players.LocalPlayer then Players.LocalPlayer.UserId else ""),
         placeId = tostring(actionTelemetryFieldValue3),
         subpage = subpage,
-        universeId = if FFlagLuaAppAddUniverseIdToGameDetailsEvents then tostring(actionTelemetryFieldValue2) else "",
+        universeId = tostring(actionTelemetryFieldValue2),
         action = action,
         ctx = "OpenSearchResultsWithQuery"
     }, actionTelemetryFieldValue4)

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T13:00:54Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:21:38Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local ServerDrivenUi = script:FindFirstAncestor("ServerDrivenUi")
@@ -16,12 +16,13 @@ local getSduiActionHandlerRegistry = SduiCoreSystem.getSduiActionHandlerRegistry
 
 local FFlagSduiActionsUpdateFiresOwnTelemetry = require(ServerDrivenUiParent.SharedFlags).FFlagSduiActionsUpdateFiresOwnTelemetry
 local FFlagSduiCommunitySectionSupport = require(ServerDrivenUiParent.SharedFlags).FFlagSduiCommunitySectionSupport
-local FFlagSduiDevStoreSeeAllSupport = require(ServerDrivenUiParent.SharedFlags).FFlagSduiDevStoreSeeAllSupport
 local FFlagSduiChartsSortDetailGenreFilter = require(ServerDrivenUiParent.SharedFlags).FFlagSduiChartsSortDetailGenreFilter
+local FFlagSduiSearchGuidedPills = require(ServerDrivenUiParent.SharedFlags).FFlagSduiSearchGuidedPills
 local FFlagSduiAiOverviewEnabled = require(ServerDrivenUiParent.SharedFlags).FFlagSduiAiOverviewEnabled
 local FFlagSduiPinShortcutAction = require(ServerDrivenUiParent.SharedFlags).FFlagSduiPinShortcutAction
 local FFlagLuaAppSduiHomePageSupport = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiHomePageSupport
 local FFlagLuaAppSduiGameTileFeedback = require(ServerDrivenUiParent.SharedFlags).FFlagLuaAppSduiGameTileFeedback
+local FFlagAXOwnMarketplaceTryOnAction = require(ServerDrivenUiParent.SharedFlags).FFlagAXOwnMarketplaceTryOnAction
 
 local function registerDiscoveryActions()
     local tbl1 = {
@@ -186,12 +187,12 @@ local function registerDiscoveryActions()
             end,
             skipUnifiedLogging = true
         } or nil,
-        [SduiActionType.OpenMarketplaceTryOn] = {
+        [SduiActionType.OpenMarketplaceTryOn] = not FFlagAXOwnMarketplaceTryOnAction and {
             lazyHandler = function()
-                return require(ServerDrivenUi.Actions.SduiOpenMarketplaceTryOnAction)
+                return require(ServerDrivenUiParent.AvatarExperienceAnalytics).getSduiOpenMarketplaceTryOnAction()
             end,
             skipUnifiedLogging = false
-        },
+        } or nil,
         [SduiActionType.UpdateUserSettings] = FFlagLuaAppSduiUpdateUserSettingsAction
             and not FFlagMoveSduiUpdateUserSettingsToAccountManagement
             and {
@@ -254,11 +255,11 @@ local function registerDiscoveryActions()
                 return require(ServerDrivenUi.Actions.OpenPurchasePrompt.SduiOpenPurchasePromptAction)
             end
         },
-        [SduiActionType.OpenSubscriptionPurchasePage] = FFlagSduiDevStoreSeeAllSupport and {
+        [SduiActionType.OpenSubscriptionPurchasePage] = {
             lazyHandler = function()
                 return require(ServerDrivenUi.Actions.SduiOpenSubscriptionPurchasePageAction)
             end
-        } or nil,
+        },
         [SduiActionType.OpenSduiOverlay] = {
             lazyHandler = function()
                 return require(ServerDrivenUi.Actions.SduiOpenSduiOverlayAction)
@@ -314,6 +315,12 @@ local function registerDiscoveryActions()
         [SduiActionType.RefreshChartsSortDetail] = FFlagSduiChartsSortDetailGenreFilter and {
             lazyHandler = function()
                 return require(ServerDrivenUi.Actions.SduiRefreshChartsSortDetailAction)
+            end,
+            skipUnifiedLogging = false
+        } or nil,
+        [SduiActionType.RefreshSearchResultsGuidedPill] = FFlagSduiSearchGuidedPills and {
+            lazyHandler = function()
+                return require(ServerDrivenUi.Actions.SduiRefreshSearchResultsGuidedPillAction)
             end,
             skipUnifiedLogging = false
         } or nil,
