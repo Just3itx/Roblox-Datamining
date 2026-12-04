@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T11:21:20Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:01:50Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -6,8 +6,12 @@ local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+game:DefineFastString("ExperienceStateReplayCameraMode", "RECORDED_POV_VIEWMODEL")
+
 local scriptParent = script.Parent
 local CreateTemporaryOverlay = require(scriptParent.CreateTemporaryOverlay)
+
+local FFlagDmctVideoCapturePlaybackClientEnabled = require(scriptParent.Parent.Flags.FFlagDmctVideoCapturePlaybackClientEnabled)
 
 local DisplayName = nil
 
@@ -24,8 +28,30 @@ local vec3 = Vector3.new(0, 0, 0)
 local var3 = nil
 
 local module = {}
+local tbl2 = ({})
+local tbl3 = ({})
 
 function module.createSpectatorCamera(arg1)
+    local tbl4 = {}
+    local function unbindRenderStep(name: string) -- Luacid: Inlined by compiler; 7 call sites recovered
+        local var4 = tbl2[name]
+        RunService:UnbindFromRenderStep(name)
+        tbl2[name] = nil
+        local var5 = tbl3[var4]
+        if var4 ~= nil and var4 ~= tbl4 and var5 ~= nil then
+            var5()
+        end
+    end
+    local function bindRenderStep(name: string, priority: number, func1: (number) -> ()) -- Luacid: Inlined by compiler; 1 call site recovered
+        RunService:BindToRenderStep(name, priority, func1)
+        tbl2[name] = tbl4
+    end
+    local function unbindOwnedRenderStep(str1: string) -- Luacid: Inlined by compiler; 2 call sites recovered
+        if tbl2[str1] == tbl4 then
+            unbindRenderStep(str1)
+        end
+    end
+
     local inputFrame = Instance.new("Frame")
     inputFrame.Name = "InputFrame"
 
@@ -207,8 +233,20 @@ function module.createSpectatorCamera(arg1)
         Workspace.CurrentCamera.CFrame = var1
     end
 
+    local var4 = nil
+    if FFlagDmctVideoCapturePlaybackClientEnabled then
+        var4 = require(scriptParent.RecordedPlaybackCamera).create()
+        tbl3[tbl4] = var4.clear
+    end
+
     local function setCameraMode(arg2)
-        RunService:UnbindFromRenderStep("Freecam")
+        if FFlagDmctVideoCapturePlaybackClientEnabled then
+            unbindRenderStep("Freecam")
+            unbindRenderStep("ReplayCam")
+            var4.clear()
+        else
+            RunService:UnbindFromRenderStep("Freecam")
+        end
 
         UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 
@@ -240,7 +278,11 @@ function module.createSpectatorCamera(arg1)
             Workspace.CurrentCamera.CameraSubject = nil
             var1 = Workspace.CurrentCamera.CFrame
 
-            RunService:BindToRenderStep("Freecam", Enum.RenderPriority.Camera.Value, StepFreecam)
+            if FFlagDmctVideoCapturePlaybackClientEnabled then
+                bindRenderStep("Freecam", Enum.RenderPriority.Camera.Value, StepFreecam)
+            else
+                RunService:BindToRenderStep("Freecam", Enum.RenderPriority.Camera.Value, StepFreecam)
+            end
 
             inputFrame.Visible = bool1
             local textBox = speedTextBox
@@ -297,7 +339,40 @@ function module.createSpectatorCamera(arg1)
 
     updateHumanoidList()
 
-    UserInputService.InputBegan:Connect(onInputBegan)
+    if not FFlagDmctVideoCapturePlaybackClientEnabled then
+        UserInputService.InputBegan:Connect(onInputBegan)
+        return
+    end
+
+    local connection = UserInputService.InputBegan:Connect(onInputBegan)
+
+    function arg1.activateFollowRecordedCamera(bool2: boolean?)
+        unbindRenderStep("Freecam")
+        unbindRenderStep("ReplayCam")
+        UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+        inputFrame.Visible = false
+        var4.activate(game:GetFastString("ExperienceStateReplayCameraMode"), bindRenderStep, bool2)
+    end
+
+    arg1.hasSyncedRecordedCamera = var4.hasSyncedRecordedCamera
+    arg1.noteSourceClockFrameApplied = var4.noteAppliedProjection
+
+    arg1.screenGui.Destroying:Connect(function()
+        connection:Disconnect()
+        arg1.activateFollowRecordedCamera = nil
+        arg1.hasSyncedRecordedCamera = nil
+        arg1.noteSourceClockFrameApplied = nil
+
+        local bool2 = tbl2.Freecam == tbl4 or tbl2.ReplayCam == tbl4
+        local var5 = tbl3[tbl4]
+        unbindOwnedRenderStep("Freecam")
+        unbindOwnedRenderStep("ReplayCam")
+
+        if bool2 and var5 ~= nil then
+            var5()
+        end
+        tbl3[tbl4] = nil
+    end)
 end
 
 return module

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T11:31:14Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:02:03Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -113,6 +113,8 @@ return {
     ExpChatPresetChatEmojiEffectLayer = "UniverseChat.PresetChat.Emojis.Experiment1",
     ExpChatPresetChatBadgePresetFTUXLayer = "UniverseChat.PresetChat.BadgePresetFTUX",
     ExpChatOpenExpressionTrayLayer = "UniverseChat.OpenExpressionTray",
+    ExpChatStickyTabsLayer = "User.Communication.SwitchChatTab.HasChatAccess.UserId",
+    ExpChatOpenChatWindowHasChatAccessLayer = "User.Communication.OpenChatWindow.HasChatAccess.UserId",
     ExperienceDetailsPageLayer = "PlayerApp.GameDetailsPage",
     ExperienceDetailsPageExposureLayer = "PlayerApp.GameDetailsPage.Exposure",
     ExperienceMenuLayer = "Experience.Menu",

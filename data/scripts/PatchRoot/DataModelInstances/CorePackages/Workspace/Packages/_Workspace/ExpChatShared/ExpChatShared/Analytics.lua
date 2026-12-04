@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-24T10:11:19Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T06:01:24Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local RbxAnalyticsService = game:GetService("RbxAnalyticsService")
@@ -140,6 +140,15 @@ module.ExpChatPresetActionConfig = {
     lastUpdated = { 26, 6, 1 },
     description = "When a user interacts with the preset chat UI.",
     links = "https://roblox.atlassian.net/browse/EXPCHAT-1243"
+}
+
+module.ExpChatTabStabilizedConfig = {
+    eventName = "ExpChatTabStabilized",
+    backends = { "EventIngest" },
+    throttlingPercentage = game:DefineFastInt("ExpChatTabStabilizedThrottlePerMyriad", 10000),
+    lastUpdated = { 26, 11, 13 },
+    description = "Once per play session, when the selected chat tab stabilizes after join or the sticky tab time limit runs out. Logs the intended tab and the stabilized tab.",
+    links = "https://docs.google.com/document/d/1cme2Fmmf7CM1A8MuOnsnsErn_MSlWCuGy8-1RgZYmds/edit?tab=t.ctakky1uch8n#heading=h.lkwbj74uj15v"
 }
 
 return module
