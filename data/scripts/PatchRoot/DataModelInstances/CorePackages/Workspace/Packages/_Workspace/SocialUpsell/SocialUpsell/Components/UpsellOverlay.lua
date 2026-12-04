@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T16:31:22Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T10:01:52Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SocialUpsell = script:FindFirstAncestor("SocialUpsell")
@@ -16,7 +16,9 @@ local useLocalization = require(SocialUpsellParent.Localization).Hooks.useLocali
 local useSelector = require(SocialUpsellParent.RoactUtils).Hooks.RoactRodux.useSelector
 local HttpService = game:GetService("HttpService")
 local FFlagEnableAEGIS2CommsFAEUpsell = require(SocialUpsellParent.SharedFlags).FFlagEnableAEGIS2CommsFAEUpsell
-
+local FFlagAgeVerificationFocusNav = require(SocialUpsellParent.SharedFlags).FFlagAgeVerificationFocusNav
+local FocusNavigationUtils = if FFlagAgeVerificationFocusNav then require(SocialUpsellParent.FocusNavigationUtils) else nil
+local InputHandlers = if FFlagAgeVerificationFocusNav then require(SocialUpsellParent.InputHandlers) else nil
 local SocialUpsellAnalytics = require(SocialUpsell.Analytics.SocialUpsellAnalytics)
 local _UpsellEntrySurfaceType = require(SocialUpsell.Analytics.Enum.UpsellEntrySurfaceType)
 local UpsellComponent = require(SocialUpsell.Analytics.Enum.UpsellComponent)
@@ -28,6 +30,16 @@ local EventTypes = SocialLuaAnalytics.Analytics.Enums.EventTypes
 local FIntMaxDaysToShowCountDownLabel = require(SocialUpsell.Flag.FIntMaxDaysToShowCountDownLabel)
 local FIntMinDaysToShowCountdownLabel = require(SocialUpsell.Flag.FIntMinDaysToShowCountdownLabel)
 local useSocialUpsellOverlayController = require(SocialUpsell.Hooks.useSocialUpsellOverlayController)
+local FocusNavigationEventNameEnum = if FFlagAgeVerificationFocusNav then FocusNavigationUtils.FocusNavigationEventNameEnum else nil
+local tbl1
+
+if FFlagAgeVerificationFocusNav then
+    tbl1 = {}
+    tbl1[Enum.KeyCode.ButtonB] = FocusNavigationEventNameEnum.NavigateBack
+    tbl1[Enum.KeyCode.Escape] = FocusNavigationEventNameEnum.NavigateBack
+else
+    tbl1 = nil
+end
 
 local minHeightFor = Responsive.BreakpointConfig.getMinHeightFor(Responsive.Keys.Medium)
 
@@ -41,7 +53,7 @@ local View = Foundation.View
 local Image = Foundation.Image
 local useScaledValue = Foundation.Hooks.useScaledValue
 
-local tbl1 = { isInExperience = true }
+local tbl2 = { isInExperience = true }
 
 local function func1(deadlineUtcTimestamp: number?, arg1)
     if not deadlineUtcTimestamp or deadlineUtcTimestamp == 0 then
@@ -61,13 +73,13 @@ end
 local getViewportSize = if FFlagEnableAEGIS2CommsFAEUpsell then Display.GetDisplayStore(false).getViewportSize else nil
 
 return function(arg1)
-    local var1 = arg1 or tbl1
+    local var1 = arg1 or tbl2
     local var2 = useSocialUpsellOverlayController(var1.isInExperience)
     local var3 = React.useRef(nil)
     local vector2 = Vector2.new(useScaledValue(320), useScaledValue(180))
     local ref, var5 = ReactFocusNavigation.useDefaultFocusBehavior()
     local var6 = React.useRef(nil)
-    local var4 = ReactUtils.useComposedRef(var5, var6)
+    local var7 = ReactUtils.useComposedRef(var5, var6)
 
     React.useEffect(function()
         if not var6.current then
@@ -175,6 +187,19 @@ return function(arg1)
         end
     end, { var14, var1.onClose, var2.closeSocialOverlay })
 
+    if FFlagAgeVerificationFocusNav then
+        local var17 = React.useMemo(function()
+            return InputHandlers.onRelease(function(arg2)
+                onClose()
+                arg2:cancel()
+            end)
+        end, { onClose })
+        local var18 = ReactFocusNavigation.useEventMap(tbl1)
+        local var19 = ReactFocusNavigation.useEventHandler(FocusNavigationEventNameEnum.NavigateBack, var17, nil, var18)
+
+        var5 = ReactUtils.useComposedRef(var5, var19)
+    end
+
     local actions = React.useMemo(function()
         local result = {}
         table.insert(
@@ -192,23 +217,29 @@ return function(arg1)
 
     local createElement = React.createElement
     local root = Dialog.Root
-    local tbl2 = {
+    local tbl3 = {
         size = DialogSize.Medium,
         hasBackdrop = true,
         closeOnClickOutside = true,
         onClose = onClose,
-        ref = var4
+        ref = 0
     }
-    local tbl3 = { DialogContent = 0, DialogActions = 0 }
+
+    if FFlagAgeVerificationFocusNav then
+        var7 = var6
+    end
+
+    tbl3.ref = var7
+    local tbl4 = { DialogContent = 0, DialogActions = 0 }
     local createElement2 = React.createElement
     local content = Dialog.Content
-    local tbl4 = {}
-    local tbl5 = { Content = 0 }
+    local tbl5 = {}
+    local tbl6 = { Content = 0 }
     local createElement3 = React.createElement
     local var18 = View
-    local tbl6 = { tag = "col auto-y size-full-0 gap-medium padding-top-xlarge", LayoutOrder = 1 }
+    local tbl7 = { tag = "col auto-y size-full-0 gap-medium padding-top-xlarge", LayoutOrder = 1 }
 
-    local tbl7 = {
+    local tbl8 = {
         Image = if var1.imageId and bool1 then React.createElement(Image, {
             tag = "size-full-full self-center content-emphasis",
             Image = var1.imageId,
@@ -255,9 +286,23 @@ return function(arg1)
             }
         )
     }
-    tbl5.Content = createElement3(var18, tbl6, tbl7)
-    tbl3.DialogContent = createElement2(content, tbl4, tbl5)
+    tbl6.Content = createElement3(var18, tbl7, tbl8)
+    tbl4.DialogContent = createElement2(content, tbl5, tbl6)
 
-    tbl3.DialogActions = React.createElement(Dialog.Actions, { LayoutOrder = if text then 3 else 4, actions = actions })
-    return createElement(root, tbl2, tbl3)
+    tbl4.DialogActions = React.createElement(Dialog.Actions, { LayoutOrder = if text then 3 else 4, actions = actions })
+    local dialog = createElement(root, tbl3, tbl4)
+
+    if not FFlagAgeVerificationFocusNav then
+        return dialog
+    end
+
+    return React.createElement(
+        "Frame",
+        {
+            Size = UDim2.fromScale(1, 1),
+            BackgroundTransparency = 1,
+            ref = var5
+        },
+        { Dialog = dialog }
+    )
 end

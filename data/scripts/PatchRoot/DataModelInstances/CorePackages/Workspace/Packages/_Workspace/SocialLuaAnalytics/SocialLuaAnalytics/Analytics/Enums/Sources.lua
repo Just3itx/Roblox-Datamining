@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T16:01:25Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T10:01:44Z
 -- Luau bytecode version: 14 | Luau type version: 3
 return {
     AddFriendsPage = "addUniversalFriends",
@@ -18,5 +18,6 @@ return {
     OmniSearchBar = "omniSearchBar",
     ConnectionsHub = "connectionsHub",
     ChatDetails = "chatDetails",
-    PartyChatConversationUpsell = "partyChatConversationUpsell"
+    PartyChatConversationUpsell = "partyChatConversationUpsell",
+    FriendsLandingTrustedCandidates = "friendsLandingTrustedCandidates"
 }

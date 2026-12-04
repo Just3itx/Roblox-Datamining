@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T16:51:26Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T10:01:56Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local Songbird = script:FindFirstAncestor("Songbird")
@@ -18,6 +18,7 @@ local constants = require(Songbird.constants)
 local getFFlagSongbirdPopoverSubmenu = require(Songbird.Flags.getFFlagSongbirdPopoverSubmenu)
 
 local GetFFlagChromeMusicWindowTopbarReappearsOnGamepad = require(Songbird.Parent.SharedFlags).GetFFlagChromeMusicWindowTopbarReappearsOnGamepad
+local FFlagAlignSideSheetWindowCloseRight = require(Songbird.Parent.SharedFlags).FFlagAlignSideSheetWindowCloseRight
 
 local createNextOrder = ReactUtils.createNextOrder
 local usePrevious = ReactUtils.usePrevious
@@ -177,11 +178,57 @@ local function ChromeWindowFrame(tbl2)
     local tbl5 = {
         tag = "size-full-0 auto-y bg-over-media-100 radius-medium col gap-xxsmall stroke-emphasis"
     }
-    local tbl6 = {
-        CollapsibleTitleBar = React.createElement(CollapsibleFrame, {
-            isCollapsed = not var8,
-            LayoutOrder = nextOrder()
-        }, {
+    local tbl6 = { CollapsibleTitleBar = 0, Divider = 0, Content = 0 }
+    local createElement3 = React.createElement
+    local var15 = CollapsibleFrame
+    local tbl7 = {
+        isCollapsed = not var8,
+        LayoutOrder = nextOrder()
+    }
+    local tbl8
+
+    if FFlagAlignSideSheetWindowCloseRight then
+        local layoutOrder = nextOrder()
+        local var3 = nextOrder()
+        local var4 = nextOrder()
+
+        tbl8 = {
+            TitleBar = React.createElement(Foundation.View, {
+                tag = "size-full-0 auto-y row flex-between items-center"
+            }, {
+                Actions = React.createElement(
+                    Foundation.View,
+                    {
+                        tag = "auto-xy row",
+                        LayoutOrder = var4,
+                        onAbsoluteSizeChanged = onAbsoluteSizeChanged
+                    },
+                    {
+                        CloseButton = React.createElement(Foundation.IconButton, {
+                            icon = Foundation.Enums.IconName.X,
+                            layoutOrder = var3,
+                            size = Foundation.Enums.IconSize.Medium,
+                            onActivated = onActivated,
+                            ref = ref
+                        })
+                    }
+                ),
+                CenterAlignedTitle = React.createElement(
+                    Foundation.View,
+                    { tag = "size-full-0 shrink auto-y", LayoutOrder = layoutOrder },
+                    {
+                        Title = React.createElement(Foundation.Text, {
+                            tag = "size-full-0 text-title-medium content-emphasis",
+                            Text = var1.title,
+                            fontStyle = var2.Typography.TitleMedium,
+                            Position = UDim2.new(0, var12.X / 2, 0, 0)
+                        })
+                    }
+                )
+            })
+        }
+    else
+        tbl8 = {
             TitleBar = React.createElement(Foundation.View, {
                 tag = "size-full-0 auto-y row flex-between items-center"
             }, {
@@ -218,25 +265,27 @@ local function ChromeWindowFrame(tbl2)
                     }
                 )
             })
-        }),
-        Divider = if var8 then React.createElement(
-            Foundation.View,
-            {
-                backgroundStyle = var2.Color.Stroke.Emphasis,
-                Size = UDim2.new(1, 0, 0, 1),
-                LayoutOrder = nextOrder()
-            }
-        ) else nil,
-        Content = 0
-    }
+        }
+    end
 
-    local createElement3 = React.createElement
+    tbl6.CollapsibleTitleBar = createElement3(var15, tbl7, tbl8)
+
+    tbl6.Divider = if var8 then React.createElement(
+        Foundation.View,
+        {
+            backgroundStyle = var2.Color.Stroke.Emphasis,
+            Size = UDim2.new(1, 0, 0, 1),
+            LayoutOrder = nextOrder()
+        }
+    ) else nil
+
+    local createElement4 = React.createElement
     local view3 = Foundation.View
-    local tbl7 = {
+    local tbl9 = {
         tag = "size-full-0 auto-y row flex-between items-center padding-left-small padding-y-small",
         LayoutOrder = nextOrder()
     }
-    local tbl8 = {
+    local tbl10 = {
         Body = React.createElement(
             Foundation.View,
             {
@@ -247,13 +296,13 @@ local function ChromeWindowFrame(tbl2)
         ),
         Actions = 0
     }
-    local createElement4 = React.createElement
+    local createElement5 = React.createElement
     local view4 = Foundation.View
-    local tbl9 = {
+    local tbl11 = {
         tag = "auto-xy row flex-between items-center",
         LayoutOrder = nextOrder()
     }
-    local tbl10 = {
+    local tbl12 = {
         CustomActions = if var1.actions then React.createElement(Foundation.View, { tag = "row auto-xy", LayoutOrder = nextOrder() }, var1.actions) else nil,
         OverflowButton = 0
     }
@@ -282,34 +331,34 @@ local function ChromeWindowFrame(tbl2)
         element = nil
     end
 
-    tbl10.OverflowButton = element
-    tbl8.Actions = createElement4(view4, tbl9, tbl10)
-    tbl6.Content = createElement3(view3, tbl7, tbl8)
+    tbl12.OverflowButton = element
+    tbl10.Actions = createElement5(view4, tbl11, tbl12)
+    tbl6.Content = createElement4(view3, tbl9, tbl10)
     tbl4.WindowFrame = createElement2(view2, tbl5, tbl6)
-    local var15
+    local var16
 
     if getFFlagSongbirdPopoverSubmenu() or not (var1.submenu and var1.isSubMenuOpen) then
-        var15 = nil
+        var16 = nil
     else
-        local createElement5 = React.createElement
+        local createElement6 = React.createElement
         local view5 = Foundation.View
-        local tbl11 = {
+        local tbl13 = {
             tag = "auto-xy bg-over-media-200 radius-medium padding-small",
             Position = 0
         }
-        local var16
+        local var17
 
         if bool1 then
-            var16 = UDim2.fromScale(1, 0) + UDim2.fromOffset(var2.Gap.Small, 0)
+            var17 = UDim2.fromScale(1, 0) + UDim2.fromOffset(var2.Gap.Small, 0)
         else
-            var16 = UDim2.new(1, -constants.SUBMENU_WIDTH - constants.ICON_BUTTON_WIDTH / 2, 1, 0) + UDim2.fromOffset(var2.Gap.Small / 2, var2.Gap.Small)
+            var17 = UDim2.new(1, -constants.SUBMENU_WIDTH - constants.ICON_BUTTON_WIDTH / 2, 1, 0) + UDim2.fromOffset(var2.Gap.Small / 2, var2.Gap.Small)
         end
 
-        tbl11.Position = var16
-        var15 = createElement5(view5, tbl11, var1.submenu)
+        tbl13.Position = var17
+        var16 = createElement6(view5, tbl13, var1.submenu)
     end
 
-    tbl4.SubMenu = var15
+    tbl4.SubMenu = var16
     local element2
 
     if getFFlagSongbirdPopoverSubmenu() and var1.menuItems then

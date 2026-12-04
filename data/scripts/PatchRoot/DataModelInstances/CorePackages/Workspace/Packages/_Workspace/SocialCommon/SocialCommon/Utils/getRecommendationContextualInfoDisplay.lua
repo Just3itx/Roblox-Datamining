@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T15:21:02Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T10:01:33Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SocialCommon = script:FindFirstAncestor("SocialCommon")
@@ -7,6 +7,7 @@ local SocialCommonParent = SocialCommon.Parent
 local getMutualFriendsText = require(SocialCommon.Utils.getMutualFriendsText)
 local RecommendationContextType = require(SocialCommon.Enums.RecommendationContextType)
 local FFlagShowClassmatesOnPYMK = require(SocialCommonParent.SharedFlags.FFlagShowClassmatesOnPYMK)
+local FFlagProfilePlatformSeededPymk = require(SocialCommonParent.SharedFlags).FFlagProfilePlatformSeededPymk
 
 local Images = require(SocialCommonParent.UIBlox).App.ImageSet.Images
 
@@ -23,7 +24,10 @@ return function(tbl1)
         iconsStatusPlayerFriend = nil
     end
 
-    if var1 == RecommendationContextType.Contacts.rawValue() then
+    if FFlagProfilePlatformSeededPymk and var1 == RecommendationContextType.FriendOfSeed.rawValue() then
+        var2 = tbl1.localized.friendOfSeed
+        iconsStatusPlayerFriend = Images["icons/status/player/friend"]
+    elseif var1 == RecommendationContextType.Contacts.rawValue() then
         var2 = tbl1.localized.contacts
     elseif var1 == RecommendationContextType.MutualFriends.rawValue() and mutualFriendsCount > 0 then
         var2 = getMutualFriendsText({

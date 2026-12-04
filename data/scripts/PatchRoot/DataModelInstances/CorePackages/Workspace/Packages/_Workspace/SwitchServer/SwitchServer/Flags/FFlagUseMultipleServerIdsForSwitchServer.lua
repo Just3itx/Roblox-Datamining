@@ -1,3 +1,3 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T18:31:10Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T10:02:16Z
 -- Luau bytecode version: 14 | Luau type version: 3
-return game:DefineFastFlag("UseMultipleServerIdsForSwitchServer_DEV", false)
+return game:DefineFastFlag("UseMultipleServerIdsForSwitchServer2", false)
