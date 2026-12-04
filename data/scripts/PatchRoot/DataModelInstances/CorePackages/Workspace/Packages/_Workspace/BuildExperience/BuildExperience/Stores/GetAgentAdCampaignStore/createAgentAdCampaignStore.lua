@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T21:00:54Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:11:18Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -10,6 +10,7 @@ local SignalsUtils = require(BuildExperienceParent.SignalsUtils)
 local _CreatorAgentChat = require(BuildExperienceParent.DataHydration.CreatorAgentChat)
 local _createAdCampaignCardStorage = require(BuildExperience.Storage.createAdCampaignCardStorage)
 local FFlagBuildAgentAdCampaignRefreshEligibility = require(BuildExperience.Flags.FFlagBuildAgentAdCampaignRefreshEligibility)
+local FFlagBuildAdsFundedNotCreatedError = require(BuildExperienceParent.SharedFlags).FFlagBuildAdsFundedNotCreatedError
 
 local function hasToolCallIdempotency(arg1): boolean -- Luacid: Inlined by compiler; 4 call sites recovered
     return arg1.idempotencyKey == arg1.toolCallId
@@ -342,6 +343,9 @@ local function createAgentAdCampaignStore()
             var5.isPending = false
             var5.failureKind = failureKind
             var5.hasAmbiguousFailure = arg1.hasAmbiguousFailure == true or failureKind == nil or failureKind == "unknown"
+            if FFlagBuildAdsFundedNotCreatedError and failureKind == "funded_not_created" then
+                var5.hasAmbiguousFailure = true
+            end
 
             tbl1.save(toRecord(var5), arg1.idempotencyKey)
             return finish(arg1, false, failureKind, var5.hasAmbiguousFailure)

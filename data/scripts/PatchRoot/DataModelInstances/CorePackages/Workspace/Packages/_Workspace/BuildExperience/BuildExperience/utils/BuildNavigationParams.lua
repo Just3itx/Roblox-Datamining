@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T21:11:21Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:11:31Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local BuildExperience = script:FindFirstAncestor("BuildExperience")
@@ -8,6 +8,7 @@ local _CreatorAgentChat = require(BuildExperienceParent.DataHydration.CreatorAge
 local _chatTypes = require(BuildExperience.Chat.chatTypes)
 
 return {
+    BUILD_HOME_SCREEN = "BuildHome",
     BUILD_CHAT_SCREEN = "BuildChat",
     getTarget = function(arg1)
         return (arg1.getParam("target"))

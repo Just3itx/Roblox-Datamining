@@ -1,11 +1,16 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T21:01:00Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T05:11:20Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
-local BuildExperienceParent = script:FindFirstAncestor("BuildExperience").Parent
+local BuildExperience = script:FindFirstAncestor("BuildExperience")
+local BuildExperienceParent = BuildExperience.Parent
 
 local FFlagBuildExperienceInGameShell = require(BuildExperienceParent.SharedFlags).FFlagBuildExperienceInGameShell
 local Display = if FFlagBuildExperienceInGameShell then nil else require(BuildExperienceParent.Display)
 local Signals = require(BuildExperienceParent.Signals)
+
+local FFlagBuildExperienceInExperienceEntryTelemetry = require(BuildExperience.Flags.FFlagBuildExperienceInExperienceEntryTelemetry)
+local getInExperienceEventIds = require(BuildExperience.Telemetry.getInExperienceEventIds)
+local sendBuildExperienceEvent = require(BuildExperience.Telemetry.sendBuildExperienceEvent)
 
 local function createAssistantBuildStore()
     local getIsDisabled = if FFlagBuildExperienceInGameShell then Signals.createSignal(false) else Signals.createComputed(function(arg1): boolean
@@ -18,6 +23,7 @@ local function createAssistantBuildStore()
 
     local getIsDisabledTooltipOpen, setIsDisabledTooltipOpen = Signals.createSignal(false)
     local getIsOverlayVisible, setIsOverlayVisible = Signals.createSignal(true)
+
     return {
         getIsDisabled = getIsDisabled,
         getIsDisabledTooltipOpen = getIsDisabledTooltipOpen,
@@ -29,6 +35,15 @@ local function createAssistantBuildStore()
             end
             setIsDisabledTooltipOpen(false)
             setIsOverlayVisible(not getIsOverlayVisible(false))
+            if FFlagBuildExperienceInExperienceEntryTelemetry then
+                sendBuildExperienceEvent(
+                    "BUILD_OVERLAY_TOGGLE_CLICK",
+                    getInExperienceEventIds(),
+                    {
+                        state = if getIsOverlayVisible(false) then "open" else "close"
+                    }
+                )
+            end
         end,
         setIsDisabledTooltipOpen = setIsDisabledTooltipOpen,
         setIsOverlayVisible = setIsOverlayVisible
