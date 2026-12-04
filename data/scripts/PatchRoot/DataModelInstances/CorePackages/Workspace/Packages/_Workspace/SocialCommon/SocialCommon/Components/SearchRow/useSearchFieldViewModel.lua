@@ -1,12 +1,16 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T15:11:26Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T09:52:17Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local UserInputService = game:GetService("UserInputService")
 
-local SocialCommonParent = script:FindFirstAncestor("SocialCommon").Parent
+local SocialCommon = script:FindFirstAncestor("SocialCommon")
+local SocialCommonParent = SocialCommon.Parent
 local React = require(SocialCommonParent.React)
 local _Foundation = require(SocialCommonParent.Foundation)
+local isTenFootInterface = require(SocialCommonParent.AppCommonLib).isTenFootInterface
 local FFlagLuaAppAllowNilHookDepsCleanup = require(SocialCommonParent.SharedFlags).FFlagLuaAppAllowNilHookDepsCleanup
+
+local FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard = require(SocialCommon.Flags.FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard)
 
 local InputHandlers = require(SocialCommonParent.InputHandlers)
 local ReactFocusNavigation = require(SocialCommonParent.ReactFocusNavigation)
@@ -109,10 +113,12 @@ local function useSearchFieldViewModel(tbl1)
 
     local var1 = React.useCallback(function(str1: string)
         if str1 == "" then
-            var3.current = true
             var12()
-            if inputRef.current then
-                inputRef.current.focus()
+            if not (FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard and isTenFootInterface()) then
+                var3.current = true
+                if inputRef.current then
+                    inputRef.current.focus()
+                end
             end
         end
         onChanged(str1)
@@ -128,6 +134,27 @@ local function useSearchFieldViewModel(tbl1)
             onFocusGained()
         end
     end, { onFocusGained })
+
+    if FFlagAppChatSearchFieldReleaseFocusOnConsoleKeyboard and isTenFootInterface() then
+        React.useEffect(function()
+            local current = var6.current
+            if current == nil then
+                return
+            end
+
+            local var15 = current:FindFirstChildWhichIsA("TextBox", true)
+            if var15 == nil then
+                return
+            end
+
+            local connection = var15.ReturnPressedFromOnScreenKeyboard:Connect(function()
+                var15:ReleaseFocus()
+            end)
+            return function()
+                connection:Disconnect()
+            end
+        end, {})
+    end
 
     local shouldAutoFocus = tbl1.shouldAutoFocus or false
     React.useEffect(function()
