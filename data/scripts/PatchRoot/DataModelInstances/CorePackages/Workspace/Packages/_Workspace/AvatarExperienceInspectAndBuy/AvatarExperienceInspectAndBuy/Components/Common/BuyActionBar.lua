@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T16:21:21Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:21:35Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceInspectAndBuy = script:FindFirstAncestor("AvatarExperienceInspectAndBuy")
@@ -9,6 +9,7 @@ local useTokens = Foundation.Hooks.useTokens
 local shouldShowPriceLabel = require(AvatarExperienceInspectAndBuy.Utils.itemDetailsUtils).shouldShowPriceLabel
 local _ButtonVariant = Foundation.Enums.ButtonVariant
 local _PriceStatus = require(AvatarExperienceInspectAndBuy.Enums.PriceStatus)
+local FFlagAXIaBPlusExclusiveUpsell = require(AvatarExperienceInspectAndBuyParent.AvatarExperienceFlags).FFlagAXIaBPlusExclusiveUpsell
 
 local function BuyActionBar(tbl1)
     local var1 = useTokens()
@@ -84,6 +85,7 @@ local function BuyActionBar(tbl1)
         variant = tbl1.purchaseButtonProps.variant,
         isDisabled = tbl1.purchaseButtonProps.isDisabled,
         onActivated = tbl1.purchaseButtonProps.onPurchase,
+        testId = if FFlagAXIaBPlusExclusiveUpsell then tbl1.purchaseButtonProps.testId else nil,
         LayoutOrder = 2
     })
     return createElement(view, tbl2, tbl3)

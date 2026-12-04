@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T16:50:57Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:21:52Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -13,6 +13,7 @@ local InventoryOutfitType = require(script.Enums.InventoryOutfitType)
 local ItemTypeEnum = require(script.Enums.ItemTypeEnum)
 local ItemLicenseType = require(script.Enums.ItemLicenseType)
 local RecommendationsType = require(script.Enums.RecommendationsType)
+local _AnalyticsMetadataType = require(script.Types.AnalyticsMetadataType)
 local _CommonTypes = require(script.Types.CommonTypes)
 local _DiscountType = require(script.Types.DiscountType)
 local _TimedOptionType = require(script.Types.TimedOptionType)

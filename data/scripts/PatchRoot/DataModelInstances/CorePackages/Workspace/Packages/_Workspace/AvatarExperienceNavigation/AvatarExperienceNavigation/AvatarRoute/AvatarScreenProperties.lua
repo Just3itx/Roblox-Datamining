@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T17:01:02Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:21:57Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -9,6 +9,7 @@ local AvatarScreen = require(AvatarExperienceNavigation.Enums.AvatarScreen)
 local UnifiedLoggingSurface = require(AvatarExperienceNavigation.Enums.UnifiedLoggingSurface)
 local Cryo = require(AvatarExperienceNavigationParent.Cryo)
 local _Dash = require(AvatarExperienceNavigationParent.Dash)
+local _UnifiedEventEnums = require(AvatarExperienceNavigationParent.UnifiedEventEnums)
 local AvatarExperienceFlags = require(AvatarExperienceNavigationParent.AvatarExperienceFlags)
 local FFlagAXEditorSubcategoryFilters = AvatarExperienceFlags.FFlagAXEditorSubcategoryFilters
 local FFlagAXEnableExpiredUserLookCheckout = AvatarExperienceFlags.FFlagAXEnableExpiredUserLookCheckout

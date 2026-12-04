@@ -1,10 +1,11 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T16:30:59Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:21:38Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceInspectAndBuy = script:FindFirstAncestor("AvatarExperienceInspectAndBuy")
 local AvatarExperienceInspectAndBuyParent = AvatarExperienceInspectAndBuy.Parent
 local SessionService = game:GetService("SessionService")
-local useTokens = require(AvatarExperienceInspectAndBuyParent.Foundation).Hooks.useTokens
+local Foundation = require(AvatarExperienceInspectAndBuyParent.Foundation)
+local useTokens = Foundation.Hooks.useTokens
 local Localization = require(AvatarExperienceInspectAndBuyParent.Localization)
 local AXCommon = require(AvatarExperienceInspectAndBuyParent.AXCommon)
 local ItemTypeEnum = require(AvatarExperienceInspectAndBuyParent.AvatarExperienceModel).Enums.ItemTypeEnum
@@ -13,6 +14,8 @@ local WearTimeSelectedOptionInList = require(AvatarExperienceInspectAndBuyParent
 local useLocalization = Localization.Hooks.useLocalization
 local React = require(AvatarExperienceInspectAndBuyParent.React)
 local useConvertedItemData = require(AvatarExperienceInspectAndBuy.Hooks.useConvertedItemData)
+local useRobloxPlusUpsell = require(AvatarExperienceInspectAndBuy.Hooks.useRobloxPlusUpsell)
+local getAppFeaturePolicies = require(AvatarExperienceInspectAndBuyParent.UniversalAppPolicy).getAppFeaturePolicies
 local _Types = require(AvatarExperienceInspectAndBuy.Types)
 local Constants = require(AvatarExperienceInspectAndBuy.Constants)
 local AssetLocalizationKeys = Constants.AssetLocalizationKeys
@@ -35,18 +38,26 @@ local useSignalState = require(AvatarExperienceInspectAndBuyParent.SignalsReact)
 local useItemSelectionStore = require(AvatarExperienceInspectAndBuy.Contexts.ItemSelectionStoreContext).useItemSelectionStore
 
 local FFlagAXMarketplaceLicensingItemCards = require(AvatarExperienceInspectAndBuyParent.AvatarExperienceFlags).FFlagAXMarketplaceLicensingItemCards
+local FFlagAXIaBPlusExclusiveUpsell = require(AvatarExperienceInspectAndBuyParent.AvatarExperienceFlags).FFlagAXIaBPlusExclusiveUpsell
 
 local CatalogItemCardStatusIconTypeEnum = AXCommon.Components.CatalogItemCard.CatalogItemCardStatusIconTypeEnum
 
-return function(arg1, layoutOrder: number, _, callback: (...any) -> (...any), num1: number)
+return function(arg1, layoutOrder: number, arg2, callback: (...any) -> (...any), num1: number)
     local var1 = useTokens()
     local var2, var3 = useConvertedItemData(arg1)
     local var4 = if arg1.itemType == ItemTypeEnum.Bundle then BundleLocalizationKeys else AssetLocalizationKeys
-    local var5 = Cryo.Dictionary.join(var4, PriceStatusLocalizationKeys)
+    local var5 = Cryo.Dictionary.join(
+        var4,
+        PriceStatusLocalizationKeys,
+        FFlagAXIaBPlusExclusiveUpsell and {
+            exclusiveWithPlus = "Feature.Avatar.BackgroundGeneration.Label.ExclusiveWithPlus"
+        }
+            or {}
+    )
     local var6 = useLocalization(var5)
-
-    local var7 = useItemSelectionStore()
-    local var8 = useSignalState(var7.getItemData(arg1.id))
+    local var7 = if FFlagAXIaBPlusExclusiveUpsell then useRobloxPlusUpsell(var2) else nil
+    local var8 = useItemSelectionStore()
+    local var9 = useSignalState(var8.getItemData(arg1.id))
 
     local isOwned = React.useMemo(function(): boolean
         return getPriceStatus(var2) == PriceStatus.Owned
@@ -61,16 +72,16 @@ return function(arg1, layoutOrder: number, _, callback: (...any) -> (...any), nu
         local timedOptions = table.clone(var2.timedOptions)
         table.insert(timedOptions, { days = 0, price = price, selected = true })
 
-        var7.setItemData(arg1.id, { timedOptions = timedOptions })
-    end, { var2, arg1.id, var7 })
+        var8.setItemData(arg1.id, { timedOptions = timedOptions })
+    end, { var2, arg1.id, var8 })
 
     local onTimedOptionPriceChanged = React.useCallback(function(price: number, days: number?)
-        if not (var8 and var8.timedOptions) then
+        if not (var9 and var9.timedOptions) then
             return
         end
 
         local timedOptions = {}
-        for _, timedOption in var8.timedOptions do
+        for _, timedOption in var9.timedOptions do
             table.insert(timedOptions, {
                 days = timedOption.days,
                 price = timedOption.price,
@@ -78,10 +89,10 @@ return function(arg1, layoutOrder: number, _, callback: (...any) -> (...any), nu
             })
         end
 
-        var7.setItemData(arg1.id, { timedOptions = timedOptions })
-    end, { arg1.id, var8, var7 })
+        var8.setItemData(arg1.id, { timedOptions = timedOptions })
+    end, { arg1.id, var9, var8 })
 
-    local timedOptions = if var8 then var8.timedOptions or nil else nil
+    local timedOptions = if var9 then var9.timedOptions or nil else nil
 
     local selectedTimedOptionPrice = React.useMemo(function()
         if not timedOptions then
@@ -106,7 +117,38 @@ return function(arg1, layoutOrder: number, _, callback: (...any) -> (...any), nu
         type = "icon",
         iconType = CatalogItemCardStatusIconTypeEnum.Durable
     } or nil else nil
-    local priceLineContent = if var3 == RetrievalStatus.Done then getPriceLineContent(var2, var1, var6) else nil
+    local priceLineContent
+
+    if FFlagAXIaBPlusExclusiveUpsell
+        and var3 == RetrievalStatus.Done
+        and var2.isPlusExclusive
+        and not (isOwned or getAppFeaturePolicies().getDisableBlackbirdEntrypoints())
+    then
+        priceLineContent = {{
+            type = "text",
+            text = var6.exclusiveWithPlus,
+            icon = Foundation.Enums.IconName.RobloxPlus
+        }}
+    elseif var3 == RetrievalStatus.Done then
+        priceLineContent = getPriceLineContent(var2, var1, var6)
+    else
+        priceLineContent = nil
+    end
+
+    local element
+
+    if var7 then
+        element = React.createElement(Foundation.Button, {
+            testId = `--economy-avatar-experience-button-item-row-get-roblox-plus-{arg2}-{arg1.itemType}-{arg1.id}`,
+            text = var7.text,
+            size = Foundation.Enums.InputSize.Small,
+            variant = Foundation.Enums.ButtonVariant.Standard,
+            onActivated = var7.onActivated
+        })
+    else
+        element = nil
+    end
+
     local creator = var2.creator and {
         name = var2.creator.creatorName or "",
         verified = var2.creator.creatorHasVerifiedBadge
@@ -147,6 +189,7 @@ return function(arg1, layoutOrder: number, _, callback: (...any) -> (...any), nu
         timedOptions = timedOptions,
         onTimedOptionPriceChanged = onTimedOptionPriceChanged,
         selectedTimedOptionPrice = selectedTimedOptionPrice,
-        wearTimeSelectedOptionInList = WearTimeSelectedOptionInList
+        wearTimeSelectedOptionInList = WearTimeSelectedOptionInList,
+        actionButton = element
     }
 end

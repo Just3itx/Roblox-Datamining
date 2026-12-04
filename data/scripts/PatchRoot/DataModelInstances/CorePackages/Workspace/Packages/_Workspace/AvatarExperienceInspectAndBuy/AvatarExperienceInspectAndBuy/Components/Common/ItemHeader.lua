@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T16:21:23Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:21:37Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceInspectAndBuy = script:FindFirstAncestor("AvatarExperienceInspectAndBuy")
@@ -10,6 +10,8 @@ local BackButton = require(AvatarExperienceInspectAndBuy.Components.Common.BackB
 local _BuyActionBar = require(AvatarExperienceInspectAndBuy.Components.Common.BuyActionBar)
 
 local _Types = require(AvatarExperienceInspectAndBuy.Types)
+
+local FFlagAXIaBPlusExclusiveUpsell = require(AvatarExperienceInspectAndBuyParent.AvatarExperienceFlags).FFlagAXIaBPlusExclusiveUpsell
 
 local function ItemHeader(tbl1)
     local var1 = useTokens()
@@ -59,11 +61,12 @@ local function ItemHeader(tbl1)
     if tbl1.purchaseButtonProps then
         element = React.createElement(Foundation.Button, {
             size = Foundation.Enums.InputSize.Medium,
-            width = UDim.new(0, var1.Size.Size_3000),
+            width = if FFlagAXIaBPlusExclusiveUpsell and tbl1.purchaseButtonProps.fitText then nil else UDim.new(0, var1.Size.Size_3000),
             text = tbl1.purchaseButtonProps.purchaseButtonText,
             variant = tbl1.purchaseButtonProps.variant,
             isDisabled = tbl1.purchaseButtonProps.isDisabled,
             onActivated = tbl1.purchaseButtonProps.onPurchase,
+            testId = if FFlagAXIaBPlusExclusiveUpsell then tbl1.purchaseButtonProps.testId else nil,
             LayoutOrder = 2
         })
     else

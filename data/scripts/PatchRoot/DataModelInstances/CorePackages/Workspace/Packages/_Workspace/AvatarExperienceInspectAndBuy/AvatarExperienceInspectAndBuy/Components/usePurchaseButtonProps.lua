@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T16:31:01Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:21:39Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceInspectAndBuy = script:FindFirstAncestor("AvatarExperienceInspectAndBuy")
@@ -16,11 +16,14 @@ local isCollectible = itemDetailsUtils.isCollectible
 local calculatePurchaseStatusForItem = itemDetailsUtils.calculatePurchaseStatusForItem
 local getPriceInRobux = itemDetailsUtils.getPriceInRobux
 local formatNumber = require(AvatarExperienceInspectAndBuy.Utils.formatNumber)
+local useRobloxPlusUpsell = require(AvatarExperienceInspectAndBuy.Hooks.useRobloxPlusUpsell)
+local FFlagAXIaBPlusExclusiveUpsell = require(AvatarExperienceInspectAndBuyParent.AvatarExperienceFlags).FFlagAXIaBPlusExclusiveUpsell
 
 local function usePurchaseButtonProps(tbl1)
     local var1 = useConvertedItemData(tbl1.selectedItem)
     local priceStatus = getPriceStatus(var1)
     local var2 = useItemStatusLocalization(var1)
+    local var3 = if FFlagAXIaBPlusExclusiveUpsell then useRobloxPlusUpsell(var1) else nil
 
     local purchaseButtonProps = React.useMemo(function()
         return {
@@ -32,7 +35,18 @@ local function usePurchaseButtonProps(tbl1)
         }
     end, { tbl1 })
 
-    local var3 = React.useMemo(function()
+    local var4 = React.useMemo(function()
+        if var3 then
+            return {
+                purchaseButtonText = var3.text,
+                isDisabled = false,
+                variant = Foundation.Enums.ButtonVariant.Emphasis,
+                onPurchase = var3.onActivated,
+                fitText = true,
+                testId = "--economy-avatar-experience-button-item-details-get-roblox-plus"
+            }
+        end
+
         local bool1 = priceStatus == PriceStatus.Free
             or priceStatus == PriceStatus.PurchaseFromRoblox
             or priceStatus == PriceStatus.PurchaseFromResale
@@ -46,7 +60,7 @@ local function usePurchaseButtonProps(tbl1)
 
         function module.onPurchase()
             if var1 then
-                local var4 = isCollectible(var1)
+                local var5 = isCollectible(var1)
                 local purchaseStatusForItem = calculatePurchaseStatusForItem(var1, priceStatus)
                 tbl1.onPromptPurchase(
                     var1.id,
@@ -55,17 +69,22 @@ local function usePurchaseButtonProps(tbl1)
                     purchaseStatusForItem.collectibleLowestAvailableResaleProductId,
                     purchaseStatusForItem.collectibleLowestAvailableResaleItemInstanceId,
                     purchaseStatusForItem.collectibleLowestResalePrice,
-                    var4
+                    var5
                 )
             end
         end
 
         return module
-    end, { tbl1, priceStatus, var1 })
+    end, {
+        tbl1,
+        priceStatus,
+        var1,
+        var3
+    })
 
     if tbl1.selectedItem then
         return {
-            purchaseButtonProps = var3,
+            purchaseButtonProps = var4,
             priceLabel = {
                 leftLabel = tbl1.localizedStrings.total or "",
                 priceInRobux = formatNumber(getPriceInRobux(var1, priceStatus))

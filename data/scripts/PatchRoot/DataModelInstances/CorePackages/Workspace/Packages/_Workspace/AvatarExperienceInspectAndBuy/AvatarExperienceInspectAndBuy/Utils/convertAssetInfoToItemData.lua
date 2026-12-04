@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T16:31:29Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:21:44Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceInspectAndBuy = script:FindFirstAncestor("AvatarExperienceInspectAndBuy")
@@ -9,6 +9,7 @@ local tutils = require(AvatarExperienceInspectAndBuyParent.tutils)
 local ItemTypeEnum = AvatarExperienceModel.Enums.ItemTypeEnum
 
 local FFlagAXMarketplaceLicensingItemCards = require(AvatarExperienceInspectAndBuyParent.AvatarExperienceFlags).FFlagAXMarketplaceLicensingItemCards
+local FFlagAXIaBPlusExclusiveUpsell = require(AvatarExperienceInspectAndBuyParent.AvatarExperienceFlags).FFlagAXIaBPlusExclusiveUpsell
 
 return function(arg1, tbl1)
     local var1 = if tbl1 then tutils.fieldCount(tbl1) else 0
@@ -51,6 +52,7 @@ return function(arg1, tbl1)
             numFavorites = arg1.numFavorites,
             isFavorited = arg1.isFavorited
         },
-        timedOptions = arg1.timedOptions
+        timedOptions = arg1.timedOptions,
+        isPlusExclusive = if FFlagAXIaBPlusExclusiveUpsell then arg1.isPlusExclusive else nil
     }
 end
