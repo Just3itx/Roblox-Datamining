@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T07:11:05Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:31:52Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppChat = script:FindFirstAncestor("AppChat")
@@ -39,6 +39,7 @@ local FFlagAppChatResolveShareLinkV2 = require(AppChat.Flags.FFlagAppChatResolve
 local FFlagAppChatPlusReferralAssetCard = require(AppChat.Flags.FFlagAppChatPlusReferralAssetCard)
 local FFlagAppChatMomentAssetCard = require(AppChat.Flags.FFlagAppChatMomentAssetCard)
 local FFlagAppChatGameAssetCard = require(AppChat.Flags.FFlagAppChatGameAssetCard)
+local FFlagAppChatGenericShareLinkCard = require(AppChat.Flags.FFlagAppChatGenericShareLinkCard)
 
 local BUBBLE_PADDING = ChatMessageContainerConstants.BUBBLE_PADDING
 local TEXT_BUBBLE_X_PADDING = ChatMessageContainerConstants.TEXT_BUBBLE_X_PADDING
@@ -121,7 +122,11 @@ local function AssetCardTemp(arg1)
 
     local var7, var8
 
-    if FFlagAppChatPlusReferralAssetCard or FFlagAppChatMomentAssetCard or FFlagAppChatGameAssetCard then
+    if FFlagAppChatPlusReferralAssetCard
+        or FFlagAppChatMomentAssetCard
+        or FFlagAppChatGameAssetCard
+        or FFlagAppChatGenericShareLinkCard
+    then
         var7 = useRendersAssetCardView(var2.shareLink)
         var8 = React.useMemo(function()
             return toMessageGroupShape(var1.hasTail, var1.isLastMessageInMessageGroup, var1.isRepliedTo, var1.isIncoming)

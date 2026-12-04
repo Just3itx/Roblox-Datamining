@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T06:21:15Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:31:33Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppBloxParent = script:FindFirstAncestor("AppBlox").Parent
@@ -16,6 +16,7 @@ local Display = require(AppBloxParent.Display)
 local Cryo = require(AppBloxParent.Cryo)
 
 local FFlagExtendScrollingFramesBySafeInsets = require(AppBloxParent.SharedFlags).FFlagExtendScrollingFramesBySafeInsets
+local bool1 = game:DefineFastFlag("FixFullscreenPageDeviceSafePadding", false)
 
 function var1.render(arg1)
     local statusBarHeight = arg1.props.statusBarHeight
@@ -26,6 +27,7 @@ function var1.render(arg1)
     local backgroundTransparency = arg1.props.BackgroundTransparency
     local includeStatusBar = arg1.props.includeStatusBar
     local includeBottomBar = arg1.props.includeBottomBar
+    local countSystemBarsOnce = if bool1 then arg1.props.countSystemBarsOnce else nil
     local renderFullscreenBackground = arg1.props.renderFullscreenBackground
     local prop = arg1.props[Roact.Children]
     local buttonRef = arg1.props.buttonRef
@@ -36,6 +38,13 @@ function var1.render(arg1)
     end
 
     local safeAreaSize = getSafeAreaSize(screenSize, globalGuiInset)
+
+    if FFlagExtendScrollingFramesBySafeInsets and bool1 and countSystemBarsOnce and Display.shouldUseDeviceSafeInsets then
+        safeAreaSize = UDim2.fromOffset(
+            screenSize.X - globalGuiInset.left - deviceSafePadding.left - deviceSafePadding.right,
+            screenSize.Y - globalGuiInset.top - deviceSafePadding.top - deviceSafePadding.bottom
+        )
+    end
     local yOffset = globalGuiInset.top + (FFlagExtendScrollingFramesBySafeInsets and deviceSafePadding.top or 0)
 
     local var2 = arg1.props.useFullScalePage or IsVRAppBuild()

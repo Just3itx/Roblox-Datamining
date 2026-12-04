@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T08:00:50Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:32:23Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppChat = script:FindFirstAncestor("AppChat")
@@ -9,6 +9,7 @@ local EnumScreens = require(AppChat.EnumScreens)
 local _types = require(AppChat.types)
 local useAppPolicy = require(AppChat.Hooks.useAppPolicy)
 local useIsExternalNavigationAvailable = require(AppChat.Hooks.useIsExternalNavigationAvailable)
+local useDisplayOrderAboveFriendsChat = require(AppChat.App.useDisplayOrderAboveFriendsChat)
 local Conversation = require(AppChat.Models.Conversation)
 
 local Cryo = require(AppChatParent.Cryo)
@@ -34,6 +35,7 @@ local AppFocusRoot = FocusNavigationUtils.AppFocusRoot
 local FocusNavigationEventNameEnum = FocusNavigationUtils.FocusNavigationEventNameEnum
 
 local FFlagDisableBlockAndReport = SharedFlags.FFlagDisableBlockAndReport
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local FFlagAppChatMigrateFriendshipStatuses = require(AppChat.Flags.FFlagAppChatMigrateFriendshipStatuses)
 
 local memo = React.memo
@@ -128,7 +130,7 @@ function ParticipantDialogContainer(tbl3)
     local var11 = useTrustedFriendAction(var1.participantId)
     local action = var11.action
     local refetch = var11.refetch
-
+    local var12 = if FFlagKeepSideSheetOpenBesideMenu then useDisplayOrderAboveFriendsChat() else nil
     local showTrustedFriendButton = var10 and action ~= nil
     local isDisabled = not (action == nil) and action.isDisabled
     local actionText = var11.actionText
@@ -151,9 +153,9 @@ function ParticipantDialogContainer(tbl3)
     end, { var1.onDismiss, var6 })
 
     local openViewProfile = React.useCallback(function(arg1)
-        local var15 = var4.getScreenProps("navigateToLuaAppPages", {})[EnumScreens.ViewUserProfile]
+        local var16 = var4.getScreenProps("navigateToLuaAppPages", {})[EnumScreens.ViewUserProfile]
 
-        if not var15 then
+        if not var16 then
             Logger:warning("UserProfile page was not set in navigateToLuaAppPages screenProps")
 
             return
@@ -164,7 +166,7 @@ function ParticipantDialogContainer(tbl3)
             var1.analytics:navigate(RoactChatAnalytics.NavigationEvents.ChatDetailsProfile)
         end
         var1.onDismiss()
-        var15(arg1, {})
+        var16(arg1, {})
     end, { var4, var1.analytics, var1.onDismiss })
 
     local openTrustedFriend = React.useCallback(function()
@@ -180,7 +182,8 @@ function ParticipantDialogContainer(tbl3)
                     {
                         sequenceNumber = DateTime.now().UnixTimestamp,
                         toastTitle = var11.toastText
-                    }
+                    },
+                    var12
                 )
             end):catch(function(arg1)
                 Logger:warning("Error removing trusted connection for userId {}: {}", var1.participantId, tostring(arg1))
@@ -214,7 +217,8 @@ function ParticipantDialogContainer(tbl3)
         var1.onDismiss,
         var5,
         refetch,
-        var4
+        var4,
+        var12
     })
 
     local openChat = React.useCallback(function(arg1)
@@ -240,7 +244,7 @@ function ParticipantDialogContainer(tbl3)
         var4.navigate(EnumScreens.AppChatReportAbuse, { participantId = participantId, conversationId = conversationId })
     end, { var4, var1.onDismiss })
 
-    local var19 = React.useCallback(function(arg1, conversationId)
+    local var20 = React.useCallback(function(arg1, conversationId)
         local function func1()
             var4.pop()
             var4.navigate(EnumScreens.AppChatReportAbuse, { participantId = arg1, conversationId = conversationId })
@@ -259,7 +263,7 @@ function ParticipantDialogContainer(tbl3)
         )
     end, { var4, var1.onDismiss })
 
-    local var20 = Cryo.Dictionary.join(var1, var9, {
+    local var21 = Cryo.Dictionary.join(var1, var9, {
         showViewProfileButton = showViewProfileButton,
         showChatButton = showChatButton,
         showTrustedFriendButton = showTrustedFriendButton,
@@ -279,11 +283,11 @@ function ParticipantDialogContainer(tbl3)
             isFocusable = true,
             isIsolated = true,
             surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.PopUp
-        }, { React.createElement(ParticipantDialog, var20) })
+        }, { React.createElement(ParticipantDialog, var21) })
     end
 
     local createElement = React.createElement
-    local var21 = AppFocusRoot
+    local var22 = AppFocusRoot
     local tbl4 = {
         customEventHandlers = customEventHandlers,
         isAutoFocusRoot = true,
@@ -293,7 +297,7 @@ function ParticipantDialogContainer(tbl3)
         surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.PopUp
     }
     local createElement2 = React.createElement
-    local var22 = PlayerContextualMenuWrapper
+    local var23 = PlayerContextualMenuWrapper
     local tbl5 = {
         conversationId = var1.conversationId,
         participantId = var1.participantId,
@@ -306,11 +310,11 @@ function ParticipantDialogContainer(tbl3)
     }
 
     if var1.openBlockingModal then
-        var19 = var1.openBlockingModal
+        var20 = var1.openBlockingModal
     end
 
-    tbl5.openBlockingModal = var19
-    return createElement(var21, tbl4, { createElement2(var22, tbl5) })
+    tbl5.openBlockingModal = var20
+    return createElement(var22, tbl4, { createElement2(var23, tbl5) })
 end
 
 ParticipantDialogContainer = connectAnalytics(function(analytics)

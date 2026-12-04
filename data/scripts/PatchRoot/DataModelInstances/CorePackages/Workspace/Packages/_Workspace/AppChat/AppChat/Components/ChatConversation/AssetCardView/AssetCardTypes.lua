@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T07:11:07Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:31:54Z
 -- Luau bytecode version: 14 | Luau type version: 3
 local AppChat = script:FindFirstAncestor("AppChat")
 local AppChatParent = AppChat.Parent

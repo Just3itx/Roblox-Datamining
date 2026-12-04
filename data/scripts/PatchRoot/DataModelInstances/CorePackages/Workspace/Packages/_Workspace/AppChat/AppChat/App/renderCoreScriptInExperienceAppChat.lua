@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T07:01:17Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:31:45Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CoreGui = game:GetService("CoreGui")
@@ -17,8 +17,6 @@ local Provider = FocusNavigationUtils.FocusNavigableSurfaceRegistry.Provider
 local AppChatReducer = require(AppChat.App.AppChatReducer)
 local InExperienceAppChat = require(AppChat.App.InExperienceAppChat)
 local InExperienceAppChatProviders = require(AppChat.App.InExperienceAppChatProviders)
-
-local FFlagAppChatSignalsMessageStore = require(AppChat.Flags.FFlagAppChatSignalsMessageStore)
 local FFlagAppChatConversationStore = require(AppChat.Flags.FFlagAppChatConversationStore)
 local FFlagUseSignalsForSquadExperienceInvite = require(AppChatParent.SharedFlags).FFlagUseSignalsForSquadExperienceInvite
 local ChatModerationStatusHydrationMiddleware = require(AppChat.Middleware.ChatModerationStatusHydrationMiddleware)
@@ -43,9 +41,7 @@ return function(apolloClient, parentContainerContext, updateAppChatUnreadMessage
     local root = ReactRoblox.createRoot(appChat)
     local tbl1 = { Rodux.thunkMiddleware }
 
-    if FFlagAppChatSignalsMessageStore then
-        table.insert(tbl1, SignalsMessageIngestionMiddleware)
-    end
+    table.insert(tbl1, SignalsMessageIngestionMiddleware)
     if FFlagAppChatConversationStore then
         table.insert(tbl1, SignalsConversationMiddleware)
     end

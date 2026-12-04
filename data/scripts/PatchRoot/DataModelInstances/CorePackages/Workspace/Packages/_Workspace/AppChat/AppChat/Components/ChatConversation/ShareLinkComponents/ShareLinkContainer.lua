@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T07:41:15Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:32:15Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppChat = script:FindFirstAncestor("AppChat")
@@ -16,6 +16,7 @@ local GameCardGroupable = require(script.Parent.GameCardComponents.GameCardGroup
 local MomentShareCardContainer = require(script.Parent.MomentShareCard.MomentShareCardContainer)
 local MomentAssetCard = require(script.Parent.MomentShareCard.MomentAssetCard)
 local PlusReferralAssetCard = require(script.Parent.PlusReferralAssetCard.PlusReferralAssetCard)
+local GenericShareLinkAssetCard = require(script.Parent.GenericShareLinkAssetCard.GenericShareLinkAssetCard)
 local isAssetCardClassification = require(script.Parent.isAssetCardClassification)
 local MessageGroupShape = require(AppChat.Components.ChatConversation.Grouping.MessageGroupShape)
 local ShareLinkClassification = require(AppChat.Components.ChatConversation.Utils.RobloxUrlUtils.ShareLinkClassification)
@@ -36,6 +37,7 @@ local FFlagAppChatResolveShareLinkV2 = require(AppChat.Flags.FFlagAppChatResolve
 local FFlagAppChatMomentShareCard = require(AppChat.Flags.FFlagAppChatMomentShareCard)
 local FFlagAppChatIntrinsicAssetCardHeight = require(AppChat.Flags.FFlagAppChatIntrinsicAssetCardHeight)
 local FFlagAppChatShareLinkV2Fallbacks = require(AppChat.Flags.FFlagAppChatShareLinkV2Fallbacks)
+local FFlagAppChatGenericShareLinkCard = require(AppChat.Flags.FFlagAppChatGenericShareLinkCard)
 
 local var2 = table.freeze({ direction = MessageGroupShape.Direction.Incoming, position = MessageGroupShape.Position.Only })
 
@@ -105,6 +107,28 @@ local function ShareLinkV2Container(tbl1)
                 momentId = var4.momentId,
                 targetIdType = var4.targetIdType,
                 openMomentsDeepLink = tbl1.openMomentsDeepLink,
+                groupShape = groupShape,
+                mediaRef = tbl1.mediaRef
+            })
+        end
+        if FFlagAppChatGenericShareLinkCard and var4 and var4.type == ShareLinkClassification.Unhandled and tbl1.shareLink.url then
+            return React.createElement(GenericShareLinkAssetCard, {
+                linkId = linkId,
+                url = tbl1.shareLink.url,
+                linkType = var4.linkType,
+                preview = var4.preview,
+                isInvalid = false,
+                groupShape = groupShape,
+                mediaRef = tbl1.mediaRef
+            })
+        end
+        if FFlagAppChatGenericShareLinkCard and var4 and var4.type == ShareLinkClassification.Invalid and tbl1.shareLink.url then
+            return React.createElement(GenericShareLinkAssetCard, {
+                linkId = linkId,
+                url = tbl1.shareLink.url,
+                linkType = var4.linkType,
+                isInvalid = true,
+                status = var4.status,
                 groupShape = groupShape,
                 mediaRef = tbl1.mediaRef
             })

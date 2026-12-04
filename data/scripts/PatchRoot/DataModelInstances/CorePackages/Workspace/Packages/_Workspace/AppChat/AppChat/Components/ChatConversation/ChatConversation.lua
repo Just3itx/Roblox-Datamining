@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T07:11:18Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:31:57Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppChat = script:FindFirstAncestor("AppChat")
@@ -20,6 +20,7 @@ local RoactNavigation = require(AppChatParent.RoactNavigation)
 local MessageList = require(script.Parent.MessageList)
 local SignalsMigrationConfig = require(AppChat.Flags.SignalsMigrationConfig)
 local ReplyComposeBarContainer = require(script.Parent.ReplyComposeBarContainer)
+local MessageReactionsSheet = require(script.Parent.MessageReactions.MessageReactionsSheet)
 local var1 = if require(AppChat.Flags.FFlagAppChatNewChatInputBar) then require(script.Parent.ChatInputBar) else require(script.Parent.ChatInputBarDeprecated)
 local UserTypingIndicator = require(script.Parent.UserTypingIndicator)
 local var2 = require(AppChat.Logger):new(script.Name)
@@ -41,6 +42,7 @@ local SmartSuggestionsChipRowContainer = require(script.Parent.SmartSuggestions.
 local FFlagAppChatSmartSuggestions = require(AppChat.Flags.FFlagAppChatSmartSuggestions)
 
 local GetEmojiSetsStore = require(AppChat.Stores.GetEmojiSetsStore)
+local GetMessageReactionsSheetStore = require(AppChat.Stores.GetMessageReactionsSheetStore)
 local FFlagAppChatEnableReactions = require(AppChatParent.SharedFlags).FFlagAppChatEnableReactions
 
 local ConversationExitType = require(AppChat.Analytics.Enums.ConversationExitType)
@@ -457,8 +459,13 @@ function var3.didMount(arg1)
 end
 
 function var3.willUpdate(arg1, arg2, _)
-    if arg2.chatIsVisible ~= arg1.props.chatIsVisible and not arg2.chatIsVisible then
-        arg1.closeKeyboard()
+    if arg2.chatIsVisible == arg1.props.chatIsVisible or arg2.chatIsVisible then
+        return
+    end
+
+    arg1.closeKeyboard()
+    if FFlagAppChatEnableReactions then
+        GetMessageReactionsSheetStore(false).closeSheet()
     end
 end
 
@@ -504,6 +511,7 @@ function var3.didUpdate(arg1, arg2, arg3)
 
         if FFlagAppChatEnableReactions then
             GetEmojiSetsStore(false).getAndFetchEmojiSets()
+            GetMessageReactionsSheetStore(false).closeSheet()
         end
     end
 
@@ -528,6 +536,9 @@ end
 function var3.willUnmount(arg1)
     arg1.fireAnalyticsEventOnUnmount()
     arg1.closeReplying()
+    if FFlagAppChatEnableReactions then
+        GetMessageReactionsSheetStore(false).closeSheet()
+    end
     arg1.keyboardConnections = {}
     arg1.isMounted = false
     arg1.focusNavigationService:teardown()
@@ -622,6 +633,7 @@ function var3.render(arg1)
                             parentViewRef = arg1.conversationViewRef
                         }
                     ),
+                    MessageReactionsSheet = if FFlagAppChatEnableReactions then Roact.createElement(MessageReactionsSheet) else nil,
                     Layout = Roact.createElement("UIListLayout", {
                         HorizontalAlignment = if arg1.isMoreMenuEnabled() then nil else Enum.HorizontalAlignment.Right,
                         SortOrder = Enum.SortOrder.LayoutOrder

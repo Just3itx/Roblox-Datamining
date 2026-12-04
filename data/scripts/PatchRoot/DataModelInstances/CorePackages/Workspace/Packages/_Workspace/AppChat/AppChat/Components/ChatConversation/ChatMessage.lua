@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T07:20:45Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:31:59Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppChat = script:FindFirstAncestor("AppChat")
@@ -25,6 +25,7 @@ local Logger = require(script.Parent.Logger)
 local pruneConsecutiveNewLines = require(AppChat.SocialLibraries).Utils.pruneConsecutiveNewLines
 local getModeratedMaskText = require(AppChat.Utils.getModeratedMaskText)
 local FFlagAppChatEnableAutotranslation = require(AppChat.Flags.FFlagAppChatEnableAutotranslation)
+local FFlagAppChatSkipUnsupportedReplyQuote = require(AppChat.Flags.FFlagAppChatSkipUnsupportedReplyQuote)
 local MessageModel = require(AppChat.Models.MessageModel)
 
 local Foundation = require(AppChatParent.Foundation)
@@ -43,7 +44,7 @@ local tbl1 = {
 
 local tbl2 = { component = HiddenMessage, name = "Hidden", paddingOffset = 0 }
 
-local function getMessageComponent(arg1) -- Luacid: Inlined by compiler; 2 call sites recovered
+local function getMessageComponent(arg1) -- Luacid: Inlined by compiler; 3 call sites recovered
     return if arg1 and arg1.visibility == MessageModel.VisibilityTypes.Hidden then tbl2 else tbl1[arg1.messageType]
 end
 
@@ -137,7 +138,16 @@ return function(tbl4)
     if var1.moderated then
         var5 = getModeratedText(var5) or var5
     end
-    local content2 = var1.repliesTo and var1.repliesTo.messageType and var1.repliesTo.content
+    local repliesTo = var1.repliesTo
+
+    if repliesTo then
+        repliesTo = var1.repliesTo.messageType
+        repliesTo = repliesTo and var1.repliesTo.content
+    end
+
+    if FFlagAppChatSkipUnsupportedReplyQuote and repliesTo and not getMessageComponent(var1.repliesTo) then
+        repliesTo = false
+    end
 
     local bodyLarge = var2.Typography.BodyLarge
     local fontSize = bodyLarge.FontSize
@@ -174,7 +184,7 @@ return function(tbl4)
                 local tbl5 = { repliesTo = 0, mainMessage = 0 }
                 local element
 
-                if content2 then
+                if repliesTo then
                     element = React.createElement(getMessageComponent(var1.repliesTo).component, {
                         additionalProps = var1.additionalProps,
                         font = bodyLarge.Font,

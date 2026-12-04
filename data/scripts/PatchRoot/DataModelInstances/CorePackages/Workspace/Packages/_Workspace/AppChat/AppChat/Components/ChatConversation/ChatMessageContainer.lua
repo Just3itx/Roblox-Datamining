@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T07:20:47Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:32:00Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local IXPService = game:GetService("IXPService")
@@ -803,7 +803,15 @@ function ChatMessageContainer(arg1)
         }
         tbl6.MessageWithIcons = createElement3(str4, tbl7, tbl8)
 
-        tbl6.MessageReactionChip = if bool4 then React.createElement(MessageReactionChip, { messageId = var2.messageId, isIncoming = var2.isIncoming, layoutOrder = 3 }) else nil
+        tbl6.MessageReactionChip = if bool4 then React.createElement(
+            MessageReactionChip,
+            {
+                conversationId = var2.conversationId,
+                messageId = var2.messageId,
+                isIncoming = var2.isIncoming,
+                layoutOrder = 3
+            }
+        ) else nil
         tbl4.MessageWithDisplayName = createElement2(str3, tbl5, tbl6)
         local content = createElement(str2, tbl3, tbl4)
 

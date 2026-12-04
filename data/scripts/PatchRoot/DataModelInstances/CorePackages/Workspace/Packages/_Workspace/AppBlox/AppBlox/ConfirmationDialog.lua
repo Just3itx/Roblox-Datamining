@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T06:20:43Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:31:32Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppBloxParent = script:FindFirstAncestor("AppBlox").Parent
@@ -18,9 +18,9 @@ local useDefaultFocusBehavior = ReactFocusNavigation.useDefaultFocusBehavior
 
 local SharedFlags = require(AppBloxParent.SharedFlags)
 local FFlagLuaAppPlayButtonPrivatePT = SharedFlags.FFlagLuaAppPlayButtonPrivatePT
-local FFlagAppBloxConfirmationDialogFocusNav = SharedFlags.FFlagAppBloxConfirmationDialogFocusNav
 local FFlagAppBloxConfirmationDialogBackCloses = SharedFlags.FFlagAppBloxConfirmationDialogBackCloses
 local FFlagSplitPaneUnsavedDialogAlertStyle = SharedFlags.FFlagSplitPaneUnsavedDialogAlertStyle
+local FFlagAppBloxConfirmationDialogConfirmVariant = SharedFlags.FFlagAppBloxConfirmationDialogConfirmVariant
 
 local eventMap = {
     [Enum.KeyCode.ButtonB] = FocusNavigationEventNameEnum.NavigateBack,
@@ -36,49 +36,41 @@ return function(tbl2)
             cancelButtonText = "CommonUI.Controls.Action.Cancel"
         }
     )
-    local var2, var3
+    local var2 = if FFlagAppBloxConfirmationDialogBackCloses then tbl2.onClose or tbl2.onCancel else tbl2.onCancel
 
-    if FFlagAppBloxConfirmationDialogFocusNav then
-        local var4 = if FFlagAppBloxConfirmationDialogBackCloses then tbl2.onClose or tbl2.onCancel else tbl2.onCancel
-
-        local eventHandlers = React.useMemo(function()
-            return {
-                [FocusNavigationEventNameEnum.NavigateBack] = {
-                    handler = InputHandlers.onRelease(function(arg1)
-                        var4()
-                        arg1:cancel()
-                    end)
-                }
+    local eventHandlers = React.useMemo(function()
+        return {
+            [FocusNavigationEventNameEnum.NavigateBack] = {
+                handler = InputHandlers.onRelease(function(arg1)
+                    var2()
+                    arg1:cancel()
+                end)
             }
-        end, { var4 })
+        }
+    end, { var2 })
 
-        local var6 = useFocusRoot({
-            surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.PopUp,
-            isAutoFocusRoot = true,
-            shouldRestoreFocus = false,
-            eventMap = eventMap,
-            eventHandlers = eventHandlers
-        })
-        var2, var3 = useDefaultFocusBehavior(var6)
-    else
-        var2 = nil
-        var3 = nil
-    end
-
+    local var4 = useFocusRoot({
+        surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.PopUp,
+        isAutoFocusRoot = true,
+        shouldRestoreFocus = false,
+        eventMap = eventMap,
+        eventHandlers = eventHandlers
+    })
+    local ref, var3 = useDefaultFocusBehavior(var4)
     local tbl3
 
     if FFlagLuaAppPlayButtonPrivatePT then
         local tbl4 = {
-            variant = ButtonVariant.Emphasis,
+            variant = if FFlagAppBloxConfirmationDialogConfirmVariant and tbl2.confirmButtonVariant then tbl2.confirmButtonVariant else ButtonVariant.Emphasis,
             text = tbl2.confirmButtonText or var1.confirmButtonText,
             onActivated = tbl2.onConfirm,
-            ref = var2
+            ref = ref
         }
         local tbl5 = {
             variant = if FFlagSplitPaneUnsavedDialogAlertStyle and tbl2.cancelButtonVariant then tbl2.cancelButtonVariant else ButtonVariant.Standard,
             text = tbl2.cancelButtonText or var1.cancelButtonText,
             onActivated = tbl2.onCancel,
-            ref = if tbl2.hideConfirmButton then var2 else nil
+            ref = if tbl2.hideConfirmButton then ref else nil
         }
 
         tbl3 = tbl2.hideConfirmButton and { tbl5 } or { tbl4, tbl5 }
@@ -112,10 +104,10 @@ return function(tbl2)
     if not FFlagLuaAppPlayButtonPrivatePT then
         tbl3 = {
             {
-                variant = ButtonVariant.Emphasis,
+                variant = if FFlagAppBloxConfirmationDialogConfirmVariant and tbl2.confirmButtonVariant then tbl2.confirmButtonVariant else ButtonVariant.Emphasis,
                 text = tbl2.confirmButtonText or var1.confirmButtonText,
                 onActivated = tbl2.onConfirm,
-                ref = var2
+                ref = ref
             },
             {
                 variant = if FFlagSplitPaneUnsavedDialogAlertStyle and tbl2.cancelButtonVariant then tbl2.cancelButtonVariant else ButtonVariant.Standard,

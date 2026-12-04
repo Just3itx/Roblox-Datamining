@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T07:20:50Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:32:03Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppChat = script:FindFirstAncestor("AppChat")
@@ -24,6 +24,7 @@ local pruneConsecutiveNewLines = require(AppChat.SocialLibraries).Utils.pruneCon
 local getModeratedMaskText = require(AppChat.Utils.getModeratedMaskText)
 local FFlagAppChatEnableAutotranslation = require(AppChat.Flags.FFlagAppChatEnableAutotranslation)
 local FFlagAppChatConsoleFocusFixes = require(AppChat.Flags.FFlagAppChatConsoleFocusFixes)
+local FFlagAppChatSkipUnsupportedReplyQuote = require(AppChat.Flags.FFlagAppChatSkipUnsupportedReplyQuote)
 local MessageModel = require(AppChat.Models.MessageModel)
 local ChatMessageContainerConstants = require(script.Parent.ChatMessageContainerConstants)
 
@@ -37,7 +38,7 @@ local tbl1 = {
 
 local tbl2 = { component = HiddenMessage, name = "Hidden", paddingOffset = 0 }
 
-local function getMessageComponent(arg1) -- Luacid: Inlined by compiler; 2 call sites recovered
+local function getMessageComponent(arg1) -- Luacid: Inlined by compiler; 3 call sites recovered
     return if arg1 and arg1.visibility == MessageModel.VisibilityTypes.Hidden then tbl2 else tbl1[arg1.messageType]
 end
 
@@ -138,7 +139,16 @@ function var1.render(arg1)
     if arg1.props.moderated then
         var3 = arg1.getModeratedText(var3) or var3
     end
-    local content2 = arg1.props.repliesTo and arg1.props.repliesTo.messageType and arg1.props.repliesTo.content
+    local repliesTo = arg1.props.repliesTo
+
+    if repliesTo then
+        repliesTo = arg1.props.repliesTo.messageType
+        repliesTo = repliesTo and arg1.props.repliesTo.content
+    end
+
+    if FFlagAppChatSkipUnsupportedReplyQuote and repliesTo and not getMessageComponent(arg1.props.repliesTo) then
+        repliesTo = false
+    end
 
     return withStyle(function(arg2)
         local body = arg2.Font.Body
@@ -174,7 +184,7 @@ function var1.render(arg1)
                     }
                     local element
 
-                    if content2 then
+                    if repliesTo then
                         element = Roact.createElement(getMessageComponent(arg1.props.repliesTo).component, {
                             additionalProps = arg1.props.additionalProps,
                             font = arg2.Tokens.Typography.BodyLarge.Font,

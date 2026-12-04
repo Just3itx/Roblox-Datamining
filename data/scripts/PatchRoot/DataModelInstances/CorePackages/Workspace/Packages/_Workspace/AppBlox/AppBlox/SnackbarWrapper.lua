@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T06:31:10Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:31:35Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppBloxParent = script:FindFirstAncestor("AppBlox").Parent
@@ -11,7 +11,7 @@ local shouldUseDeviceSafeInsets = require(AppBloxParent.Display).shouldUseDevice
 
 local FFlagFixOverlayTopInsetForDeviceSafeInsets = require(AppBloxParent.SharedFlags).FFlagFixOverlayTopInsetForDeviceSafeInsets
 
-local Snackbar = Foundation.Snackbar
+local Snackbar_DEPRECATED = Foundation.Snackbar_DEPRECATED
 local useScaledValue = Foundation.Hooks.useScaledValue
 local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
 
@@ -66,7 +66,7 @@ return React.memo(function(tbl1) -- name: SnackbarWrapper
         Selectable = false,
         Active = true,
         [React.Event.TouchSwipe] = var1
-    }, { React.createElement(Snackbar, {
+    }, { React.createElement(Snackbar_DEPRECATED, {
             title = tbl1.titleText,
             icon = tbl1.icon,
             action = action,

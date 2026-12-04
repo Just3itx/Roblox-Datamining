@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T07:11:08Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:31:56Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppChat = script:FindFirstAncestor("AppChat")
@@ -24,6 +24,7 @@ local useScaledValue = Foundation.Hooks.useScaledValue
 local useTextSizeOffset = Foundation.Hooks.useTextSizeOffset
 
 local Constants = require(AppChat.Constants)
+local FFlagAppChatGenericShareLinkPreview = require(AppChat.Flags.FFlagAppChatGenericShareLinkPreview)
 local getGroupCornerRadii = require(AppChat.Components.ChatConversation.Grouping.getGroupCornerRadii)
 local loadFoundationCloudAsset = require(AppChat.Utils.loadFoundationCloudAsset)
 local Status = require(script.Parent.AssetCardTypes).Status
@@ -62,8 +63,7 @@ end
 
 local function Media(tbl1)
     local var2 = useTokens()
-    local var3 = if tbl1.isPictogram then tbl1.pictogramScale or 0.66 else 1
-
+    local var3 = if tbl1.isPictogram then tbl1.pictogramScale or 0.66 else FFlagAppChatGenericShareLinkPreview and tbl1.imageScale or 1
     local createElement = React.createElement
     local var4 = View
     local tbl2 = {
@@ -322,6 +322,7 @@ return React.memo(function(arg1) -- name: AssetCardView
             aspectRatio = media.aspectRatio,
             isPictogram = media.isPictogram == true,
             pictogramScale = media.pictogramScale,
+            imageScale = if FFlagAppChatGenericShareLinkPreview then media.imageScale else nil,
             overlayIcon = media.overlayIcon,
             onActivated = media.onActivated,
             isDisabled = not bool1,

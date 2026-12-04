@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T07:50:53Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:32:18Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppChat = script:FindFirstAncestor("AppChat")
@@ -9,12 +9,20 @@ local Regex = require(AppChatParent.UrlMatching).Regex
 local FFlagAppChatResolveShareLinkV2 = require(AppChat.Flags.FFlagAppChatResolveShareLinkV2)
 local FFlagAppChatPlusReferralAssetCard = require(AppChat.Flags.FFlagAppChatPlusReferralAssetCard)
 local FFlagAppChatEarlyTestingLinks = require(AppChat.Flags.FFlagAppChatEarlyTestingLinks)
+local FFlagAppChatGenericShareLinkCard = require(AppChat.Flags.FFlagAppChatGenericShareLinkCard)
 
 local tbl1 = { "ExperienceDetails" }
 
+local function isHexCode(code: string): boolean -- Luacid: Inlined by compiler; 2 call sites recovered
+    return string.match(code, "^[a-fA-F0-9-]+$") ~= nil
+end
+
 local queryParams = FFlagAppChatResolveShareLinkV2
     and {
-        { name = "code", pattern = "[a-fA-F0-9-]+" },
+        {
+            name = "code",
+            pattern = if FFlagAppChatGenericShareLinkCard then "[a-zA-Z0-9-]+" else "[a-fA-F0-9-]+"
+        },
         {
             name = "type",
             pattern = Regex.oneOf(tbl1),
@@ -78,6 +86,10 @@ return {
                 return nil
             end
 
+            if FFlagAppChatGenericShareLinkCard and not isHexCode(tbl2.code) then
+                return nil
+            end
+
             return {
                 shareLink = {
                     linkId = tbl2.code,
@@ -89,14 +101,22 @@ return {
     },
     ["/plus-referral"] = FFlagAppChatPlusReferralAssetCard and {
         queryParams = queryParams,
-        paramCallback = function(tbl2): {shareLink: {linkId: any, linkType: string, version: number}}?
-            return if tbl2.code and tbl2.code ~= "" then {
+        paramCallback = function(tbl2)
+            if not tbl2.code or tbl2.code == "" then
+                return nil
+            end
+
+            if FFlagAppChatGenericShareLinkCard and not isHexCode(tbl2.code) then
+                return nil
+            end
+
+            return {
                 shareLink = {
                     linkId = tbl2.code,
                     linkType = "PlusReferral",
                     version = 2
                 }
-            } else nil
+            }
         end
     } or nil
 }

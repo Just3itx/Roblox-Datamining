@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T07:01:14Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:31:43Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local CoreGui = game:GetService("CoreGui")
@@ -10,7 +10,9 @@ local AppChatParent = AppChat.Parent
 local Tokens = require(AppChatParent.UIBlox).App.Style.Tokens
 local ColorMode = require(AppChatParent.Foundation).Enums.ColorMode
 
-local var1 = require(AppChatParent.SharedFlags).getFFlagSettingsHubIndependentBackgroundVisibility()
+local SharedFlags = require(AppChatParent.SharedFlags)
+local fFlagSettingsHubIndependentBackgroundVisibility = SharedFlags.getFFlagSettingsHubIndependentBackgroundVisibility()
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local getFFlagAppChatInExperienceTabBarAdjustment = require(AppChat.Flags.getFFlagAppChatInExperienceTabBarAdjustment)
 local EnumScreens = require(AppChat.EnumScreens)
 
@@ -47,6 +49,7 @@ function module._new()
         requestedRoute = nil,
         requestedRouteSignal = Instance.new("BindableEvent"),
         _reserveChatSessionOnClose = false,
+        _areaBesideSideSheetCleanup = nil,
         topMargin = 12
     }
 
@@ -128,13 +131,13 @@ function module:setVisible(_visible: boolean, str1: string?)
 
         if getFFlagAppChatInExperienceTabBarAdjustment() and self.viewportUtil then
             local function func1()
-                local var2 = self.viewportUtil.screenSize:get()
+                local var1 = self.viewportUtil.screenSize:get()
 
-                if not (var2 and var2.X and var2.Y) then
+                if not (var1 and var1.X and var1.Y) then
                     return
                 end
 
-                if var2.Y > var2.X then
+                if var1.Y > var1.X then
                     uiPadding.PaddingBottom = UDim.new(0, 0)
                 else
                     uiPadding.PaddingBottom = UDim.new(0, GuiService:GetSafeZoneOffsets().bottom)
@@ -155,7 +158,40 @@ function module:setVisible(_visible: boolean, str1: string?)
         uiCorner.Parent = imageButton
 
         self.frame = imageButton
+        if FFlagKeepSideSheetOpenBesideMenu then
+            self._standAloneLayout = {
+                screenGui = inExperienceAppChatModal,
+                frame = imageButton,
+                displayOrder = inExperienceAppChatModal.DisplayOrder,
+                backgroundTransparency = imageButton.BackgroundTransparency,
+                uiPadding = uiPadding,
+                uiListLayout = uiListLayout,
+                uiSizeConstraint = uiSizeConstraint
+            }
+
+            self:_watchAreaBesideSideSheet()
+        end
     else
+        if FFlagKeepSideSheetOpenBesideMenu then
+            self:_stopWatchingAreaBesideSideSheet()
+
+            require(AppChatParent.InExperienceSideSheetStore.releaseWindowBesideSideSheet)(
+                require(AppChatParent.InExperienceSideSheetStore.Constants).IntegrationIds.ConnectDropdown,
+                require(AppChatParent.InExperienceSideSheetStore.AnalyticsConstants).Source.FriendsChatClosed
+            )
+        end
+
+        if FFlagKeepSideSheetOpenBesideMenu then
+            local _standAloneLayout = self._standAloneLayout
+            if _standAloneLayout then
+                _standAloneLayout.uiPadding:Destroy()
+                _standAloneLayout.uiListLayout:Destroy()
+                _standAloneLayout.uiSizeConstraint:Destroy()
+            end
+            self._standAloneLayout = nil
+            self.areaBesideSideSheet = nil
+        end
+
         if self.frame and self.frame.Parent then
             self.frame.Parent:Destroy()
             self.frame = nil
@@ -170,9 +206,72 @@ function module:setVisible(_visible: boolean, str1: string?)
         end
     end
 
-    if self.settingsHub and var1 then
+    if self.settingsHub and fFlagSettingsHubIndependentBackgroundVisibility then
         self.settingsHub:SetBackgroundVisibility(_visible, false)
     end
+end
+
+function module:_watchAreaBesideSideSheet()
+    self:_stopWatchingAreaBesideSideSheet()
+    local signals = require(AppChatParent.Signals)
+
+    local getClaimedWindowAreaBesideSideSheet = require(AppChatParent.InExperienceSideSheetStore.getClaimedWindowAreaBesideSideSheet)
+    local connectDropdown = require(AppChatParent.InExperienceSideSheetStore.Constants).IntegrationIds.ConnectDropdown
+    self._areaBesideSideSheetCleanup = signals.createEffect(function(arg1)
+        self:setAreaBesideSideSheet(getClaimedWindowAreaBesideSideSheet(connectDropdown, arg1))
+    end)
+end
+
+function module:_stopWatchingAreaBesideSideSheet()
+    local _areaBesideSideSheetCleanup = self._areaBesideSideSheetCleanup
+    self._areaBesideSideSheetCleanup = nil
+    if _areaBesideSideSheetCleanup then
+        _areaBesideSideSheetCleanup()
+    end
+end
+
+function module:setAreaBesideSideSheet(areaBesideSideSheet)
+    local _standAloneLayout = self._standAloneLayout
+    if _standAloneLayout == nil or _standAloneLayout.frame.Parent == nil then
+        return
+    end
+
+    local screenGui = _standAloneLayout.screenGui
+    local frame = _standAloneLayout.frame
+
+    if areaBesideSideSheet ~= nil then
+        self.areaBesideSideSheet = areaBesideSideSheet
+        screenGui.DisplayOrder = require(AppChatParent.InExperienceSideSheetStore.Constants).FriendsChatFrameDisplayOrder
+        screenGui.IgnoreGuiInset = true
+        _standAloneLayout.uiPadding.Parent = nil
+        _standAloneLayout.uiListLayout.Parent = nil
+        _standAloneLayout.uiSizeConstraint.Parent = nil
+
+        frame.Modal = false
+        frame.Active = false
+
+        frame.BackgroundTransparency = 0
+        frame.AnchorPoint = Vector2.zero
+        frame.Position = UDim2.fromOffset(areaBesideSideSheet.position.X, areaBesideSideSheet.position.Y)
+        frame.Size = UDim2.fromOffset(areaBesideSideSheet.size.X, areaBesideSideSheet.size.Y)
+        return
+    end
+
+    if self.areaBesideSideSheet == nil then
+        return
+    end
+    self.areaBesideSideSheet = nil
+    screenGui.DisplayOrder = _standAloneLayout.displayOrder
+    screenGui.IgnoreGuiInset = false
+    _standAloneLayout.uiPadding.Parent = screenGui
+    _standAloneLayout.uiListLayout.Parent = screenGui
+    _standAloneLayout.uiSizeConstraint.Parent = frame
+    frame.Modal = true
+    frame.Active = true
+    frame.BackgroundTransparency = _standAloneLayout.backgroundTransparency
+    frame.AnchorPoint = Vector2.zero
+    frame.Position = UDim2.new()
+    frame.Size = UDim2.fromScale(1, 1)
 end
 
 function module.toggleVisibility(arg1)

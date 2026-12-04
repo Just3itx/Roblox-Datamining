@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T07:01:11Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:31:40Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local SessionService = game:GetService("SessionService")
@@ -25,6 +25,7 @@ local FFlagAppChatUseSignalsForAppLoaded = require(AppChat.Flags.FFlagAppChatUse
 local EnteredChatFromEntryPoint = require(AppChat.Actions.EnteredChatFromEntryPoint)
 
 local InExperienceAppChatContainer = require(AppChat.App.InExperienceAppChatContainer)
+local useIsChatBesideSideSheet = require(AppChat.App.useIsChatBesideSideSheet)
 local getAllFriendsAsync = require(AppChat.Conversations.Thunks.getAllFriendsAsync)
 local getLocalUserFriendsCount = require(AppChat.Conversations.Thunks.getLocalUserFriendsCount)
 local GetLocalUser = UserLib.Thunks.GetLocalUser
@@ -51,8 +52,9 @@ local ColorMode = Foundation.Enums.ColorMode
 local OverlayHost = require(AppChat.Components.OSA.OverlayHost)
 
 local bool1 = game:DefineFastFlag("DebugAppChatDisplayOnJoin", false)
-local DisplayOrder = game:DefineFastInt("AppChatInExperienceDisplayOrder", 5)
+local num1 = game:DefineFastInt("AppChatInExperienceDisplayOrder", 5)
 local FFlagAppChatReactiveFeatureRestrictions = require(AppChatParent.SharedFlags).FFlagAppChatReactiveFeatureRestrictions
+local FFlagKeepSideSheetOpenBesideMenu = require(AppChatParent.SharedFlags).FFlagKeepSideSheetOpenBesideMenu
 local GetFFlagIsSquadEnabled = require(AppChatParent.SharedFlags).GetFFlagIsSquadEnabled
 local FFlagAppChatGateInExpSquadEventReceiver = require(AppChat.Flags.FFlagAppChatGateInExpSquadEventReceiver)
 
@@ -107,11 +109,12 @@ function InExperienceAppChat()
     local initialConversationId, setInitialConversationId = React.useState("")
     local requestedRoute, var9 = React.useState(getRequestedRoute())
     local var10, var11 = React.useState(true)
-    local var12 = nil
+    local var12 = if FFlagKeepSideSheetOpenBesideMenu then useIsChatBesideSideSheet() else false
     local var13 = nil
+    local var14 = nil
     if isSideSheetEnabled and FFlagSideSheetFocusNav and FFlagEnableDrawerAnimatingHook then
-        var12 = useDrawerVisible()
-        var13 = useDrawerAnimating()
+        var13 = useDrawerVisible()
+        var14 = useDrawerAnimating()
     end
     useParentContainerVisibilitySignal()
     useAppChatUpdateSession(var3)
@@ -163,21 +166,21 @@ function InExperienceAppChat()
     end, { requestedRouteSignal })
 
     if GetFFlagIsSquadEnabled() then
-        local var14 = useSelector(function(arg1)
+        local var15 = useSelector(function(arg1)
             local currentSquad = arg1.Squad and arg1.Squad.Squad and arg1.Squad.Squad.currentSquad
             return if currentSquad and currentSquad.squadId then currentSquad.squadId else ""
         end)
 
         React.useEffect(function()
-            updateCurrentSquadId(var14)
-        end, { var14, updateCurrentSquadId })
+            updateCurrentSquadId(var15)
+        end, { var15, updateCurrentSquadId })
     end
 
-    local var14 = if GetFFlagIsSquadEnabled() then useSelector(function(arg1)
+    local var15 = if GetFFlagIsSquadEnabled() then useSelector(function(arg1)
         return arg1.Squad.SquadPrompt.arguments
     end) else nil
 
-    local var15 = React.useMemo(function()
+    local var16 = React.useMemo(function()
         local result = {}
         result[FocusNavigationEventNameEnum.NavigateBack] = {
             handler = InputHandlers.onRelease(function(arg1)
@@ -188,11 +191,11 @@ function InExperienceAppChat()
         return result
     end, { hideParentContainer })
 
-    local var16 = useAppPolicy(function(arg1)
+    local var17 = useAppPolicy(function(arg1)
         return arg1.getCanAccessParty()
     end)
 
-    local promptType = GetFFlagIsSquadEnabled() and var14 and var14.promptType
+    local promptType = GetFFlagIsSquadEnabled() and var15 and var15.promptType
 
     if FFlagEnableAppChatSnoozeMenuFocus then
         React.useEffect(function()
@@ -222,16 +225,24 @@ function InExperienceAppChat()
 
     if isSideSheetEnabled and FFlagSideSheetFocusNav and FFlagEnableDrawerAnimatingHook then
         React.useEffect(function()
-            var11(not (var12 or var13))
-        end, { var12, var13 })
+            var11(not (var13 or var14))
+        end, { var13, var14 })
     end
 
     if FFlagAppChatGateInExpSquadEventReceiver then
-        var16 = GetFFlagIsSquadEnabled() and var16
+        var17 = GetFFlagIsSquadEnabled() and var17
+    end
+
+    local num2 = num1
+    local coreUiSafeInsets = Enum.ScreenInsets.CoreUISafeInsets
+    if var3 and var12 then
+        num2 = require(AppChatParent.InExperienceSideSheetStore.Constants).FriendsChatDisplayOrder
+
+        coreUiSafeInsets = Enum.ScreenInsets.DeviceSafeInsets
     end
 
     local tbl2 = {
-        SquadEventReceiver = if var16 then React.createElement(SquadEventReceiver) else nil,
+        SquadEventReceiver = if var17 then React.createElement(SquadEventReceiver) else nil,
         AppChatPersistentEventReceivers = React.createElement(AppChatPersistentEventReceivers, { isInExperience = true }),
         AppChatToastManagerInExp = React.createElement(AppChatToastManagerInExp, {
             hideAllChatToasts = if GetFFlagAppChatInExpToastSnoozeMenuDismissFix() then nil else var3,
@@ -241,7 +252,7 @@ function InExperienceAppChat()
         AppChatContainer = 0
     }
     local createElement = React.createElement
-    local var18 = UiModeStyleProvider
+    local var19 = UiModeStyleProvider
     local tbl3 = {
         style = {
             themeName = ColorMode.Dark,
@@ -249,12 +260,12 @@ function InExperienceAppChat()
         }
     }
     local createElement2 = React.createElement
-    local var19 = DesignTokenProvider
+    local var20 = DesignTokenProvider
     local tbl4 = {
         tokenMappers = {}
     }
     local tbl5 = { AppChatScreenGui = 0 }
-    local var20
+    local var21
 
     if var3 or promptType then
         local createElement3 = React.createElement
@@ -262,8 +273,8 @@ function InExperienceAppChat()
         local tbl6 = {
             ResetOnSpawn = false,
             ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-            ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets,
-            DisplayOrder = DisplayOrder,
+            ScreenInsets = coreUiSafeInsets,
+            DisplayOrder = num2,
             ref = var1
         }
         local wrapWithFocusRoot = wrapWithFocusRoot
@@ -296,13 +307,13 @@ function InExperienceAppChat()
         end
 
         tbl7.AppChat = element
-        var20 = createElement3(str1, tbl6, wrapWithFocusRoot(tbl7, var15, var10))
+        var21 = createElement3(str1, tbl6, wrapWithFocusRoot(tbl7, var16, var10))
     else
-        var20 = nil
+        var21 = nil
     end
 
-    tbl5.AppChatScreenGui = var20
-    tbl2.AppChatContainer = createElement(var18, tbl3, { createElement2(var19, tbl4, tbl5) })
+    tbl5.AppChatScreenGui = var21
+    tbl2.AppChatContainer = createElement(var19, tbl3, { createElement2(var20, tbl4, tbl5) })
 
     tbl2.OverlayHost = React.createElement(
         OverlayHost,

@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T07:01:12Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T03:31:41Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local NotificationService = game:GetService("NotificationService")
@@ -36,6 +36,7 @@ local useParentContainerExtents = require(AppChat.Contexts.ParentContainer.usePa
 local Container = require(AppChat.Components.ExternalNavigationHandler.Container)
 local useExternalNavigationByScreen = require(AppChat.Hooks.useExternalNavigationByScreen)
 local useAppChatIsWideMode = require(AppChat.Hooks.useAppChatIsWideMode)
+local useIsChatBesideSideSheet = require(AppChat.App.useIsChatBesideSideSheet)
 
 local ParentContainerContext = require(AppChat.Contexts.ParentContainer.ParentContainerContext)
 
@@ -54,12 +55,30 @@ local num1 = game:DefineFastInt("AppChatInExperienceMountMinLoadingTimeMs", 0)
 
 local FFlagAppChatInExpSelectChatMembersMobileHeight = require(AppChat.Flags.FFlagAppChatInExpSelectChatMembersMobileHeight)
 local FFlagSquadAppChatRTNFix = SharedFlags.FFlagSquadAppChatRTNFix
+local FFlagKeepSideSheetOpenBesideMenu = SharedFlags.FFlagKeepSideSheetOpenBesideMenu
 local FIntAppChatWideBreakpointMinHeight = require(AppChat.Flags.FIntAppChatWideBreakpointMinHeight)
 local FIntAppChatWideBreakpointMinWidth = require(AppChat.Flags.FIntAppChatWideBreakpointMinWidth)
 local PartyPageCarouselExperimentation = require(AppChatParent.SocialExperiments).PartyPageCarouselExperimentation
 local FFlagDebugAppChatEnableDomLocators = require(AppChat.Flags.FFlagDebugAppChatEnableDomLocators)
 local GetRootedNavigationStore = require(AppChat.Stores.GetRootedNavigationStore)
 local DomLocators = require(AppChat.Utils.DomLocators)
+
+local function hasRoomForWideChat(vector2: Vector2): boolean -- Luacid: Inlined by compiler; 3 call sites recovered
+    local bool1
+
+    if vector2.Y > 0 and vector2.X >= vector2.Y then
+        if vector2.X >= FIntAppChatWideBreakpointMinWidth then
+            local vector2Y = vector2.Y
+            bool1 = FIntAppChatWideBreakpointMinHeight <= vector2Y
+        else
+            bool1 = false
+        end
+    else
+        bool1 = false
+    end
+
+    return bool1
+end
 
 local function getEnumScreens() -- Luacid: Inlined by compiler; 1 call site recovered
     return require(AppChat.EnumScreens)
@@ -104,10 +123,35 @@ return function(tbl1)
         var11.current = true
     end
 
+    local var12, var13 = useParentContainerExtents()
+    local var14 = if FFlagKeepSideSheetOpenBesideMenu then useIsChatBesideSideSheet() else false
+    local var15
+
+    if FFlagKeepSideSheetOpenBesideMenu then
+        local var16
+
+        var15, var16 = useState(function(): boolean
+            return (hasRoomForWideChat((var12:getValue())))
+        end)
+
+        useEffect(function()
+            var16((hasRoomForWideChat((var12:getValue()))))
+            return React.__subscribeToBinding(var12, function(vector2: Vector2)
+                var16((hasRoomForWideChat(vector2)))
+            end)
+        end, { var12 })
+    else
+        var15 = false
+    end
+
+    if var14 then
+        var10 = var15
+    end
+
     if var11.current then
         var10 = false
     end
-    local var12 = useSignalState(GetRootedNavigationStore(false).getIsNavigationPending)
+    local var16 = useSignalState(GetRootedNavigationStore(false).getIsNavigationPending)
 
     useEffect(function()
         if not PartyPageCarouselExperimentation.getAppChatFormFactorEnabled() then
@@ -121,13 +165,11 @@ return function(tbl1)
         var1(SetFormFactor(FormFactor.Enums.FormFactor.COMPACT))
     end, { var10, var1 })
 
-    local var13, var14 = useParentContainerExtents()
-
     local bool3 = var9 == Responsive.DefaultKey
-    local var15, var16 = useState(bool3)
-    local var17 = useRef(os.clock())
+    local var17, var18 = useState(bool3)
+    local var19 = useRef(os.clock())
 
-    local var18 = useCallback(function()
+    local var20 = useCallback(function()
         tbl1.hideAppChat()
         hideParentContainer()
     end, { hideParentContainer, tbl1.hideAppChat })
@@ -137,19 +179,19 @@ return function(tbl1)
             return
         end
 
-        local var19 = os.clock() - var17.current
+        local var21 = os.clock() - var19.current
         local num2 = num1 / 1000
 
-        if var19 < num2 then
-            delay(num2 - var19, function()
-                var16(false)
+        if var21 < num2 then
+            delay(num2 - var21, function()
+                var18(false)
             end)
 
             return
         end
 
-        var16(false)
-    end, { bool3, var16 })
+        var18(false)
+    end, { bool3, var18 })
 
     local appChatEntryPoint = React.createElement(AppChatEntryPoint, {
         setActiveConversationId = setActiveConversationId,
@@ -161,7 +203,7 @@ return function(tbl1)
         requestedRoute = tbl1.requestedRoute,
         clearRequestedRoute = tbl1.clearRequestedRoute,
         wideMode = var10,
-        navigateToRootStack = var18,
+        navigateToRootStack = var20,
         updateExternalNavigationForScreen = updateExternalNavigationForScreen
     })
 
@@ -179,12 +221,14 @@ return function(tbl1)
     local str1 = "Frame"
 
     local tbl4 = {
+        Name = if FFlagKeepSideSheetOpenBesideMenu then "AppChatWindow" else nil,
         BackgroundColor3 = Color3.new(0, 0, 0),
         BackgroundTransparency = 1,
-        Size = var13:map(function(vector2: Vector2): UDim2
+        ClipsDescendants = if var14 then true else nil,
+        Size = var12:map(function(vector2: Vector2): UDim2
             return UDim2.fromOffset(vector2.X, vector2.Y)
         end),
-        Position = var14:map(function(vector2: Vector2): UDim2
+        Position = var13:map(function(vector2: Vector2): UDim2
             return UDim2.fromOffset(vector2.X, vector2.Y)
         end),
         ref = var8
@@ -200,8 +244,8 @@ return function(tbl1)
     local tbl7 = { AppChatContent = 0, LoadingOverlay = 0 }
     local element2
 
-    if var15 then
-        if var12 then
+    if var17 then
+        if var16 then
             element2 = nil
         else
             element2 = React.createElement(
@@ -219,14 +263,14 @@ return function(tbl1)
             [React.Tag] = "data-testid=app-chat-content",
             BackgroundTransparency = 1,
             Size = UDim2.fromScale(1, 1),
-            Visible = not var12
+            Visible = not var16
         }, { AppChatEntryPoint = appChatEntryPoint })
     end
 
     tbl7.AppChatContent = element2
-    local var19
+    local var21
 
-    if var12 then
+    if var16 then
         local createElement4 = React.createElement
         local str2 = "Frame"
         local tbl8 = {
@@ -253,16 +297,16 @@ return function(tbl1)
                 AnchorPoint = Vector2.new(0, 0),
                 Position = UDim2.fromOffset(12, 12),
                 ZIndex = 3,
-                onActivated = var18,
+                onActivated = var20,
                 testId = if FFlagDebugAppChatEnableDomLocators then DomLocators.appChatLoadingOverlayBackButton() else nil
             })
         }
-        var19 = createElement4(str2, tbl8, tbl9)
+        var21 = createElement4(str2, tbl8, tbl9)
     else
-        var19 = nil
+        var21 = nil
     end
 
-    tbl7.LoadingOverlay = var19
+    tbl7.LoadingOverlay = var21
     tbl5.containerRef = createElement3(provider, tbl6, tbl7)
     tbl3.AppChatWindow = createElement2(str1, tbl4, tbl5)
 
