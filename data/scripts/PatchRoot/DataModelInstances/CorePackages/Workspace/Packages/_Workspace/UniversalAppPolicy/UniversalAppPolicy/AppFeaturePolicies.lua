@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T20:01:04Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T10:11:30Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local UserInputService = game:GetService("UserInputService")
@@ -13,6 +13,8 @@ local var1 = Cryo.Dictionary.values(ColorMode)
 local CrossPlayCapabilities = require(script.Parent.Enum.CrossPlayCapabilities)
 
 local SharedFlags = require(scriptParentParent.SharedFlags)
+local FFlagSduiConditionalPropsAppPolicyCondition = SharedFlags.FFlagSduiConditionalPropsAppPolicyCondition
+local FFlagAXPersonalizedRecommendationsMenu = SharedFlags.FFlagAXPersonalizedRecommendationsMenu
 local isSubjectToDesktopPolicies = SharedFlags.isSubjectToDesktopPolicies
 local isRunningInStudio = require(scriptParentParent.AppCommonLib).isRunningInStudio
 local GetFFlagDisableCDLQrCodeForMaquettes = SharedFlags.GetFFlagDisableCDLQrCodeForMaquettes
@@ -782,6 +784,9 @@ local function AppFeaturePolicies(getRawPolicy)
         getShowAppIconSetting = function()
             return getRawPolicy.ShowAppIconSetting or false
         end,
+        getAppThemesAccess = function()
+            return getRawPolicy.AppThemesAccess
+        end,
         getCanAccessTrustedContacts = function()
             return getRawPolicy.canAccessTrustedContacts or false
         end,
@@ -890,6 +895,35 @@ local function AppFeaturePolicies(getRawPolicy)
         getShowInContextPersonalizedRecommendationsMomentsFeed = function()
             return getRawPolicy.showInContextPersonalizedRecommendationsMomentsFeed or false
         end,
+        getShowInContextPersonalizedRecommendationsSearchOmnisearchExperiences = FFlagSduiConditionalPropsAppPolicyCondition and function()
+            return getRawPolicy.showInContextPersonalizedRecommendationsSearchOmnisearchExperiences or false
+        end or nil,
+        getShowInContextPersonalizedRecommendationsSearchPowerSearch = FFlagSduiConditionalPropsAppPolicyCondition and function()
+            return getRawPolicy.showInContextPersonalizedRecommendationsSearchPowerSearch or false
+        end or nil,
+        getShowInContextPersonalizedRecommendationsSearchMarketplace = FFlagSduiConditionalPropsAppPolicyCondition and function()
+            return getRawPolicy.showInContextPersonalizedRecommendationsSearchMarketplace or false
+        end or FFlagAXPersonalizedRecommendationsMenu and function()
+            return getRawPolicy.showInContextPersonalizedRecommendationsSearchMarketplace or false
+        end or nil,
+        getShowInContextPersonalizedRecommendationsSearchOmnisearchGameItems = FFlagSduiConditionalPropsAppPolicyCondition and function()
+            return getRawPolicy.showInContextPersonalizedRecommendationsSearchOmnisearchGameItems or false
+        end or nil,
+        getShowInContextPersonalizedRecommendationsHomeRecommendedForYou = FFlagSduiConditionalPropsAppPolicyCondition and function()
+            return getRawPolicy.showInContextPersonalizedRecommendationsHomeRecommendedForYou or false
+        end or nil,
+        getShowInContextPersonalizedRecommendationsSettings = function()
+            return getRawPolicy.showInContextPersonalizedRecommendationsSettings or false
+        end,
+        getShowInContextPersonalizedRecommendationsFriendsAddFriendsPeopleYouMayKnow = function()
+            return getRawPolicy.showInContextPersonalizedRecommendationsFriendsAddFriendsPeopleYouMayKnow or false
+        end,
+        getShowInContextPersonalizedRecommendationsFriendsAddFriendsSearch = function()
+            return getRawPolicy.showInContextPersonalizedRecommendationsFriendsAddFriendsSearch or false
+        end,
+        getShowInContextPersonalizedRecommendationsSearchOmnisearchPeople = function()
+            return getRawPolicy.showInContextPersonalizedRecommendationsSearchOmnisearchPeople or false
+        end,
         getSupportCenterEnabled = GetFFlagEnableSupportCenter() and function()
             return getRawPolicy.SupportCenterEnabled or false
         end or nil,
@@ -937,6 +971,9 @@ local function AppFeaturePolicies(getRawPolicy)
         getCanUseBuild = FFlagAppNavMyStatsTab and function()
             return getRawPolicy.CanUseBuild or false
         end or nil,
+        getCanViewBuildComingSoon = function()
+            return getRawPolicy.CanViewBuildComingSoon or false
+        end,
         getShouldFullscreenElementsIgnoreSafeArea = function()
             return getRawPolicy.ShouldFullscreenElementsIgnoreSafeArea or false
         end,
@@ -948,7 +985,25 @@ local function AppFeaturePolicies(getRawPolicy)
         end,
         getLearnPlaceEnabled = function()
             return not FFlagFlyoutGateLearnPlace or getRawPolicy.LearnPlaceEnabled or false
-        end
+        end,
+        getShowInContextPersonalizedRecommendationsInExperienceShop = function()
+            return getRawPolicy.showInContextPersonalizedRecommendationsInExperienceShopRecommendedItems or false
+        end,
+        getShowInContextPersonalizedRecommendationsInExperienceBuyRobux = function()
+            return getRawPolicy.showInContextPersonalizedRecommendationsInExperienceBuyRobux or false
+        end,
+        getShowInContextPersonalizedRecommendationsExperienceDetailsBuyRobux = function()
+            return getRawPolicy.showInContextPersonalizedRecommendationsExperienceDetailsBuyRobux or false
+        end,
+        getShowInContextPersonalizedRecommendationsMarketplaceBuyRobux = function()
+            return getRawPolicy.showInContextPersonalizedRecommendationsMarketplaceBuyRobux or false
+        end,
+        getShowInContextPersonalizedRecommendationsMarketplaceHome = FFlagAXPersonalizedRecommendationsMenu and function()
+            return getRawPolicy.showInContextPersonalizedRecommendationsMarketplaceHome or false
+        end or nil,
+        getShowInContextPersonalizedRecommendationsAvatarCustomize = FFlagAXPersonalizedRecommendationsMenu and function()
+            return getRawPolicy.showInContextPersonalizedRecommendationsAvatarCustomize or false
+        end or nil
     }
 end
 

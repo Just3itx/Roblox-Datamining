@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T18:51:02Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T10:11:14Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local GuiService = game:GetService("GuiService")
@@ -17,6 +17,7 @@ local useInExperienceLocalization = require(scriptParentParent.ChatUIPrimitives)
 local useDismissOnEscapeOrMenu = require(scriptParentParent.ChatUIPrimitives).Hooks.useDismissOnEscapeOrMenu
 local ReportMenuFocusRoot = require(script.Parent.ReportMenuFocusRoot)
 local FFlagExpChatTextChannelWindowFocusNav = require(script.Parent.Flags.FFlagExpChatTextChannelWindowFocusNav)
+local FFlagExpChatTCWMemoizeTopBannerView = require(script.Parent.Flags.FFlagExpChatTCWMemoizeTopBannerView)
 
 local tbl1 = {
     SelectionBehaviorUp = Enum.SelectionBehavior.Stop,
@@ -95,6 +96,8 @@ local function TopBannerView(arg1)
     return createElement(str1, tbl2, tbl3)
 end
 
+local var1 = if FFlagExpChatTCWMemoizeTopBannerView then React.memo(TopBannerView) else TopBannerView
+
 local function TopBannerFocusNav(arg1)
     local isOpen = arg1.isOpen
     local onOpenChanged = arg1.onOpenChanged
@@ -105,7 +108,7 @@ local function TopBannerFocusNav(arg1)
     end, { isOpen, onOpenChanged })
 
     local render = React.useCallback(function(arg2)
-        return React.createElement(TopBannerView, {
+        return React.createElement(var1, {
             ZIndex = arg1.ZIndex,
             isOpen = arg1.isOpen,
             items = arg1.items,
@@ -128,29 +131,29 @@ local function TopBannerFocusNav(arg1)
 end
 
 return React.memo(function(tbl2) -- name: ChatWindowTopBanner
-    local var1 = useInExperienceLocalization()
-    local isOpen, var3 = React.useState(false)
+    local var2 = useInExperienceLocalization()
+    local isOpen, var4 = React.useState(false)
 
     useEventConnection(GuiService:GetPropertyChangedSignal("MenuIsOpen"), function()
         if GuiService.MenuIsOpen then
-            var3(false)
+            var4(false)
         end
     end)
 
-    local text = var1("Feature.ReportAbuse.Action.EnterChatLineReporting")
+    local text = var2("Feature.ReportAbuse.Action.EnterChatLineReporting")
 
     local onTriggerActivated = React.useCallback(function()
-        var3(not isOpen)
+        var4(not isOpen)
     end, { isOpen })
 
     local onPressedOutside = React.useCallback(function()
-        var3(false)
+        var4(false)
     end, {})
 
     local onActivated = React.useCallback(function()
-        local var7 = not tbl2.messagesSignal and {} or tbl2.messagesSignal(false)
-        ChatLineReportRoot.initialize((mapMessagesForReport(var7, tbl2.targetChannel)))
-        var3(false)
+        local var8 = not tbl2.messagesSignal and {} or tbl2.messagesSignal(false)
+        ChatLineReportRoot.initialize((mapMessagesForReport(var8, tbl2.targetChannel)))
+        var4(false)
     end, { tbl2.messagesSignal, tbl2.targetChannel })
 
     local items = React.useMemo(function()

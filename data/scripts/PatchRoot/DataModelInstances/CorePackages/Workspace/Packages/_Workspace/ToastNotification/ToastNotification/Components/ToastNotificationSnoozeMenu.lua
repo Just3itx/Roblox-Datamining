@@ -1,8 +1,9 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T19:31:30Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T10:11:24Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local scriptParentParent = script.Parent.Parent
 local scriptParentParentParent = scriptParentParent.Parent
+local ReactRoblox = require(scriptParentParentParent.ReactRoblox)
 
 local dependencies = require(scriptParentParent.dependencies)
 local NotificationTypeEnum = require(scriptParentParent.type).NotificationTypeEnum
@@ -39,6 +40,7 @@ local FFlagEnableAppChatSnoozeMenuFocus = require(scriptParentParentParent.Share
 
 local GetFFlagAppChatInExpToastSnoozeMenuDismissFix = require(scriptParentParentParent.SharedFlags).GetFFlagAppChatInExpToastSnoozeMenuDismissFix
 local bool1 = game:DefineFastFlag("SnoozeMenuTextXAlignment", false)
+local FFlagKeepSideSheetOpenBesideMenu = require(scriptParentParentParent.SharedFlags).FFlagKeepSideSheetOpenBesideMenu
 
 local eventMap = {
     [Enum.KeyCode.ButtonB] = FocusNavigationEventNameEnum.NavigateBack,
@@ -127,6 +129,7 @@ return function()
             local createElement = React.createElement
             local str1 = "TextButton"
             local tbl4 = {
+                key = if FFlagKeepSideSheetOpenBesideMenu then tostring(layoutOrder) else nil,
                 Size = UDim2.new(1, 0, 0, if FFlagEnableAppChatSnoozeMenuFocus then var2.Size.Size_1400 else 56),
                 BackgroundTransparency = 1,
                 FontFace = normalizeFontFace(var2.Typography.TitleLarge.Font),
@@ -148,6 +151,7 @@ return function()
 
                     default:snoozeNotification({
                         context = var6.context,
+                        displayOrder = if FFlagKeepSideSheetOpenBesideMenu then var6.displayOrder else nil,
                         notificationType = var6.notificationType,
                         durationMinutes = value.durationMinutes,
                         modalMessage = var3.snoozeFeedback:gsub("{title}", var3[notificationType] or ""):gsub("{duration}", var3[value.textKey])
@@ -178,135 +182,153 @@ return function()
         return result
     end, { var6, var2.Typography.TitleLarge.Font })
 
-    if not visible then
-        return nil
-    end
+    local var12
 
-    local createElement = React.createElement
-    local var12 = Interactable
-    local tbl4 = {
-        Size = UDim2.fromScale(1, 1),
-        AutoButtonColor = false,
-        BackgroundColor3 = Colors.Black,
-        BackgroundTransparency = 0.6,
-        onStateChanged = function() end,
-        [React.Event.Activated] = var8
-    }
-    local tbl5 = { SnoozeMenu = 0 }
-    local createElement2 = React.createElement
-    local var13 = if FFlagEnableAppChatSnoozeMenuFocus then FocusRoot else Interactable
-    local var14 = FFlagEnableAppChatSnoozeMenuFocus
-        and {
-            eventHandlers = var9,
-            eventMap = eventMap,
-            frameProps = {
+    if visible then
+        local createElement = React.createElement
+        local var13 = Interactable
+        local tbl4 = {
+            Size = UDim2.fromScale(1, 1),
+            AutoButtonColor = false,
+            BackgroundColor3 = Colors.Black,
+            BackgroundTransparency = 0.6,
+            onStateChanged = function() end,
+            [React.Event.Activated] = var8
+        }
+        local tbl5 = { SnoozeMenu = 0 }
+        local createElement2 = React.createElement
+        local var14 = if FFlagEnableAppChatSnoozeMenuFocus then FocusRoot else Interactable
+        local var15 = FFlagEnableAppChatSnoozeMenuFocus
+            and {
+                eventHandlers = var9,
+                eventMap = eventMap,
+                frameProps = {
+                    AnchorPoint = Vector2.new(0.5, 0.5),
+                    AutomaticSize = Enum.AutomaticSize.Y,
+                    BackgroundColor3 = var1.Theme.BackgroundDefault.Color,
+                    BackgroundTransparency = var1.Theme.BackgroundDefault.Transparency,
+                    Position = UDim2.fromScale(0.5, 0.5),
+                    Size = UDim2.new(1, -var2.Padding.Small * 2, 0, 0)
+                },
+                isAutoFocusRoot = true,
+                isIsolated = true,
+                surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.PopUp
+            }
+            or {
                 AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = UDim2.fromScale(0.5, 0.5),
+                Size = UDim2.new(1, -16, 0, 0),
+                AutoButtonColor = false,
                 AutomaticSize = Enum.AutomaticSize.Y,
                 BackgroundColor3 = var1.Theme.BackgroundDefault.Color,
                 BackgroundTransparency = var1.Theme.BackgroundDefault.Transparency,
-                Position = UDim2.fromScale(0.5, 0.5),
-                Size = UDim2.new(1, -var2.Padding.Small * 2, 0, 0)
-            },
-            isAutoFocusRoot = true,
-            isIsolated = true,
-            surfaceIdentifier = FocusNavigableSurfaceIdentifierEnum.PopUp
+                onStateChanged = function() end
+            }
+        local tbl6 = {
+            UICorner = React.createElement("UICorner", { CornerRadius = UDim.new(0, var1.Tokens.Radius.Large) }),
+            UIListLayout = React.createElement("UIListLayout", {
+                FillDirection = Enum.FillDirection.Vertical,
+                HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                SortOrder = Enum.SortOrder.LayoutOrder,
+                VerticalAlignment = Enum.VerticalAlignment.Center
+            }),
+            UIPadding = if FFlagEnableAppChatSnoozeMenuFocus then nil else React.createElement("UIPadding", { PaddingLeft = UDim.new(0, 24) }),
+            UISizeConstraint = React.createElement("UISizeConstraint", { MaxSize = Vector2.new(400, math.huge) }),
+            TitleContainer = 0,
+            SnoozeOptions = 0
         }
-        or {
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.fromScale(0.5, 0.5),
-            Size = UDim2.new(1, -16, 0, 0),
-            AutoButtonColor = false,
+        local createElement3 = React.createElement
+        local str1 = "Frame"
+        local tbl7 = {
             AutomaticSize = Enum.AutomaticSize.Y,
-            BackgroundColor3 = var1.Theme.BackgroundDefault.Color,
-            BackgroundTransparency = var1.Theme.BackgroundDefault.Transparency,
-            onStateChanged = function() end
+            Size = UDim2.new(1, 0, 0, 0),
+            BackgroundTransparency = 1,
+            LayoutOrder = 1
         }
-    local tbl6 = {
-        UICorner = React.createElement("UICorner", { CornerRadius = UDim.new(0, var1.Tokens.Radius.Large) }),
-        UIListLayout = React.createElement("UIListLayout", {
-            FillDirection = Enum.FillDirection.Vertical,
-            HorizontalAlignment = Enum.HorizontalAlignment.Center,
-            SortOrder = Enum.SortOrder.LayoutOrder,
-            VerticalAlignment = Enum.VerticalAlignment.Center
-        }),
-        UIPadding = if FFlagEnableAppChatSnoozeMenuFocus then nil else React.createElement("UIPadding", { PaddingLeft = UDim.new(0, 24) }),
-        UISizeConstraint = React.createElement("UISizeConstraint", { MaxSize = Vector2.new(400, math.huge) }),
-        TitleContainer = 0,
-        SnoozeOptions = 0
-    }
-    local createElement3 = React.createElement
-    local str1 = "Frame"
-    local tbl7 = {
-        AutomaticSize = Enum.AutomaticSize.Y,
-        Size = UDim2.new(1, 0, 0, 0),
-        BackgroundTransparency = 1,
-        LayoutOrder = 1
-    }
 
-    local tbl8 = {
-        UIListLayout = React.createElement("UIListLayout", {
-            FillDirection = Enum.FillDirection.Vertical,
-            HorizontalAlignment = Enum.HorizontalAlignment.Left,
-            SortOrder = Enum.SortOrder.LayoutOrder,
-            VerticalAlignment = Enum.VerticalAlignment.Center
-        }),
-        UIPadding = React.createElement("UIPadding", {
-            PaddingBottom = UDim.new(0, if FFlagEnableAppChatSnoozeMenuFocus then var2.Padding.XLarge else 20),
-            PaddingRight = UDim.new(0, if FFlagEnableAppChatSnoozeMenuFocus then var2.Padding.XXLarge else 24),
-            PaddingTop = UDim.new(0, if FFlagEnableAppChatSnoozeMenuFocus then var2.Padding.XLarge else 20),
-            PaddingLeft = if FFlagEnableAppChatSnoozeMenuFocus then UDim.new(0, var2.Padding.XXLarge) else nil
-        }),
-        Title = React.createElement("TextLabel", {
-            AutomaticSize = Enum.AutomaticSize.XY,
-            BackgroundTransparency = 1,
-            FontFace = normalizeFontFace(var2.Typography.BodyLarge.Font),
-            LayoutOrder = 1,
-            Text = var6.title or "",
-            TextSize = var1.Font.Body.RelativeSize * var1.Font.BaseSize,
-            TextColor3 = Colors.White,
-            TextWrapped = true,
-            TextXAlignment = if bool1 then Enum.TextXAlignment.Left else nil
-        }),
-        Description = 0
-    }
-    local element
+        local tbl8 = {
+            UIListLayout = React.createElement("UIListLayout", {
+                FillDirection = Enum.FillDirection.Vertical,
+                HorizontalAlignment = Enum.HorizontalAlignment.Left,
+                SortOrder = Enum.SortOrder.LayoutOrder,
+                VerticalAlignment = Enum.VerticalAlignment.Center
+            }),
+            UIPadding = React.createElement("UIPadding", {
+                PaddingBottom = UDim.new(0, if FFlagEnableAppChatSnoozeMenuFocus then var2.Padding.XLarge else 20),
+                PaddingRight = UDim.new(0, if FFlagEnableAppChatSnoozeMenuFocus then var2.Padding.XXLarge else 24),
+                PaddingTop = UDim.new(0, if FFlagEnableAppChatSnoozeMenuFocus then var2.Padding.XLarge else 20),
+                PaddingLeft = if FFlagEnableAppChatSnoozeMenuFocus then UDim.new(0, var2.Padding.XXLarge) else nil
+            }),
+            Title = React.createElement("TextLabel", {
+                AutomaticSize = Enum.AutomaticSize.XY,
+                BackgroundTransparency = 1,
+                FontFace = normalizeFontFace(var2.Typography.BodyLarge.Font),
+                LayoutOrder = 1,
+                Text = var6.title or "",
+                TextSize = var1.Font.Body.RelativeSize * var1.Font.BaseSize,
+                TextColor3 = Colors.White,
+                TextWrapped = true,
+                TextXAlignment = if bool1 then Enum.TextXAlignment.Left else nil
+            }),
+            Description = 0
+        }
+        local element
 
-    if var6 and var6.description and var6.description ~= "" then
-        element = React.createElement("TextLabel", {
-            AutomaticSize = Enum.AutomaticSize.XY,
-            BackgroundTransparency = 1,
-            FontFace = normalizeFontFace(var2.Typography.BodySmall.Font),
-            LayoutOrder = 2,
-            Text = var6.description or "",
-            TextSize = var1.Font.CaptionBody.RelativeSize * var1.Font.BaseSize,
-            TextColor3 = var1.Theme.TextDefault.Color
-        })
+        if var6 and var6.description and var6.description ~= "" then
+            element = React.createElement("TextLabel", {
+                AutomaticSize = Enum.AutomaticSize.XY,
+                BackgroundTransparency = 1,
+                FontFace = normalizeFontFace(var2.Typography.BodySmall.Font),
+                LayoutOrder = 2,
+                Text = var6.description or "",
+                TextSize = var1.Font.CaptionBody.RelativeSize * var1.Font.BaseSize,
+                TextColor3 = var1.Theme.TextDefault.Color
+            })
+        else
+            element = nil
+        end
+
+        tbl8.Description = element
+        tbl6.TitleContainer = createElement3(str1, tbl7, tbl8)
+
+        tbl6.SnoozeOptions = React.createElement(
+            "Frame",
+            {
+                LayoutOrder = 2,
+                BackgroundTransparency = 1,
+                AutomaticSize = Enum.AutomaticSize.Y,
+                Size = UDim2.new(1, 0, 0, 0)
+            },
+            {
+                UIListLayout = React.createElement(
+                    "UIListLayout",
+                    {
+                        FillDirection = Enum.FillDirection.Vertical,
+                        SortOrder = Enum.SortOrder.LayoutOrder
+                    }
+                ),
+                SnoozeOptions = Roact.createFragment(var11)
+            }
+        )
+        tbl5.SnoozeMenu = createElement2(var14, var15, tbl6)
+        var12 = createElement(var13, tbl4, tbl5)
     else
-        element = nil
+        var12 = nil
     end
 
-    tbl8.Description = element
-    tbl6.TitleContainer = createElement3(str1, tbl7, tbl8)
+    if not FFlagKeepSideSheetOpenBesideMenu or not var12 or var6.displayOrder == nil then
+        return var12
+    end
 
-    tbl6.SnoozeOptions = React.createElement(
-        "Frame",
-        {
-            LayoutOrder = 2,
-            BackgroundTransparency = 1,
-            AutomaticSize = Enum.AutomaticSize.Y,
-            Size = UDim2.new(1, 0, 0, 0)
-        },
-        {
-            UIListLayout = React.createElement(
-                "UIListLayout",
-                {
-                    FillDirection = Enum.FillDirection.Vertical,
-                    SortOrder = Enum.SortOrder.LayoutOrder
-                }
-            ),
-            SnoozeOptions = Roact.createFragment(var11)
-        }
-    )
-    tbl5.SnoozeMenu = createElement2(var13, var14, tbl6)
-    return (createElement(var12, tbl4, tbl5))
+    return ReactRoblox.createPortal({
+        SnoozeMenuLayer = React.createElement(
+            "ScreenGui",
+            {
+                DisplayOrder = var6.displayOrder,
+                ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+                IgnoreGuiInset = true
+            },
+            { SnoozeMenuOverlay = var12 }
+        )
+    }, game:GetService("CoreGui"))
 end

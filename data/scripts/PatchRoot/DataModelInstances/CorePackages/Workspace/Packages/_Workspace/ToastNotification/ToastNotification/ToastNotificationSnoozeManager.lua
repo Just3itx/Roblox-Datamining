@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T19:40:52Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T10:11:25Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AppStorageService = game:GetService("AppStorageService")
@@ -14,7 +14,10 @@ local type2 = require(scriptParent.type)
 local Cryo = dependencies.Cryo
 local LocalStorage = dependencies.LocalStorage
 local NotificationModalsManager = dependencies.NotificationModalsManager
-local Images = dependencies.UIBlox.App.ImageSet.Images
+local UIBlox = dependencies.UIBlox
+local FFlagKeepSideSheetOpenBesideMenu = dependencies.SharedFlags.FFlagKeepSideSheetOpenBesideMenu
+
+local Images = UIBlox.App.ImageSet.Images
 
 local LocalStorageKey = LocalStorage.Enums.LocalStorageKey
 
@@ -60,7 +63,9 @@ function module:_batchNotificationAction(tbl1, actionType: string)
         )
     end
     if tbl1.modalMessage and tbl1.modalMessage ~= "" then
-        self:_showNotificationsModal(tbl1.modalMessage)
+        local modalMessage = tbl1.modalMessage
+        local displayOrder = if FFlagKeepSideSheetOpenBesideMenu then tbl1.displayOrder else nil
+        self:_showNotificationsModal(modalMessage, displayOrder)
     end
 end
 
@@ -69,8 +74,18 @@ function module._isExpiredSnooze(tbl1): boolean
         and (DateTime.now().UnixTimestampMillis - tbl1.snoozedTimestampMs) / 1000 >= tbl1.durationMinutes * 60
 end
 
-function module:_showNotificationsModal(toastTitle: string)
-    NotificationModalsManager.SetUIBloxToast({ iconImage = Images["icons/common/notificationOn"], toastTitle = toastTitle })
+function module:_showNotificationsModal(toastTitle: string, num1: number?)
+    local setUiBloxToast = NotificationModalsManager.SetUIBloxToast
+    local tbl1 = {
+        iconImage = Images["icons/common/notificationOn"],
+        toastTitle = toastTitle
+    }
+
+    if not FFlagKeepSideSheetOpenBesideMenu then
+        num1 = nil
+    end
+
+    setUiBloxToast(tbl1, num1)
 end
 
 function module:_updateAppStorage()

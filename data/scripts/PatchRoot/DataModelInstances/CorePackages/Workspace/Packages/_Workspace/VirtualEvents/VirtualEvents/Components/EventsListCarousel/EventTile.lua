@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-25T22:10:38Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T10:11:56Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local VirtualEvents = script:FindFirstAncestor("VirtualEvents")
@@ -40,8 +40,6 @@ local useCallback = React.useCallback
 
 local GetFFlagIsSquadEnabled = require(VirtualEventsParent.SharedFlags).GetFFlagIsSquadEnabled
 local FFlagLuaAppSduiEventDetailsEnabled = require(VirtualEventsParent.SharedFlags).FFlagLuaAppSduiEventDetailsEnabled
-
-local FFlagLuaAppGameViewTileBackgroundColorOverride = require(VirtualEventsParent.SharedFlags).FFlagLuaAppGameViewTileBackgroundColorOverride
 
 local function func1() end
 
@@ -180,7 +178,7 @@ return function(tbl1)
         forwardRef = forwardRef,
         imageAspectRatio = 16 / 9,
         image = image,
-        backgroundStyle = if FFlagLuaAppGameViewTileBackgroundColorOverride then tbl1.backgroundStyle else nil,
+        backgroundStyle = tbl1.backgroundStyle,
         isContained = true,
         Size = UDim2.fromScale(1, 1),
         title = event.displayTitle or "",
