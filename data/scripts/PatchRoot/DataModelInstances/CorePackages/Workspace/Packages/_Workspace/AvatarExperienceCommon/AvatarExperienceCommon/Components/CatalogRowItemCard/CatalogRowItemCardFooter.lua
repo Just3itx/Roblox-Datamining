@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T13:20:49Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:11:47Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceCommon = script:FindFirstAncestor("AvatarExperienceCommon")
@@ -22,6 +22,7 @@ local FFlagAXMISWithOffers = AvatarExperienceFlags.FFlagAXMISWithOffers
 local FFlagAXDurables2Option = AvatarExperienceFlags.FFlagAXDurables2Option
 local FFlagAXGifting = AvatarExperienceFlags.FFlagAXGifting
 local FFlagAXMISOffersChip = AvatarExperienceFlags.FFlagAXMISOffersChip
+local FFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags.FFlagAXIaBPlusExclusiveUpsell
 
 local Icon = Foundation.Icon
 local IconSize = Foundation.Enums.IconSize
@@ -107,6 +108,7 @@ local function CatalogRowItemCardFooter(tbl1)
     })
 
     local var3 = if FFlagAXDurablesForMIS or FFlagAXEnableTimedOptionsForCatalogRowCard then if tbl1.priceLineContent and #tbl1.priceLineContent > 0 then true else tbl1.timedOptions else nil
+    local actionButton = if FFlagAXIaBPlusExclusiveUpsell then tbl1.actionButton else nil
     local createElement = React.createElement
     local view = Foundation.View
     local tbl2 = {
@@ -119,12 +121,13 @@ local function CatalogRowItemCardFooter(tbl1)
     local var4 = if FFlagAXGifting then tbl1.onRemove or tbl1.giftButton else FFlagAXDurables2Option and tbl1.onRemove
     local var5
 
-    if var4 then
+    if var4 or actionButton then
         local createElement2 = React.createElement
         local view2 = Foundation.View
-        local tbl4 = { tag = "row size-full-0 auto-y" }
-
-        local tbl5 = { Left = 0, Right = 0 }
+        local tbl4 = {
+            tag = if actionButton then "row size-full-0 auto-y gap-small" else "row size-full-0 auto-y"
+        }
+        local tbl5 = { Left = 0, ActionButton = 0, Right = 0 }
         local createElement3 = React.createElement
         local view3 = Foundation.View
         local tbl6 = {
@@ -216,6 +219,12 @@ local function CatalogRowItemCardFooter(tbl1)
 
         tbl7.BundleParts = element
         tbl5.Left = createElement3(view3, tbl6, tbl7)
+
+        tbl5.ActionButton = if actionButton then React.createElement(
+            Foundation.View,
+            { tag = "auto-xy", LayoutOrder = 3, testId = "catalogRowItemCardActionButton" },
+            actionButton
+        ) else nil
         local var7
 
         if tbl1.onRemove or FFlagAXGifting and tbl1.giftButton then

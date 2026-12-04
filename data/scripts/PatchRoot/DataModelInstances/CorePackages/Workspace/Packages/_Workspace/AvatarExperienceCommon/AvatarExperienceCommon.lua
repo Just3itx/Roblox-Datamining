@@ -1,9 +1,9 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T13:10:50Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:11:42Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
 local scriptParent = script.Parent
-
+local AppearanceSnapshotStore = if require(scriptParent.SharedFlags).FFlagSplitPaneAvatarInitialSnapshot then require(script.Stores.AppearanceSnapshotStore) else nil
 local CatalogItemCard = require(script.Components.CatalogItemCard.CatalogItemCard)
 local CatalogRowItemCard = require(script.Components.CatalogRowItemCard.CatalogRowItemCard)
 local _CatalogRowItemCardFooter = require(script.Components.CatalogRowItemCard.CatalogRowItemCardFooter)
@@ -205,6 +205,7 @@ return {
         }
     },
     Stores = {
+        getAppearanceSnapshotStore = AppearanceSnapshotStore,
         AnimatedVisibilityStore = {
             createAnimatedVisibilityStore = require(script.Stores.AnimatedVisibilityStore.createAnimatedVisibilityStore),
             AnimatedVisibilityContext = require(script.Stores.AnimatedVisibilityStore.AnimatedVisibilityContext),
@@ -223,6 +224,7 @@ return {
     },
     Utils = {
         createSelectorSignal = require(script.Utils.createSelectorSignal),
+        createAssetIdListGetter = require(script.Utils.createAssetIdListGetter),
         buildHumanoidDescription = require(script.Utils.Humanoid.buildHumanoidDescription),
         getAssetIdToAssetTypeIdFromHumanoidDescription = require(script.Utils.Humanoid.getAssetIdToAssetTypeIdFromHumanoidDescription),
         getHumanoidDescriptionFromState = require(script.Utils.Humanoid.getHumanoidDescriptionFromState),

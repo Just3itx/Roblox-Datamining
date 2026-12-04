@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T13:20:48Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:11:45Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceCommon = script:FindFirstAncestor("AvatarExperienceCommon")
@@ -28,6 +28,7 @@ local AvatarExperienceFlags = require(AvatarExperienceCommonParent.AvatarExperie
 local FFlagAXDurablesForMIS = AvatarExperienceFlags.FFlagAXDurablesForMIS
 local FFlagAXDurables2Option = AvatarExperienceFlags.FFlagAXDurables2Option
 local FFlagAXMISOffersChip = AvatarExperienceFlags.FFlagAXMISOffersChip
+local FFlagAXIaBPlusExclusiveUpsell = AvatarExperienceFlags.FFlagAXIaBPlusExclusiveUpsell
 local FFlagAXMarketplaceItemCardIndicatorStack = AvatarExperienceFlags.FFlagAXMarketplaceItemCardIndicatorStack
 local FFlagAXMarketplaceLicensingItemCards = AvatarExperienceFlags.FFlagAXMarketplaceLicensingItemCards
 local FFlagAXGifting = AvatarExperienceFlags.FFlagAXGifting
@@ -206,6 +207,7 @@ return (React.forwardRef(function(tbl1, ref)
         wearTimeSelectedOptionInList = if FFlagAXDurablesForMIS or FFlagAXEnableTimedOptionsForCatalogRowCard then tbl1.wearTimeSelectedOptionInList else nil,
         onRemove = if FFlagAXDurables2Option then tbl1.onRemove else nil,
         giftButton = if FFlagAXGifting then tbl1.giftButton else nil,
+        actionButton = if FFlagAXIaBPlusExclusiveUpsell then tbl1.actionButton else nil,
         hideTimedOptionSelections = if FFlagAXDurables2Option then tbl1.hideTimedOptionSelections else nil,
         LayoutOrder = 2,
         Size = tbl1.footerSize,

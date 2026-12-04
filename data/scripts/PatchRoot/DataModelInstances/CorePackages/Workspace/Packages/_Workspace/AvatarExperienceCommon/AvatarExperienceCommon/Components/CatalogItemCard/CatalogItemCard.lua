@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T13:11:23Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:11:43Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceCommon = script:FindFirstAncestor("AvatarExperienceCommon")
@@ -44,6 +44,7 @@ local FFlagAXFixBadgeStatusConfigOptions = AvatarExperienceFlags.FFlagAXFixBadge
 local FFlagAXRemoveDynamicHeadBadge = AvatarExperienceFlags.FFlagAXRemoveDynamicHeadBadge
 local FFlagAXMarketplaceItemCardIndicatorStack = AvatarExperienceFlags.FFlagAXMarketplaceItemCardIndicatorStack
 local FFlagAXMarketplaceLicensingItemCards = AvatarExperienceFlags.FFlagAXMarketplaceLicensingItemCards
+local FFlagAXEnableInventorySearch = AvatarExperienceFlags.FFlagAXEnableInventorySearch
 
 local _AvatarExperienceModel = require(AvatarExperienceCommonParent.AvatarExperienceModel)
 
@@ -414,6 +415,7 @@ return (React.forwardRef(function(tbl1, ref)
             creatorHasVerifiedBadge = if tbl1.creator then tbl1.creator.verified else nil,
             priceLineContent = tbl1.priceLineContent,
             titleTextSize = tbl1.titleTextSize,
+            titleMaxLines = if FFlagAXEnableInventorySearch then tbl1.titleMaxLines else nil,
             LayoutOrder = 2
         })
     else

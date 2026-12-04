@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T14:20:55Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:12:00Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 0
 -- Luacid: preserve fresh closures and hash-only table allocation when recompiling.
@@ -25,6 +25,7 @@ local tbl1 = {
     FFlagAXAddManageOutfitClickTracking = require(script.FFlagAXAddManageOutfitClickTracking),
     FFlagAXFavoritesManagerNavEntry = require(script.FFlagAXFavoritesManagerNavEntry),
     FFlagAXItemCardComponentsMemo = require(script.FFlagAXItemCardComponentsMemo),
+    FFlagAXItemCardTitleMaxLines = require(script.FFlagAXItemCardTitleMaxLines),
     FFlagAXMemoizeEquippedLayeredMakeupAssets = require(script.FFlagAXMemoizeEquippedLayeredMakeupAssets),
     FFlagAXTestSkeletonInCatalog = require(script.FFlagAXTestSkeletonInCatalog),
     FFlagAXUpdateOffersEndsUIWithBadge = require(script.FFlagAXUpdateOffersEndsUIWithBadge),
@@ -315,6 +316,7 @@ local tbl1 = {
     FIntAXBackgroundPublishNameMaxLength = require(script.FIntAXBackgroundPublishNameMaxLength),
     FIntAXBackgroundPublishDescriptionMaxLength = require(script.FIntAXBackgroundPublishDescriptionMaxLength),
     FFlagAXDebugMobileRbxlContentProbe = require(script.FFlagAXDebugMobileRbxlContentProbe),
+    FFlagAXPersonalizedRecommendationsMenu = require(script.FFlagAXPersonalizedRecommendationsMenu),
     FFlagAXFixSearchBarPortraitBackground = require(script.FFlagAXFixSearchBarPortraitBackground),
     FFlagAXBackgroundsCycloramaVR = require(script.FFlagAXBackgroundsCycloramaVR),
     FFlagAXBackgroundsCustomizeHydration = require(script.FFlagAXBackgroundsCustomizeHydration),
@@ -353,9 +355,9 @@ local tbl1 = {
     FFlagAXFavoritesPillExposureLogging = require(script.FFlagAXFavoritesPillExposureLogging),
     FFlagAXLookDetailsBottomBarFavoriteLogging = require(script.FFlagAXLookDetailsBottomBarFavoriteLogging),
     FFlagAXFixItemDetailsDescriptionSpacing = require(script.FFlagAXFixItemDetailsDescriptionSpacing),
-    FFlagAXItemDetailsPartialAssetInfoFix = require(script.FFlagAXItemDetailsPartialAssetInfoFix),
     FFlagAXCatalogItemCardDarkerBackgroundLogExposure = require(script.FFlagAXCatalogItemCardDarkerBackgroundLogExposure),
     FFlagAXCategoryMenuVisualFixes = require(script.FFlagAXCategoryMenuVisualFixes),
+    FFlagAXCategoryTabFullRowTapArea = require(script.FFlagAXCategoryTabFullRowTapArea),
     FFlagAXScrollHighlightedTabIntoView = require(script.FFlagAXScrollHighlightedTabIntoView),
     FFlagAXTabGroupScrollOnlyWhenClipped = require(script.FFlagAXTabGroupScrollOnlyWhenClipped),
     FFlagAXFixScrollingFrameGradientOverlap = require(script.FFlagAXFixScrollingFrameGradientOverlap),
@@ -399,6 +401,7 @@ local tbl1 = {
     FFlagAXFixVRControlBarFlicker = require(script.FFlagAXFixVRControlBarFlicker),
     FFlagAXAvatarPreviewPhotoboothMomentsButton = require(script.FFlagAXAvatarPreviewPhotoboothMomentsButton),
     FFlagAXPhotoboothMomentsButtonsEditorOnly = require(script.FFlagAXPhotoboothMomentsButtonsEditorOnly),
+    FFlagAXHidePhotoboothMomentsFullViewButtonOnAvatarBackground = require(script.FFlagAXHidePhotoboothMomentsFullViewButtonOnAvatarBackground),
     FFlagAXShowPhotoboothMomentsButtonFtuxTooltip = require(script.FFlagAXShowPhotoboothMomentsButtonFtuxTooltip),
     FFlagAXIaBEnableShopContext = require(script.FFlagAXIaBEnableShopContext),
     FFlagAXFixR6CharacterPlacement = require(script.FFlagAXFixR6CharacterPlacement),
@@ -423,6 +426,7 @@ local tbl1 = {
     FIntAXUnifiedEventCounterImpressionFlushSeconds = require(script.FIntAXUnifiedEventCounterImpressionFlushSeconds),
     FFlagAXTryOnWithoutEquippedBody = require(script.FFlagAXTryOnWithoutEquippedBody),
     FFlagAXPhotoboothMomentsTryOnEmotes = require(script.FFlagAXPhotoboothMomentsTryOnEmotes),
+    FFlagAXSkipAnimationUpdateWhenSceneStopped = require(script.FFlagAXSkipAnimationUpdateWhenSceneStopped),
     FFlagAXPhotoboothMomentsTryOnAccessoryAdjustments = require(script.FFlagAXPhotoboothMomentsTryOnAccessoryAdjustments),
     FFlagAXPhotoboothMomentsLookAccessoryAdjustments = require(script.FFlagAXPhotoboothMomentsLookAccessoryAdjustments),
     FIntAXUnifiedEventCounterMaxKeys = require(script.FIntAXUnifiedEventCounterMaxKeys),
@@ -452,6 +456,7 @@ local tbl1 = {
     FFlagAXGifting = require(script.FFlagAXGifting),
     FFlagAXSduiSortLegacyBottomPadding = require(script.FFlagAXSduiSortLegacyBottomPadding),
     FFlagAXSkipLegacyCatalogFetchWhenSduiServed = require(script.FFlagAXSkipLegacyCatalogFetchWhenSduiServed),
+    FFlagAXSduiRecommendedTabSwitchRefresh = require(script.FFlagAXSduiRecommendedTabSwitchRefresh),
     FFlagAXSduiPublishRequestIdWithResponse = require(script.FFlagAXSduiPublishRequestIdWithResponse),
     FFlagAXUseUFRForTimeoutPromptInApp = require(script.FFlagAXUseUFRForTimeoutPromptInApp),
     FFlagAXUseUFRForTimeoutPromptInExperience = require(script.FFlagAXUseUFRForTimeoutPromptInExperience),
@@ -466,17 +471,29 @@ local tbl1 = {
     FStringAXFilterAndSortViewExposureLayer = require(script.FStringAXFilterAndSortViewExposureLayer),
     FFlagAXSpawnEffectPreview = require(script.FFlagAXSpawnEffectPreview),
     FFlagAXSpawnEffectPlayOnEquip = require(script.FFlagAXSpawnEffectPlayOnEquip),
+    FFlagAXSpawnEffectPageContext = require(script.FFlagAXSpawnEffectPageContext),
     FIntAXSpawnEffectPreviewPauseSeconds = require(script.FIntAXSpawnEffectPreviewPauseSeconds),
     FIntAXSpawnEffectPlaySeconds = require(script.FIntAXSpawnEffectPlaySeconds),
+    FFlagAXSpawnEffectPlayInMs = require(script.FFlagAXSpawnEffectPlayInMs),
+    FIntAXSpawnEffectPlayMs = require(script.FIntAXSpawnEffectPlayMs),
     FIntAXSpawnEffectEmitterFadeSeconds = require(script.FIntAXSpawnEffectEmitterFadeSeconds),
+    FFlagAXOutfitDetailsSplitPaneWidth = require(script.FFlagAXOutfitDetailsSplitPaneWidth),
     FFlagAXCategoryMenuButtonsFromCategoryData = require(script.FFlagAXCategoryMenuButtonsFromCategoryData),
     FFlagAXMomentsLookTryOnOpaqueCloseButton = require(script.FFlagAXMomentsLookTryOnOpaqueCloseButton),
     FFlagAXMomentsLookTryOnCloseAfterPurchase = require(script.FFlagAXMomentsLookTryOnCloseAfterPurchase),
     FFlagAXMomentsLookTryOnDelayAutoSave = require(script.FFlagAXMomentsLookTryOnDelayAutoSave),
     FFlagAXSpawnEffectSaveRoundTrip = require(script.FFlagAXSpawnEffectSaveRoundTrip),
+    FFlagAXSpawnEffectReplacedByOutfit = require(script.FFlagAXSpawnEffectReplacedByOutfit),
     FFlagAXPhotoboothMomentsStableCamera = require(script.FFlagAXPhotoboothMomentsStableCamera),
     FFlagAXSpawnEffects = require(script.FFlagAXSpawnEffects),
+    FFlagAXSpawnEffectAnalytics = require(script.FFlagAXSpawnEffectAnalytics),
+    FStringAXPlusSpawnEffectIds = require(script.FStringAXPlusSpawnEffectIds),
+    FFlagAXSduiCatalogLegacyCategoryMenu = require(script.FFlagAXSduiCatalogLegacyCategoryMenu),
     FFlagAXPrefetchSduiWidgetThumbnails = require(script.FFlagAXPrefetchSduiWidgetThumbnails),
-    FFlagAXSduiClaimEventItemAction = require(script.FFlagAXSduiClaimEventItemAction)
+    FFlagAXSduiClaimEventItemAction = require(script.FFlagAXSduiClaimEventItemAction),
+    FFlagAXIaBPlusExclusiveUpsell = require(script.FFlagAXIaBPlusExclusiveUpsell),
+    FFlagAXInspectAndBuySpawnEffects = require(script.FFlagAXInspectAndBuySpawnEffects),
+    FFlagAXRobuxBalanceAndPhotoboothButtonOverMedia = require(script.FFlagAXRobuxBalanceAndPhotoboothButtonOverMedia),
+    FFlagAXPlusBannerItemDetailsPolish = require(script.FFlagAXPlusBannerItemDetailsPolish)
 }
 return tbl1

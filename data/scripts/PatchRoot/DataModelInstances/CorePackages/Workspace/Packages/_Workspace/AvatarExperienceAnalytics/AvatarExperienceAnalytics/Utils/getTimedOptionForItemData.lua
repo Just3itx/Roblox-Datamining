@@ -1,6 +1,10 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T13:00:47Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:11:20Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
+local AvatarExperienceAnalyticsParent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
+
+local _AvatarExperienceModel = require(AvatarExperienceAnalyticsParent.AvatarExperienceModel)
+local _UnifiedEventEnums = require(AvatarExperienceAnalyticsParent.UnifiedEventEnums)
 local UnifiedEventLogEnums = require(script.Parent.Parent.UnifiedEventLogEnums)
 
 local tbl1 = {
@@ -10,12 +14,12 @@ local tbl1 = {
     [14] = UnifiedEventLogEnums.MarketplaceTimedOption.DAYS_14
 }
 
-function getTimedOptionForItemData(arg1)
-    if not (arg1 and arg1.timedOptions) then
+function getTimedOptionForItemData(tbl2)
+    if not (tbl2 and tbl2.timedOptions) then
         return UnifiedEventLogEnums.MarketplaceTimedOption.PERMANENT
     end
 
-    for _, timedOption in arg1.timedOptions do
+    for _, timedOption in tbl2.timedOptions do
         if timedOption.selected then
             return tbl1[timedOption.days]
         end

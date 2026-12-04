@@ -1,4 +1,4 @@
--- [[ luacid.dev ]] v0.2.16 decompiled at 2026-11-23T13:00:58Z
+-- [[ luacid.dev ]] v0.2.16 decompiled at 2026-12-04T04:11:33Z
 -- Luau bytecode version: 14 | Luau type version: 3
 --!optimize 1
 local AvatarExperienceAnalyticsParent = script:FindFirstAncestor("AvatarExperienceAnalytics").Parent
@@ -6,7 +6,6 @@ local AvatarExperienceAnalyticsParent = script:FindFirstAncestor("AvatarExperien
 local CoreGui = game:GetService("CoreGui")
 local Dash = require(AvatarExperienceAnalyticsParent.Dash)
 local UnifiedEventLogConstants = require(script.Parent.Parent.UnifiedEventLogConstants)
-
 local FFlagAXMISEnableMultiShoppingUnifiedEvents = require(AvatarExperienceAnalyticsParent.AvatarExperienceFlags).FFlagAXMISEnableMultiShoppingUnifiedEvents
 local FFlagCleanupTenFootUiPaddingAndAnalytics = require(AvatarExperienceAnalyticsParent.SharedFlags).FFlagCleanupTenFootUiPaddingAndAnalytics
 
@@ -23,17 +22,17 @@ local function getParentScrollingFrames(arg1, tbl1) -- Luacid: Inlined by compil
     return getParentScrollingFrames(scrollingFrame, tbl1)
 end
 
-function module.getUnifiedLoggingFieldName(arg1)
+function module.getUnifiedLoggingFieldName(str1: string)
     local attributePrefix = UnifiedEventLogConstants.ATTRIBUTE_PREFIX
-    return arg1.sub(arg1, string.len(attributePrefix) + 1, string.len(arg1))
+    return str1.sub(str1, string.len(attributePrefix) + 1, string.len(str1))
 end
 
-function module.isUnifiedLoggingAttribute(arg1)
-    return Dash.startsWith(arg1, UnifiedEventLogConstants.ATTRIBUTE_PREFIX)
+function module.isUnifiedLoggingAttribute(str1: string)
+    return Dash.startsWith(str1, UnifiedEventLogConstants.ATTRIBUTE_PREFIX)
 end
 
-function module.formatLookTypeAttribute(arg1): string
-    return string.upper("LOOK_TYPE_" .. arg1)
+function module.formatLookTypeAttribute(str1: string): string
+    return string.upper("LOOK_TYPE_" .. str1)
 end
 
 if FFlagAXMISEnableMultiShoppingUnifiedEvents then
