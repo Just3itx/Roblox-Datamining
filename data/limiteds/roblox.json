@@ -141,7 +141,7 @@
     "price": 25000,
     "remaining": 0,
     "totalQuantity": 117,
-    "lowestResale": 1599999
+    "lowestResale": 1599998
   },
   "102605392": {
     "id": 102605392,
@@ -311,6 +311,18 @@
     "totalQuantity": 3907,
     "lowestResale": 8100
   },
+  "152980754": {
+    "id": 152980754,
+    "name": "Black Iron Fabergé Egg",
+    "type": "Hat",
+    "created": "2014-04-11T05:01:59.137Z",
+    "kind": "Limited",
+    "onSale": false,
+    "price": 0,
+    "remaining": 0,
+    "totalQuantity": 20909,
+    "lowestResale": 541
+  },
   "152980763": {
     "id": 152980763,
     "name": "Egg of Cooperation",
@@ -333,7 +345,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 82309,
-    "lowestResale": 299
+    "lowestResale": 300
   },
   "152980777": {
     "id": 152980777,
@@ -693,7 +705,7 @@
     "price": 500,
     "remaining": 0,
     "totalQuantity": 1481,
-    "lowestResale": 130000
+    "lowestResale": 129000
   },
   "154727201": {
     "id": 154727201,
@@ -2217,7 +2229,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 283,
-    "lowestResale": 0
+    "lowestResale": 599999
   },
   "193811031": {
     "id": 193811031,
@@ -2229,7 +2241,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 906,
-    "lowestResale": 81500
+    "lowestResale": 80000
   },
   "201970142": {
     "id": 201970142,
@@ -3393,7 +3405,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 301,
-    "lowestResale": 199682
+    "lowestResale": 199680
   },
   "280896465": {
     "id": 280896465,
@@ -4173,7 +4185,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 164669,
-    "lowestResale": 738
+    "lowestResale": 750
   },
   "332747438": {
     "id": 332747438,
@@ -4833,7 +4845,7 @@
     "price": 1000,
     "remaining": 0,
     "totalQuantity": 818,
-    "lowestResale": 9995
+    "lowestResale": 9998
   },
   "402303026": {
     "id": 402303026,
@@ -6671,18 +6683,6 @@
     "totalQuantity": 552,
     "lowestResale": 6000
   },
-  "1191112079": {
-    "id": 1191112079,
-    "name": "Blizzard Beast Mode Bandana",
-    "type": "Face Accessory",
-    "created": "2017-11-21T04:58:31.723Z",
-    "kind": "Limited",
-    "onSale": false,
-    "price": 10,
-    "remaining": 0,
-    "totalQuantity": 47649,
-    "lowestResale": 3486
-  },
   "1191119857": {
     "id": 1191119857,
     "name": "Noob Attack: Crescendo Crusher",
@@ -7161,7 +7161,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3702689,
-    "lowestResale": 322
+    "lowestResale": 321
   },
   "1556235379": {
     "id": 1556235379,
@@ -8265,7 +8265,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 4203154,
-    "lowestResale": 305
+    "lowestResale": 289
   },
   "3798239844": {
     "id": 3798239844,
@@ -8289,7 +8289,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3142552,
-    "lowestResale": 399
+    "lowestResale": 400
   },
   "3798248888": {
     "id": 3798248888,
@@ -8925,7 +8925,7 @@
     "price": 1195,
     "remaining": 0,
     "totalQuantity": 7252,
-    "lowestResale": 1097
+    "lowestResale": 1096
   },
   "113598419875472": {
     "id": 113598419875472,
@@ -9297,7 +9297,7 @@
     "price": 250,
     "remaining": 0,
     "totalQuantity": 15015,
-    "lowestResale": 8886
+    "lowestResale": 8885
   },
   "124949164676470": {
     "id": 124949164676470,
@@ -9367,7 +9367,7 @@
     "kind": "Collectible",
     "onSale": true,
     "price": 105,
-    "remaining": 9466413,
+    "remaining": 9466409,
     "totalQuantity": 10000000,
     "lowestResale": 105
   },
@@ -9417,7 +9417,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 1203707,
-    "lowestResale": 3999
+    "lowestResale": 3700
   },
   "133968423526059": {
     "id": 133968423526059,
@@ -9777,7 +9777,7 @@
     "price": 0,
     "remaining": 2,
     "totalQuantity": 262687,
-    "lowestResale": 5750
+    "lowestResale": 5800
   },
   "16491604946": {
     "id": 16491604946,
@@ -10389,7 +10389,7 @@
     "price": 50,
     "remaining": 0,
     "totalQuantity": 5003,
-    "lowestResale": 5395
+    "lowestResale": 5394
   },
   "27697993551041": {
     "id": 27697993551041,
@@ -10629,7 +10629,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 2137963,
-    "lowestResale": 296
+    "lowestResale": 297
   },
   "4771699155": {
     "id": 4771699155,
@@ -10665,7 +10665,7 @@
     "price": 0,
     "remaining": 0,
     "totalQuantity": 3729662,
-    "lowestResale": 300
+    "lowestResale": 347
   },
   "4773588762": {
     "id": 4773588762,
